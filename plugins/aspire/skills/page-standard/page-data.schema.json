@@ -340,18 +340,20 @@
           "type": "object", "additionalProperties": false, "required": ["label", "doc", "field", "comparison"],
           "properties": {
             "label": {"$ref": "#/$defs/text60"},
-            "doc": {"$ref": "#/$defs/livePath", "description": "The document under team, for example team/spend/USD."},
+            "doc": {"$ref": "#/$defs/livePath", "description": "The document under team, for example team/spend: an even number of segments."},
             "field": {"$ref": "#/$defs/liveField"},
             "comparison": {"$ref": "#/$defs/text140", "description": "What the value is set against, in words with no amount: every viewer sees it."},
             "vsField": {"$ref": "#/$defs/liveField", "description": "A field in the same document whose value follows the comparison, for Editors."},
             "source": {"$ref": "#/$defs/source"}
           }}},
         "tables": {"type": "array", "maxItems": 4, "items": {
-          "type": "object", "additionalProperties": false, "required": ["title", "doc", "field", "columns"],
+          "type": "object", "additionalProperties": false, "required": ["title", "columns"],
+          "description": "Rows from one document's list field (doc and field), or one row per document in a collection under team (collection).",
           "properties": {
             "title": {"$ref": "#/$defs/text60"},
             "doc": {"$ref": "#/$defs/livePath", "description": "The document under team, for example team/overdue."},
-            "field": {"$ref": "#/$defs/liveField", "description": "The field that holds the rows, a list of objects."},
+            "field": {"$ref": "#/$defs/liveField", "description": "The field in doc that holds the rows, a list of objects."},
+            "collection": {"$ref": "#/$defs/livePath", "description": "A collection under team, for example team/ledger/lines: an odd number of segments."},
             "columns": {"type": "array", "minItems": 1, "maxItems": 6, "items": {
               "type": "object", "additionalProperties": false, "required": ["label", "field"],
               "properties": {"label": {"$ref": "#/$defs/text40"}, "field": {"$ref": "#/$defs/liveField"}}}},
@@ -372,14 +374,15 @@
             "key": {"$ref": "#/$defs/liveKey"},
             "label": {"$ref": "#/$defs/text40"},
             "type": {"enum": ["text", "select", "date"]},
-            "options": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/text60"}}
+            "options": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/text60"}},
+            "private": {"type": "boolean", "description": "Its values come only from page data, never from the printed page: an address, a contact detail."}
           }}},
         "rows": {"type": "array", "maxItems": 200, "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "label"],
           "properties": {
             "id": {"$ref": "#/$defs/liveId"},
             "label": {"$ref": "#/$defs/text80"},
-            "values": {"type": "array", "maxItems": 12, "items": {
+            "values": {"type": "array", "maxItems": 12, "description": "What the row starts with. Every viewer of the page can read these.", "items": {
               "type": "object", "additionalProperties": false, "required": ["key", "value"],
               "properties": {"key": {"$ref": "#/$defs/liveKey"}, "value": {"$ref": "#/$defs/text200"}}}}
           }}},

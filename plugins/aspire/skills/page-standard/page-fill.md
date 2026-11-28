@@ -74,7 +74,10 @@ CUT_ORDER = ("cut to two thumbnails per creator card, then post images past the 
 # data embedded in the page and need none.
 LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals": ("db", "user")}
 # An amount: a currency code or sign before a digit. Team parts show amounts only from page data.
-AMOUNT = re.compile(r"(?:\b[A-Z]{3}\s?|[$\u20ac\u00a3\u00a5])\d")
+AMOUNT = re.compile(r"(?:\b[A-Z]{3}\s?|[$\u20ac\u00a3\u00a5])\d"
+                    r"|\d[\d,.]*\s?(?:[A-Z]{3}\b|(?i:dollars?|euros?|pounds?|yen)\b)")
+# Collections a form or approvals part may not use: team is Editors' data, data holds per-viewer records.
+RESERVED = ("team", "data")
 FILES = ("page-data.schema.json", "page-templates.json", "page-check.md", "glossary.md", "blocks.md", "artifact-standard.md",
          "aspire-animated.svg.md")
 
@@ -284,22 +287,46 @@ def live_rules(data, tpl):
         for cap in LIVE_NEEDS[k]:
             if cap not in caps:
                 errs.append(("live-capabilities", "live.capabilities.%s" % cap, "the %s part needs it declared" % k))
+    db_rules = caps.get("db", {}).get("rules", []) if isinstance(caps.get("db"), dict) else []
+    db_rules = [r for r in db_rules if isinstance(r, dict) and isinstance(r.get("path"), str)]
     if "team" in live and "db" in caps:
-        db_rules = caps["db"].get("rules", []) if isinstance(caps["db"], dict) else []
-        if not any(isinstance(r, dict) and r.get("path") == "team" and r.get("read") in ("admin", "owner") for r in db_rules):
+        if not any(r["path"] == "team" and r.get("read") in ("admin", "owner") for r in db_rules):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the team part needs a rule that lets only Editors read team"))
+        for r in db_rules:
+            if r["path"].startswith("team/") and r.get("read") not in (None, "admin", "owner", "self"):
+                errs.append(("live-capabilities", "live.capabilities.db.rules", "a rule under team opens %s to more than Editors" % r["path"]))
+    if "approvals" in live and "db" in caps:
+        coll = live["approvals"]["collection"]
+        # Each Editor writes only under their own id, so who decided comes from the path (orchestrator.md).
+        if not any(r["path"] == coll and r.get("write") in ("owner", "self") for r in db_rules):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that only the owner writes" % coll))
+        if not any(r["path"] == coll + "/{self}" and r.get("write") in ("admin", "owner") for r in db_rules):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s/{self} that lets Editors write their own" % coll))
     team = live.get("team", {})
     if "team" in live and not (team.get("tiles") or team.get("tables")):
         errs.append(("live-team", "live.team", "holds at least one tile or table"))
     for kind in ("tiles", "tables"):
         for i, item in enumerate(team.get(kind, [])):
-            segments = item["doc"].split("/")
-            if segments[0] != "team" or len(segments) % 2:
-                errs.append(("live-team", "live.team.%s[%d].doc" % (kind, i), "is a document under team: team, then an odd number of segments"))
+            if kind == "tables" and ("collection" in item) == ("doc" in item or "field" in item):
+                errs.append(("live-team", "live.team.tables[%d]" % i, "reads a doc and its field, or a collection, one of the two"))
+                continue
+            if "doc" in item and "field" not in item:
+                errs.append(("live-team", "live.team.tables[%d].field" % i, "names the field in doc that holds the rows"))
+            key = "collection" if "collection" in item else "doc"
+            segments = item[key].split("/")
+            # A document path has an even number of segments, a collection path an odd number.
+            if segments[0] != "team" or len(segments) % 2 != (key == "collection"):
+                errs.append(("live-team", "live.team.%s[%d].%s" % (kind, i, key), "is a %s under team: an %s number of segments"
+                             % ("collection" if key == "collection" else "document", "odd" if key == "collection" else "even")))
     # Everyone sees the team part's words, so they carry no amount; amounts come only from page data.
     for path, value in reader_text(team, "live.team"):
         if AMOUNT.search(value):
             errs.append(("live-team", path, "shows an amount every viewer sees; put it in page data under team"))
+    for k in ("form", "approvals"):
+        if k in live and live[k]["collection"] in RESERVED:
+            errs.append(("live-collection", "live.%s.collection" % k, "is not team or data, which hold other records"))
+    if "form" in live and "approvals" in live and live["form"]["collection"] == live["approvals"]["collection"]:
+        errs.append(("live-collection", "live.approvals.collection", "differs from the form's"))
     form = live.get("form")
     if form:
         fields = {f["key"]: f for f in form["fields"]}
@@ -316,6 +343,8 @@ def live_rules(data, tpl):
                 f = fields.get(v["key"])
                 if f is None:
                     errs.append(("live-form", "live.form.rows[%d].values[%d].key" % (i, j), "is not a field of the form"))
+                elif f.get("private"):
+                    errs.append(("live-form", "live.form.rows[%d].values[%d]" % (i, j), "is a private field: its value comes only from page data"))
                 elif f["type"] == "select" and v["value"] not in f.get("options", []):
                     errs.append(("live-form", "live.form.rows[%d].values[%d].value" % (i, j), "is not one of the field's options"))
                 elif f["type"] == "date" and not real_date(v["value"]):
@@ -891,7 +920,9 @@ LIVE_SCRIPT = """
       Object.keys(want).forEach(function (f) { params.set(f, want[f]); });
       if (q) params.set("q", q);
       var hash = params.toString();
-      if (("#" + hash) !== location.hash && (hash || location.hash)) history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
+      try {
+        if (("#" + hash) !== location.hash && (hash || location.hash)) history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
+      } catch (err) { /* The address stays as it was; the filters still apply. */ }
     };
     if (bar) {
       var start = new URLSearchParams(location.hash.slice(1));
@@ -934,8 +965,10 @@ LIVE_SCRIPT = """
       });
       (cfg.team.tables || []).forEach(function (t, i) {
         var body = document.querySelector("[data-live-table='" + i + "'] tbody");
-        db.doc(t.doc).get().then(function (snap) {
-          var rows = snap.exists ? pick(snap.data(), t.field) : undefined;
+        var read = t.collection
+          ? db.collection(t.collection).get().then(function (q) { return q.docs.map(function (d) { return d.data() || {}; }); })
+          : db.doc(t.doc).get().then(function (snap) { return snap.exists ? pick(snap.data(), t.field) : undefined; });
+        read.then(function (rows) {
           if (!Array.isArray(rows)) return;
           body.textContent = "";
           if (!rows.length) {
@@ -966,8 +999,23 @@ LIVE_SCRIPT = """
       Promise.all([user.can("data.write"), user.id()]).then(function (r) {
         var canWrite = r[0], uid = r[1];
         var coll = db.collection(cfg.form.collection);
-        var inputs = {};
-        if (canWrite !== false && uid) {
+        var inputs = {}, queue = {};
+        // One write at a time per row. A row that does not exist yet is created; any other failed
+        // update reports Not saved rather than replacing the row, which would drop its other fields.
+        var save = function (id, patch) {
+          var ref = coll.doc(id);
+          var run = function () {
+            return ref.update(patch).catch(function (err) {
+              return ref.get().then(function (snap) {
+                if (snap.exists) throw err;
+                return ref.set(patch);
+              });
+            });
+          };
+          queue[id] = (queue[id] || Promise.resolve()).then(run, run);
+          return queue[id];
+        };
+        if (canWrite !== false) {
           all("[data-live-row]", section).forEach(function (tr) {
             var id = tr.dataset.liveRow;
             inputs[id] = {};
@@ -990,13 +1038,13 @@ LIVE_SCRIPT = """
               input.value = text.textContent;
               input.setAttribute("aria-label", f.label);
               input.addEventListener("change", function () {
-                var patch = {updatedBy: uid, updatedAt: stamp()};
+                var patch = {updatedAt: stamp()};
+                if (uid) patch.updatedBy = uid;
                 patch[f.key] = input.value;
-                var ref = coll.doc(id);
                 status.textContent = "Saving...";
-                ref.update(patch).catch(function () { return ref.set(patch); }).then(function () {
+                save(id, patch).then(function () {
                   status.textContent = "Saved.";
-                }, function () { status.textContent = "Not saved: you may not have edit access."; });
+                }, function () { status.textContent = "Not saved. Try again, or check that you can edit this page."; });
               });
               cell.replaceChild(input, text);
               inputs[id][f.key] = input;
@@ -1004,7 +1052,7 @@ LIVE_SCRIPT = """
           });
           status.textContent = "Changes save as you make them.";
         } else {
-          status.textContent = "Ask for Contributor access to fill this in.";
+          status.textContent = "You can read this form. Ask for Contributor access to fill it in.";
         }
         coll.onSnapshot(function (snap) {
           snap.docs.forEach(function (d) {
@@ -1024,6 +1072,8 @@ LIVE_SCRIPT = """
     }
 
     // Approvals: each Editor's decision is saved under their own id.
+    var WORDS = {"approve": "Approve", "not-now": "Not now", "session": "Do this in a session", "revise": "Ask for changes"};
+    var chose = function (v) { return "You chose: " + (WORDS[v] || "an earlier answer") + "."; };
     if (cfg.approvals) {
       Promise.all([user.canEdit(), user.id()]).then(function (r) {
         var canEdit = r[0], uid = r[1];
@@ -1037,9 +1087,16 @@ LIVE_SCRIPT = """
           status.textContent = "Not decided yet.";
           ref.get().then(function (snap) {
             if (!snap.exists) return;
-            var d = snap.data();
-            status.textContent = d.fingerprint === item.fingerprint ? "You chose: " + shown(d.verdict) + "."
-              : "Changed since you decided. Decide again.";
+            var d = snap.data() || {};
+            if (d.fingerprint !== item.fingerprint) { status.textContent = "Changed since you decided. Decide again."; return; }
+            status.textContent = chose(d.verdict);
+            var answers = d.answers && typeof d.answers === "object" ? d.answers : {};
+            all("[data-live-question]", li).forEach(function (fs) {
+              var a = answers[fs.dataset.liveQuestion];
+              var picked = Array.isArray(a) ? a : [a];
+              all("input", fs).forEach(function (x) { x.checked = picked.indexOf(x.value) >= 0; });
+            });
+            if (typeof d.changes === "string") li.querySelector("[data-live-changes]").value = d.changes;
           }).catch(function () {});
           all("[data-verdict]", li).forEach(function (b) {
             b.addEventListener("click", function () {
@@ -1055,7 +1112,7 @@ LIVE_SCRIPT = """
                 decision.changes = text;
               }
               status.textContent = "Saving...";
-              ref.set(decision).then(function () { status.textContent = "You chose: " + decision.verdict + "."; },
+              ref.set(decision).then(function () { status.textContent = chose(decision.verdict); },
                                      function () { status.textContent = "Not saved: only Editors decide on this page."; });
             });
           });

@@ -334,6 +334,24 @@
             }
           ],
           "empty": "Nothing is overdue."
+        },
+        {
+          "title": "Ledger lines",
+          "collection": "team/ledger/lines",
+          "columns": [
+            {
+              "label": "Creator",
+              "field": "creator"
+            },
+            {
+              "label": "Kind",
+              "field": "kind"
+            },
+            {
+              "label": "Amount",
+              "field": "amount"
+            }
+          ]
         }
       ]
     },
@@ -393,6 +411,12 @@
           "key": "shipBy",
           "label": "Ship by",
           "type": "date"
+        },
+        {
+          "key": "shipTo",
+          "label": "Ship to",
+          "type": "text",
+          "private": true
         }
       ],
       "rows": [

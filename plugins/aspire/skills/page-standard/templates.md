@@ -120,9 +120,10 @@ The fill script checks these after the shape. Each problem it prints names its r
   10,000,000, the budgets in `creator-card.md`, **Images**, **Budgets**; the message gives that section's cut order.
 - `theme`: the theme holds token rules only: custom-property declarations in plain or `@media` rules, with no `<`, backslash, `url(` or `image-set(`.
 - `live-parts`: `live` holds at least one part, and only parts the template allows (section 8).
-- `live-capabilities`: `live.capabilities` declares what each part needs, and a `team` part's `db` rules let only Editors read `team`.
-- `live-team`: the team part has a tile or a table, each reads a document under `team`, and none of its words shows an amount.
-- `live-form`: field keys and row ids are unique, a select field has options and its values are among them, and a date is a real date.
+- `live-capabilities`: `live.capabilities` declares what each part needs. For a `team` part, the `db` rules let only Editors read `team` and no rule under it opens it wider. For an `approvals` part, only the owner writes `{collection}` and each Editor writes only `{collection}/{self}`.
+- `live-team`: the team part has a tile or a table. A tile reads a document under `team` (an even number of segments); a table reads a document's list field or a collection under `team` (an odd number). None of its words shows an amount.
+- `live-form`: field keys and row ids are unique, a select field has options and its values are among them, a date is a real date, and a private field starts with no value.
+- `live-collection`: the form and approvals each use their own collection, and neither uses `team` or `data`.
 - `live-filters`: only the filtered cards carry `tags`, each on a facet the filters name, and the page has those cards.
 - `live-approvals`: item ids are unique, question ids are unique within an item, and a held item asks no questions.
 
@@ -264,17 +265,28 @@ after the publish, in one batch, as the flow's reference says.
 
 | Part | What it does | Needs | Placed | Fallback |
 | ---- | ------------ | ----- | ------ | -------- |
-| `team` | Values only Editors read: `tiles` (a `label`, the `doc` under `team` and the `field` in it, a `comparison` in words, optionally a `vsField` shown after it, and a `source`) and `tables` (a `title`, the `doc` and the `field` holding a list of rows, and up to six `columns`, each a `label` and a `field`) | `db`, with a rule that lets only Editors (`admin` or `owner`) read `team` | Under the answer | "Team view", or `team.fallback`, in place of each value |
-| `form` | A form the team fills in: `fields` (`text`, `select` with `options`, or `date`) and one row per item (`id`, `label`, and its current `values`). Each change saves to `{collection}/{row id}` with `updatedBy` and `updatedAt` | `db` and `user` | After the decisions | The values as labels. Viewers who cannot write keep the labels |
+| `team` | Values only Editors read: `tiles` (a `label`, the `doc` under `team` and the `field` in it, a `comparison` in words, optionally a `vsField` shown after it, and a `source`) and `tables` (a `title`; the `doc` and the `field` holding a list of rows, or a `collection` with one row per document; and up to six `columns`, each a `label` and a `field`) | `db`, with a rule that lets only Editors (`admin` or `owner`) read `team` | Under the answer | "Team view", or `team.fallback`, in place of each value |
+| `form` | A form the team fills in: `fields` (`text`, `select` with `options`, or `date`; `private` for a value the printed page must not hold) and one row per item (`id`, `label`, and the `values` it starts with). Each change saves to `{collection}/{row id}` with `updatedBy` and `updatedAt`, one write at a time per row | `db` and `user` | After the decisions | The values as labels. Viewers who cannot write keep the labels |
 | `filters` | Filters over the `creators` or `posts` cards (`target`): one select per facet, and a text box when `search` is true. Each card's values are its `tags`. The address hash keeps the filters | Nothing: it runs on the page's own data | Above the cards | Every card shows |
 | `approvals` | Items an Editor decides: Approve, Not now, Do this in a session, or Ask for changes (with the typed changes), with the item's `questions` answered. Each decision saves to `{collection}/{their id}/actions/{item id}` with `verdict`, `fingerprint`, `answers`, `changes` for Ask for changes, and `updatedAt`. A `held` item shows why it needs a session and has no controls | `db` and `user` | After the decisions | The items, their questions and controls switched off |
 
 - **Amounts stay in page data.** Every viewer sees a team part's words, so a label, comparison or
   column carries no amount; the fill refuses one (`live-team`). The amounts go in the `team`
   documents.
+- **Paths.** A document path has an even number of segments (`team/spend`) and a collection path
+  an odd number (`team/ledger/lines`). Amounts in `team` documents are stored as the words the page
+  shows, with their currency ("USD 21,400"); a bare number shows with digit grouping and no unit.
+- **Form values are page text.** A row's `values` print into the page, and every viewer can read
+  them. An address or contact detail is a `private` field: the fill refuses a starting value for it,
+  and it shows only from the row's document to viewers the rules let read it.
 - **A decision's place says who made it.** Approvals save under the deciding Editor's own id, so
   the declaration gives each Editor write access only to their own `{collection}/{self}` (as
   `orchestrator.md` does), and a later run reads who decided from the path.
+- **What the parts do not cover.** One value per form cell (no nested address object, no picker
+  that differs per row), exact-match filters (no sort, ranges, or multi-value presets), no
+  Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, and
+  approvals that show the viewer's own decision only. A flow that needs one of these keeps it out of
+  the template until a part carries it, and says so in its reference.
 - **A page with no runtime still reads.** Opened outside Claude, signed out, or by a viewer the
   rules refuse, the page shows the fallbacks and says how to make changes. Values from page data
   are set as text, never as markup.

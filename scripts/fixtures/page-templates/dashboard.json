@@ -103,7 +103,10 @@
       "tables": [
         {"title": "Overdue payments", "doc": "team/overdue", "field": "lines", "columns": [
           {"label": "Creator", "field": "creator"}, {"label": "Amount", "field": "amount"}, {"label": "Due", "field": "due"}
-        ], "empty": "Nothing is overdue."}
+        ], "empty": "Nothing is overdue."},
+        {"title": "Ledger lines", "collection": "team/ledger/lines", "columns": [
+          {"label": "Creator", "field": "creator"}, {"label": "Kind", "field": "kind"}, {"label": "Amount", "field": "amount"}
+        ]}
       ]
     },
     "approvals": {
@@ -122,7 +125,8 @@
       "fields": [
         {"key": "product", "label": "Product", "type": "select", "options": ["Marble run kit", "Castle builder set"]},
         {"key": "status", "label": "Status", "type": "select", "options": ["To request", "Requested", "Ordered", "Shipped", "Delivered"]},
-        {"key": "shipBy", "label": "Ship by", "type": "date"}
+        {"key": "shipBy", "label": "Ship by", "type": "date"},
+        {"key": "shipTo", "label": "Ship to", "type": "text", "private": true}
       ],
       "rows": [
         {"id": "creator-instagram-buildwithmaya", "label": "@buildwithmaya on Instagram", "values": [{"key": "product", "value": "Marble run kit"}, {"key": "status", "value": "Shipped"}]},
