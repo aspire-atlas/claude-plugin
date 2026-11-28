@@ -74,8 +74,16 @@ CUT_ORDER = ("cut to two thumbnails per creator card, then post images past the 
 # data embedded in the page and need none.
 LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals": ("db", "user")}
 # An amount: a currency code or sign before a digit. Team parts show amounts only from page data.
-AMOUNT = re.compile(r"(?:\b[A-Z]{3}\s?|[$\u20ac\u00a3\u00a5])\d"
-                    r"|\d[\d,.]*\s?(?:[A-Z]{3}\b|(?i:dollars?|euros?|pounds?|yen)\b)")
+CURRENCIES = "USD|EUR|GBP|CAD|AUD|NZD|JPY|CHF|CNY|HKD|SGD|INR|MXN|BRL|SEK|NOK|DKK|PLN|ZAR|KRW|AED"
+AMOUNT = re.compile(r"(?:\b(?:%s)\s?|[$\u20ac\u00a3\u00a5])\d|\d[\d,.]*\s?(?:(?:%s)\b|(?i:dollars?|euros?|pounds?|yen)\b)"
+                    % (CURRENCIES, CURRENCIES))
+# Sharing levels, lowest first, and the root's levels when no rule sets them (db.d.ts, Access rules).
+LEVELS = ("view", "interact", "admin", "owner", "self")
+ROOT_DEFAULT = {"read": "view", "write": "interact"}
+# The store's limit on a path (db.d.ts, Path grammar).
+PATH_SEGMENTS = 16
+# Form keys the page writes itself, and the address-hash key the search box uses.
+FORM_STAMPS = ("updatedAt", "updatedBy")
 # Collections a form or approvals part may not use: team is Editors' data, data holds per-viewer records.
 RESERVED = ("team", "data")
 FILES = ("page-data.schema.json", "page-templates.json", "page-check.md", "glossary.md", "blocks.md", "artifact-standard.md",
@@ -268,6 +276,19 @@ def rules(data, templates, tools, phrases):
                 errs.append(("banned-phrase", path, "uses \"%s\": %s (glossary.md)" % (form, instead)))
     return errs
 
+def level(rules, path, kind):
+    """The read or write level a path gets: the nearest rule at or above it that sets one, else the root default."""
+    parts = path.split("/") if path else []
+    for n in range(len(parts), -1, -1):
+        prefix = "/".join(parts[:n])
+        for r in rules:
+            if r["path"] == prefix and r.get(kind) in LEVELS:
+                return r[kind]
+    return ROOT_DEFAULT[kind]
+
+def at_least(found, want):
+    return LEVELS.index(found) >= LEVELS.index(want)
+
 def live_rules(data, tpl):
     """The live parts (templates.md, section 8): allowed by the template, declared, and consistent."""
     live, errs, sec = data.get("live"), [], data.get("sections", {})
@@ -290,23 +311,33 @@ def live_rules(data, tpl):
     db_rules = caps.get("db", {}).get("rules", []) if isinstance(caps.get("db"), dict) else []
     db_rules = [r for r in db_rules if isinstance(r, dict) and isinstance(r.get("path"), str)]
     if "team" in live and "db" in caps:
-        if not any(r["path"] == "team" and r.get("read") in ("admin", "owner") for r in db_rules):
-            errs.append(("live-capabilities", "live.capabilities.db.rules", "the team part needs a rule that lets only Editors read team"))
+        if not any(r["path"] == "team" and r.get("read") in ("admin", "owner") and r.get("write") in ("admin", "owner")
+                   for r in db_rules):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the team part needs a rule that lets only Editors read and write team"))
         for r in db_rules:
-            if r["path"].startswith("team/") and r.get("read") not in (None, "admin", "owner", "self"):
+            # Writing implies reading, so a rule under team opens it if either level falls below Editors.
+            if r["path"].startswith("team/") and any(r.get(k) in ("view", "interact") for k in ("read", "write")):
                 errs.append(("live-capabilities", "live.capabilities.db.rules", "a rule under team opens %s to more than Editors" % r["path"]))
     if "approvals" in live and "db" in caps:
         coll = live["approvals"]["collection"]
         # Each Editor writes only under their own id, so who decided comes from the path (orchestrator.md).
-        if not any(r["path"] == coll and r.get("write") in ("owner", "self") for r in db_rules):
-            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that only the owner writes" % coll))
-        if not any(r["path"] == coll + "/{self}" and r.get("write") in ("admin", "owner") for r in db_rules):
-            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s/{self} that lets Editors write their own" % coll))
+        # The prefix of a {self} rule sets both levels, or the platform refuses the declaration.
+        if not any(r["path"] == coll and r.get("write") in ("owner", "self") and r.get("read") in LEVELS for r in db_rules):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that sets read and lets only the owner write" % coll))
+        if not any(r["path"] == coll + "/{self}" and r.get("write") == "admin" for r in db_rules):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s/{self} that lets each Editor write their own" % coll))
+    if "form" in live and "db" in caps:
+        coll = live["form"]["collection"]
+        if any(f.get("private") for f in live["form"]["fields"]) and not at_least(level(db_rules, coll, "read"), "interact"):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "a form with private fields needs %s read by Contributors or above, not every viewer" % coll))
     team = live.get("team", {})
     if "team" in live and not (team.get("tiles") or team.get("tables")):
         errs.append(("live-team", "live.team", "holds at least one tile or table"))
     for kind in ("tiles", "tables"):
         for i, item in enumerate(team.get(kind, [])):
+            for key in ("doc", "collection"):
+                if key in item and item[key].count("/") >= PATH_SEGMENTS:
+                    errs.append(("live-team", "live.team.%s[%d].%s" % (kind, i, key), "has at most %d segments" % PATH_SEGMENTS))
             if kind == "tables" and ("collection" in item) == ("doc" in item or "field" in item):
                 errs.append(("live-team", "live.team.tables[%d]" % i, "reads a doc and its field, or a collection, one of the two"))
                 continue
@@ -332,6 +363,8 @@ def live_rules(data, tpl):
         fields = {f["key"]: f for f in form["fields"]}
         if len(fields) != len(form["fields"]):
             errs.append(("live-form", "live.form.fields", "each field has its own key"))
+        for key in set(fields) & set(FORM_STAMPS):
+            errs.append(("live-form", "live.form.fields", "%s is the page's own stamp on each save, not a field" % key))
         for i, f in enumerate(form["fields"]):
             if (f["type"] == "select") != ("options" in f):
                 errs.append(("live-form", "live.form.fields[%d]" % i, "a select field has options and no other field does"))
@@ -357,6 +390,8 @@ def live_rules(data, tpl):
         facets = [f["key"] for f in filters["facets"]]
         if len(set(facets)) != len(facets):
             errs.append(("live-filters", "live.filters.facets", "each facet has its own key"))
+        if "q" in facets:
+            errs.append(("live-filters", "live.filters.facets", "q is the search box's key in the address"))
         if not sec.get(filters["target"]):
             errs.append(("live-filters", "live.filters.target", "the page has no %s to filter" % filters["target"]))
         for path, item in tagged:
@@ -875,6 +910,11 @@ def live_script(data):
     if not live:
         return ""
     config = {k: v for k, v in live.items() if k != "capabilities"}
+    if "form" in live:
+        caps = live["capabilities"].get("db", {})
+        rules = [r for r in (caps.get("rules", []) if isinstance(caps, dict) else []) if isinstance(r, dict) and isinstance(r.get("path"), str)]
+        # can("data.write") answers for the root rule only, so the page gates on the form's own level.
+        config["form"] = dict(live["form"], write=level(rules, live["form"]["collection"], "write"), rootWrite=level(rules, "", "write"))
     # JSON inside a script stays JSON; every < is written as < so it cannot close the tag.
     return ('<script type="application/json" id="pf-live">%s</script><script>%s</script>'
             % (json.dumps(config).replace("<", "\\u003c"), LIVE_SCRIPT))
@@ -996,7 +1036,11 @@ LIVE_SCRIPT = """
     if (cfg.form) {
       var section = document.querySelector("[data-live=form]");
       var status = section.querySelector("[data-live-status]");
-      Promise.all([user.can("data.write"), user.id()]).then(function (r) {
+      var gate = cfg.form.write === "owner" || cfg.form.write === "self" ? user.isOwner()
+        : cfg.form.write === "admin" ? user.canEdit()
+        : cfg.form.rootWrite === "interact" ? user.can("data.write")
+        : Promise.resolve(null);
+      Promise.all([gate, user.id()]).then(function (r) {
         var canWrite = r[0], uid = r[1];
         var coll = db.collection(cfg.form.collection);
         var inputs = {}, queue = {};
@@ -1044,13 +1088,21 @@ LIVE_SCRIPT = """
                 status.textContent = "Saving...";
                 save(id, patch).then(function () {
                   status.textContent = "Saved.";
-                }, function () { status.textContent = "Not saved. Try again, or check that you can edit this page."; });
+                }, function (err) {
+                  if (err && err.code === "not_granted") {
+                    // A refused write decides: this viewer reads the form.
+                    all("input, select", section).forEach(function (el) { el.disabled = true; });
+                    status.textContent = "You can read this form. Ask for Contributor access to fill it in.";
+                  } else {
+                    status.textContent = "Not saved. Try again.";
+                  }
+                });
               });
               cell.replaceChild(input, text);
               inputs[id][f.key] = input;
             });
           });
-          status.textContent = "Changes save as you make them.";
+          status.textContent = canWrite === null ? "Changes save as you make them, if you can edit this page." : "Changes save as you make them.";
         } else {
           status.textContent = "You can read this form. Ask for Contributor access to fill it in.";
         }

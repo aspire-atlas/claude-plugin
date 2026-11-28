@@ -375,7 +375,7 @@
     },
     "form": {
       "title": "Product orders",
-      "note": "For your team only. Everyone who can open this page sees what is entered here.",
+      "note": "For your team only. Contributors and Editors on this page see what is entered here.",
       "collection": "rows",
       "fields": [
         {
