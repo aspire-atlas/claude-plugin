@@ -75,14 +75,14 @@ CUT_ORDER = ("cut to two thumbnails per creator card, then post images past the 
 LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals": ("db", "user")}
 # An amount: a currency code or sign before a digit. Team parts show amounts only from page data.
 CURRENCIES = "USD|EUR|GBP|CAD|AUD|NZD|JPY|CHF|CNY|HKD|SGD|INR|MXN|BRL|SEK|NOK|DKK|PLN|ZAR|KRW|AED"
-AMOUNT = re.compile(r"(?:\b(?:%s)\s?|[$\u20ac\u00a3\u00a5])\d|\d[\d,.]*\s?(?:(?:%s)\b|(?i:dollars?|euros?|pounds?|yen)\b)"
-                    % (CURRENCIES, CURRENCIES))
+AMOUNT = re.compile(r"(?i:\b(?:%s)\s?|[$\u20ac\u00a3\u00a5]\s?)\d"
+                    r"|\d[\d,.]*\s?[kmb]?\s?(?i:(?:%s)\b|dollars?\b|euros?\b|pounds?\b|yen\b)" % (CURRENCIES, CURRENCIES), re.I)
 # Sharing levels, lowest first, and the root's levels when no rule sets them (db.d.ts, Access rules).
 LEVELS = ("view", "interact", "admin", "owner", "self")
 ROOT_DEFAULT = {"read": "view", "write": "interact"}
 # The store's limit on a path (db.d.ts, Path grammar).
 PATH_SEGMENTS = 16
-# Form keys the page writes itself, and the address-hash key the search box uses.
+# Form keys the page writes itself.
 FORM_STAMPS = ("updatedAt", "updatedBy")
 # Collections a form or approvals part may not use: team is Editors' data, data holds per-viewer records.
 RESERVED = ("team", "data")
@@ -322,12 +322,15 @@ def live_rules(data, tpl):
         coll = live["approvals"]["collection"]
         # Each Editor writes only under their own id, so who decided comes from the path (orchestrator.md).
         # The prefix of a {self} rule sets both levels, or the platform refuses the declaration.
-        if not any(r["path"] == coll and r.get("write") in ("owner", "self") and r.get("read") in LEVELS for r in db_rules):
-            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that sets read and lets only the owner write" % coll))
+        # The owner's hourly run reads every Editor's decision, so the prefix's read stays at owner or below.
+        if not any(r["path"] == coll and r.get("write") in ("owner", "self") and r.get("read") in LEVELS[:4] for r in db_rules):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that the owner reads and only the owner writes" % coll))
         if not any(r["path"] == coll + "/{self}" and r.get("write") == "admin" for r in db_rules):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s/{self} that lets each Editor write their own" % coll))
     if "form" in live and "db" in caps:
         coll = live["form"]["collection"]
+        if level(db_rules, coll, "write") == "self":
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "nobody can fill in a form whose %s writes at self" % coll))
         if any(f.get("private") for f in live["form"]["fields"]) and not at_least(level(db_rules, coll, "read"), "interact"):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "a form with private fields needs %s read by Contributors or above, not every viewer" % coll))
     team = live.get("team", {})
@@ -902,7 +905,7 @@ def form_part(data):
     note = "<p>%s</p>" % e(f["note"]) if "note" in f else ""
     return ('<section class="pb-card pf-live" data-block="form" data-live="form"><h2 class="pb-h">%s</h2>%s'
             '<table class="pb-table pf-form"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
-            '<p class="pb-muted" data-live-status>Contributors fill this in once the page has loaded.</p></section>'
+            '<p class="pb-muted" data-live-status>Sign in to fill this in.</p></section>'
             % (e(f["title"]), note, head, "".join(rows)))
 
 def live_script(data):
@@ -983,7 +986,7 @@ LIVE_SCRIPT = """
     var db = got[0], user = got[1];
     if (!db || !user) {
       all("[data-live=form] [data-live-status], [data-live=approvals] [data-live-status]").forEach(function (s) {
-        s.textContent = "Open this page in Claude, signed in, to make changes here.";
+        s.textContent = "Sign in to make changes here.";
       });
     }
     if (!db) return;
@@ -1036,7 +1039,9 @@ LIVE_SCRIPT = """
     if (cfg.form) {
       var section = document.querySelector("[data-live=form]");
       var status = section.querySelector("[data-live-status]");
-      var gate = cfg.form.write === "owner" || cfg.form.write === "self" ? user.isOwner()
+      var who = {"owner": "the page's owner", "admin": "an Editor"}[cfg.form.write] || "a Contributor or Editor";
+      var readOnly = "You can read this form. Only " + who + " can fill it in.";
+      var gate = cfg.form.write === "owner" ? user.isOwner()
         : cfg.form.write === "admin" ? user.canEdit()
         : cfg.form.rootWrite === "interact" ? user.can("data.write")
         : Promise.resolve(null);
@@ -1089,10 +1094,11 @@ LIVE_SCRIPT = """
                 save(id, patch).then(function () {
                   status.textContent = "Saved.";
                 }, function (err) {
-                  if (err && err.code === "not_granted") {
-                    // A refused write decides: this viewer reads the form.
+                  // A write below the viewer's level rejects invalid_argument; the row's patch is
+                  // well formed and a missing row is created above, so here it means refused.
+                  if (err && (err.code === "invalid_argument" || err.code === "not_granted")) {
                     all("input, select", section).forEach(function (el) { el.disabled = true; });
-                    status.textContent = "You can read this form. Ask for Contributor access to fill it in.";
+                    status.textContent = readOnly;
                   } else {
                     status.textContent = "Not saved. Try again.";
                   }
@@ -1104,7 +1110,7 @@ LIVE_SCRIPT = """
           });
           status.textContent = canWrite === null ? "Changes save as you make them, if you can edit this page." : "Changes save as you make them.";
         } else {
-          status.textContent = "You can read this form. Ask for Contributor access to fill it in.";
+          status.textContent = readOnly;
         }
         coll.onSnapshot(function (snap) {
           snap.docs.forEach(function (d) {
