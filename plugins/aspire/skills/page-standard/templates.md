@@ -284,8 +284,9 @@ after the publish, in one batch, as the flow's reference says.
   `orchestrator.md` does), and a later run reads who decided from the path.
 - **What the parts do not cover.** One value per form cell (no nested address object, no picker
   that differs per row), exact-match filters (no sort, ranges, or multi-value presets), no
-  Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, and
-  approvals that show the viewer's own decision only. A flow that needs one of these keeps it out of
+  Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, no
+  required questions (an unanswered question saves empty), and approvals that show the viewer's own
+  decision only. A flow that needs one of these keeps it out of
   the template until a part carries it, and says so in its reference.
 - **A page with no runtime still reads.** Opened outside Claude, signed out, or by a viewer the
   rules refuse, the page shows the fallbacks and says how to make changes. Values from page data

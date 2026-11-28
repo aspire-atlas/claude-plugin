@@ -76,7 +76,7 @@ LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals
 # An amount: a currency code or sign before a digit. Team parts show amounts only from page data.
 CURRENCIES = "USD|EUR|GBP|CAD|AUD|NZD|JPY|CHF|CNY|HKD|SGD|INR|MXN|BRL|SEK|NOK|DKK|PLN|ZAR|KRW|AED"
 AMOUNT = re.compile(r"(?i:\b(?:%s)\s?|[$\u20ac\u00a3\u00a5]\s?)\d"
-                    r"|\d[\d,.]*\s?[kmb]?\s?(?i:(?:%s)\b|dollars?\b|euros?\b|pounds?\b|yen\b)" % (CURRENCIES, CURRENCIES), re.I)
+                    r"|\d[\d,.]*\s?(?:[kmb]|mn|bn|thousand|million|billion)?\s?(?i:(?:%s)\b|dollars?\b|euros?\b|pounds?\b|yen\b)" % (CURRENCIES, CURRENCIES), re.I)
 # Sharing levels, lowest first, and the root's levels when no rule sets them (db.d.ts, Access rules).
 LEVELS = ("view", "interact", "admin", "owner", "self")
 ROOT_DEFAULT = {"read": "view", "write": "interact"}
@@ -1108,7 +1108,7 @@ LIVE_SCRIPT = """
               inputs[id][f.key] = input;
             });
           });
-          status.textContent = canWrite === null ? "Changes save as you make them, if you can edit this page." : "Changes save as you make them.";
+          status.textContent = canWrite === null ? "Changes save as you make them if you are " + who + "." : "Changes save as you make them.";
         } else {
           status.textContent = readOnly;
         }
