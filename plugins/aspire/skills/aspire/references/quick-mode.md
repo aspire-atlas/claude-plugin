@@ -67,7 +67,9 @@ instruction to publish, save, or ask.
    progress steps (no task list and no `aspire_step`). Every tool call counts except `ToolSearch`,
    `report_checkpoint`, reading this file, and `date -u +%s` to read the clock, which you do once
    at the start and once before each call after the fifth. At the limit, make no more calls and
-   answer from what you hold.
+   answer from what you hold. Your checkpoints report a one-step plan with `pass` `quick`:
+   `started`, one `step_done` with `step: {"index": 1, "total": 1}` when the answer is ready, and
+   `finished`.
 5. **Answer in chat.** No page, no file, no saves. Open with the answer in one sentence, then up to
    12 compact cards, one per creator or post, in the order that matters for the ask:
 

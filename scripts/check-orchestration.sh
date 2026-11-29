@@ -95,6 +95,11 @@ for p in $(plugin_names); do
   done
 done
 
+while IFS='|' read -r a ps q; do
+  [ -n "$a" ] || continue
+  grep -qxF "$a" <<<"$all_agents" || err "quick-mode.md section 6 names $a, which has no agent file"
+done <<<"$personas"
+
 while read -r a lvl; do
   [ -n "$a" ] || continue
   case "$lvl" in read | write | send | spend) ;; *) err "$a: level '$lvl' is not read, write, send, or spend" ;; esac
