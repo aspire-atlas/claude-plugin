@@ -48,7 +48,8 @@ When the launch block's `depth` is `quick`, this section is the whole brief. It 
 instruction to publish, save, or ask.
 
 1. **Read only your row above and this section.** Not your flow reference, not the page standard,
-   not the lens or search references. The fields to ask for are in step 3.
+   not the lens, search, or card references: everything a quick run needs, the card and packet
+   shapes included, is in this section.
 2. **Atlas tools you may call:** `get_brand_context`, `search_calibrations`, `search_creators`,
    `search_posts`, `search_insights`, `list_hashtag_posts`, `get_fee_rate_card`, and
    `calculate_creator_fee`. Never `lookup_creators`, `lookup_posts`, `search_creator_marketplace`,
@@ -77,22 +78,46 @@ instruction to publish, save, or ask.
    For a post, the post link and its author replace the handle. Leave out a figure Atlas does not
    hold; never estimate one. When any account read is behind (its `freshness` says so), say the
    date Atlas last refreshed it in one line; never refresh it. For creators, end the cards with a
-   `creator-cards` block (**Creator card**, Agent hand-off) of up to 12 entries.
+   fenced JSON block labelled `creator-cards`, one entry per creator in the same order, up to 12,
+   holding only values a search returned; leave a key out when Atlas does not hold its value:
+
+   ```json
+   [{"handle": "…", "network": "instagram", "name": "…", "avatarUrl": "…",
+     "channels": [{"network": "instagram", "followers": "3.1K", "primary": true}]}]
+   ```
+
+   `avatarUrl` is the picture URL from the hit, never a data URI.
 6. **End with the full-version offer**, one line: "The full version adds {the row's "full run
    adds"} and takes about {`budget.fullMinutes`}. {The first missing setup item, as "It helps most
    to save a campaign brief first."}" With no setup item missing, leave the second sentence out.
-7. **The packet** (**Orchestration contract** **6**): `page` `null`, `proposals` `[]`,
-   `storyline.pass` `none`, `openItems` `[]`, `cost.used` 0, `next` `null`, and `budget` with
-   `depth` `quick`, the calls used, and `stopped` (`null`, `calls`, or `minutes`).
-   Then your audit trail block, as always. No `page-check` block.
+7. **The packet**, valid JSON, every field present:
+
+   ```result-packet
+   {"runId": "{from the launch block}", "agent": "{your name}", "question": "{code, or null}",
+    "reader": "{the launch block's reader}", "page": null,
+    "findings": [{"text": "{the answer, one line}", "evidence": "{post link, figure}",
+                  "kind": "observation", "confidence": "medium"}],
+    "proposals": [], "questions": [], "next": null,
+    "cost": {"credits": null, "unit": "{the launch block's spend.unit}", "used": 0, "minutes": 2},
+    "budget": {"depth": "quick", "calls": 6, "stopped": null},
+    "coverage": [{"channel": "instagram", "posts": 12}],
+    "selfCheck": {"fixed": [], "stillFailing": []},
+    "storyline": {"pass": "none", "bullets": [], "pool": null, "unchecked": [], "widen": null},
+    "openItems": []}
+   ```
+
+   `budget.stopped` is `calls` or `minutes` when you reached that limit. Then your audit trail
+   block, as always. No `page-check` block.
 
 ## 3. Run limits (every full run)
 
-When `depth` is `full` (or left out), each pass of the run (a `propose`, `record`, `draft`,
-`build`, or single pass) stops at `budget.calls` tool calls (40) or `budget.minutes` minutes (15),
+When `depth` is `full` (or left out), each pass of the run (a `propose`, `draft`, `build`, or
+single pass) stops at `budget.calls` tool calls (40) or `budget.minutes` minutes (15),
 whichever comes first, counted as in **2**, step 4, with the clock read at the start and every 10
 calls after it. Here the count also leaves out reading this plugin's own files and the progress
-steps (the task list or `aspire_step`), so the limit counts the work, not the instructions.
+steps (the task list or `aspire_step`), so the limit counts the work, not the instructions. A
+`record` pass has no limit: it carries out exactly the list the person approved, all of it, so
+Atlas never holds half an approved batch.
 
 1. **At the limit, stop reading.** Make no new Atlas call and start no new step of your plan. Then
    build from what you hold: the page standard's build steps (writing the page, its checks, and
@@ -113,12 +138,16 @@ steps (the task list or `aspire_step`), so the limit counts the work, not the in
 
 - the person asks for a quick look, a first pass, or a fast answer, or types `/aspire:aspire
   quick {ask}`; or
-- it is the first agent run of this session and the flow has no `lastrun:` record, so the person
-  has not run it before. The setup reply's Heard line says "a quick first look in chat, about 3
+- it is the first agent run of this session and the flow has no `lastrun:` record, so no full run
+  of it was kept. A quick run writes nothing, so someone who has only taken quick answers gets a
+  quick first look again in a new session, one answer away from the full version. The setup
+  reply's Heard line says "a quick first look in chat, about 3
   minutes" and offers "Run the full version instead" as its second option.
 
-Everything else is `full`: every unattended run, onboarding's first insights (Phase 6), and any
-launch that carries an approval (a save, a send, a credits cap, or a refresh).
+An agent with no row in **1** is launched `full`, with the full budget, even when the person asked
+for a quick look; Heard says the run is the full one and why. Everything else is `full`: every
+unattended run, onboarding's first insights (Phase 6), and any launch that carries an approval (a
+save, a send, a credits cap, or a refresh).
 
 Launch a quick run with `model` `sonnet` unless the person named a model for it, whatever
 **Model tiers** says, so it fits its 3 minutes.
@@ -155,14 +184,15 @@ of a kind in a run, the person has heard what it costs and said yes:
 
 - **In a launch,** the Credits question (**Orchestration contract** **2**) is that yes, and the
   agent never goes past its cap. It is asked for every run that may make one of these calls,
-  whatever the agent's level: content review on a post link Atlas does not hold and the deliverable
-  tracker's post lookups included. A CAS campaign's discovery and a scheduled discovery or
-  screening run spend under the standing approval their setup asked for, and that setup question is
-  their announcement. An agent below `spend` (**Orchestration contract** **7**) that makes one of
-  these calls spends only within `approved.spend`, as a `spend` agent does, and is not raised to
-  `spend` for it. A flow question whose answer leads to one of these calls (the PPA
-  questionnaire's marketplace option, a freshness refresh offer) says "uses Atlas credits" in that
-  option's description.
+  whatever the agent's level: content review of a published post and the deliverable tracker's
+  check with pasted links always ask it, whether or not Atlas holds the post, so a cap of 0 there
+  always means the person chose "Fetch none". A CAS campaign's discovery and a scheduled discovery
+  or screening run spend under the standing approval their setup asked for, and that setup question
+  is their announcement. An agent below `spend` (**Orchestration contract** **7**) that makes one
+  of these calls spends only within `approved.spend`, as a `spend` agent does, and is not raised to
+  `spend` for it. A flow question whose answer leads to one of these calls (the PPA questionnaire's
+  marketplace option, a freshness refresh offer) says "uses Atlas credits" in that option's
+  description.
 - **In the main thread,** before calling one yourself and with no Credits answer that covers it,
   say one line and ask, header "Credits": "This {marketplace search, lookup of @handle, or
   discovery search} uses Atlas credits ({balance} left). Run it?" Options "Run it (Recommended)" /

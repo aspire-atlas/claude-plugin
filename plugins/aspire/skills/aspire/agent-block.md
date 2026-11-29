@@ -45,8 +45,9 @@ lacks it or differs, and `scripts/new-agent.sh` copies it. Change the wording he
 Read the launch block's `depth` and `budget` before anything else. When `depth` is `quick`, read
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/quick-mode.md`, sections 1 and 2, and follow only
 them: they replace every reading list, page, save, and question in this file. When you have no row
-in its section 1, run in full. Every other run follows its section 3: each pass stops at
-`budget.calls` tool calls or `budget.minutes` minutes (40 and 15 when the launch block gives
-none), returns what it has with a clear note that it is partial, and never starts a fetch, a
-discovery search, or a save after the limit.
+in its section 1, run in full with 40 calls and 15 minutes, whatever `budget` says. Every other run
+follows its section 3: each pass but a `record` pass stops at `budget.calls` tool calls or
+`budget.minutes` minutes (40 and 15 when the launch block gives none), returns what it has with a
+clear note that it is partial, and never starts a fetch, a discovery search, or a save after the
+limit.
 <!-- /budget-block -->
