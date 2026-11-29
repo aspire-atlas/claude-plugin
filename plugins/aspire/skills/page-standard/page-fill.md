@@ -309,6 +309,9 @@ def live_rules(data, tpl):
             if cap not in caps:
                 errs.append(("live-capabilities", "live.capabilities.%s" % cap, "the %s part needs it declared" % k))
     db_rules = caps.get("db", {}).get("rules", []) if isinstance(caps.get("db"), dict) else []
+    if not isinstance(db_rules, list):
+        errs.append(("live-capabilities", "live.capabilities.db.rules", "is a list of rules"))
+        db_rules = []
     db_rules = [r for r in db_rules if isinstance(r, dict) and isinstance(r.get("path"), str)]
     if "team" in live and "db" in caps:
         if not any(r["path"] == "team" and r.get("read") in ("admin", "owner") and r.get("write") in ("admin", "owner")
@@ -322,9 +325,10 @@ def live_rules(data, tpl):
         coll = live["approvals"]["collection"]
         # Each Editor writes only under their own id, so who decided comes from the path (orchestrator.md).
         # The prefix of a {self} rule sets both levels, or the platform refuses the declaration.
-        # The owner's hourly run reads every Editor's decision, so the prefix's read stays at owner or below.
-        if not any(r["path"] == coll and r.get("write") in ("owner", "self") and r.get("read") in LEVELS[:4] for r in db_rules):
-            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that the owner reads and only the owner writes" % coll))
+        # Each Editor reads their own decision back, and the owner's hourly run reads every one, so the
+        # prefix's read stays at admin or below.
+        if not any(r["path"] == coll and r.get("write") in ("owner", "self") and r.get("read") in LEVELS[:3] for r in db_rules):
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that Editors read and only the owner writes" % coll))
         if not any(r["path"] == coll + "/{self}" and r.get("write") == "admin" for r in db_rules):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s/{self} that lets each Editor write their own" % coll))
     if "form" in live and "db" in caps:
@@ -341,11 +345,13 @@ def live_rules(data, tpl):
             for key in ("doc", "collection"):
                 if key in item and item[key].count("/") >= PATH_SEGMENTS:
                     errs.append(("live-team", "live.team.%s[%d].%s" % (kind, i, key), "has at most %d segments" % PATH_SEGMENTS))
-            if kind == "tables" and ("collection" in item) == ("doc" in item or "field" in item):
-                errs.append(("live-team", "live.team.tables[%d]" % i, "reads a doc and its field, or a collection, one of the two"))
-                continue
-            if "doc" in item and "field" not in item:
-                errs.append(("live-team", "live.team.tables[%d].field" % i, "names the field in doc that holds the rows"))
+            if kind == "tables":
+                if ("collection" in item) == ("doc" in item):
+                    errs.append(("live-team", "live.team.tables[%d]" % i, "reads a doc and its field, or a collection, one of the two"))
+                    continue
+                if ("doc" in item) != ("field" in item):
+                    errs.append(("live-team", "live.team.tables[%d].field" % i, "names the field that holds the rows with a doc, and only then"))
+                    continue
             key = "collection" if "collection" in item else "doc"
             segments = item[key].split("/")
             # A document path has an even number of segments, a collection path an odd number.
@@ -383,8 +389,8 @@ def live_rules(data, tpl):
                     errs.append(("live-form", "live.form.rows[%d].values[%d]" % (i, j), "is a private field: its value comes only from page data"))
                 elif f["type"] == "select" and v["value"] not in f.get("options", []):
                     errs.append(("live-form", "live.form.rows[%d].values[%d].value" % (i, j), "is not one of the field's options"))
-                elif f["type"] == "date" and not real_date(v["value"]):
-                    errs.append(("live-form", "live.form.rows[%d].values[%d].value" % (i, j), "is not a real date"))
+                elif f["type"] == "date" and ("T" in v["value"] or not real_date(v["value"])):
+                    errs.append(("live-form", "live.form.rows[%d].values[%d].value" % (i, j), "is not a day in YYYY-MM-DD form"))
             keys = [v["key"] for v in r.get("values", [])]
             if len(set(keys)) != len(keys):
                 errs.append(("live-form", "live.form.rows[%d].values" % i, "gives each field once"))
@@ -915,7 +921,8 @@ def live_script(data):
     config = {k: v for k, v in live.items() if k != "capabilities"}
     if "form" in live:
         caps = live["capabilities"].get("db", {})
-        rules = [r for r in (caps.get("rules", []) if isinstance(caps, dict) else []) if isinstance(r, dict) and isinstance(r.get("path"), str)]
+        rules = caps.get("rules", []) if isinstance(caps, dict) else []
+        rules = [r for r in (rules if isinstance(rules, list) else []) if isinstance(r, dict) and isinstance(r.get("path"), str)]
         # can("data.write") answers for the root rule only, so the page gates on the form's own level.
         config["form"] = dict(live["form"], write=level(rules, live["form"]["collection"], "write"), rootWrite=level(rules, "", "write"))
     # JSON inside a script stays JSON; every < is written as < so it cannot close the tag.
@@ -1126,7 +1133,7 @@ LIVE_SCRIPT = """
             });
           });
         }, function () {});
-      });
+      }).catch(function () { status.textContent = "Sign in to fill this in."; });
     }
 
     // Approvals: each Editor's decision is saved under their own id.
@@ -1175,6 +1182,8 @@ LIVE_SCRIPT = """
             });
           });
         });
+      }).catch(function () {
+        all("[data-live=approvals] [data-live-status]").forEach(function (s) { s.textContent = "Sign in to make changes here."; });
       });
     }
   });
@@ -1215,6 +1224,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font-b
 .pf-evidence a,.pb-card a{color:var(--brand-ink)}
 .atlas-footnote{color:var(--muted);font-size:.84rem;display:grid;gap:6px;border-top:1px solid var(--border);padding-top:12px}
 .atlas-footnote p{margin:0}
+.pf-page [hidden]{display:none!important}
 .pf-live h3{margin:8px 0 0}
 .pf-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pf-filters select,.pf-filters input,.pf-form input,.pf-form select,.pf-live textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 6px}
