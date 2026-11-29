@@ -16,8 +16,8 @@
 #   - every agent carries the run depth block (skills/aspire/agent-block.md) verbatim, under
 #     '## Run depth and limits', its first section
 #   - every agent has exactly one row in references/quick-mode.md section 6 (personas), with
-#     personas from influencer, paid, and organic, and the agents marked quick there are exactly the
-#     ones its section 1 lists
+#     personas from influencer, paid, and organic, the agents marked quick there are exactly the
+#     ones its section 1 lists, and the table names no agent without a file
 # What an agent actually returns at run time is not checked here; this keeps the instructions in step.
 #
 #   scripts/check-orchestration.sh

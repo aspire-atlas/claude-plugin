@@ -67,9 +67,9 @@ instruction to publish, save, or ask.
    progress steps (no task list and no `aspire_step`). Every tool call counts except `ToolSearch`,
    `report_checkpoint`, reading this file, and `date -u +%s` to read the clock, which you do once
    at the start and once before each call after the fifth. At the limit, make no more calls and
-   answer from what you hold. Your checkpoints report a one-step plan with `pass` `quick`:
-   `started`, one `step_done` with `step: {"index": 1, "total": 1}` when the answer is ready, and
-   `finished`.
+   answer from what you hold. Your checkpoints report a one-step plan with `pass` `quick`, which
+   replaces the checkpoint paragraph's `pass` and step rules for a quick run: `started`, one
+   `step_done` with `step: {"index": 1, "total": 1}` when the answer is ready, and `finished`.
 5. **Answer in chat.** No page, no file, no saves. Open with the answer in one sentence, then up to
    12 compact cards, one per creator or post, in the order that matters for the ask:
 
@@ -98,18 +98,20 @@ instruction to publish, save, or ask.
    {"runId": "{from the launch block}", "agent": "{your name}", "question": "{code, or null}",
     "reader": "{the launch block's reader}", "page": null,
     "findings": [{"text": "{the answer, one line}", "evidence": "{post link, figure}",
-                  "kind": "observation", "confidence": "medium"}],
+                  "kind": "observation", "confidence": "{high, medium, or low}"}],
     "proposals": [], "questions": [], "next": null,
-    "cost": {"credits": null, "unit": "{the launch block's spend.unit}", "used": 0, "minutes": 2},
-    "budget": {"depth": "quick", "calls": 6, "stopped": null},
-    "coverage": [{"channel": "instagram", "posts": 12}],
+    "cost": {"credits": null, "unit": "{the launch block's spend.unit}", "used": 0,
+             "minutes": {from started to finished}},
+    "budget": {"depth": "quick", "calls": {tool calls counted as in step 4}, "stopped": null},
+    "coverage": [{"channel": "{each channel read}", "posts": {its post count}}],
     "selfCheck": {"fixed": [], "stillFailing": []},
     "storyline": {"pass": "none", "bullets": [], "pool": null, "unchecked": [], "widen": null},
     "openItems": []}
    ```
 
-   `budget.stopped` is `calls` or `minutes` when you reached that limit. Then your audit trail
-   block, as always. No `page-check` block.
+   Replace every `{…}` with its value: a number where the field holds a count. `budget.stopped`
+   is `calls` or `minutes` when you reached that limit. Then your audit trail block, as always. No
+   `page-check` block.
 
 ## 3. Run limits (every full run)
 
@@ -186,11 +188,11 @@ of a kind in a run, the person has heard what it costs and said yes:
 
 - **In a launch,** the Credits question (**Orchestration contract** **2**) is that yes, and the
   agent never goes past its cap. It is asked for every run that may make one of these calls,
-  whatever the agent's level: content review of a published post and the deliverable tracker's
-  check with pasted links always ask it, whether or not Atlas holds the post, so a cap of 0 there
-  always means the person chose "Fetch none". A CAS campaign's discovery and a scheduled discovery
-  or screening run spend under the standing approval their setup asked for, and that setup question
-  is their announcement. An agent below `spend` (**Orchestration contract** **7**) that makes one
+  whatever the agent's level: in a full run, content review of a published post and the
+  deliverable tracker's check with pasted links always ask it, whether or not Atlas holds the
+  post, with `{n}` one per post link given, so a cap of 0 there always means the person chose
+  "Fetch none". A CAS campaign's discovery and a scheduled discovery or screening run spend under
+  the standing approval their setup asked for, and that setup question is their announcement. An agent below `spend` (**Orchestration contract** **7**) that makes one
   of these calls spends only within `approved.spend`, as a `spend` agent does, and is not raised to
   `spend` for it. A flow question whose answer leads to one of these calls (the PPA questionnaire's
   marketplace option, a freshness refresh offer) says "uses Atlas credits" in that option's
