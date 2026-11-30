@@ -3,12 +3,17 @@
 #   - the fill script in page-fill.md renders every template from its example data in
 #     scripts/fixtures/page-templates/<template>.json, each example carries the Example label, and
 #     the page check (page-check.md) fails nothing on any rendered page
+#   - the page rendered from each example carries every live part its data names (templates.md,
+#     section 8) and the script that runs them, and the Dashboard example names all four
 #   - the fill script refuses each fail-<rule>*.json fixture there, on that rule and no other
 #   - page-templates.json gives every template a length budget and only typed sections the data
 #     shape (page-data.schema.json) defines, and the page check's BUDGETS hold the same numbers
 #   - every agent has one template or a reason it has none, the mapping table in templates.md says
 #     the same, and every agent is a job an action can name. A scaffold from new-agent.sh still holding
 #     TODO(new-agent) lines is reported as waiting until it is filled in
+#   - every agent with a template renders through it: its file names its template ("the Readout
+#     template") and templates.md, and no longer loads artifact-design or dataviz to draw the page.
+#     The converted agents are listed in CONVERTED below, which only grows
 #
 #   scripts/check-page-templates.sh
 set -euo pipefail
@@ -52,6 +57,9 @@ for name, t in tpl["templates"].items():
     for key in t.get("needs", []) + t.get("needsOne", []) + t.get("exactlyOne", []) + t["allows"]:
         if key not in sections:
             problems.append("%s names a section the data shape does not define: %s" % (name, key))
+    for key in t.get("live", []):
+        if key == "capabilities" or key not in schema["$defs"]["live"]["properties"]:
+            problems.append("%s allows a live part the data shape does not define: %s" % (name, key))
     for key in t.get("needs", []) + t.get("exactlyOne", []):
         if key not in t["allows"]:
             problems.append("%s needs %s but does not allow it" % (name, key))
@@ -81,6 +89,28 @@ for a, where in sorted(mapped.items()):
 jobs = set(schema["$defs"]["action"]["properties"]["job"]["enum"])
 for a in sorted(agents - jobs - waiting):
     problems.append("agent %s is not a job in page-data.schema.json" % a)
+# Agents converted to render through their template. The list only grows: a converted agent that
+# stops rendering through its template fails, and an agent not listed yet that already does fails
+# until it is added, so the list stays true.
+CONVERTED = {"daily-insights-report", "weekly-insights-report", "market-signal", "quarterly-signal",
+             "profile-analyst", "content-review", "post-analysis", "quality-review", "creator-profile"}
+for a, where in sorted(mapped.items()):
+    if where == ["none"] or a not in agents or a in waiting:
+        continue
+    body = (agents_dir / ("atlas-%s.md" % a)).read_text()
+    name = tpl["templates"][where[0]]["name"]
+    renders = ("the %s template" % name) in body and "page-standard/templates.md" in body
+    if a not in CONVERTED:
+        if renders:
+            problems.append("agent %s renders through the %s template: add it to CONVERTED" % (a, name))
+        continue
+    if not renders:
+        problems.append("agent %s does not render through its template: name \"the %s template\" and templates.md" % (a, name))
+    for skill in ("artifact-design", "dataviz"):
+        if ("`%s`" % skill) in body:
+            problems.append("agent %s renders through its template but still loads %s to draw the page" % (a, skill))
+for a in sorted(CONVERTED - set(mapped)):
+    problems.append("CONVERTED names %s, which has no template" % a)
 doc = (ps / "templates.md").read_text()
 table = re.search(r"^## 6\. .*?\n\| Template \| Agents \|\n\|[- |]+\|\n(.*?)\n\n", doc, re.S | re.M)
 if not table:
@@ -122,8 +152,17 @@ for t in $(python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.arg
   out=$(python3 -I "$tmp/page_check.py" "$tmp/$t.html" 2>&1) && code=0 || code=$?
   failed=$(grep -o '"check": "R[0-9]*", "name": "[^"]*", "result": "fail"' <<< "$out" | sed -E 's/^"check": "(R[0-9]+)".*/\1/' | tr '\n' ' ' || true)
   [ "$code" -eq 0 ] && [ -z "$failed" ] || err "the page rendered from $f fails the page check (${failed:-exit $code}): $out"
+  for part in $(python3 -I -c 'import json,sys; print(" ".join(k for k in json.load(open(sys.argv[1])).get("live", {}) if k != "capabilities"))' "$f"); do
+    grep -q "data-live=\"$part\"" "$tmp/$t.html" || err "the page rendered from $f has no $part part, though its data names one"
+  done
+  if grep -q '"live"' "$f"; then
+    grep -q '<script type="application/json" id="pf-live">' "$tmp/$t.html" || err "the page rendered from $f has live parts but no script to run them"
+  fi
   rendered=$((rendered + 1))
 done
+want=$(python3 -I -c 'import json,sys; print(" ".join(sorted(json.load(open(sys.argv[1]))["templates"]["dashboard"]["live"])))' "$PS/page-templates.json")
+have=$(python3 -I -c 'import json,sys; print(" ".join(sorted(k for k in json.load(open(sys.argv[1])).get("live", {}) if k != "capabilities")))' "$FX/dashboard.json")
+[ "$want" = "$have" ] || err "$FX/dashboard.json names live parts '$have', not every part a Dashboard allows ('$want')"
 # Figures print in fixed point with no float noise: the fill script's num() on known values.
 nums=$(python3 -I - "$tmp/page_fill.py" <<'PY' 2>&1
 import sys
