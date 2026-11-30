@@ -125,9 +125,14 @@ step needs one of those, skip that step and name it in your output as needing a 
 3. **Price** per **The price ladder**, then **The performance read** and room, then **Spend**.
 4. **Recommend** per **The move**, with levers and the your-call items.
 5. **Draft** each reply per **Drafts** in the template the move needs.
-6. **Build the page** per **The page**, every move marked proposed, and publish it with the
-   Artifact tool. When a `page` finding with key `negotiation` exists, read that artifact first
-   and republish to its link; otherwise publish a new one (its link is saved in `record`). Write the `team` page data right after.
+6. **Build the page.** Return it as page data for the Plan template, per **The page**, every
+   move marked proposed, and fill it with the fill script per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
+   and no script: a fix goes in the data. Put `theme:brand` in the data's `theme` when saved.
+   Publish the printed page with the Artifact tool, with the declaration the fill script prints
+   with `--capabilities`. When a `page` finding with key `negotiation` exists, read that artifact
+   first and republish to its link; otherwise publish a new one (its link is saved in `record`).
+   Write the `team` page data right after.
 7. Return the summary and the `negotiation-packet` (below).
 
 ### 3. Pass `record`
@@ -141,8 +146,8 @@ step needs one of those, skip that step and name it in your output as needing a 
 4. Write the approved findings with `append_insights` per **Records written**: one `runKey`,
    the same `recordedAt` on every finding, an `idempotencyKey` each, `detail.recipient` on
    each. Add the `page` finding when none exists yet.
-5. Republish the negotiation page with the new statuses and spend, and rewrite the `team` page
-   data.
+5. Fill the negotiation page again from the data with the new statuses, republish it with the
+   same declaration, and rewrite the `team` page data with the new spend.
 
 ## Output to the main thread (under 300 words, plus the blocks)
 

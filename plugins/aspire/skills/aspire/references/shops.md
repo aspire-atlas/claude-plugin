@@ -459,40 +459,70 @@ last plan: steps done, steps still open, and new checklist gaps.
 
 ## The shops page
 
-One page per brand, title "{Brand} Shops Plan", republished to the link in the `page` finding
+One page per brand, file name "{Brand} Shops Plan", republished to the link in the `page` finding
 with key `shops` (read it with the Artifact tool first). Without one, publish a new page and
-republish to the same file path within the session. Load `artifact-design` before building and
-`dataviz` for any chart; apply `theme:brand` per **Theme**, **Applying the theme**; draw creators
-with the creator card (**Creator card**, page profile); embed post images per
-**Creator card**, **Images**; render for `recipient`. The page declares no page data
-capability. In `propose`, the page carries a "Draft plan" chip; `record` replaces it with the
-saved or page-only state.
+republish to the same file path within the session.
 
-Sections, in order:
+The page uses the **Plan** template. Return its page data and fill it per
+`skills/page-standard/templates.md`; write no HTML. The template sets the order, the blocks, the
+mark and the footer (**Artifact standard**). The page has no live parts. What goes in each field:
 
-1. **Header**: the shops covered and the stage of each, the "Prepared for" chip, when Atlas was
-   read, and whether platform rules were checked (with the date) or not. The "Draft plan" or
-   "Saved to Atlas" chip sits to the left of the animated Aspire Atlas mark at the top right
-   (**Artifact standard**).
-2. **Headline**: the decision line for the primary lens.
-3. **What changed** since the last plan (later runs only).
-4. **Readiness**: the checklist per platform.
-5. **Step order**: numbered steps per platform with where, owner, depends on, and due.
-6. **Catalog and content**: lead products with their gaps, posts to tag (post cards), formats and
-   video ideas, the LIVE idea.
-7. **Creators for the shop**: creator cards grouped by role, each with its why and rights line.
-8. **Running the shop**: the cadence table.
-9. **Risks and watch-outs**.
-10. **Your call**: the open W3 items, with the answers in `record`.
-11. **Data gaps**: shop sales, ratings, approval status, and anything else Atlas can't see.
-12. **Footer**: "Read from Atlas as of {timestamp}", the platform pages checked with their dates,
-    and "Requirements change. Commerce Manager and Seller Center show the current ones for your
-    market. This plan is guidance, not legal or tax advice." The artifact-standard footnote
-    follows (**Artifact standard**).
+- **`title`** and **`answer`**: the `title` is the reader's question ("How does {brand} open its
+  TikTok Shop and Instagram Shop?"); the `answer` is the decision line for the primary lens,
+  with the readiness count behind it. `scope.reader` comes from `recipient`, `scope.tools` names
+  the connected store when its products or stock are on the page, and `scope.question` is the
+  launch block's `question` when it has one.
+- **`figures`**: one per shop covered: its readiness as "{ready} of {items}", with the other
+  statuses counted in the comparison ("2 to check in Seller Center, 2 only you can confirm"),
+  and its stage in the label when the shop is past setup. A third figure when the store is
+  connected: lead products in stock, against the lead products.
+- **`insights`**: three at most, each with its number: which shop the evidence favors and why,
+  the catalog gap that would hurt most, and what the brand's own best product posts say to make.
+- **`actions`**: the first open steps, each with its owner and a date (the launch date worked
+  back, else the next working day for the first and a week apart after it), `job` `shops`, or
+  the flow a hand-off names (`creator-outreach`, `creator-discovery`). A fix the checklist found
+  ranks first.
+- **`decisions`**: the open W3 items (**Your call**), one each: the question as `text`, with the
+  recommended option named in `then`. In `record`, an answered item leaves `decisions` and its
+  answer is the Decided detail on the step it settles.
+- **`sections.steps`**, one group per shop and one for the cadence:
+  - "{Shop} setup": the step order. `when` is "Step {n}", or the due date when the user gave a
+    launch date; `what` is the step; `who` its owner. `details` hold Where, After (what it
+    depends on), and Readiness: each checklist row this step settles, with its status as the
+    first word and the evidence after it ("Check: Atlas shows a US audience, and the platform
+    decides whether the category is open"). A Ready row needs no detail. At stage `selling`,
+    the setup steps already done are one step ("Steps 1 to 6 are done").
+  - "Running the shops": the cadence. `when` is Weekly, Monthly, or Quarterly; `what` is the
+    row; `details` hold Where and Atlas helps with.
+- **`sections.creators`**, up to twelve cards (**Creator card**, **Data: what fills each
+  section**): `verdict` is `yes` for a creator to bring in now and `maybe` for one who waits on
+  rights or a check (`settle` names it); never `no`. `group` is the role in the shop plan.
+  `reason` is the one real post with its numbers against their own median. `details` hold the
+  role with "Check eligibility in Seller Center" on every TikTok affiliate role, the rights
+  line, and where the creator came from. No fee and no commission on a card.
+- **`evidence`**, ten lines at most, in this order until they are used up: what changed since
+  the last plan (later runs only, one line); the lead products with their listing gaps (one
+  line, or two when the gaps need it); the posts to tag first, one line each with its link, up
+  to three, the rest counted; one video idea per lead product named after the real post it
+  follows, up to two; the LIVE idea; the risks and watch-outs, the two most likely as lines and
+  the rest counted; and whether platform rules were checked, with the pages and their dates.
+- **`method`**: the five readiness statuses in one note, where the creators come from in
+  another, and the platform pages read in this run with their dates.
+- **`gaps`**: shop sales, ratings, and approval status, which stay in the platforms.
+- **`footer`**: `notes` holds, in order, the plan's state ("Draft plan. Nothing is saved to
+  Atlas until you approve it in chat." in `propose`; "Saved to Atlas" or "Page only, not saved"
+  in `record`), then "Requirements change. Commerce Manager and Seller Center show the current
+  ones for your market. This plan is guidance, not legal or tax advice.", then that images are
+  a snapshot.
+- **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
-**Lens order.** `team` keeps the order above. `leadership` leads with the headline, readiness,
-and risks on one screen, with a go, wait, or not yet per shop and the reason. `growth` leads
-with creators for the shop and the catalog and content plan. `campaign` leads with the step
+The full checklist, every step, and every creator are in the `shops-packet`, and the chat
+summary gives the checklist rows the page folded into counts.
+
+**Lens order.** The primary lens picks the `answer`, the order of the `insights`, and the first
+action. `team` leads with the next open step. `leadership` leads with a go, wait, or not yet
+per shop and the reason, with the readiness figures and the biggest risk as its insights.
+`growth` leads with the creators for the shop and what to make. `campaign` leads with the step
 order worked back from the launch date.
 
 ## Unattended

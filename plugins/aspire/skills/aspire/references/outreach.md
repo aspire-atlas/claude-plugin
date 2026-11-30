@@ -538,41 +538,72 @@ write.
 
 ## The page
 
-One page per program, title "{Brand} {Program} Outreach", republished to the link in the
+One page per program, file name "{Brand} {Program} Outreach", republished to the link in the
 newest `page` finding with key `outreach`; the first publish writes that finding (**State
-written to Atlas**). The page is for the brand's team, never for creators. Load
-`artifact-design` first and `dataviz` for the charts; apply `theme:brand` per **Theme**,
-**Applying the theme**; render for the primary `recipient` lens (**Recipient lens**). Sections, in order:
+written to Atlas**). The page is for the brand's team, never for creators.
 
-1. **Header**: the "Prepared for" chip, the program name and term, type chips, and the channels.
-   The animated Aspire Atlas mark sits at the top right (**Artifact standard**).
-2. **Headline**: one line. "{n} of {m} creators contacted have replied ({rate}). {d} drafts
-   waiting, {f} follow-ups due."
-3. **Pipeline**: creators per stage across Approved, Contacted, Replied, Negotiating, and later
-   stages grouped as "In the deal", plus Declined and No reply, as one horizontal bar chart.
-4. **Replies to record**: one row per reply from this run's pass 1: creator, received, class
-   chip, the one-line summary, the proposed record, the next move. Under it: "Nothing is
-   recorded until you confirm in chat." Leave out when none.
-5. **Drafts waiting**: per creator, one block per channel with the subject and body, a copy
-   button, every bracketed blank highlighted, and a chip "In your {mailbox}" when a mailbox
-   draft exists.
-6. **Follow-ups due**: creator, the step due, the due date, days overdue, channels.
-7. **Reply rate**: by channel and by tier. A channel's rate is creators who replied on it over
-   creators messaged on it; a tier's is creators who replied over creators contacted. Under 5
-   contacted shows the counts and "too few to rate", never a percent. Auto-replies never count.
-8. **No reply yet**: creators past their tier window since the last note, and creators at No
-   reply, with the date of the last note.
-9. **Creators**: creator cards (**Creator card**, page mode), grouped by stage,
-   with no fit ring unless a vetting or discovery fit score is on record. `{DETAILS}`: type,
-   stage, channels, last contact, next follow-up, waiting on, the post the first touch cited,
-   and "Your call needed" with the question when one is open.
-10. **Footer**: "numbers come from Atlas as of {timestamp}", the fee rate label when a fee is
-    shown, and a note that images are a snapshot. Then the footnote with the team audience line
-    (**Artifact standard**).
+The page uses the **Plan** template. Return its page data and fill it per
+`skills/page-standard/templates.md`; write no HTML. The template sets the order, the blocks, the
+mark and the footer with the team audience line (**Artifact standard**). The page has no live
+parts. It renders for the primary `recipient` lens (**Recipient lens**). What goes in each field:
+
+- **`title`** and **`answer`**: the `title` is the reader's question ("Where does outreach for
+  {program} stand, and what goes out next?"); the `answer` is the headline: "{n} of {m} creators
+  contacted have replied ({rate}). {d} drafts are waiting and {f} follow-ups are due." The
+  `takeaway` sets the reply rate against the program's earlier round, or against the tier with
+  the most creators contacted when there is no earlier round. `scope.range` is the program's
+  term so far, `scope.tools` names the mailbox when a mailbox draft or a mailbox reply is on
+  the page, and `scope.accounts` holds every creator on a card or a draft.
+- **`figures`**: replied out of contacted, drafts waiting, and follow-ups due, each against
+  the count it is part of.
+- **`insights`**: three at most. The first is the pipeline, and its chart is one stacked bar of
+  creators per stage: Approved, Contacted, Replied, Negotiating, "In the deal" for every later
+  stage, and "Declined or no reply". The others: which channel or tier gets replies, and what the
+  replies say that changes the offer or the message.
+- **`actions`**: recording the replies, sending the waiting drafts, each follow-up batch due,
+  and each hand-off (`job` `creator-negotiation`, `product-fulfillment`, `content-sourcing`),
+  with its date from the follow-up schedule.
+- **`decisions`**: one per approval this run asks for (the drafts, the mailbox drafts, the
+  replies to record), and each open "your call" with its question. "Nothing is recorded until
+  you confirm in chat." is the `then` of the replies decision.
+- **`sections.kpis`**: the reply rate by channel and by tier, one tile each. A channel's rate is
+  creators who replied on it over creators messaged on it; a tier's is creators who replied
+  over creators contacted. The comparison is the other channel or tier. Under 5 contacted, the
+  value is the counts ("1 of 2") and the comparison ends "too few to rate", never a percent.
+  Auto-replies never count.
+- **`sections.steps`**, in two groups: "Follow-ups due" (`when` the due date, `what` the step
+  due and how many creators it covers with up to five handles, `details` the channels and the
+  days overdue), and "What happens next" (the dated moves after this run).
+- **`sections.creators`**, one card per creator (**Creator card**, **Data: what fills each
+  section**), in stage order:
+  - `verdict` is `yes` for a creator who replied or is in the deal, `maybe` for one approved or
+    contacted and waiting (`settle` is what they wait on), and `no` for Declined or No reply
+    with the date of the last note. `group` is the stage.
+  - `reason` is the newest thing that happened: the reply's date, class, and one-line summary,
+    or the last note and its date. Never a reply's full text.
+  - `details` hold the type, the stage, the channels, the last contact, the next follow-up, the
+    post the first touch cited, the proposed record and next move for a reply from this run's
+    pass 1, and "Your call needed" with the question when one is open.
+  - `score` only when a vetting or discovery fit score is on record. `image` and `thumbs` per
+    **Creator card**, **Images**, page profile, thumbnails as `thumb@80x80`.
+  - Past 100 creators, fold the Declined and No reply cards first, then the latest stages, each
+    fold one `evidence` line with the count and up to five handles.
+- **`sections.messages`**: the drafts waiting, one per creator and channel: `label` is the
+  template's name ("First message", "Follow-up 1", "Close-out"), `channel` the channel, `to`
+  "their manager" when the roster names one, `subject` for email, and `body` the draft as
+  plain text with every bracketed blank kept in its brackets. `note` is "In your {mailbox}
+  drafts" when a mailbox draft exists, else what it waits on. Past 100 drafts, keep the first
+  messages and count the follow-ups in one `evidence` line.
+- **`evidence`**: creators past their tier window since the last note, and creators at No
+  reply, as one line each with the count, up to five handles, and the date of the oldest note;
+  auto-replies received; and any creator skipped, with the reason.
+- **`gaps`**: what would change the read, such as a mailbox that is not connected.
+- **`footer`**: `notes` holds "This page is for your team, never for creators.", the fee rate
+  label when a fee shows, and that images are a snapshot.
+- **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
 The page never shows the budget, the maximum, a product value limit, a team note, an email
-address, a street address, or a reply's full text. More than 12 creators: the pipeline chart
-leads the page.
+address, a street address, or a reply's full text, in any field.
 
 ## What outreach never does
 

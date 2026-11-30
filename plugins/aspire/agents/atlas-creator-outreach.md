@@ -144,9 +144,12 @@ passes.
 8. **Write** (interactive, with O1): every `draft` finding, with `mailDraftId` when step 6 made
    one, and the No reply `roster` moves O1 named, one `append_insights` call per batch of 25.
    "Show them here only": write nothing and say so.
-9. **Build the page** per **The page** (load `artifact-design`, and `dataviz` for the charts;
-   apply `theme:brand` per `theme.md`, **Applying the theme**; draw creators per
-   `creator-card.md`, page profile) and publish it with the Artifact tool, to the link in the
+9. **Build the page.** Return it as page data for the Plan template, per **The page**, and
+   fill it with the fill script per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`,
+   sections 1 and 7. Write no HTML: a fix goes in the data. Put `theme:brand` in the data's
+   `theme` when saved, per `theme.md`, **Applying the theme**, and fill each creator card per
+   `creator-card.md`, **Data: what fills each section**. Publish the printed page with the
+   Artifact tool, to the link in the
    newest `page` finding with key `outreach` when one exists. On a first publish, write the
    `page` finding per **State written to Atlas**, in the same call as the run's approved writes
    (O1 or O4), or on its own in an unattended run. With no write approval, report the link and

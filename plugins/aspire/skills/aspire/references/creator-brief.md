@@ -1,6 +1,6 @@
 # Creator brief reference
 
-Used by the `atlas-creator-brief` agent. Page structure, campaign mode, fit rubric, pricing method (from the fee
+Used by the `atlas-creator-brief` agent. What fills the page, campaign mode, fit rubric, pricing method (from the fee
 calculator), and Atlas quirks seen on the live server.
 
 The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
@@ -61,44 +61,68 @@ arrives. `brief_mode` `creator-ads` is launched only from **CAS campaign**, Run,
 
 ## Page structure
 
-One self-contained HTML page, published with the Artifact tool. Sections in order:
+In `week` and `campaign` mode the page uses the **Plan** template. Return its page data and fill
+it per `skills/page-standard/templates.md`; write no HTML. The template sets the order, the
+blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds its own page
+(**Creator-ads mode**, **The page**). What goes in each field:
 
-1. **Header.** Eyebrow with handle, network, "Content creation brief", target week (or the
-   campaign name and window). Headline that names the strategy in one line. Meta row: owner,
-   channel and follower count, creator count, prepared date, and the "Prepared for" chip
-   (**Recipient lens**), with the animated mark at the top right. Standing-rule banner (red) when a red line makes the brief strategy
-   only.
-2. **Objective and audience.** KPI strip: 90 day goal from calibrations, engaged audience age
-   band, top country share, gender split (from `instagram.account.audienceDemographics` on any
-   brand post, projected via the `instagram.account` container). Two boxes: who we are talking
-   to (primary, secondary), what the data says to do (4 bullets with numbers). A "Built on"
-   line names the saved findings the plan leads with (market signal, weekly readout, ad reuse),
-   each with its run date. Flag-for-review
-   banner (amber) when a guideline conflicts with the recommendation.
-3. **Deliverables.** One card per piece: day and date, format and length, title, one-paragraph
-   lede, then a spec grid: angle, must include, avoid, creators (first pick bold), success
-   (numeric target bold), rights. Optional product slot in amber.
-4. **Guardrails.** Two boxes: required, off limits.
-5. **Creator shortlist.** Intro naming the discovery runs. Horizontal bar chart of followers
-   colored by tier, bar label with Reel interaction rate. Then a creator card per creator
-   (**Creator card**): badges in order fit ("Strong fit" or "Partial fit"), tier, then the
-   card's own; no fit ring, because the rubric has no score. `{DETAILS}` holds angle, role,
-   why, the recommended engagement cost (range and rationale), past partners in the
-   category, contact, and the profile link. Then two boxes: budget scenarios, how the costs
-   were set. Footnote naming creators considered but not shortlisted.
-6. **Timeline.** Working back from the first post: outreach, confirm, brief calls, drafts,
-   post days, 7 day readout.
-7. **Measurement.** Table: piece, primary metric, target, benchmark from the brand's own
-   medians, secondary metric.
-8. **Footer.** Sources, date, the rate label, "costs are estimates from public view counts, not quotes", contact email note, then the artifact-standard footnote. The mark and the footnote follow **Artifact standard**.
+- **`title`** and **`answer`**: "<Brand> Creator Brief" is the page's file name; the `title` is
+  the reader's question ("What should {brand} post next week, and who should make it?"), and the
+  `answer`, written last, names the strategy in one line: what gets made, when, and by whom.
+  `takeaway` is the one number behind it, against its comparison. `scope.reader` comes from
+  `recipient` (**Recipient lens**), `scope.range` is the lookback, and `scope.question` is the
+  launch block's `question`.
+- **`figures`**: the posts planned against the brand's usual cadence, the creators to ask first
+  out of those who passed the fit check, and the fees at target against the sum of the opening
+  offers and of the maximums.
+- **`insights`**: what the data says to do, three at most, each with its number: the theme or
+  format that leads, what the saved findings add (market signal, weekly report, ad reuse, each
+  named with its run date in `evidence`), and who the content is for (the engaged audience's age
+  band, top country share, and gender split from `instagram.account.audienceDemographics`,
+  against the buyer in the brand summary). The first insight's chart is the median engagements
+  per theme, or with more than 12 creators the followers by tier.
+- **`actions`**: sending the first messages (`job` `creator-outreach`), shipping product
+  (`product-fulfillment`), and reviewing each draft (`content-review`), each with its owner and
+  date from the timeline.
+- **`decisions`**: approving the brief, the budget scenario, and every guideline that conflicts
+  with what the data recommends, each as its own decision with the guideline in `then`. A red
+  line that makes the brief strategy only is the first `footer.notes` line and the `takeaway`.
+- **`sections.steps`**, in two groups:
+  - "What gets made": one step per deliverable. `when` is the day and date, `what` the format
+    and length, the title, and a one-sentence lede, `who` the creator asked first. Its `details`
+    hold Angle, Must include, Avoid, Success (the numeric target against the brand's own
+    median), Rights, and Product when a product slot is set.
+  - "Timeline": working back from the first post: outreach, confirmations, brief calls, drafts,
+    the post days, and the 7-day read.
+- **`sections.kpis`**: the measurement plan, one tile per deliverable: its primary metric's
+  target as the value, and the benchmark from the brand's own medians as the comparison. A
+  secondary metric goes in the deliverable's Success detail.
+- **`sections.creators`**, one card per shortlisted creator (**Creator card**, **Data: what
+  fills each section**, for what each part holds):
+  - `verdict` is `yes` for a creator to ask first, `maybe` for a backup (its `settle` is what
+    would move them up), and never `no`: creators considered and left off are one `evidence`
+    line with the count and the reason.
+  - `group` is the fit ("Strong fit" or "Partial fit"). `reason` is why in one sentence. No
+    `score`, because the rubric has no score; campaign mode carries the discovery fit score.
+  - `stats` holds followers, median views, and the Reel interaction rate.
+  - `details` holds the role with its tier and the deliverable it maps to, the angle, the
+    recommended fee as "{open} to {max}, target {target}" with what it buys (marked "est. from
+    engagement" when the calculator estimated the views), past partners in the category, and
+    the contact route. Never an email address.
+  - `image` and `thumbs`: the profile picture and up to three sample posts, embedded per
+    **Creator card**, **Images**, page profile, thumbnails as `thumb@80x80`.
+- **`evidence`**: the guardrails as two lines ("Required: ..." and "Off limits: ..."), the
+  budget scenarios as one line, and the creators considered and left off.
+- **`method`**: at most six `notes`: the derived targeting (buyer, category, off-audience
+  signals) so the team can correct it, the fit rubric in one line, the discovery runs the
+  shortlist came from, and how the fees were set.
+- **`drafts`**: the first message to each creator, and a review of each draft against the brief.
+- **`footer`**: `notes` holds the rate label with "costs are estimates from public view counts,
+  not quotes", and that images are a snapshot.
+- **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
-Design: token palette on `:root` with dark redefinitions under both the media query and
-`[data-theme="dark"]`, on screen only, and the print block from **Artifact standard**, section 6. Fonts from Google Fonts with fallbacks (Instrument Sans display, IBM
-Plex Sans body, IBM Plex Mono data). Bullets use a positioned marker with left padding,
-never a grid per list item (a grid splits inline bold labels into their own cells).
-Categorical chart palette from the dataviz reference, validated. One axis per chart.
-With a saved brand theme, its tokens, fonts, header, logo, and chart series replace these
-defaults: apply `theme:brand` per **Theme**, **Applying the theme**.
+The page never says "first picks" or "pulse": the page check refuses both as report labels. Say
+"the creators to ask first" and "the daily check on how the launch is landing".
 
 ## Campaign mode
 
@@ -119,14 +143,19 @@ phases instead of one week of three posts.
   compress the steps before it proportionally and flag the risk on the page; never schedule a
   step in the past.
 - **Creators.** First picks from the campaign's discovery pool (accepted first, then the top
-  undecided by fit score), each carrying its discovery tier and fit ring on the card. Source
+  undecided by fit score), each carrying its discovery tier in `group` and its fit score as the
+  card's `score`. Source
   beyond the pool only when fewer than five fit, and only within the chosen sourcing scope.
-- **Measurement.** Two tables: during (the daily launch check: creator posts live, engagement
+- **Measurement.** Two parts: during (the daily launch check: creator posts live, engagement
   against each creator's own median, mentions, sentiment) and after (the campaign goal from
   `campaign:{slug}-brief` against the recap).
-- **Page.** Section 3 groups deliverables by phase, section 6 is the phase timeline, and a
-  closing "Next steps" box offers content review for drafts and a daily check on how the launch is landing.
-  Title "<Brand> Campaign Brief: <Campaign>", republished to the same path for that campaign.
+- **Page.** The step groups are the phases: "Before", "During", and "After" hold the
+  deliverables and the timeline steps of each. `sections.kpis` holds the campaign goal against
+  the recap, and the daily launch check's measures go in each During step's Success detail.
+  `drafts` offers content review for each draft and a daily check on how the launch is landing.
+  With more than 40 steps, keep every deliverable and merge the timeline steps of one phase
+  into one. A compressed timeline is the `takeaway`. The page's file name is "<Brand> Campaign
+  Brief: <Campaign>", republished to the same path for that campaign.
 
 ## Campaign plan (a launch that spans several agents)
 
@@ -253,8 +282,28 @@ on the campaign, never reuse one, and append every new one as a `hook` finding.
 coverage result at the top of each section. Title "<Brand> Creator Ad Brief: <Campaign>, round
 {n}", republished to the same path for that round, carrying the data block below. It stays the full brief editors cut from; the
 client approves the same briefs on the campaign page's Master Brief tab (**CAS campaign**, **Gate
-4**), which the main thread builds from this page. Sections 2, 5 and 6 of **Page structure** drop out: the
-lanes set the audience, the roster replaces the shortlist, and the gates replace the timeline.
+4**), which the main thread builds from this page.
+
+This page is not drawn from a template: the Plan template has no place for a brief editors cut
+from or for its data block, so the agent builds it by hand. Load `artifact-design` first. One
+self-contained HTML page, published with the Artifact tool, in this order:
+
+1. **Header.** Eyebrow with the handle, network, "Creator ad brief", the campaign and round.
+   A headline that names the round's strategy in one line. Meta row: owner, creator count,
+   prepared date, and the "Prepared for" chip (**Recipient lens**), with the animated mark at
+   the top right. The standing-rule banner (red) when a red line makes the brief directions only.
+2. **The round.** The summary, tone of voice, disclosure, do's and don'ts, and file naming.
+3. **One section per lane**, with the coverage result first, then every field above, the
+   variant plan with its check, and the lane's creators as creator cards (**Creator card**).
+4. **Footer.** Sources, date, the rate label, "fees are shown as agreed", then the
+   artifact-standard footnote. The mark and the footnote follow **Artifact standard**.
+
+Design: the token palette on `:root` with dark redefinitions under both the media query and
+`[data-theme="dark"]`, on screen only, and the print block from **Artifact standard**, section
+6. Fonts from Google Fonts with fallbacks (Instrument Sans display, IBM Plex Sans body, IBM Plex
+Mono data). Bullets use a positioned marker with left padding, never a grid per list item. With
+a saved brand theme, its tokens, fonts, header, and logo replace these defaults: apply
+`theme:brand` per **Theme**, **Applying the theme**.
 
 **The data block.** The page carries the whole round's brief once more as data, so the campaign
 page loads it with nothing lost (**CAS campaign**, **Master Brief**, **Loading the
