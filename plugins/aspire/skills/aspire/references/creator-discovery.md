@@ -116,10 +116,14 @@ The pool is the set of candidates **awaiting a decision**. Its target size is S7
 | `accepted` | The user kept it; it moves to the active list at the top of the page | No |
 | `rejected` | The user dropped it; it never appears again | No |
 
-Any decision frees a slot, so a run fills back to the target with candidates nobody has seen.
-A rejected creator is never re-surfaced, on any later run, by any source — the dedupe set is
-every entity id ever written for this campaign, not just the current pool. Only a person can
-bring one back, and only straight onto the active list (**Added by the team** below).
+An undecided candidate whose newest finding has `detail.excluded` (creator-ads mode, **Excluded
+and no Instagram**) is listed under Excluded and occupies no slot: every count of undecided
+candidates (quota, `figures`, lane tiles, row 3, the camera screen) leaves it out.
+
+Any decision frees a slot for an unseen candidate.
+A rejected creator never comes back from any source: the dedupe set is every entity id ever
+written for the campaign. Only a person can add one, straight onto the active list (**Added by
+the team** below).
 
 **Added by the team.** A person can add a creator from a creator card (SKILL.md, **Creator card
 actions**). These carry `tier` `manual` and `source` `creator card`.
@@ -197,7 +201,7 @@ the call shape, polling, and skips. For tier 5:
   everything else), the first call carries one region and each extra region gets its own call
   with `networks: ["tiktok"]` only, so Instagram is searched once. For topic labels, call `list_creator_marketplace_labels` once per run and
   pass only ids whose name clearly matches the campaign's topic; none match, send none.
-- A skipped network goes under Gaps with the reason.
+- A skipped network goes under Gaps.
 
 Rules:
 
@@ -244,8 +248,8 @@ How it applies to discovery:
   partnership post or a tier 2 mention, a lookalike hit, a marketplace result) counts only when it is among them, so a
   candidate later vetted on the same Atlas data gets the same counts. The card and the finding
   name the window and the count ("4 of 31 posts, 90 days").
-- **One map per campaign, kept between runs.** Build the map before scoring the first candidate
-  and score every candidate in the run against it, re-scores included. Each candidate's finding
+- **One map per campaign, kept between runs.** Build it before scoring and score every candidate
+  in the run against it. Each candidate's finding
   carries it as `detail.criteriaMap` with the criteria record's `version`. The next run, refill or
   `shortlist` re-score alike, takes the map from the newest finding that carries a `criteriaMap`
   (a verdict written under **Decisions** carries none, so skip past it) and uses it as given while
@@ -690,9 +694,9 @@ Read only; no credits. Every call is per campaign network (a `network` filter).
    once with every keyword, which ranks the authors by matching posts, and once per keyword,
    which gives each author's source keyword: the keyword with the most posts among the buckets
    they appear in, else the first keyword. Posts with no author are in no bucket.
-2. Leave out a reject record or, under `"exclude"`, competitor work (**Excluded and no
-   Instagram**), checked before the dedupe set; then skip the dedupe set, the brand's handles
-   and every `competitor` handle.
+2. Leave out a reject record (**Excluded and no Instagram**), checked before the dedupe set;
+   then skip the dedupe set, the brand's handles and every `competitor` handle; then, under
+   `"exclude"`, leave out competitor work.
 3. In rank order, keep an author only when Atlas holds at least `match.talksToCamera.minPosts`
    (default 20) analysed videos by them on that network, the camera screen's minimum: one
    `search_posts` on `author.username`, `network`, `mediaKind` `video` and `analysis.analyzedAt`
@@ -711,8 +715,7 @@ or, under `match.competitors` `"exclude"`, their bio, past paid partners or a pa
 post names a saved competitor. Under `"flag"` (the default) a competitor's creator enters the
 pool with the "Works with {competitor}" Badge. Under `"exclude"`, the step 5 re-score writes a
 pool candidate with competitor work a new version with `detail.excluded` set to the reason, so
-every count that reads the findings can leave it out: it counts toward no target and is never
-screened or vetted. A re-score under `"flag"` writes it again without `excluded`.
+every count leaves it out (**The pool**) and it is never screened or vetted. A re-score under `"flag"` writes it again without `excluded`.
 
 The page closes with the Excluded creators (this run's left-out ones and the pool's
 `detail.excluded` ones), after the lanes, in the Shortlist's `no`
