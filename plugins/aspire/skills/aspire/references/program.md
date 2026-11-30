@@ -589,6 +589,59 @@ Program pages are team pages, so they use the team audience line; negotiation's 
 one exception (**Creator negotiation**). Files made for import (order sheet, code sheet, finance CSV)
 have no footnote.
 
+### Pages on the Dashboard template
+
+The dashboard, the ledger, the roster health page and the posts page are filled from data. The
+agent writes the page data for the Dashboard template and the fill script prints the page
+(`skills/page-standard/templates.md`, sections 1, 2, 7 and 8). The agent writes no HTML, and the
+template sets the layout, the blocks, the mark and the source line, so the loading and drawing
+rules above do not apply to these four pages. Each reference's **The page** maps its page onto the
+data. All four follow these rules:
+
+- **Team values are a live part.** The budget, targets, pace against a target and every amount go
+  in page data under `team` and show through `live.team`: tiles and tables only Editors read.
+  Everyone else sees "Team view" in their place. Load `artifact-capabilities` before the first
+  publish, put this declaration in `live.capabilities`, and publish with what the fill script's
+  `--capabilities` prints:
+
+  ```json
+  {"db": {"rules": [
+    {"path": "", "read": "interact", "write": "admin"},
+    {"path": "team", "read": "admin", "write": "admin"}
+  ]}}
+  ```
+
+  Write the `team` documents with `ArtifactData` in one batch right after each publish. Set each
+  document whole, so no figure from an earlier run stays.
+- **Paths.** A document that a tile or a table's list reads has two segments (`team/spend`). Rows
+  kept as one document each sit in a collection of three (`team/ledger/lines`, with one document
+  per row under it). Use no other depth.
+- **Values are the words the page shows.** An amount is stored with its currency first
+  ("USD 21,400"), one currency per value, never added to another and never converted. A count, a
+  share or a pace is stored as its words too ("62 of 120 posts", "Behind"). A bare number would
+  show with no unit.
+- **No amount anywhere else.** `figures`, `sections`, `insights`, `actions`, `decisions`,
+  `evidence`, the team part's own labels and comparisons, and the chat summary hold counts,
+  rates, dates and statuses only. An action or decision that costs money carries the cost kind
+  `team` ("Cost: in the team view.").
+- **What the template does not carry.** These pages leave out:
+  - per-viewer done marks: an item leaves its list when a later run finds it handled;
+  - an Editor-only value inside a row everyone sees: that row holds no amount, and the amount
+    sits in a team table's row;
+  - a counts fallback in place of a team value: the counts are ordinary tiles everyone sees;
+  - a file download from the page;
+  - the text of a draft: `drafts` names each one and what it waits on, and the text is in the
+    chat summary, the `draft` finding, and the mailbox draft when one was made.
+- **Creator cards** (`sections.creators`) need a `verdict`. Each reference says what yes, maybe
+  and no mean on its page, one `method.notes` line says it on the page, and every Maybe carries
+  the question that would settle it.
+- **Accounts.** Every creator or post on a card is in `scope.accounts` and has its
+  `footer.freshness` entry (`skills/page-standard/SKILL.md`, section 9).
+- **Proposed and saved.** In a `propose` pass, a line the user has not approved yet starts with
+  "Proposed:". After `record`, the page shows what was saved.
+- **Sample mode** sets `example: true` and no `live`. The invented team figures are
+  `sections.kpis` tiles whose labels start "Team view:", and nothing is declared or written.
+
 ## 8. Reminders and schedules
 
 Same mechanics as **Readouts**, Schedule, in SKILL.md: the session's scheduled-task tools, never

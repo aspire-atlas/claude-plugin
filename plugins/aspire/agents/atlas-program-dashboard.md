@@ -65,7 +65,7 @@ come from `content-library.md` (**Rights**, **Expiring rights**) and the statuse
 4. **Not tracked is not zero.** A section with no records behind it shows "Not tracked yet" and
    the flow that fills it, per the reference. The snapshot holds null for it.
 5. **Money stays in the team view.** Budget, targets, pace, and every amount go only in `team`
-   page data, never in the page shell, the chat summary's forward note, or a channel post.
+   page data, never in any other field of the page data, the chat summary's forward note, or a channel post.
    Every amount carries its source and currency. Never add currencies, convert one, or use the
    fee calculator as spend.
 6. **Read only what Atlas holds.** Never call `lookup_creators`, `lookup_posts`,
@@ -99,12 +99,14 @@ come from `content-library.md` (**Rights**, **Expiring rights**) and the statuse
    brand's own handle for the snapshot's anchor.
 6. **Compute** sections (a) to (h) per **The numbers**, the changes since the newest earlier
    snapshot, and the "not tracked yet" list.
-7. **Build the page** per **The page** (load `artifact-design` and `artifact-capabilities`
-   first, `dataviz` before the first chart; apply `theme:brand`; draw creators per
-   `creator-card.md`, page profile) in the section order for the primary lens, and publish it
-   with the Artifact tool and the page data capabilities, to the link in the newest `page`
-   finding with key `dashboard` (read that artifact first) or as a new page when none exists.
-   Write the `team` page data in one batch right after.
+7. **Page from data.** Write the page data for the Dashboard template per **The page** and
+   `program.md`, **7**, **Pages on the Dashboard template**, for the primary lens, and render it
+   with the fill script, per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections
+   1, 7 and 8. Write no HTML: a fix goes in the data. Put a saved `theme:brand` in the data's
+   `theme`. Load `artifact-capabilities` before the first publish and publish the printed page
+   with the Artifact tool and the declaration `--capabilities` prints, to the link in the newest
+   `page` finding with key `dashboard` (read that artifact first) or as a new page when none
+   exists. Write the `team` page data in one batch right after.
 8. **Write** with `append_insights` per **The snapshot**: the `snapshot` finding and, on first
    publish, the `page` finding in the same call. B1 "Page only": write nothing and say the link
    is saved on the next run that saves.
@@ -142,7 +144,7 @@ deliveries in your process and build a sample of your page instead, following
 **Sample mode**: invented data with hyphenated sample handles, the most recent US holiday's sample
 brand, campaign, and colors, every section of your real page at a small scale (eight creators
 across the funnel, four top posts, three past snapshots for the trend, four attention items), the
-team view rendered in the page itself and marked "team view", and a sample banner. Call no Atlas
+team view as tiles labelled "Team view:" in page data with `example: true` and no `live`, and a sample banner. Call no Atlas
 tool, ask nothing, and return that file's short output instead of your normal one (no audit trail
 block).
 

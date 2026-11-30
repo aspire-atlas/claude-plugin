@@ -122,10 +122,15 @@ step needs one of those, skip that step and name it in your output as needing a 
    check-in per slipping creator, a re-engagement note per dormant creator. Skip a creator with
    an open `yourCall` from another flow, a saved reject, or a brand red line that blocks AI-written
    outreach, and list them.
-7. **Build the page** per **The page**, every call marked proposed, and publish it with the
-   Artifact tool. When a `page` finding with key `roster` exists, read that artifact first and
-   republish to its link; otherwise publish a new one (its link is saved in `record`). Write the
-   `team` page data right after.
+7. **Page from data.** Write the page data for the Dashboard template per **The page** and
+   `program.md`, **7**, **Pages on the Dashboard template**, every call marked proposed, and
+   render it with the fill script, per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML:
+   a fix goes in the data. Put a saved `theme:brand` in the data's `theme`. Load
+   `artifact-capabilities` before the first publish and publish the printed page with the
+   Artifact tool and the declaration `--capabilities` prints. When a `page` finding with key
+   `roster` exists, read that artifact first and republish to its link; otherwise publish a new
+   one (its link is saved in `record`). Write the `team` page data right after, in one batch.
 8. Return the summary and the blocks (below).
 
 ### 3. Pass `record`
@@ -138,7 +143,8 @@ step needs one of those, skip that step and name it in your output as needing a 
    **Records written**: one `runKey`, the same `recordedAt` on every finding, an
    `idempotencyKey` each, `detail.recipient` on each. Add the `page` finding when none exists
    yet.
-4. Republish the page with the saved statuses and rewrite the `team` page data.
+4. Fill and republish the page from the data with the saved statuses, and rewrite the `team`
+   page data.
 
 ## Output to the main thread (under 300 words, plus the blocks)
 
@@ -184,8 +190,8 @@ section of your real page at a small scale, and a sample banner. Show six creato
 segment (a star ambassador with a renewal due, a steady ambassador with a renewal due, a slipping
 paid creator with a check-in draft, a dormant gifting creator with a re-engagement draft, an
 ambassador to retire as a your-call card, and an affiliate creator new to the deal with not
-enough data), two lookalike seeds, and the cost and performance scatter. Render the team view's
-costs in the page itself, marked "team view". Call no Atlas tool, ask nothing, and return that
+enough data), and two lookalike seeds. The page data sets `example: true` and no `live`, with the
+team view's costs as tiles labelled "Team view:". Call no Atlas tool, ask nothing, and return that
 file's short output instead of your normal one (no audit trail block).
 
 ## Progress steps

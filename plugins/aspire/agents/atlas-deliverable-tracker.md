@@ -130,10 +130,14 @@ step needs one of those, skip that step and name it in your output as needing a 
    roster moves.
 10. **Draft** (`check` only) per **Drafts**: one per creator, template, and channel in
     `outreach.channels` that has a route.
-11. **Build the page** per **The page** (load `artifact-design`, and `dataviz` for the charts;
-    `artifact-capabilities` when a `posts` goal is set) and publish it with the Artifact tool,
-    to the link in the newest `page` finding with key `tracker` when one exists. In `propose`,
-    mark every change proposed.
+11. **Page from data.** Write the page data for the Dashboard template per **The page** and
+    `program.md`, **7**, **Pages on the Dashboard template**, and render it with the fill script,
+    per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no
+    HTML: a fix goes in the data. Put a saved `theme:brand` in the data's `theme`. Publish the
+    printed page with the Artifact tool, to the link in the newest `page` finding with key
+    `tracker` when one exists (read that artifact first). When a `posts` goal is set, load
+    `artifact-capabilities` first, publish with the declaration `--capabilities` prints, and
+    write the `team` page data right after. In `propose`, mark every change proposed.
 12. **`record` only.** Re-read the newest `deliverable` and `roster` for each creator in the
     packet; when either is newer than the packet's `basedOn`, write nothing for that creator
     and report "changed since the check; run it again". Create the T4 mailbox drafts, keeping

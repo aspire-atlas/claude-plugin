@@ -475,105 +475,108 @@ The dashboard writes no other record type and no calibration.
 
 One page per program, title "{Brand} {Program}: Dashboard", republished to the link in the newest
 `page` finding with key `dashboard` (read that artifact with the Artifact tool first). Program
-pages are for the brand's team, never for creators. Load `artifact-design` and
-`artifact-capabilities` before building and `dataviz` before the first chart; apply
-`theme:brand` per **Theme**, **Applying the theme**; draw creators with the creator card
-(**Creator card**, page profile); embed post images per **Creator card**,
-**Images** (`post@240` for top posts, `avatar` for creators); render for `recipient`
-(**Recipient lens**). Status colors (on time, late, missing, needs a fix, ahead, behind) keep
-their meaning under any theme, with an icon and a label.
+pages are for the brand's team, never for creators. The page is the Dashboard template, filled
+from data and rendered with the fill script, per **Influencer program**, **7**, **Pages on the
+Dashboard template**; the agent writes no HTML. Put a saved `theme:brand` in the data's `theme`,
+and embed post images per `templates.md`, section 7.
 
 ### Who sees what
 
-Budget, targets, pace, and every amount live only in page data under `team`, readable by
-Editors (**Influencer program**, **7**). Declare on every publish (the whole object; restating replaces
-the set):
+Budget, targets, pace against a target, projections and every amount live only in page data
+under `team`, readable by Editors (**Influencer program**, **7**), and show through `live.team`.
+Everyone else sees "Team view" in place of each value. The fields everyone sees hold actuals,
+counts, rates and the change since the last snapshot.
 
-```json
-{"db": {"rules": [
-  {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}}
-```
+| Document | What it holds |
+| -------- | ------------- |
+| `team/goals` | `rows`, one per goal in the saved order, then the roster target: `goal`, `target`, `actual`, `expected` (by now), `pace` (Ahead, On pace or Behind), `projected` |
+| `team/spend` | `budget`, for the budget's currency: `used` (spent and committed of the budget, with the percent), `remaining`, `committed` (spent and committed), `offers` (offers out), `basis`. `rows`, one per currency: `currency`, `paid`, `owed`, `committed`, `product`, `overdue` |
+| `team/roi` | `rows`, one per currency, then one per type when two or more types have spend: `scope` ("USD, all types"), `sales`, `source` (the sales source label), `costPerEngagement`, `roas`, `basis` |
+| `team/overdue` | `lines`, the overdue ledger lines, oldest first: `creator`, `kind`, `amount`, `due` |
 
-| Path | What it holds |
-| ---- | ------------- |
-| `team/goals` | Per goal: target, currency, actual, expected by now, pace, projected; `rosterTarget` |
-| `team/spend` | Per currency: paid, owed, committed, product cost, spent and committed, offers out, overdue, the basis, the budget, budget used, and remaining |
-| `team/roi` | Per currency: cost per engagement and ROAS with their basis; per type when shown |
-| `team/overdue` | The overdue ledger lines: creator, kind, amount, currency, due date |
-| `data/users/{id}/done` | Each person's done marks on the attention list |
+A figure that is not tracked yet is stored as "Not tracked yet", never as zero. A currency other
+than the budget's says "not counted toward your budget" in its `committed` words.
 
-Write `team` in one page data batch right after each publish, in every mode but `sample`;
-unattended runs write it as part of publishing (**Influencer program** **9**). The
-page renders the team parts only when the viewer is an Editor and those reads return; everyone
-else sees "Goal: team view" on a goal tile and "Spend and sales: team view" in section (f). On
-first publish say once: "Share this dashboard with your team as Editor to see goals and spend.
-Never share it with creators."
+`live.team` reads them:
 
-### Sections
+- `tiles`, only when a budget is set: "Budget used" (`team/spend`, `budget.used`, comparison
+  "against your budget", `vsField` `budget.basis`), "Remaining" (`budget.remaining`, "left of
+  your budget for the term"), "Spent and committed" (`budget.committed`, "paid, owed and agreed,
+  from the ledger"), and "Offers out" (`budget.offers`, "offered and not yet agreed").
+- `tables`: "Goals" (`team/goals`, `rows`: Goal, Target, Actual, Expected by now, Pace,
+  Projected), "Spend by currency" (`team/spend`, `rows`: Currency, Paid, Owed, Committed, Product
+  cost, Overdue), "Sales and return" (`team/roi`, `rows`: Scope, Sales, Source, Cost per
+  engagement, ROAS, Basis), and "Overdue payments" (`team/overdue`, `lines`: Creator, Kind,
+  Amount, Due; `empty` "Nothing is overdue.").
 
-In this order for lens `team`:
+Goals show as a table, not as meters: the team part draws no meter. On first publish say once:
+"Share this dashboard with your team as Editor to see goals and spend. Never share it with
+creators."
 
-1. **Header**: the program name and term, type chips, "day {n} of {N}" (or "starts {date}" or
-   "ended {date}"), the "Prepared for" chip, and links to every other program page from the
-   `page` findings (Outreach, Negotiation, Order form, Posts, Affiliate, Content library,
-   Content sourcing, Roster health, Ledger). The animated Aspire Atlas mark sits at the top right
-   (**Artifact standard**).
-2. **Attention list** (h): one row per item with the count, the handles, the next step, and the
-   flow, the first marked "Next". Done marks per viewer. Nothing open: "Nothing needs you right
-   now."
-3. **Headline KPIs** (a): a KPI row of stat tiles, each with the actual, the change since the
-   last snapshot, and in the team view the target, a meter of actual against target with a tick
-   at expected by now, and the pace chip.
-4. **Funnel** (b): one horizontal bar per main-line stage, reached counts, one hue (the ordinal
-   ramp per `dataviz`), conversion and median days written beside each step; the off-line counts
-   as a row of chips under it; the "Code live" row for affiliates.
-5. **Deliverables** (c): a stacked bar of owed so far (on time, posted late, late, missing, needs
-   a fix), the on-time and disclosure rates as stat tiles, due in the next 7 days, and expected
-   from gifting apart. Link to the Posts page.
-6. **Content** (d): stat tiles for assets, cleared for ads, cleared for organic, expiring in 30
-   days, requested. The five soonest expiring as rows. Link to the content library: the
-   program's, else the brand-wide one.
-7. **Performance** (e): stat tiles (posts, creators posting, views, engagement, engagement rate,
-   lift against their own posts), a weekly column chart of program posts with engagement as a
-   second chart beside it (never a second axis), the top posts as cards, and a small table by
-   type.
-8. **Spend and sales** (f), team view: paid, owed, committed, product cost, overdue and sales per
-   currency as tiles with their source labels, budget used as a meter, cost per engagement and
-   ROAS with their basis, and the overdue lines. Others see one line: "Spend and sales: team
-   view".
-9. **Roster health** (g): the segment counts as one bar, the review date, renewals due, and a
-   link to the roster page.
-10. **Trend**: once three or more snapshots exist in the term, a small line per headline metric
-    across the snapshots. Fewer: left out.
-11. **Not tracked yet**: every section that showed it, with the flow that fills it, in one list.
-12. **Footer**: "Numbers read from Atlas as of {timestamp}", the term and timezone, the
-    engagement definition (likes plus comments), "spend comes from the ledger's figures, never
-    the fee calculator", "sales come from code reports in
-    their own currency; currencies are never combined", and that images are a snapshot. Then the
-    footnote with the team audience line (**Artifact standard**).
+### The page data
 
-**Lens order** (**Recipient lens**, **Rendering for a lens**):
+- `title`: "How is {program} doing?". `answer`: where the program stands in one sentence, with
+  its number and comparison ("22 of 24 posts owed so far are live, 2 past their due date"), and
+  no target or pace: those are in the Goals table. `takeaway`: "Day {n} of {N}" (or "Starts
+  {date}", "Ended {date}") with the one number behind the answer.
+- `scope`: the lens's reader, the brand, the term as `range`, `question` `I11` (or the launch
+  block's), the brand's handles and every account on a post card, and the program posts per
+  platform.
+- `figures`: three of the headline KPIs (a), the ones the primary lens leads with: the actual,
+  and the change since the last snapshot as the comparison. With no earlier snapshot, the
+  comparison is the count it is a share of ("of 24 owed so far").
+- `sections.kpis`: up to twelve more, each with a comparison, in this order until the cap: the
+  rest of (a); the funnel's weakest conversion step with its median days (b); the on-time rate,
+  the disclosure rate and posts due in the next 7 days (c); assets cleared for ads and rights
+  expiring in 30 days (d); views, engagement rate and lift against the creators' own posts (e);
+  creators per roster segment and the review date (g). A number with nothing to set it against
+  stays off the page. A section that is not tracked yet has no tile; it is a gap.
+- `insights`: up to three, the strongest findings for the lens, each with its evidence, its
+  comparison and what it means for the program. The first may chart posts owed so far by status
+  (On time, Posted late, Late, Missing, Needs a fix), one bar per program type. Once three or
+  more snapshots exist in the term, the trend in a headline metric is an insight's evidence in
+  words ("3 snapshots, the last the highest").
+- `actions`: the attention list (h), in its order, one action per item: the verb and object are
+  the item's next step with its count and up to five handles ("Check posts: 3 late, @a, @b and
+  @c"), the `job` is the flow that handles it, the `owner` is the program's team role, and `due`
+  is the item's own date (a due date, a follow-up date, a renewal date, an expiry) or today when
+  it has none. The first item that may lead is `first`. Item 19 names the creators and the
+  count, with the cost kind `team`. Past twelve items, the twelfth counts the rest. Nothing
+  open: one action, the next dashboard run, with its date.
+- `decisions`: the "Your call needed" items (h, item 2), each with its question as `text`, the
+  team role as `approver`, and the section that raised it in `then`. One marked "decide later"
+  says so and comes last. Past six, the sixth counts the rest.
+- `sections.steps`: what is dated ahead, soonest first: posts due in the next 7 days by day,
+  rights expiring in 30 days, renewals due, the next roster review, and the term's end.
+- `sections.posts`: the top program posts, up to six, each with its metrics, its views against
+  the creator's usual, and a `why` line.
+- `evidence`, up to ten lines: the funnel in two (the reached count per main-line stage with its
+  conversion; the off-line counts and the "Code live" count for affiliates); posts expected from
+  gifting, apart from posts owed; performance by type; the five soonest expiring assets in one
+  line; then a link to each other program page from the `page` findings (Posts, Content library,
+  Roster health, Ledger, then the rest while lines remain).
+- `gaps`: the three "Not tracked yet" entries that most change the read, each "{what} is not
+  tracked yet: {the flow that fills it}". The rest go in the chat summary.
+- `method.notes`: the term and timezone; "engagement is likes plus comments"; "spend comes from
+  the ledger's figures, never the fee calculator"; "sales come from code reports in their own
+  currency; currencies are never combined".
+- `footer`: `updated` from the shell clock, the freshness entries, the images-are-a-snapshot
+  note when the page embeds images, and the source line with the team audience line
+  (**Artifact standard**).
 
-- `leadership`: one screen, outcome first. A one-sentence outcome under the header ("{posts}
-  program posts from {creators} creators, {engagement} engagement; on pace for {goal} of {n}
-  goals." in the team view, counts only otherwise), then KPIs, Trend, Spend and sales,
-  Performance with the top three posts, then Funnel. Deliverables, Content, Roster health, and
-  the Attention list collapse into one row of counts at the end, each linking to its section.
-- `team`: the order above. Attention list first.
-- `growth`: KPIs, Performance, Spend and sales (cost per engagement and ROAS lead), Roster
-  health, then the rest.
+**Lenses** (**Recipient lens**, and `templates.md`, section 7, **Lenses**). The primary lens
+picks the answer, the figures and the insights:
+
+- `leadership`: the outcome first ("{posts} program posts from {creators} creators, {engagement}
+  engagement"), the figures and insights on results, and the attention list as one action that
+  counts the open items.
+- `team`: the attention list leads the answer and the actions.
+- `growth`: performance leads, and cost per engagement and ROAS stay in the team table.
 - Any other lens renders `team` and names the flow that serves that lens in the summary.
 
 The page never shows the budget, a target, a maximum, a fee, an amount, a team note, an email
-address, a street address, a draft's text, or a reply's text outside the team view. No amount
-appears in the team view's page shell either: amounts render only from `team` page data.
-
-More than 20 creators: the funnel and the attention list keep counts and five handles per row,
-and the top posts stay at six.
+address, a street address, a draft's text, or a reply's text outside the team documents. More
+than 20 creators: actions keep counts and five handles, and the top posts stay at six.
 
 ## Delivery
 
@@ -632,7 +635,8 @@ Delivered, one Agreed waiting on product, one Contacted, one Declined after repl
 reply. Six deliverables (four on time, one late, one needing #ad), five assets (two cleared for
 ads, one expiring in 30 days), four top posts, one month of code sales, spend from a ledger in
 one currency, a roster review with one star and one slipping, four attention items, and three
-past snapshots for the trend. Render the team view in the page itself, marked "team view".
+past snapshots for the trend. The page data sets `example: true` and no `live`: the goals and
+spend are `sections.kpis` tiles whose labels start "Team view:" (**Influencer program**, **7**).
 Declare no page data capability and write nothing. Scale: 8 creators, 4 posts.
 
 ## What the dashboard never does
