@@ -89,10 +89,13 @@ by its name without the `atlas-` prefix. The page shows it in plain words.
 | `creators` | Each creator's account, profile link, `verdict` (`yes`, `maybe`, `no`), `reason`, the checks reached, up to twelve `stats`, an optional `group` (shown as a chip on the card), for a Maybe the question that would `settle` it, and its filter values (`tags`, section 8). The creator card's own parts are optional: the profile picture (`image`, embedded per `creator-card.md`, **Images**), the `score` ring (a fit or match score out of 100), up to twelve labelled `details` (brand safety, notes, points per criterion, contact route, fee), and up to three post `thumbs` | 3.7 |
 | `posts` | Each post's link, account, time, `metrics` it shows, `missing` metrics with the reason, its views against the usual, a `why` line, an optional quote, and its filter values (`tags`, section 8) | 3.8 |
 | `verdict` | The `call`, its `status`, the `reason`, and the `checks` behind it | 3.25 |
-| `steps` | Dated plan steps: `when`, `what`, and `who` | 3.17 |
+| `steps` | Dated plan steps: `when`, `what`, and `who`. A step may add a `group` (shown as a heading over the steps that share it: a phase, a shop, a week) and up to eight labelled `details` (a deliverable's angle, what it must include, its target; where a setup step is done) | 3.17 |
+| `messages` | Draft messages to creators, ready to copy: the creator's `account`, a `label` (First message, Counter), the `channel`, the `subject` when it has one, the `body` as plain text with one paragraph per line, who reads it (`to`) when that is not the creator, and a `note` on where the draft sits or what it waits on. A blank still to fill is in square brackets and shows marked | Section 7 |
 
 The repository keeps one complete example data file per template in
-`scripts/fixtures/page-templates/`.
+`scripts/fixtures/page-templates/`, and one more per kind of page where a template serves several
+(`plan-creator-brief.json`, `plan-shops.json`, `plan-creator-outreach.json`,
+`plan-creator-negotiation.json`).
 
 ## 3. Rules beyond the shape
 
@@ -109,7 +112,7 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `one-chart`: only the first insight carries a chart.
 - `chart-series`: a chart has at most six segment labels, so each keeps its own color.
 - `method-weights`: the weights add up to 100.
-- `scope-accounts`: every creator and post account is in `scope.accounts`.
+- `scope-accounts`: every creator, post, and message account is in `scope.accounts`.
 - `question`: a page that cites posts gives its question code, which sets the metrics each post needs (`SKILL.md`, section 8).
 - `cost`: a cost that cannot be priced names the missing figure and who has it, both in its line.
 - `freshness`: one entry for every cited account and none for any other, each with a fetch or a change date.
@@ -141,13 +144,17 @@ answer, plan steps follow the actions, and creators and posts are the evidence.
 | Shortlist | Ranked creators or posts, each with a verdict and its reason | `creators` or `posts` | `kpis` | None |
 | Verdict | One piece of work or one post, judged | `verdict` | `posts` | None |
 | Profile | One creator in full | Exactly one of `creators` | `kpis`, `posts` | None |
-| Plan | Dated steps toward one goal | `steps` | `creators`, `kpis` | `team` |
+| Plan | Dated steps toward one goal | `steps` | `creators`, `kpis`, `messages` | `team` |
 | Dashboard | A standing page that tracks a program, its money, or its content | `kpis` | `creators`, `posts`, `steps` | `team`, `form`, `filters`, `approvals` |
 
 A Shortlist groups its creators by verdict and shows the tally under the answer. The tally counts
 the cards on the page; `figures` give any counts that include creators folded into `evidence`. The groups are
 named To contact, Maybes, and Left out; a page whose groups mean something else (a standing pool,
 for example) names them in `groups`.
+
+A Plan shows its steps under their `group` headings, in the order the groups first appear, and its
+draft messages after the creator cards under "Drafts to send". Its creator cards keep the verdict
+chip, so the flow's reference says what Yes, Maybe, and No mean on its page.
 
 ## 5. Length budgets
 
@@ -164,7 +171,7 @@ Readout's Leadership lens, the competitive brief), still fits its argument on th
 | Profile | Two screens |
 | Verdict | Two screens |
 | Shortlist | As long as its creators and posts |
-| Plan | As long as its actions and steps |
+| Plan | As long as its actions, steps, creators, and messages |
 | Dashboard | As long as its tiles, creators, posts, and steps |
 
 ## 6. Which agent uses which template
@@ -225,6 +232,12 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
   frame still, timeline, or strip a flow used to draw goes; name the timestamps it showed in the
   post's `why` or an evidence line. On a template that allows no posts, link the post from an
   evidence line.
+- **Briefs, checklists, and messages.** A deliverable, a setup step, or a follow-up is a step:
+  its line says what happens and its `details` hold the rest, one label each. A checklist row sits
+  in the `details` of the step that settles it, with its status as the first word ("Check: ..."),
+  and the counts per status are a figure. A message the reader will send is a `sections.messages`
+  entry, never an evidence line, and a list of people waiting on one thing is one step or one
+  evidence line with the count and up to five handles.
 - **Paid label wording.** Follow `post-kinds.md`. The template has no `data-own` mark, so on a
   page its check reads (O1, O2, O3, I6, or with mention evidence) no field says "organic" or
   "unpaid" of posts beside a handle, the brand's own included: say "{brand}'s own posts", and
@@ -282,6 +295,8 @@ after the publish, in one batch, as the flow's reference says.
 - **A decision's place says who made it.** Approvals save under the deciding Editor's own id, so
   the declaration gives each Editor write access only to their own `{collection}/{self}` (as
   `orchestrator.md` does), and a later run reads who decided from the path.
+- **A team part on a Plan.** A Plan allows `team` only: the amounts a negotiation keeps from
+  everyone but Editors. The offer and counter a creator has already seen stay on their card.
 - **What the parts do not cover.** One value per form cell (no nested address object, no picker
   that differs per row), exact-match filters (no sort, ranges, or multi-value presets), no
   Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, no

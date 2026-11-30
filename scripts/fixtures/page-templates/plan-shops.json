@@ -1,0 +1,494 @@
+{
+  "version": 1,
+  "template": "plan",
+  "example": true,
+  "title": "How does Brightside Toys open its TikTok Shop and Instagram Shop?",
+  "answer": "Open TikTok Shop first. 7 of its 11 readiness items are in place, against 5 of 9 for Instagram Shop.",
+  "scope": {
+    "reader": "the influencer manager",
+    "brand": "Brightside Toys",
+    "range": "Aug 24 to Nov 22, 2026",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "tiktok:dadbuildsit"
+    ],
+    "platforms": [
+      {
+        "network": "instagram",
+        "posts": 214
+      },
+      {
+        "network": "tiktok",
+        "posts": 131
+      },
+      {
+        "network": "youtube",
+        "posts": 0,
+        "note": "Connecting it would add long-form reviews."
+      }
+    ],
+    "tools": [
+      "Shopify"
+    ]
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {
+        "account": "instagram:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      }
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas or the store. Not for any decision. Internal use only. Not for public publishing.",
+    "notes": [
+      "Draft plan. Nothing is saved to Atlas until you approve it in chat.",
+      "Requirements change. Commerce Manager and Seller Center show the current ones for your market. This plan is guidance, not legal or tax advice.",
+      "Images are a snapshot from when the page was made."
+    ]
+  },
+  "takeaway": "Your TikTok account drew 2.1 times the views of your Instagram account on product posts in the last 90 days.",
+  "figures": [
+    {
+      "label": "TikTok Shop readiness",
+      "value": "7 of 11",
+      "comparison": "2 to check in Seller Center, 2 only you can confirm",
+      "status": "warn",
+      "source": "Our read"
+    },
+    {
+      "label": "Instagram Shop readiness",
+      "value": "5 of 9",
+      "comparison": "3 to check in Commerce Manager, 1 missing",
+      "status": "warn",
+      "source": "Our read"
+    },
+    {
+      "label": "Lead products in stock",
+      "value": "6 of 8",
+      "comparison": "the 8 products your top posts show",
+      "status": "ok",
+      "source": "Shopify"
+    }
+  ],
+  "insights": [
+    {
+      "text": "Your product posts do better on TikTok than on Instagram.",
+      "evidence": "22 TikTok product posts in the last 90 days had a median of 38,000 views.",
+      "comparison": "18,000 for 31 Instagram product posts",
+      "so": "Open TikTok Shop first, then Instagram Shop once the first orders ship on time.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Two of the 8 lead products would run out during a promotion.",
+      "evidence": "The Castle playset has 14 units and the Garage set has 9.",
+      "comparison": "a median of 240 units across the other 6",
+      "so": "Restock both before listing them, or lead with the other 6.",
+      "source": "Shopify"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Confirm",
+      "object": "the market and the toy category in Seller Center",
+      "owner": "Ecommerce lead",
+      "due": "2026-11-27",
+      "effect": "You know whether TikTok Shop is offered for your products",
+      "job": "shops",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Our read",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Restock",
+      "object": "the Castle playset and the Garage set",
+      "owner": "Operations lead",
+      "due": "2026-12-04",
+      "effect": "All 8 lead products can be listed",
+      "cost": {
+        "kind": "unpriced",
+        "line": "Cannot be priced yet: the unit cost of each set is missing, and your operations lead has it",
+        "missing": "the unit cost of each set",
+        "holder": "your operations lead"
+      },
+      "job": "shops",
+      "source": "Shopify"
+    },
+    {
+      "rank": 3,
+      "verb": "Invite",
+      "object": "@dadbuildsit and @buildwithmaya as TikTok Shop affiliates",
+      "owner": "Influencer manager",
+      "due": "2026-12-11",
+      "effect": "2 creators who already post about you can sell the sets",
+      "job": "creator-outreach",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Atlas"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "How TikTok Shop orders ship: from your own stock, a fulfillment partner, or decide later",
+      "approver": "the ecommerce lead",
+      "by": "2026-11-27",
+      "then": "The shipping step is set. From your own stock is recommended: the store shows stock for 6 of 8.",
+      "cost": {
+        "kind": "none",
+        "line": "Cost: no spend to decide. Shipping costs depend on the choice."
+      }
+    },
+    {
+      "text": "The commission TikTok Shop affiliates see",
+      "approver": "the influencer manager",
+      "then": "The affiliate offer is set in Seller Center. This plan suggests no rate.",
+      "cost": {
+        "kind": "unpriced",
+        "line": "Cannot be priced yet: the commission rate is missing, and your influencer manager has it",
+        "missing": "the commission rate",
+        "holder": "your influencer manager"
+      }
+    }
+  ],
+  "sections": {
+    "steps": [
+      {
+        "group": "TikTok Shop setup",
+        "when": "Step 1",
+        "what": "Confirm the market, the categories, and any category approval.",
+        "who": "Ecommerce lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Seller Center"
+          },
+          {
+            "label": "Readiness",
+            "value": "Check: Atlas shows a US audience, and the platform decides whether the toy category is open to you.",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "group": "TikTok Shop setup",
+        "when": "Step 2",
+        "what": "Register the seller account: business details, documents, addresses, payout.",
+        "who": "Ecommerce lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Seller Center"
+          },
+          {
+            "label": "After",
+            "value": "Step 1"
+          },
+          {
+            "label": "Readiness",
+            "value": "You confirm: only you can enter the documents and the payout details."
+          }
+        ]
+      },
+      {
+        "group": "TikTok Shop setup",
+        "when": "Step 3",
+        "what": "List the 6 lead products in stock, and sync stock from the store.",
+        "who": "Ecommerce lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Seller Center, or the store's TikTok sales channel app"
+          },
+          {
+            "label": "After",
+            "value": "Step 2"
+          },
+          {
+            "label": "Readiness",
+            "value": "Ready: titles, prices, and images are complete for 6 of 8. Missing: stock for 2.",
+            "source": "Shopify"
+          }
+        ]
+      },
+      {
+        "group": "TikTok Shop setup",
+        "when": "Step 4",
+        "what": "Set who ships, handling times, and the returns policy.",
+        "who": "Operations lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Seller Center"
+          },
+          {
+            "label": "After",
+            "value": "Your decision on shipping"
+          }
+        ]
+      },
+      {
+        "group": "TikTok Shop setup",
+        "when": "Step 5",
+        "what": "Post 3 shoppable videos modeled on \"Castle in one take\".",
+        "who": "Social lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "TikTok"
+          },
+          {
+            "label": "After",
+            "value": "Step 3"
+          }
+        ]
+      },
+      {
+        "group": "Instagram Shop setup",
+        "when": "Step 1",
+        "what": "Confirm the account, the goods, and the market fit the commerce policies.",
+        "who": "Ecommerce lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Instagram settings, Commerce Manager"
+          },
+          {
+            "label": "Readiness",
+            "value": "Check: the account is a business account, and the platform decides the rest.",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "group": "Instagram Shop setup",
+        "when": "Step 2",
+        "what": "Connect the catalog from the store and fix the 2 listings with no image.",
+        "who": "Ecommerce lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "The store's Meta sales channel app"
+          },
+          {
+            "label": "After",
+            "value": "Step 1"
+          }
+        ]
+      },
+      {
+        "group": "Instagram Shop setup",
+        "when": "Step 3",
+        "what": "Tag products on the 6 top product posts, then on every new one.",
+        "who": "Social lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Instagram"
+          },
+          {
+            "label": "After",
+            "value": "The shop's review"
+          }
+        ]
+      },
+      {
+        "group": "Running the shops",
+        "when": "Weekly",
+        "what": "Orders shipped on time, returns, and customer messages.",
+        "who": "Operations lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Seller Center and the store"
+          },
+          {
+            "label": "Atlas helps with",
+            "value": "Not in Atlas"
+          }
+        ]
+      },
+      {
+        "group": "Running the shops",
+        "when": "Weekly",
+        "what": "New product posts tagged, and creator posts checked for disclosure.",
+        "who": "Social lead",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Instagram, TikTok"
+          },
+          {
+            "label": "Atlas helps with",
+            "value": "The weekly report and content review"
+          }
+        ]
+      },
+      {
+        "group": "Running the shops",
+        "when": "Monthly",
+        "what": "Affiliate offers and invites reviewed, and samples sent.",
+        "who": "Influencer manager",
+        "details": [
+          {
+            "label": "Where",
+            "value": "Seller Center"
+          },
+          {
+            "label": "Atlas helps with",
+            "value": "The roster review, and creator discovery for more creators like them"
+          }
+        ]
+      }
+    ],
+    "creators": [
+      {
+        "account": "tiktok:dadbuildsit",
+        "href": "https://www.tiktok.com/@dadbuildsit",
+        "verdict": "yes",
+        "reason": "His timed build of the 48-piece set drew 96,000 views, 2.5 times his usual.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "91,000",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "38,400",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of dadbuildsit",
+        "details": [
+          {
+            "label": "Role",
+            "value": "TikTok Shop targeted affiliate invite. Check eligibility in Seller Center.",
+            "source": "Our read"
+          },
+          {
+            "label": "Rights",
+            "value": "Not held in Atlas.",
+            "source": "Atlas"
+          },
+          {
+            "label": "Found through",
+            "value": "Your gifting program, at Agreed.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "TikTok Shop affiliate"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "verdict": "maybe",
+        "reason": "Her build Reel with the Castle playset drew 121,000 views, 2.3 times her usual.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "48,200",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "52,100",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of buildwithmaya",
+        "details": [
+          {
+            "label": "Role",
+            "value": "Instagram product tagging, and a partnership ad candidate.",
+            "source": "Our read"
+          },
+          {
+            "label": "Rights",
+            "value": "Repost for 90 days, from her agreed deal. Paid use is not held.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Instagram product tagging",
+        "settle": "Whether she agrees to paid use of the Reel."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "text": "Lead products: Castle playset, Garage set, 48-piece set, Farm set, Bridge kit, Marble run, Starter box, Tower kit.",
+      "source": "Shopify"
+    },
+    {
+      "text": "Tag first on Instagram: the Nov 8 Castle Reel, 3.1 times your median engagements per follower.",
+      "href": "https://www.instagram.com/reel/EXAMPLE/",
+      "source": "Atlas"
+    },
+    {
+      "text": "Video idea for TikTok: a one-take build of the Farm set, after \"Castle in one take\".",
+      "source": "Our read"
+    },
+    {
+      "text": "Watch-out: listings and videos may not claim the sets teach engineering. Check the toy policy in Seller Center.",
+      "source": "Our read"
+    },
+    {
+      "text": "Watch-out: late shipping counts against the shop's rating. Confirm handling times before the first promotion.",
+      "source": "Our read"
+    },
+    {
+      "text": "Platform rules were not checked in this run. Commerce Manager and Seller Center show the current ones for your market.",
+      "source": "Our read"
+    }
+  ],
+  "method": {
+    "notes": [
+      "Readiness has five states. Ready: Atlas, the store, or your own words show it. Check: Atlas suggests it and the platform decides. Missing: the evidence shows it is not there. You confirm: only you can know or enter it. Unknown: nothing says either way.",
+      "Creators come only from those Atlas already holds: your programs, creators who post about you, and candidates your team accepted."
+    ]
+  },
+  "gaps": [
+    "Shop sales and ratings: they stay in Seller Center and Commerce Manager, so this plan cannot show what sold.",
+    "Approval status: only the platforms show whether the account and the category are approved."
+  ],
+  "confidence": {
+    "level": "medium",
+    "why": "Readiness rests on Atlas and the store. The platforms decide eligibility, and their rules were not read in this run."
+  },
+  "sources": [
+    "Posts Atlas holds for the brand and the 2 creators, Aug 24 to Nov 22, 2026",
+    "Products and stock in the connected store",
+    "What you said in this session about shipping and markets"
+  ],
+  "drafts": [
+    {
+      "draft": "The affiliate invites to the 2 creators",
+      "waitsOn": "The shop going live"
+    }
+  ]
+}
