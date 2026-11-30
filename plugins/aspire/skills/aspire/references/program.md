@@ -528,29 +528,29 @@ collects the client's shipping edits (**CAS campaign** **1d** and **1e**).
   read every row, and so every creator's address. No flow suggests sharing it with a creator,
   links it in a draft, or offers creators a way to fill in their own row. Creators send their
   details by reply; the team records them. The form itself says so at the top.
-- `atlas-product-fulfillment` builds and republishes it. One row per creator owed product:
-  handle, name, product (a picker from the catalog when the creator chooses), options (size,
-  color), ship to (name, address, city, region, postal code, country) or pickup, delivery notes,
-  and status (to request, requested, received, ordered, shipped, delivered, issue, returned).
-- Publish with the Artifact tool and the page data capabilities below; load
-  `artifact-capabilities` and `artifact-design` first. Apply `theme:brand` per **Theme**.
+- `atlas-product-fulfillment` builds and republishes it through the Dashboard template
+  (**Product fulfillment**, **The order form page**). One row per creator owed product: handle,
+  product, options (size, color), ship to (name, street, city, region, postal code, country) or
+  a pickup date, delivery notes, status (to request, requested, received, ordered, shipped,
+  delivered, issue, returned), and the carrier and tracking number.
+- Publish with the Artifact tool and the page data capabilities below, which the page data
+  carries as `live.capabilities`. Put `theme:brand` in the data's `theme` per **Theme**.
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "rows", "read": "interact", "write": "interact"},
-  {"path": "data/users/{self}", "write": "interact"}
+  {"path": "team", "read": "admin", "write": "admin"},
+  {"path": "rows", "read": "interact", "write": "interact"}
  ]},
- "user": {}, "downloads": true}
+ "user": {}}
 ```
 
-Every publish carries the whole object: restating capabilities replaces the set. `downloads`
-lets the team download the order sheet from the page.
+Every publish carries the whole object: restating capabilities replaces the set.
 
 | Path | Who writes | What it holds |
 | ---- | ---------- | ------------- |
-| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipTo` `{name, line1, line2, city, region, postalCode, country}`, `pickup`, `notes`, `status`, `carrier`, `tracking`, `updatedBy`, `updatedAt` |
-| `data/users/{id}/done` | Each person | Their done marks on the form's to-do list |
+| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipName`, `shipStreet`, `shipCity`, `shipRegion`, `shipPostalCode`, `shipCountry`, `pickup`, `notes`, `status`, `tracking`, `updatedBy`, `updatedAt` |
+| `team/orders` | The fulfillment agent | `readyValue`: the catalog value of the rows ready to order, for Editors only |
 
 - **Share it.** On first publish, say once: "Share this order form with your team as
   Contributor, so their entries save. Only share it inside your team: everyone on it can see
@@ -580,7 +580,8 @@ Each program agent publishes one page, republished to the same link (its `page` 
 (**Recipient lens**). Program pages are for the brand's team, never for creators. Budget,
 maximums and targets live only in Editor-only page data (path `team`, read and written by
 admins only, the way the CAS page keeps `agency`), never in the page itself. Addresses appear
-only on the order form. The footer says when the numbers were read from Atlas. The page's link
+only on the order form. A page whose reference renders it through a template is filled from data
+instead (`skills/page-standard/templates.md`), with the theme in the data. The footer says when the numbers were read from Atlas. The page's link
 is saved as a `page` finding on first publish.
 
 Every program page carries the animated Aspire Atlas mark at the top right and the source

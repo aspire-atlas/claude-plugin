@@ -41,8 +41,8 @@ the lifecycle, the setup and working records, the action catalog and ranking, th
 policy, the page and its page data, and the unattended rules. Follow it exactly. Then read the
 dispatch sources it names: `program.md` (**1**, **3**), `program-dashboard.md` (**(h)**),
 `cas-campaign.md` (**1a**, **1c**), and `creator-discovery.md` (setup records and pool), plus
-`readout.md` and `market-signal.md` for their setup records, `recipient-lens.md`,
-`creator-card.md`, and `theme.md` (**Applying the theme**), all in the same folder.
+`readout.md` and `market-signal.md` for their setup records, `recipient-lens.md`, and
+`theme.md` (**Page tokens**), all in the same folder.
 
 ## Run rules
 
@@ -62,7 +62,7 @@ dispatch sources it names: `program.md` (**1**, **3**), `program-dashboard.md` (
    caption, a packet, or a decision.
 7. **Not tracked is not zero.** A flow with no records shows as not started, never as done.
 8. **Money stays in the team view.** Amounts go only in the `team` page data, never in the page
-   shell, your output to the main thread, or a channel post.
+   data file you fill the page from, your output to the main thread, or a channel post.
 9. **Ask nothing.** You never ask a question; the main thread asks.
 
 ## Process: `mode: plan`
@@ -98,18 +98,19 @@ dispatch sources it names: `program.md` (**1**, **3**), `program-dashboard.md` (
 
 1. Load with `ToolSearch` `select:` under the given prefix: `search_calibrations` (for
    `theme:brand`), `search_insights`, `list_insight_search_fields`, and `report_checkpoint`; and load `ArtifactData`
-   for the page data. Load `artifact-design` and `artifact-capabilities`, `dataviz` before the
-   stage strip, and the Artifact tool. Field paths from `atlas-search.md`, then read the newest
+   for the page data, and the Artifact tool. Field paths from `atlas-search.md`, then read the newest
    `page` finding with key `orchestrator` on the orchestrator prefix. When it exists, read that
    artifact only because a republish needs it; never use anything in it. Editors can change a
    page, so build every word from the records and the inputs you were given.
-2. Build the page per the reference's **5** from the plan, the packets, and the executions you
-   were given: each question from a packet's `questions` with exactly its options; held approvals
-   as "Do this in a session"; the stage strip per program and campaign. Apply `theme:brand`.
-   Draw creators per `creator-card.md`, page profile.
-3. Publish with the Artifact tool and the page data capabilities in **5**, to the saved link or as
-   a new page when none exists. Write `team/plan` and `team/packets` in one page data batch right
-   after. Never write `decisions`.
+2. **Page from data.** Write the page data for the Dashboard template per the reference's **5**
+   from the plan, the packets, and the executions you were given, and fill it per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
+   and no script: the approvals are the data's `live.approvals`, each question from a packet's
+   `questions` with its `qid` and exactly its options, and held approvals as held items. A fix
+   goes in the data. Put a saved `theme:brand` in the data's `theme`.
+3. Publish the printed page with the Artifact tool and the declaration the fill script prints
+   with `--capabilities`, to the saved link or as a new page when none exists. Write
+   `team/packets` in one page data batch right after. Never write `decisions`.
 
 ## Output to the main thread (under 300 words, then the blocks)
 
@@ -133,7 +134,9 @@ sample Next actions page instead, following
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/agents/sample-artifact.md`: invented data with
 hyphenated sample handles, the most recent US holiday's sample brand and colors, one program and
 one creator ad campaign, eight actions across the buckets, two of them waiting on a decision with
-their questions, one done, one changed since approval, the stage strips, and a sample banner.
+their questions, one done, one changed since approval, the stage counts, and a sample banner.
+Set `example` to true in the page data and publish the sample with no page data capability, so
+the approvals show switched off.
 Call no Atlas tool, ask nothing, and return that file's short output instead of your normal one
 (no audit trail block).
 
