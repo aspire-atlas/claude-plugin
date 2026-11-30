@@ -117,7 +117,8 @@ standard, and every instruction to publish, save, or ask.
 
 When `depth` is `full` (or left out), or the agent has no row in **1**, each pass of the run (a
 `propose`, `draft`, `build`, or single pass) stops at `budget.calls` tool calls (40) or
-`budget.minutes` minutes (15), whichever comes first, counted as in **2**, step 4, with the clock
+`budget.minutes` minutes (15), whichever comes first (an agent with no row in **1** uses 40 and 15
+whatever `budget` says, and reports `depth` `full`), counted as in **2**, step 4, with the clock
 read at the start and every 10 calls after it. Here the count also leaves out reading this plugin's
 own files and the progress steps (the task list or `aspire_step`), so the limit counts the work,
 not the instructions. A `record` pass has no limit: it carries out exactly the list the person
@@ -190,8 +191,9 @@ of a kind in a run, the person has heard what it costs and said yes:
   agent never goes past its cap. It is asked for every run that may make one of these calls,
   whatever the agent's level. For a full content review of a published post, or the deliverable
   tracker's check with pasted links, first look each link up with `search_posts`, which costs
-  nothing: `{n}` is the links Atlas does not hold, as the Credits table defines it. With none, ask
-  no Credits question; the cap of 0 then skips nothing, since both agents fetch only posts Atlas
+  nothing: `{n}` is the links Atlas does not hold, as the Credits table defines it, and with one
+  link `{work}` reads "fetches your post link, which Atlas does not hold". With none, ask no
+  Credits question; the cap of 0 then skips nothing, since both agents fetch only posts Atlas
   lacks. A CAS campaign's discovery and a scheduled discovery or screening run spend under the
   standing approval their setup asked for, and that setup question is their announcement. An agent
   below `spend` (**Orchestration contract** **7**) that makes one of these calls spends only within
