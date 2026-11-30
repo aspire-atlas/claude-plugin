@@ -86,6 +86,7 @@ sending. The call holds up to four questions, in this order:
 
    | Unit | Agents | `{work}` | `{n}` | `{note}` | None option |
    | ---- | ------ | -------- | ----- | -------- | ----------- |
+   | `fetches` | `atlas-content-review`, `atlas-deliverable-tracker` | "fetches any of your {n} post links Atlas lacks" | Each post link given | `""` (empty) | "Fetch none, use what Atlas holds" |
    | `fetches` | Every other agent | "fetches {n} handles or posts Atlas does not hold" | The handles or posts the run needs that Atlas does not hold | `""` (empty) | "Fetch none, use what Atlas holds" |
    | `candidates` | `atlas-creator-discovery` | "finds up to {n} new candidates to fill the {campaign} shortlist to {target}" | The pool target (`campaign:{slug}-pool`) minus the candidates already undecided in it | " The handle lookups behind scoring also use credits and are not capped." | "Add none, re-score the shortlist" |
 

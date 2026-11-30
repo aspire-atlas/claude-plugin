@@ -43,7 +43,8 @@ An agent with no row here has no quick mode. A quick launch of one runs in full.
 
 ## 2. Quick mode (the agent)
 
-When the launch block's `depth` is `quick`, this section is the whole brief. It replaces every
+When the launch block's `depth` is `quick` and your agent has a row in **1**, this section is the
+whole brief (with no row, follow **3** instead). It replaces every
 "read before starting" line in your file, your flow reference, the page standard, and every
 instruction to publish, save, or ask.
 
@@ -95,7 +96,7 @@ instruction to publish, save, or ask.
 7. **The packet**, valid JSON, every field present:
 
    ```result-packet
-   {"runId": "{from the launch block}", "agent": "{your name}", "question": "{code, or null}",
+   {"runId": "{from the launch block}", "agent": "{your name}", "question": {"the code" or null},
     "reader": "{the launch block's reader}", "page": null,
     "findings": [{"text": "{the answer, one line}", "evidence": "{post link, figure}",
                   "kind": "observation", "confidence": "{high, medium, or low}"}],
@@ -109,13 +110,13 @@ instruction to publish, save, or ask.
     "openItems": []}
    ```
 
-   Replace every `{…}` with its value: a number where the field holds a count. `budget.stopped`
+   Replace every `{…}` with its value: a number where the field holds a count or minutes. `budget.stopped`
    is `calls` or `minutes` when you reached that limit. Then your audit trail block, as always. No
    `page-check` block.
 
 ## 3. Run limits (every full run)
 
-When `depth` is `full` (or left out), each pass of the run (a `propose`, `draft`, `build`, or
+When `depth` is `full` (or left out), or the agent has no row in **1**, each pass of the run (a `propose`, `draft`, `build`, or
 single pass) stops at `budget.calls` tool calls (40) or `budget.minutes` minutes (15),
 whichever comes first, counted as in **2**, step 4, with the clock read at the start and every 10
 calls after it. Here the count also leaves out reading this plugin's own files and the progress
