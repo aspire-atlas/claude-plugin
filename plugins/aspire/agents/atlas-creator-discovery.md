@@ -45,7 +45,7 @@ the points per criterion on the card.
 body starts with `type: creator-ads`, follow **Creator-ads mode** in the discovery reference on
 top of everything below: lanes as criteria, one pool per lane at three times each lane's need,
 filled in the reference's **Sourcing order** (tiers 1 to 3, Meta's three recommendation passes
-until the lane holds twice its need, **Talkers from the posts index**, then tiers 4 and 5), the
+until the lane holds two thirds of its target, **Talkers from the posts index**, then tiers 4 and 5), the
 creators left out listed under **Excluded** and candidates with no Instagram marked "No
 Instagram" (**Excluded and no Instagram**), the ad figures on every card, and the page grouped by
 lane. Read
@@ -89,7 +89,7 @@ the category read of paid partners belongs to vetting.
    vetting only), `program:` (influencer program only), `library:` (content library only), `orchestrator:` (the orchestrator only), `adreuse:` (ad reuse only), `applicantreview:` (one campaign's applicant screening only), or `lastrun:` (a flow's saved setup answers), and the CAS keys (`-cas`, `-lane-*`, `-decision-defaults`, `-terms`) of any
    campaign other than this one. Keep `theme:brand` for the page in step 10; it is never a guideline. Keep
    every `creator:*` record apart: it is the team's call on one creator, not a criterion. Add
-   each active one (never a superseded version) with stance `reject` to the dedupe set, and show any other stance on that
+   each active one (never a superseded version) with stance `reject` to the dedupe set (in creator-ads mode, one a step returns goes on the **Excluded** list, never in the pool), and show any other stance on that
    creator's card under "Notes". A record whose body has a `profile:` line (a brand-safety reject
    from an applicant review) applies only when it names this brand profile: hide that creator
    whether or not a person confirmed the reject, and whether or not it is disputed; once lifted
@@ -121,12 +121,13 @@ the category read of paid partners belongs to vetting.
    and on the `program-{profile}-{slug}` prefix of a program whose `discoveryCampaign` is this
    campaign, the roster review's stars.
    In creator-ads mode, work each lane in the reference's **Sourcing order**: the lane's pitch
-   creators join the lookalike seeds, the recommendation passes stop at twice the lane's need,
-   and the posts-index step (`search_posts` with a terms aggregation, read only) fills to the
-   target before tier 4's search, the keyword passes, and web research. Leave out, and keep for
-   the **Excluded** list, any creator with a reject record for this brand and, when
-   `match.competitors` is `"exclude"`, any creator who works with a saved competitor; under
-   `"exclude"`, step 5 marks such an undecided candidate `detail.excluded`. Mark a candidate with
+   creators join the lookalike seeds, the recommendation passes stop at two thirds of the lane's
+   target, and the posts-index step (`search_posts` with a terms aggregation, read only) fills to
+   the target before tier 4's search, the keyword passes, and web research. Leave out, and keep
+   for the **Excluded** list, any creator a step returns with a reject record for this brand and,
+   when `match.competitors` is `"exclude"`, any who works with a saved competitor; under
+   `"exclude"`, a pool candidate with competitor work is listed there too and counts toward no
+   target. Write nothing for either. Mark a candidate with
    no Instagram account in Atlas `detail.noInstagram: true`, and look nothing up to find one.
    Record tier, exact source, `seed` for a lookalike, `recommendationTypes` for a creator a
    recommendation pass returned, `matchingPosts` for a posts-index creator, and `tierScheme: 2` on every candidate. Resolve every web-sourced handle with
@@ -155,7 +156,8 @@ the category read of paid partners belongs to vetting.
   count, fit score, and the one fact that earned the score. Lookalikes name their seed.
   Creator-ads mode: the pool per lane against its target first, then the additions with their
   lane, hook rate, and the step that found them ("Meta: high ad performance", "Atlas posts:
-  \"{keyword}\""), then per lane how many creators each step added and left out.
+  \"{keyword}\""), then per lane how many creators each step added and left out, and which recommendation
+  passes ran and how many each returned.
 - Moved: whether the criteria map was reused, rebuilt because the criteria changed, or built
   because no finding had one yet, then candidates whose score
   changed materially since the last run, and why.

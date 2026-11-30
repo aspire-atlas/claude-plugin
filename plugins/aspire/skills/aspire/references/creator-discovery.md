@@ -203,14 +203,15 @@ Rules:
 
 - Work the tiers in order and stop at target; filling from tiers 1 and 2 alone is a good run.
 - Record the tier and the exact source on every candidate; the page shows it.
-- Never surface the brand's own handles, any `competitor` handle, any handle already
-  decided for this campaign, or any creator whose active `creator:*` calibration has stance `reject`
+- Never put into the pool or on a card the brand's own handles, any `competitor` handle, any
+  handle already decided for this campaign, or any creator whose active `creator:*` calibration has stance `reject`
   (the team's call from creator vetting, **Creator vetting**) and applies to this brand: one whose
   body names a brand profile (a brand-safety reject from an applicant review, **Applicant
   screening**, **Brand-wide brand-safety rejects**) applies only to that profile, confirmed,
   unconfirmed, or disputed alike. Any other stance, a lifted reject included, is shown on the
   card under "Notes". A reject from an applicant review for anything but brand safety stays in
-  that review and never hides a creator here.
+  that review and never hides a creator here. The one exception: in creator-ads mode a reject
+  record a step returned is named under **Excluded and no Instagram**, never as a candidate.
 - Web research is evidence, never a write: a web-sourced candidate still enters the pool
   through `lookup_creators`, with the source URL in its evidence.
 
@@ -296,12 +297,10 @@ so the reader sees why the checks matter before the candidates. Three difference
 
 **Supply explains a short pool.** When the pool is under its target, the supply finding says why
 with its numbers ("4 of 55 posts about {product} come from US accounts, so the pool holds 14 of
-50"), and Next steps says where the next search should look. The pool is never padded with
-candidates below the criteria.
+50"), and Next steps says where to search next. The pool is never padded.
 
-The findings live on the page only. Discovery writes no extra finding for them, so every
-record in the pool stays a candidate; the vetting run on this pool works them out again from
-its own reads.
+The findings live on the page only; every pool record stays a candidate, and vetting works them
+out again.
 
 ## State written to Atlas
 
@@ -320,7 +319,7 @@ handle or uuid), `idempotencyKey` per candidate per run.
 (below), `evidence` (permalinks and the profile URL), `riskFlags`, `verdict`, `verdictAt` when
 decided, `seed` for a lookalike, and `tierScheme: 2`; in creator-ads mode also
 `recommendationTypes` (**Recommendation passes**), `matchingPosts` (**Talkers from the posts
-index**), `noInstagram` and `excluded` (**Excluded and no Instagram**). Records without `tierScheme` were written
+index**) and `noInstagram` (**Excluded and no Instagram**). Records without `tierScheme` were written
 before the lookalike tier: read their tier 3 as tier 4 and their tier 4 as tier 5.
 
 `fitBreakdown` and `criteriaMap` have exactly the shapes **Creator vetting**, **State written to
@@ -468,7 +467,7 @@ offer "Change setup" as an option on the run question. Several campaigns may be 
    lines, and the `competitor` and `guideline` records (never `review:`, `applicantreview:`,
    `theme:` or `lastrun:` keys), per **Writing the generated questions** above.
 3. Ask S7, S8 and S9 with the two standing-approval statements.
-4. Confirm the batch once ("Save this campaign setup for {brand}? Everyone on the team and every
+4. Confirm the batch once with `AskUserQuestion` ("Save this campaign setup for {brand}? Everyone on the team and every
    scheduled run will use it."), then write the five records with `append_calibration`,
    `provenance: "interview"`. A `key-exists` follows the Phase 5 supersede rule with its own
    confirmation.
@@ -504,7 +503,7 @@ numbers) stays in the main thread, never the agent, per **Decisions** above. Rej
 never reappear; accepted ones free their slot for the next run.
 
 **Scheduling.** Never for a `type: creator-ads` campaign (**Schedule** above). Otherwise, after
-the first successful run or on request, ask "Set up the recurring discovery now?" with "Yes,
+the first successful run or on request, ask with `AskUserQuestion` "Set up the recurring discovery now?" with "Yes,
 discovery and shortlist (Recommended)", "Discovery only", "Shortlist only", "Not now". On yes,
 follow **Readouts**, Schedule (**Scheduling (main thread)**): times and timezone from
 `campaign:{slug}-cadence` as UTC cron, one task per job named as in **Jobs and task names**, the
@@ -532,8 +531,8 @@ A scheduled run starts a fresh session with nobody to answer questions.
   per **Readouts**, **Resolving "today"**.
 - If Atlas returns an unauthorized error, publish the "setup needed" card with "Aspire Atlas
   needs a fresh sign in" and stop.
-- A discovery pass that finds nothing new publishes the page unchanged with "no new candidates
-  this run" and says which tiers were searched. Never pad the pool to hit the target.
+- A pass that finds nothing new publishes the page with "no new candidates this run" and the
+  tiers searched.
 
 ## Creator-ads mode (CAS campaigns)
 
@@ -549,9 +548,8 @@ Everything above applies, with these changes:
   `campaign:{slug}-pool`: three times the creators that lane needs. Fill the named lane, or the
   emptiest lane first when none is named, and stop each lane at its target. The dedupe set
   stays campaign-wide, so a creator sits in one lane only.
-- **The setup check** reads `-brief`, `-criteria`, `-pool`, `-cadence` and at least one
-  `-lane-*` record. Missing any: return the one line telling the main thread to run CAS
-  campaign setup.
+- **The setup check** reads `-brief`, `-criteria`, `-pool`, `-cadence` and a `-lane-*` record;
+  missing any, return one line telling the main thread to run CAS campaign setup.
 - **The cadence is the standing approval** for the marketplace and paid lookups on this
   campaign, in interactive runs too (SKILL.md, **Guardrails**). The weekly sync never launches
   discovery; it runs when the CM picks it.
@@ -628,16 +626,17 @@ Everything above applies, with these changes:
 
 ### Sourcing order
 
-Per lane, each step runs only while the lane is short of its target (three times its need), and
+Per lane, each step runs only while the lane is short of its target (`campaign:{slug}-pool`), and
 the lane stops at the target:
 
 1. Tiers 1 to 3, as above.
-2. **Recommendation passes**, until the lane holds two thirds of its target (twice its need).
-   Skipped when tiers 1 to 3 already reach that; without the cap they fill the whole pool.
+2. **Recommendation passes**, until the lane holds two thirds of its target. Skipped when tiers
+   1 to 3 already reach that; without the cap they fill the whole pool.
 3. **Talkers from the posts index**, up to the target.
 4. Tier 4's index search, then tier 5's keyword and web passes.
 
-The summary says, per lane, how many creators each step added and how many it left out.
+The summary says, per lane, how many creators each step added and how many it left out, and
+which recommendation passes ran (**In the summary** below).
 
 ### Recommendation passes
 
@@ -685,46 +684,44 @@ returned nothing is named under Gaps as a gap line, never as an error.
 
 ### Talkers from the posts index
 
-Step 3 of **Sourcing order**: creators who talk about the concept in their own analysed videos,
-specific to this campaign. Read only; no credits.
+Step 3 of **Sourcing order**: creators who talk about the concept in their own analysed videos.
+Read only; no credits. Every call is per campaign network (a `network` filter).
 
-1. For each casting keyword of the lane (`casting.keywords`, else derived as above), one
-   `search_posts` with `asProfileId`, `limit: 0`, a `bool` `should` of `match_phrase` on `text`,
-   `instagram.caption`, `tiktok.caption` and `analysis.transcript`, filtered to `mediaKind`
-   `video`, `analysis.analyzedAt` exists and `postedAt` in the last 180 days, with `aggs`
-   `{"authors": {"terms": {"field": "author.username", "size": 100}}}`.
-2. Merge the buckets across keywords and rank the authors by matching posts. Posts with no author
-   are in no bucket and are skipped.
-3. Skip the dedupe set, the brand's handles and every `competitor` handle; leave out a reject
+1. The posts: a `bool` with `"minimum_should_match": 1`, a `should` of `match_phrase` on `text`,
+   `instagram.caption`, `tiktok.caption` and `analysis.transcript` for the lane's casting keywords
+   (`casting.keywords`, else derived as above), and a `filter` on `network`, `mediaKind` `video`,
+   `analysis.analyzedAt` exists and `postedAt` in the last 180 days. Send it with `asProfileId`,
+   `limit: 0` and `aggs` `{"authors": {"terms": {"field": "author.username", "size": 100}}}`:
+   once with every keyword, which ranks the authors by matching posts, and once per keyword,
+   which gives each author's source keyword. Posts with no author are in no bucket.
+2. Skip the dedupe set, the brand's handles and every `competitor` handle; leave out a reject
    record or, under `"exclude"`, competitor work (**Excluded and no Instagram**).
-4. Keep an author only when Atlas holds at least `match.talksToCamera.minPosts` (default 20)
-   analysed videos by them, the camera screen's minimum: one `search_posts` per author on
-   `author.username`, `mediaKind` `video` and `analysis.analyzedAt` exists, `limit: 1`, read from
-   `totalHits` (`limit: 0` goes only with `aggs`).
-5. Take authors in rank order until the lane is at its target.
+3. In rank order, keep an author only when Atlas holds at least `match.talksToCamera.minPosts`
+   (default 20) analysed videos by them on that network, the camera screen's minimum: one
+   `search_posts` on `author.username`, `network`, `mediaKind` `video` and `analysis.analyzedAt`
+   exists, `limit: 1`, read from `totalHits` (`limit: 0` goes only with `aggs`). Stop counting
+   once the lane is at its target.
 
 Each is tier 4 with `source` `Atlas posts: "{keyword}"` (their keyword with the most matching
-posts) and `detail.matchingPosts`, their count across keywords; the card's `details` show both.
-They are scored like every other candidate.
+posts) and `detail.matchingPosts`, their bucket in the all-keyword call, so a post matching two
+keywords counts once; the card's `details` show both. They are scored like every other candidate.
 
 ### Excluded and no Instagram
 
-**Excluded.** Any step's creator who has an active `creator:*` reject record for this brand
-(**Rules** above, brand-wide rejects included), or, when `match.competitors` is `"exclude"`, whose
-bio, past paid partners or a partnership marked post names a saved competitor, is left out at
-sourcing: never written, so a later run under `"flag"` adds them. Under `"flag"` (the default)
-nothing changes: they enter the pool with the "Works with {competitor}" Badge. Under `"exclude"`,
-the step 5 re-score gives an undecided candidate with competitor work a new version with
-`detail.excluded` set to the reason; it holds no slot, and a re-score under `"flag"` returns it to
-the pool.
+**Excluded.** A creator a step returns is left out at sourcing, never written, when they have an
+active `creator:*` reject record for this brand (**Rules** above, brand-wide rejects included),
+or, under `match.competitors` `"exclude"`, their bio, past paid partners or a partnership marked
+post names a saved competitor. Under `"flag"` (the default) a competitor's creator enters the
+pool with the "Works with {competitor}" Badge. Under `"exclude"`, a pool candidate with competitor
+work is shown under Excluded, counts toward no target, and is never vetted; nothing is written,
+so under `"flag"` they are back.
 
-The page closes with the run's left-out creators, after the lanes, in the Shortlist's `no` group,
-which a lanes page names `"no": "Rejected or excluded"`. Each is a `verdict` `no` card with no
-image or thumbs, `group` "Excluded · {lane} · {step}" (the step that found them, as its
-`source`), and `reason` "Rejected under the team's saved call: {reason}" or "Works with
-{competitor}". The template has no closed Collapsible, so they fold first, with the rejected
-creators, into one `evidence` line "Excluded ({n}): …", the full list in the chat reply. The page
-is the agency team's; the client never sees it.
+The page closes with this run's Excluded creators, after the lanes, in the Shortlist's `no`
+group, which a lanes page names `"no": "Rejected or excluded"`: one `verdict` `no` card each, no
+image or thumbs, `group` "Excluded · {lane} · {step}" (the step's `source`), `reason` "Rejected
+under the team's saved call: {reason}" or "Works with {competitor}". They are cards; only past the
+100-card cap do they fold, first, per **The living page**. The chat reply's `Excluded:` list names
+them all. Only creators a step returned this run; the page is the agency's, never the client's.
 
 **No Instagram.** A CAS option runs as a Meta partnership ad from the creator's Instagram
 account. A candidate with no Instagram account Atlas already holds stays in the pool with the

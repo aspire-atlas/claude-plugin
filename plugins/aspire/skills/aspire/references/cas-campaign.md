@@ -949,8 +949,8 @@ vocabulary and start with the round once the campaign has more than one: "Round 
 | - | --------- | ---------------------- | ----------------- | ------- | ----------- | -------- |
 | 1 | No lanes saved | "No concepts yet." | Set up the campaign | **CAS campaign**, Setup | The setup records, Gate 1 cleared | None. After setup, offer the weekly call. |
 | 2 | Lanes saved, pool empty | "{n} concepts ready. No creators yet." | Find creators for every concept | `atlas-creator-discovery`, creator-ads mode | Discovery's undecided findings, one pool per lane | None |
-| 3 | Pool below target on any lane | "{concept}: {n} of {target} creators." One line per concept. | Find more creators for {concept} (the emptiest first) | `atlas-creator-discovery`, creator-ads mode | Same as row 2 | None |
-| 4 | Pool at target, Gate 2 not sent | "Every concept has enough creators to screen." or "Screened. Ready for the client." | Screen the {concept} creators, until every concept is screened and has its two options; then send the creators for approval | `atlas-camera-screen`, then `atlas-creator-vetting` with the lane as criteria; then **Gate 2 packet** below | Both agents' findings; then a `roster` candidate per slate creator and Gate 2 `open` | Reminder at its due time |
+| 3 | Pool below target on any lane (under `"exclude"`, competitor work counts toward none) | "{concept}: {n} of {target} creators." One line per concept. | Find more creators for {concept} (the emptiest first) | `atlas-creator-discovery`, creator-ads mode | Same as row 2 | None |
+| 4 | Pool at target, Gate 2 not sent | "Every concept has enough creators to screen." or "Screened. Ready for the client." | Screen the {concept} creators, until every concept is screened and has its options (two, or as many as qualify); then send the creators for approval | `atlas-camera-screen`, then `atlas-creator-vetting` with the lane as criteria; then **Gate 2 packet** below | Both agents' findings; then a `roster` candidate per slate creator and Gate 2 `open` | Reminder at its due time |
 | 5 | Gate 2 open | "Creators with {approver} since {sent}. Due {due}." Past due: "{n} days late." | Pull the client's decisions. Past due: log the delay, or chase the backup. | **CAS campaign**, Run, **Pulling decisions** | `roster` approved (with `priority` for a Priority Yes), maybe, or rejected (with `rejectReason` when given), discovery verdicts, Gate 2 `cleared` once no creator awaits a decision; a `ledger` line when late | Removes the reminder |
 | 6 | Gate 2 cleared, no rates | "{n} creators approved. No fees yet." | Draft the fees and the offer emails | **Rates and terms** | `roster` rate `offered` with the offer; an offer `draft` per creator | None |
 | 7 | Rates drafted, Gate 3 not sent | "Offers out to {n} creators. {c} countered. {r} with no reply yet." | Record a reply. When every creator has agreed or declined: send the fees for approval. | **Rates and terms**, Replies; then **Gate 3 packet** below | `reply`, `roster`, the next `draft`; then Gate 3 `open` | Reminder at its due time |
@@ -969,11 +969,10 @@ Rules:
 
 - **One next step.** The status screen offers one step as the first option: the step of the
   live round whose next due date comes first, else the oldest live round's. Then at most two
-  others that always apply: "Log a delay", "Change setup". Never a menu of every step. When a
-  pasted reply is waiting in the chat, "Record a reply" replaces "Change setup" for that turn.
+  others that always apply: "Log a delay", "Change setup". When a pasted reply is waiting, "Record a reply" replaces "Change setup" for that turn.
   Otherwise, when a round can be started (**Rounds**, **Starting the next round**), "Start round
   {n+1}" replaces "Change setup"; "Change setup" still runs when the CM asks for it.
-- **Slips.** A gate is slipped when it is open past its due time. Logging the delay writes the
+- **Slips.** A gate open past its due time is slipped. Logging the delay writes the
   gate as `slipped` with the days, writes one `ledger` line (with its round, and the creator for Gate 4b), writes a new finding for every
   later gate with a planned or due date, moved by the same days, and moves the round's dates and
   every later round's the same way (**Rounds**). Closing a slipped gate writes

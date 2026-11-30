@@ -75,7 +75,8 @@ and checks every handle for brand fit and brand safety against the saved calibra
 **Approve**, **Maybe**, or **Reject** with the evidence, and asks for the team's own call. The
 team's calls are saved as calibrations and the recommendations as insights, so no creator is
 vetted blind twice. A person supplies the list and makes the call; the one scheduled run is
-**Scheduled screening** above.
+**Scheduled screening** above. Anywhere else, without `AskUserQuestion`, say in one line that
+vetting needs a person to supply the list and make the call, and stop.
 
 ## Setup: define what fit means, once, for everyone
 
@@ -1038,7 +1039,7 @@ persona fit, and paid track record. Everything above applies, with these changes
 
 **Criteria source.** `campaign:{slug}-lane-{lane}` plus `campaign:{slug}-criteria`. The list
 is the lane's undecided candidates from discovery (`creator-discovery-{profile}-{slug}-{date}` records,
-`detail.lane`); the list name is "{campaign}: {lane}" and its slug `{slug}-{lane}`. R1 and R2
+`detail.lane`), less discovery's **Excluded** (under `competitors` `"exclude"`, competitor work); the list name is "{campaign}: {lane}" and its slug `{slug}-{lane}`. R1 and R2
 are answered by the launch. R3 is skipped: the campaign's saved cadence approves lookups for its
 lanes (SKILL.md, **Guardrails**). R4 is answered by the CAS Run picker. R5 is skipped, and no
 visual check runs.
@@ -1072,33 +1073,32 @@ decisions" when `match` has a `basis`, else "Default weights". The two paid scre
 - Competitor work never changes the score. With `competitors` `"exclude"`, a creator whose bio, paid
   partners or a partnership marked post names a saved competitor is recommended Reject with "Works with {competitor}";
   with `"flag"` the card shows that Badge. A saved competitor's own handle is still a hard stop.
-- Partnership readiness is a figure, never scored.
+- Partnership readiness is never scored.
 - The discovery finding's `detail.recommendationTypes` is evidence for the paid track record,
   never points ("Meta ranks this creator under high ad performance").
 - Write the result in `detail.match`: `{score, client, band, factors, paidPartners, without, conflict,
   pastDeals, weights, scoredAt}`, `paidPartners` being the partners part by category
   (`{value, partners: [{name, category}]}`, `category` in, near or outside), which the campaign page
-  takes as it is, `score` being the six factor score and `client` the one without
-  Budget vs target, with `fitScore` equal to `score`. The page shows the date of the run, and names
+  takes as it is, `score` the six factor score, `client` the one without Budget vs target, and
+  `fitScore` = `score`. The page shows the date of the run, and names
   the inputs that can differ from the campaign page's as that section lists them.
 - Brand safety runs as above; every hard stop decides first.
-- **The checks in "What we look for"** are the client score's factors, Budget vs target left
-  out, so no check ever shows price. The score shown beside them, in the checks table and on the
-  cards, is `client`, the score without Budget vs target, never `score`. A factor is a pass at 0.7 or more, a partial pass at 0.35 or
-  more, and a miss below that; a factor left out for missing data carries no mark, as above.
+- **The checks in "What we look for"** are the client score's factors, so no check shows price,
+  and the score beside them, in the table and on the cards, is `client`, never `score`. A factor
+  passes at 0.7, partly passes at 0.35, and misses below; one left out for missing data has no mark.
 
 **The recommendation is the slate call.** Approve, Maybe, or Reject, by **The recommendation**
 above against `vetting:thresholds`. A creator who would be Can't vet appears on the slate as
-Maybe, with "not enough data to judge" as what would settle it. Every Reject carries its reason
-in plain words, never price, because the CM may pass it on to the client; the Gate 2 packet itself
-shows the recommendation to the agency only (**CAS campaign**, **Gate 2**).
+Maybe, with "not enough data to judge" as what would settle it. Every Reject's reason is in
+plain words, never price, since the CM may pass it on; Gate 2 shows the recommendation to the
+agency only (**CAS campaign**, **Gate 2**).
 
 **Two options per concept.** After the score and the recommendation, each lane picks its two
 options, the creators the strategy deck casts:
 
-1. **Who can be one:** not recommended Reject, not under discovery's **Excluded**
-   (`detail.excluded`), and not marked "No Instagram" (`detail.noInstagram`), since an option
-   runs as a partnership ad from the creator's Instagram account.
+1. **Who can be one:** not recommended Reject and not marked "No Instagram"
+   (`detail.noInstagram`), since an option runs as a partnership ad from the creator's Instagram
+   account.
 2. **Hook-rate steps**, `hookRate.steps` in `match` (default `[45, 35]`): those at or above the
    first step; fewer than two, the next step, and so on; after the last, those below it, then
    those with no hook rate.
@@ -1108,7 +1108,8 @@ options, the creators the strategy deck casts:
 
 A step down only widens who can be an option; it removes no one.
 Each option's finding carries `detail.option`: `{rank, step, weakness}`. `step` is "found at
-45%", "found at 35%", "found below 35%" (the last step's number) or "no hook rate on file".
+{step}%" for the step it came from, "found below {last step}%" or "no hook rate on file",
+with the campaign's own numbers.
 `weakness` is one line from the option's own data, never opinion, the first that applies:
 "Weakness: Works with {competitor}"; a missing figure, hook rate first ("Weakness: No hook rate
 on file", "Weakness: Not enough analysed videos to score talks to camera"); else its lowest client
