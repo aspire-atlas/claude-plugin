@@ -494,10 +494,11 @@ a borderline match moves one criterion by one step, which the line-by-line view 
   crime and harmful acts; death, injury, and military conflict; online piracy; hate speech
   and aggression; obscenity and profanity; drugs, tobacco, vaping, and alcohol; spam and
   harmful content; terrorism; debated sensitive social issues; misinformation. Use
-  `analysis.brandSafety` as Atlas names the categories: a category rated anything but low risk
-  on one post is a Flag, on three or more posts a Fail. Add your own read of captions and
+  `analysis.brandSafety`, saving each category by its key there (`Flag: obscenity_profanity
+  Medium on 1 post`), never your own word: a category rated anything but low risk
+  on one post is a Flag, on three or more posts a Fail. Add your read of captions and
   transcripts; cite the post. Fewer than 3 analyzed posts: the category screen is "Can't
-  check" and says so.
+  check".
 - **Red lines.** Every brand red line (an applicant review run adds its own review's red lines
   from the launch), with its `action`:
   `block` fails the creator, `flag` flags it, `escalate` flags it and names the primary
@@ -510,8 +511,8 @@ a borderline match moves one criterion by one step, which the line-by-line view 
   mentions. A paid partnership with a competitor in the last 90 days is a Fail when
   `vetting:hard-rejects` lists it, or, in an applicant review run, the review's `reject:` line
   does; a Flag otherwise. A mention with no paid label is a note.
-- **Disclosure habits.** Posts that tag a brand with
-  `#ad`, `#sponsored`, or "paid partnership", against posts that read as paid without one. A
+- **Disclosure habits.** Posts tagging a brand with
+  `#ad`, `#sponsored`, or "paid partnership", against paid-looking posts without one. A
   paid post without disclosure is a Flag (a Fail when `vetting:hard-rejects` lists it, or, in an
   applicant review run, the review's `reject:` line does).
 - **Audience signals.** A negative comment share over 30% across analyzed posts is a Flag.
@@ -524,7 +525,7 @@ a borderline match moves one criterion by one step, which the line-by-line view 
   as long as the criterion asks for is a Pass. None in a shorter window is a Pass that says how much
   was checked ("checked 90 of 180 days"), never a plain Pass. Never points.
 - **Earlier verdicts.** `search_insights` for `brand_safety` role findings on the creator's
-  posts, and earlier content reviews of the creator (`content-review-{profile}` prefix,
+  posts, and their earlier content reviews (`content-review-{profile}` prefix,
   `detail.creator`). Cite them; never contradict one silently.
 
 ### 3. What the team already said
@@ -888,8 +889,8 @@ every finding of one run), `handle`, `network`, `name` (from the list, when give
 `recommendation`, `rule` (which rule of **The recommendation** decided it), `fitScore`,
 `fitBreakdown` (**How criteria become points**: `[{component, weight, points, basis: "criteria" |
 "default" | "not-available", reason, criteria: [{id, credit: 1 | 0.5 | 0 | null, points, count,
-evidence[]}]}]`, `credit` null for a criterion with no data), `safety` (`{category: result}` plus red line, scope, competitor, disclosure,
-and audience checks), `redLineHits[]`, `hardRejectHits[]`, `riskFlags[]`, `calibrationsApplied[]`
+evidence[]}]}]`, `credit` null for a criterion with no data), `safety` (`{check: result}`;
+`categories`: `Pass (25 analyzed posts, all low risk)`), `redLineHits[]`, `hardRejectHits[]`, `riskFlags[]`, `calibrationsApplied[]`
 (the keys that shaped the call), `lessonsApplied[]`, `evidence[]`, `estFee` when the calculator
 gives one, `visualCheck` when the run had a visual check and it ran on the creator (left out for a
 "Not checked" creator and for a check on a person's appearance) (`{name, kind: "named" |
@@ -1057,46 +1058,45 @@ visual check runs.
 
 **Fit score for a creator-ads lane** is the campaign's match score, out of 100: the one procedure
 in **CAS campaign**, **Creator Selection**, **The match score**, with the lane's concept,
-the round's casting keywords and target cities, and the weights saved in `match` in
-`campaign:{slug}-cas` (the defaults there without it). Vetting runs it so its page and the
-campaign page show the same number for the same inputs. When `match` has a `basis`, the page says
+the round's casting keywords and target cities, and the weights and settings saved in `match`
+in `campaign:{slug}-cas` (the defaults there without it). When `match` has a `basis`, the page says
 "Weights tuned {date} from {n} client decisions" in its About this data, else "Default weights". The two paid screens are two of its
 factors:
 
 - **Persona fit is Brief fit.** Read the concept's casting keywords and target cities from
-  `casting` in the lane record, which the campaign page's edits are pulled into. Only when it
+  `casting` in the lane record. Only when it
   holds none, derive them from the lane's persona and casting
   filter, and say on the page that they are derived, not saved. Judge each keyword
-  against the bio, recent post topics and who appears on camera and in what setting, and cite the
-  bio or the post for every match.
+  against the captions of the last 90 days' posts only, and cite the post for every match.
 - **Paid track record is Paid history**, with the partners part read by category:
   `instagram.pastBrandPartnershipPartners` and partnership marked posts give 1 for two or more
   partners in the brand's category, 0.6 for one in it or two or more near it, 0.3 for paid
-  partners outside it, and 0 for none. The campaign page uses this read in place of the plain
-  count for every creator vetting screened, so the two never disagree.
+  partners outside it, and 0 for none. The campaign page uses this read for every creator
+  vetting screened.
 - The category comes from `brand:summary` and `brand:business-context`, as in the creator
   brief's **Fit rubric**. "Near" means a category the same buyer shops in.
+- **Talks to camera** reads `detail.adFigures.talksToCamera` from the discovery finding; with no
+  read, or under the minimum, it is left out and named.
 - Performance, Budget vs target and Content reach are worked out exactly as that section says,
   Budget vs target from **Rates and terms**, **Expected cost** (before step 3, the calculator's
   target plus the uplift, unless a roster finding holds an offer, counter or agreed fee) and
   **Target rate**, which reads `-cas` and `-terms`.
-- **The recommendation uses the score without Budget vs target**, the client's score in that
-  section, against `vetting:thresholds`, so price never decides Approve, Maybe or Reject, and no
-  reason ever cites price, cost or the target rate. The thresholds decide the recommendation and
-  the bands (75, 60, 45) only label the score; the two are separate.
-- An input Atlas holds no data for is left out and named, as that section says, never scored as
-  zero. On TikTok that is hook rate, engaged accounts, past paid partners and badges; say so on the
+- **The recommendation uses the score without Budget vs target**, the client's score, against
+  `vetting:thresholds`, so price never decides it or appears in a reason. The thresholds decide the recommendation and
+  the bands (70, 55, 42, or `bands` in `match`) only label the score; the two are separate.
+- An input with no data is left out and named, never scored as zero. On TikTok that is hook rate, engaged accounts, past paid partners and badges; say so on the
   card ("Scored without hook rate, which TikTok doesn't report").
-- A bio that names a saved competitor halves the score, as that section says. It is also a hard
-  stop below when it is a saved competitor's own handle.
-- Partnership readiness isn't scored. It stays one of the figures on every row.
+- Competitor work never changes the score. With `competitors` `"exclude"`, a creator whose bio, paid
+  partners or a partnership marked post names a saved competitor is recommended Reject with "Works with {competitor}";
+  with `"flag"` the card shows that Badge. A saved competitor's own handle is still a hard stop.
+- Partnership readiness isn't scored; it stays a figure on every row.
 - For the paid track record, read the discovery finding's `detail.recommendationTypes` when
   present. It is supporting evidence, never points: cite it in plain words, for example "Meta
   ranks this creator under high ad performance".
 - Write the result in `detail.match`: `{score, client, band, factors, paidPartners, without, conflict,
   pastDeals, weights, scoredAt}`, `paidPartners` being the partners part by category
   (`{value, partners: [{name, category}]}`, `category` in, near or outside), which the campaign page
-  takes as it is, `score` being the five factor score and `client` the one without
+  takes as it is, `score` being the six factor score and `client` the one without
   Budget vs target, with `fitScore` equal to `score`. The page shows the date of the run, and names
   the inputs that can differ from the campaign page's as that section lists them.
 - Brand safety runs exactly as today, and every hard stop still decides first.
