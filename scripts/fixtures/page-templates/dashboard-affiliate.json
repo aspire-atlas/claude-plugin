@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "template": "dashboard",
+  "example": true,
+  "title": "Which affiliates are driving sales, and what do we owe in commission?",
+  "answer": "Two of four affiliates made 93% of October's USD 7,108 in code sales; USD 701 in commission is owed by Nov 15.",
+  "takeaway": "Code sales rose 18% on September, and @buildwithmaya alone made USD 4,180 of it.",
+  "scope": {
+    "reader": "the influencer program lead",
+    "brand": "Brightside Toys",
+    "range": "October 2026",
+    "question": "I12",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "tiktok:dadbuildsit",
+      "instagram:tinytinkerers",
+      "tiktok:marblemom"
+    ],
+    "tools": ["Shopify"],
+    "platforms": [
+      {"network": "instagram", "posts": 2},
+      {"network": "tiktok", "posts": 1},
+      {"network": "youtube", "posts": 0, "note": "No affiliate posts there."}
+    ]
+  },
+  "figures": [
+    {
+      "label": "Code sales, in USD",
+      "value": "USD 7,108",
+      "comparison": "USD 6,020 in September, up 18%",
+      "status": "ok",
+      "source": "Shopify"
+    },
+    {
+      "label": "Orders on affiliate codes",
+      "value": 124,
+      "comparison": "104 in September",
+      "status": "ok",
+      "source": "Shopify"
+    },
+    {
+      "label": "Commission owed, in USD",
+      "value": "USD 701",
+      "comparison": "USD 594 for September; due Nov 15",
+      "status": "flat",
+      "source": "Our read"
+    }
+  ],
+  "insights": [
+    {
+      "text": "Two creators made almost all of October's code sales.",
+      "evidence": "@buildwithmaya and @dadbuildsit made USD 6,640 of the USD 7,108.",
+      "comparison": "they are 2 of the 4 affiliates with a code",
+      "so": "Invite @buildwithmaya to Gold, and keep @dadbuildsit at Silver until he passes USD 3,000.",
+      "source": "Shopify",
+      "chart": {
+        "title": "Code sales by creator, in USD",
+        "unit": "USD",
+        "bars": [
+          {
+            "label": "August",
+            "segments": [
+              {"label": "@buildwithmaya", "value": 2100},
+              {"label": "@dadbuildsit", "value": 2380},
+              {"label": "Other two", "value": 310}
+            ]
+          },
+          {
+            "label": "September",
+            "segments": [
+              {"label": "@buildwithmaya", "value": 3240},
+              {"label": "@dadbuildsit", "value": 2560},
+              {"label": "Other two", "value": 220}
+            ]
+          },
+          {
+            "label": "October",
+            "segments": [
+              {"label": "@buildwithmaya", "value": 4180},
+              {"label": "@dadbuildsit", "value": 2460},
+              {"label": "Other two", "value": 468}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "Orders rose in the 4 days after 2 of the 3 affiliate posts.",
+      "evidence": "31 orders followed @buildwithmaya's Oct 8 Reel and 5 followed @tinytinkerers' Oct 20 post; @dadbuildsit's video moved orders from 7 to 8.",
+      "comparison": "the 4 days before each post had 9, 1 and 7 orders",
+      "so": "Ask for one post a month from each affiliate; treat the link between posts and orders as a pattern, not proof.",
+      "source": "Our read"
+    },
+    {
+      "text": "One live code has not sold in 8 weeks.",
+      "evidence": "MARBLEMOM's last order was Sep 6, and @marblemom has not named the code in a post since.",
+      "comparison": "the other three codes each sold in the last week of October",
+      "so": "Retire the code, or ask her once whether she plans to post.",
+      "source": "Shopify"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Add",
+      "object": "TINY10 to the store from the code sheet",
+      "owner": "Influencer program lead",
+      "due": "2026-11-05",
+      "effect": "@tinytinkerers' code works at checkout and her sales are counted",
+      "job": "affiliate-manager",
+      "cost": {"kind": "none", "line": "No spend, time only"},
+      "source": "You",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Send",
+      "object": "October's 3 commission lines to the ledger",
+      "owner": "Influencer program lead",
+      "due": "2026-11-08",
+      "effect": "USD 701 is on the ledger a week before it is due",
+      "job": "program-ledger",
+      "cost": {"kind": "money", "line": "Cost: USD 701 in commission, already owed under the saved rates."},
+      "source": "Our read"
+    },
+    {
+      "rank": 3,
+      "verb": "Run",
+      "object": "the November affiliate report",
+      "owner": "Influencer program lead",
+      "due": "2026-12-02",
+      "effect": "November sales and commission, with Gold in place if approved",
+      "job": "affiliate-manager",
+      "cost": {"kind": "none", "line": "No spend, time only"},
+      "source": "Our read"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Invite @buildwithmaya to Gold at 12.5%, up from 10%",
+      "approver": "the influencer program lead",
+      "by": "2026-11-10",
+      "then": "Atlas records the new rate and drafts the note telling her.",
+      "cost": {
+        "kind": "money",
+        "line": "Cost: about USD 105 more a month, 2.5 points on the USD 4,180 she sold in October (estimate)."
+      }
+    },
+    {
+      "text": "Retire the code MARBLEMOM",
+      "approver": "the influencer program lead",
+      "by": "2026-11-10",
+      "then": "Atlas turns the code off in the store and marks it retired.",
+      "cost": {"kind": "none", "line": "No spend, time only"}
+    }
+  ],
+  "evidence": [
+    {"text": "Sales and posts on the same days are a correlation, not proof.", "source": "Our read"},
+    {
+      "text": "Commission tiers, as saved: Bronze 8% from the first sale, Silver 10% from USD 1,000 a month, Gold 12.5% from USD 3,000 a month.",
+      "source": "Brand memory"
+    },
+    {
+      "text": "Tiers now: Gold 0 creators, Silver 2, Bronze 2. Invite list: @buildwithmaya to Gold. Hold list: @dadbuildsit at Silver.",
+      "source": "Our read"
+    },
+    {
+      "text": "Code sheet: 1 row, TINY10 to create. The file is in the chat summary; this page has no download.",
+      "source": "You"
+    },
+    {
+      "text": "Other codes: 212 orders in October used a code that is not an affiliate's, and are not counted here.",
+      "source": "Shopify"
+    }
+  ],
+  "gaps": [
+    "Returns: the store shows orders but not returns, so sales and commission are before returns.",
+    "Clicks: no link clicks are held, so orders per click is not shown."
+  ],
+  "confidence": {
+    "level": "medium",
+    "why": "Sales come from the store by code; returns are not counted, and the posts link is a pattern."
+  },
+  "sources": [
+    "Orders by discount code from the connected store, Oct 1 to 31, 2026",
+    "Affiliate terms, codes and posts Atlas holds for the fall ambassador program"
+  ],
+  "method": {
+    "notes": [
+      "Sales are the store's order totals by discount code, in USD, before returns and not converted.",
+      "Commission is each creator's saved rate on their net sales for the month. Only closed months go to the ledger.",
+      "Engagement on a post is likes plus comments per 1,000 views."
+    ]
+  },
+  "drafts": [{"draft": "A note to @buildwithmaya about Gold", "waitsOn": "After you approve the invite"}],
+  "sections": {
+    "kpis": [
+      {
+        "label": "Average order on a code",
+        "value": "USD 57.32",
+        "comparison": "USD 57.88 in September",
+        "status": "flat",
+        "source": "Shopify"
+      },
+      {
+        "label": "Codes that sold",
+        "value": "3 of 4",
+        "comparison": "4 of 4 in September",
+        "status": "warn",
+        "source": "Shopify"
+      },
+      {
+        "label": "Codes not yet in the store",
+        "value": 1,
+        "comparison": "of 4 codes; on the code sheet since Oct 2",
+        "status": "warn",
+        "source": "You"
+      }
+    ],
+    "creators": [
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "name": "Maya Ortiz",
+        "group": "Affiliate · Silver",
+        "verdict": "yes",
+        "reason": "Invite to Gold: USD 4,180 in October, over the USD 3,000 Gold threshold for the second month running.",
+        "stats": [
+          {"label": "Code", "value": "MAYA15", "source": "Shopify"},
+          {"label": "Orders", "value": "74 (58 in September)", "source": "Shopify"},
+          {"label": "Revenue", "value": "USD 4,180 (+29%)", "source": "Shopify"},
+          {"label": "Average order", "value": "USD 56.49", "source": "Shopify"},
+          {"label": "Commission", "value": "USD 418", "source": "Our read"},
+          {"label": "Last sale", "value": "Oct 31", "source": "Shopify"}
+        ],
+        "details": [
+          {
+            "label": "Code",
+            "value": "15% off, live, made in Shopify on Sep 1",
+            "source": "Shopify"
+          },
+          {
+            "label": "Commission",
+            "value": "10% of net sales, the Silver rate. For the ledger: October, USD 418, due Nov 15, proposed",
+            "source": "Our read"
+          },
+          {
+            "label": "Daily orders",
+            "value": "Most on Oct 9 (11 orders), the day after her Reel",
+            "source": "Shopify"
+          },
+          {
+            "label": "Why it sold",
+            "value": "Her Oct 8 Reel builds the marble run in one take; 31 of the 74 orders came in the 4 days after it",
+            "source": "Our read"
+          }
+        ]
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "href": "https://www.tiktok.com/@dadbuildsit",
+        "name": "Sam Whitfield",
+        "group": "Hybrid · Silver",
+        "verdict": "yes",
+        "reason": "Hold at Silver: USD 2,460 in October, USD 540 short of the Gold threshold.",
+        "stats": [
+          {"label": "Code", "value": "DADBUILDS", "source": "Shopify"},
+          {"label": "Orders", "value": "41 (44 in September)", "source": "Shopify"},
+          {"label": "Revenue", "value": "USD 2,460 (-4%)", "source": "Shopify"},
+          {"label": "Average order", "value": "USD 60.00", "source": "Shopify"},
+          {"label": "Commission", "value": "USD 246", "source": "Our read"},
+          {"label": "Last sale", "value": "Oct 30", "source": "Shopify"}
+        ],
+        "details": [
+          {
+            "label": "Code",
+            "value": "10% off, live, made in Shopify on Sep 1",
+            "source": "Shopify"
+          },
+          {
+            "label": "Commission",
+            "value": "10% of net sales, the Silver rate. For the ledger: October, USD 246, due Nov 15, proposed",
+            "source": "Our read"
+          },
+          {
+            "label": "Daily orders",
+            "value": "Steady: 1 to 3 a day, no day over 4",
+            "source": "Shopify"
+          }
+        ]
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "href": "https://www.instagram.com/tinytinkerers/",
+        "name": "Priya Nair",
+        "group": "Affiliate · Bronze",
+        "verdict": "maybe",
+        "reason": "Your call: 9 orders in October, and her code is still on the code sheet, not in the store.",
+        "stats": [
+          {"label": "Code", "value": "TINY10", "source": "Shopify"},
+          {"label": "Orders", "value": "9 (first month)", "source": "Shopify"},
+          {"label": "Revenue", "value": "USD 468 (first month)", "source": "Shopify"},
+          {"label": "Average order", "value": "USD 52.00", "source": "Shopify"},
+          {"label": "Commission", "value": "USD 37", "source": "Our read"},
+          {"label": "Last sale", "value": "Oct 27", "source": "Shopify"}
+        ],
+        "details": [
+          {
+            "label": "Code",
+            "value": "USD 10 off, planned, on the code sheet since Oct 2",
+            "source": "You"
+          },
+          {
+            "label": "Commission",
+            "value": "8% of net sales, the Bronze rate. For the ledger: October, USD 37, due Nov 15, proposed",
+            "source": "Our read"
+          }
+        ],
+        "settle": "Is TINY10 in the store yet? Say when it is, and the next report marks it live."
+      },
+      {
+        "account": "tiktok:marblemom",
+        "href": "https://www.tiktok.com/@marblemom",
+        "name": "Jo Reyes",
+        "group": "Affiliate · Bronze",
+        "verdict": "no",
+        "reason": "Retire the code: no orders since Sep 6 and no post naming it in 8 weeks.",
+        "stats": [
+          {"label": "Code", "value": "MARBLEMOM", "source": "Shopify"},
+          {"label": "Orders", "value": "0 (2 in September)", "source": "Shopify"},
+          {
+            "label": "Revenue",
+            "value": "USD 0 (USD 96 in September)",
+            "source": "Shopify"
+          },
+          {"label": "Last sale", "value": "Sep 6", "source": "Shopify"}
+        ],
+        "details": [
+          {
+            "label": "Code",
+            "value": "10% off, live, made in Shopify on Sep 1",
+            "source": "Shopify"
+          },
+          {
+            "label": "Commission",
+            "value": "8% of net sales, the Bronze rate. Nothing owed for October",
+            "source": "Our read"
+          }
+        ]
+      }
+    ],
+    "posts": [
+      {
+        "href": "https://www.instagram.com/reel/EXAFF01/",
+        "account": "instagram:buildwithmaya",
+        "postedAt": "Oct 8, 2026, 6:15 PM ET",
+        "metrics": {"views": 88300, "likes": 5120, "comments": 233, "engagement": 60.6},
+        "usual": "1.7x her usual",
+        "why": "31 orders on MAYA15 in the 4 days after it, against 9 in the 4 days before."
+      },
+      {
+        "href": "https://www.tiktok.com/@dadbuildsit/video/EXAFF02",
+        "account": "tiktok:dadbuildsit",
+        "postedAt": "Oct 15, 2026, 7:30 PM ET",
+        "metrics": {"views": 102400, "likes": 6340, "comments": 301, "engagement": 64.9},
+        "usual": "2.7x his usual",
+        "why": "8 orders on DADBUILDS in the 4 days after it, against 7 in the 4 days before."
+      },
+      {
+        "href": "https://www.instagram.com/p/EXAFF03/",
+        "account": "instagram:tinytinkerers",
+        "postedAt": "Oct 20, 2026, 9:05 AM ET",
+        "metrics": {"likes": 940, "comments": 38},
+        "missing": {
+          "views": "Instagram gives no view count for an image post",
+          "engagement": "It is worked out per 1,000 views, and the post has none"
+        },
+        "why": "5 orders on TINY10 in the 4 days after it, against 1 in the 4 days before."
+      }
+    ],
+    "steps": [
+      {
+        "when": "Nov 10",
+        "what": "Decide the Gold invite and the code to retire.",
+        "who": "Influencer program lead"
+      },
+      {
+        "when": "Nov 15",
+        "what": "October commission due: @buildwithmaya USD 418, @dadbuildsit USD 246, @tinytinkerers USD 37."
+      },
+      {"when": "Dec 2", "what": "November report.", "who": "Influencer program lead"}
+    ]
+  },
+  "live": {
+    "capabilities": {
+      "db": {
+        "rules": [
+          {"path": "", "read": "interact", "write": "admin"},
+          {"path": "team", "read": "admin", "write": "admin"}
+        ]
+      }
+    },
+    "team": {
+      "tiles": [
+        {
+          "label": "Code sales this term",
+          "doc": "team/goal",
+          "field": "revenue",
+          "comparison": "against the sales goal of",
+          "vsField": "goal",
+          "source": "Shopify"
+        },
+        {
+          "label": "Share of the sales goal reached",
+          "doc": "team/goal",
+          "field": "share",
+          "comparison": "with this much of the term gone:",
+          "vsField": "termGone",
+          "source": "Our read"
+        }
+      ],
+      "tables": [
+        {
+          "title": "Room for a raise",
+          "doc": "team/maximums",
+          "field": "rows",
+          "empty": "No maximums are saved.",
+          "columns": [
+            {"label": "Creator", "field": "creator"},
+            {"label": "Commission now", "field": "commission"},
+            {"label": "Commission maximum", "field": "commissionMax"},
+            {"label": "Code discount maximum", "field": "discountMax"},
+            {"label": "Room", "field": "room"}
+          ]
+        }
+      ]
+    }
+  },
+  "footer": {
+    "updated": "2026-11-02T14:05Z",
+    "freshness": [
+      {"account": "instagram:brightsidetoys", "newest": "2026-10-31", "fetched": "2026-11-02"},
+      {"account": "tiktok:brightsidetoys", "newest": "2026-10-31", "fetched": "2026-11-02"},
+      {"account": "instagram:buildwithmaya", "newest": "2026-10-31", "fetched": "2026-11-02"},
+      {"account": "tiktok:dadbuildsit", "newest": "2026-10-31", "fetched": "2026-11-02"},
+      {"account": "instagram:tinytinkerers", "newest": "2026-10-31", "fetched": "2026-11-02"},
+      {"account": "tiktok:marblemom", "newest": "2026-10-31", "fetched": "2026-11-02"}
+    ],
+    "notes": [
+      "Revenue is Shopify's figure in USD, read Nov 2, 2026. Sales and posts on the same days are a correlation, not proof."
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas or the store. Not for any decision. Internal use only. Not for public publishing."
+  }
+}

@@ -339,52 +339,105 @@ that text as `queryText`, filtered to the catalog's post ids; those results are 
 Rank: every filter matched first, then ad readiness, then newest. Return at most 12 result cards
 (media, creator, posted date, format, products, theme, hook pattern, score, rights badge, end
 date, link). Zero results: say which filter emptied the list and the nearest match without it.
-When the library page exists, add its link with the filters in the address
-(`#product=…&rights=ads`), so the page opens filtered.
+When the library page exists, add its link with the filters in the address, built from the
+facets in **The library page** (`#product=…&rights=Cleared%20for%20ads`), so the page opens
+filtered. A filter the page has no facet for stays out of the address.
 
 ## The library page
 
 Title "<Brand> {Program} Content Library", or "<Brand> Content Library" for the whole brand.
 Republish to the same link: the newest `page` finding with key `library` on the program's
 prefix, or on `content-library-{profile}` for the whole brand. None yet: publish a new page and
-write its `page` finding (**Asset findings**). Load `artifact-design`, and `dataviz`
-for the charts; apply `theme:brand` per **Theme**, **Applying the theme**; render for
-`recipient` per **Recipient lens**. Rights badges keep their semantic colors under any theme.
+write its `page` finding (**Asset findings**).
 
-Sections, in order:
+The page uses the **Dashboard** template and answers question code P3. Return its page data and
+fill it per `skills/page-standard/templates.md` (sections 1, 2, 7 and 8); write no HTML. The
+template sets the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved
+`theme:brand` in `theme` per **Theme**, **Applying the theme**; render for `recipient` per
+**Recipient lens**. The grid's filters are the template's `filters` part, which runs on the cards
+in the page, so the page is published with no capabilities (`live.capabilities` is `{}`). What
+goes in each field:
 
-1. **Header.** The scope, the window, "Prepared for" chip, when the catalog was read. The animated
-   Aspire Atlas mark sits at the top right (**Artifact standard**).
-2. **Counts.** Assets, cleared for ads, cleared for organic, requested, expiring in 30 days, no
-   rights. Then small bar charts: assets by product, by format, by rights status.
-3. **Cleared for ads.** Cards for current Paid usage and Whitelisting, by ad readiness, with
-   the usage, channels, and end date on each.
-4. **Expiring soon.** The 30, 60, and 90 day lists from **Expiring rights**, as tabs, with the
-   next move per row.
-5. **Worth requesting.** The list from **Worth requesting**, with one line: "Ask for rights to
-   these from the content sourcing flow."
-6. **The library.** A filterable grid of every asset. A filter bar for every filter in **Query
-   mode**, a text box over caption excerpts and handles, and sort (newest, ad readiness, end
-   date). Filters run in the page on the data embedded in it; the page needs no runtime
-   capabilities. The address hash sets filters on load and updates as they change. Each card:
-   media, creator with avatar, posted date, format chip, products, themes, hook pattern, ad
-   readiness with its basis, safety, people on screen, rights badge and end date, link.
-7. **Gaps and method.** Untagged counts per tag, videos scored from fields only, posts over the
-   cap, sources not tracked, what Atlas does not hold (contracts, the paid partnership label),
-   and where rights come from.
-8. **Footer.** "Read from Atlas as of {timestamp}"; images are a snapshot; "Rights shown are
-   what your records and agreed deals say. Check the signed agreement before paid use." Then the
-   footnote with the team audience line (**Artifact standard**).
+- **`title`**: "Which posts do we still have rights to, and when do they expire?", or the
+  user's own question in `build` when they asked one. **`answer`**: how many posts are cleared
+  for ads out of how many, and how many of those end within 30 days, with the move ("9 of 24
+  creator posts are cleared for ads, and 3 of those end within 30 days: renew 2 and pull 1").
+  **`takeaway`**: the cleared share, or the count worth requesting.
+- **`scope`**: `reader` from `recipient`, the scope (the program, or the whole brand) and the
+  window as `range`, `question` `P3`, the brand's handles and every creator with a card in
+  `accounts`, and the posts cataloged per platform.
+- **`figures`**: Cleared for ads, ad rights ending within 30 days, and Worth requesting, each
+  against the last build, the 60 and 90 day counts, or the scored videos. **`sections.kpis`**:
+  assets in the library, cleared for organic only, requested or countered, expired in the last
+  30 days, and no rights, each against the library's size or the last build.
+- **`insights`**: the three findings that most change what the reader does. The first carries
+  the chart: posts by product, one bar per product (the five with the most posts, then "Other"),
+  stacked by rights (Cleared for ads, Organic only, In progress, No rights). Posts by format and
+  by rights status are given in words or as tiles.
+- **`actions`**, soonest end date first: one per expiring right from **Expiring rights**, "Renew"
+  with @{handle} or "Pull" @{handle}'s post from ads by {date}, with `job` `content-sourcing` for
+  a renewal; then "Request" rights to the worth-requesting videos as one action (`job`
+  `content-sourcing`); then the next refresh. Past twelve, the twelfth counts the rest.
+- **`decisions`**: each "Records disagree" asset, for the team to settle, and nothing else. The
+  library decides no rights.
+- **`sections.posts`**: the grid, one card per asset, up to 100. The primary lens sets the one
+  order the cards print in: `team` puts cleared for ads first, by ad readiness, then every other
+  asset by ad readiness, then newest; `performance` and `creative` put cleared for ads first, then
+  worth requesting; `brand` puts `block` and `flag` first. Each card:
+  - `href`, `account`, `postedAt`, and `image` (**Creator card**, **Images**, page profile,
+    `thumb@96x171`) with its `alt`.
+  - `metrics` and `missing` per the P3 row of the required metrics, and `usual` from the author's
+    own median.
+  - `why`, in this order and within its 200 characters: the format; the rights badge from
+    **Rights**, with its channels and end date; the ad readiness score with its basis ("from
+    frames" or "from transcript and fields"), or "Not scored: no hook timing"; then "Worth
+    requesting", a safety flag by name, "Get this in writing", or "Records disagree" when one
+    applies. For the `brand` lens, people on screen and reuse needs come before the score.
+  - `tags`, the card's filter values (below).
+- **`live.filters`**: `target` `posts`, `search` true (the box searches each card's handle, date
+  and `why`), and these facets. A card carries every value that is true of it:
 
-**Lens order.** `team` keeps the order above. `performance` and `creative` lead with Cleared
-for ads and Worth requesting. `brand` adds a safety filter preset to "flag" and "block" and
-moves people on screen and reuse needs up on each card.
+  | Facet (`key`) | Label | Values |
+  | ------------- | ----- | ------ |
+  | `product` | Product | Each product tagged, up to six a card |
+  | `format` | Format | Reel, TikTok video, Feed video, Image, Carousel |
+  | `theme` | Theme | The one or two themes tagged |
+  | `rights` | Rights | "Cleared for ads" and "Cleared for organic", plus the status that applies: Paid usage, Whitelisting, From the deal, Requested, Countered, Wanted, Declined, Expired, No rights |
+  | `expires` | Rights end | "Within 30 days", "Within 60 days" and "Within 90 days", each one the end date falls in; "Expired in the last 30 days" |
+  | `next` | Next move | Worth requesting, Renew, Pull from ads, Check the deal, Get this in writing, Records disagree |
+  | `readiness` | Ad readiness | "60 and up" and "80 and up", each one the score reaches; "Under 60"; "Not scored" |
+  | `safety` | Safety | Clear, Flag, or Block, and "Flag or block" on both of the last two |
 
-**Images.** Embed with **Creator card**, **Images**, page profile: `post@240` for the three
-shelves and `thumb@120x150` in the grid, `avatar` for creators. Keep images under 8MB and the
-page under 10MB. When the grid would pass that, embed the shelves and the 150 highest-scored
-grid cards, draw the rest as a flat tile with the format chip and the link, and say so under
-gaps.
+  The three shelves the page used to draw are filter values: Rights "Cleared for ads", the Rights
+  end buckets, and Next move "Worth requesting". The address keeps the filters as
+  `#{key}={value}`, joined by `&`, with the value as the table words it
+  (`#rights=Cleared%20for%20ads&expires=Within%2030%20days`). For the `brand` lens the page link in
+  the summary ends `#safety=Flag%20or%20block`.
+- **`evidence`**: how many assets are cleared only by an agreed deal; expired rights from the last
+  30 days, linked; the expiring rows past the twelve actions, counted; assets past the page's
+  cards, counted (below); and a link to the sourcing page when its `page` finding exists.
+- **`gaps`**: the three that most change what the reader can conclude, from: untagged counts per
+  tag, videos scored from fields only, sources not tracked, and what Atlas does not hold (signed
+  contracts, the paid partnership label). The rest go in the chat summary.
+- **`method.notes`**: what "cleared for ads" means and where rights come from, how ad readiness was
+  scored and on what basis, and the order of the cards with the filters the page offers.
+- **`footer`**: `updated` from the shell clock; one `freshness` entry per cited account; `notes`
+  holds "Rights shown are what your records and agreed deals say. Check the signed agreement
+  before paid use." and the images-are-a-snapshot line; `source` is the source line with the team
+  audience line (**Artifact standard**).
+
+**Past the page's cards.** The page holds 100 cards and cites at most 120 accounts. A library
+with more shows every asset that is cleared, expiring within 90 days, or worth requesting first,
+then the highest-scored, and counts the rest in one evidence line ("212 more posts are in the
+library; ask for them by product, creator or date"). Query mode answers from the whole catalog.
+Keep images under the budgets in **Creator card**, **Images**: when the fill refuses the page on
+`page-size`, drop images from the lowest-scored cards first and say so under `gaps`.
+
+**What the template does not carry**, so the page leaves it out: a sort (newest, ad readiness,
+end date); filters by creator, network, source, hook pattern and posted date (the search box finds
+a handle; query mode answers the rest); a minimum score or a day count typed by the reader (the
+buckets above stand in); the chips on each card (a card shows its tags' facts in `why`); and the
+second and third bar charts.
 
 ## Asset findings
 

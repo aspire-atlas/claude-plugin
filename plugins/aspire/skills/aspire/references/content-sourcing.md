@@ -653,63 +653,104 @@ own account on its first linked network, `went_well`.
 
 One page per program, the sourcing tracker, title "{Brand} {Program}: Content Sourcing",
 republished to the link in the `page` finding with key `sourcing` (read it with the Artifact
-tool first). Load `artifact-design` and `artifact-capabilities` before building and `dataviz`
-for the charts; apply `theme:brand` per **Theme**, **Applying the theme**; draw creators with
-the creator card (**Creator card**, page profile); post images per
-**Creator card**, **Images** (`thumb@120x150`); render for `recipient`. Rights badges keep the
-library's semantic colors.
+tool first).
+
+The page uses the **Dashboard** template. Return its page data and fill it per
+`skills/page-standard/templates.md` (sections 1, 2, 7 and 8); write no HTML. The template sets
+the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved `theme:brand`
+in `theme` per **Theme**, **Applying the theme**; render for `recipient`. The page answers no
+question code, so it has no post cards: a post is a thumbnail on its creator's card or a link.
 
 **Who sees what.** The page is for the brand's team, never for creators. Fees offered and agreed
 show on the page. The budget, rights spend against it, and USD calculator references live only
-in page data under `team`, readable by Editors. Declare on every publish:
+in page data under `team`, readable by Editors, through the template's `team` part.
+`live.capabilities` is this declaration, and the page is published with it on every publish:
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}}
+  {"path": "team", "read": "admin", "write": "admin"}
+ ]}}
 ```
 
-| Path | What it holds |
-| ---- | ------------- |
-| `team/spend` | Rights and UGC fees granted and requested this term, against the program budget, with the currency |
-| `team/creator-{net}-{handle}` | The fee basis per request, and any calculator reference |
-| `data/users/{id}/done` | Each person's done marks on the your-call list |
+| Document | What it holds |
+| -------- | ------------- |
+| `team/spend` | `granted` (rights and UGC fees granted this term), `requested` (fees in open requests), `budget` (the program budget), `left` (what the open requests would leave) |
+| `team/fees` | `rows`, one per request with a fee: `creator` (the handle), `request`, `fee`, `basis` ("your usage fees" or "your number"), `reference` (any calculator reference) |
 
-Write `team` with one page data batch right after each publish. On first publish say once:
-"Share this page with your team as Editor to see the budget. Never share it with creators."
+Every amount is stored as the words the page shows, with its currency ("USD 2,400"). Write both
+documents with one page data batch right after each publish. On first publish say once: "Share
+this page with your team as Editor to see the budget. Never share it with creators."
 
-Sections, in order:
+What goes in each field:
 
-1. **Header**: the program, "Prepared for" chip, when the records were read, counts: wanted,
-   requested, countered, granted this month, expiring in 30 days, asset requests open. The
-   animated Aspire Atlas mark sits at the top right (**Artifact standard**).
-2. **Your call needed**: one card per open item, the answers with the recommendation first.
-   Done marks per viewer.
-3. **Requests by status**: tabs for Wanted, Requested, Countered, Granted, Declined. Each row:
-   the post thumbnail, creator, format, usage, channels, duration, fee, requested date, days
-   waiting, and the proof line for grants ("email reply Oct 7"). Grants with `inWriting` false
-   carry "Get this in writing". In `propose`, new rows show "Proposed".
-4. **Expiring**: 30, 60, and 90 day tabs with the call per row: "Renew requested", "Renew"
-   (proposed), or "Pull from ads by {date}".
-5. **Asset requests**: one card per UGC request: creator, what, the gap it fills, due date with
-   days left or "overdue", comp, usage, status, delivered files. A small chart of open requests
-   by due week.
-6. **Granted this month**: one line per grant (creator, posts, usage, channels, until, proof),
-   and how many assets that adds to the cleared-for-ads shelf.
-7. **Gaps**: the library gaps found in `ugc` mode, as a small grid of product by format with
-   cleared counts. Leave out when `ugc` has not run.
-8. **Drafts waiting**: one copy-ready block per creator: channel, subject, body, blanks
-   highlighted, "In your {mailbox}" when a mailbox draft exists.
-9. **Footer**: "Read from Atlas as of {timestamp}", where fees came from ("your usage fees" or
-   "your number"), "Rights shown are what your records say. The signed agreement decides paid use.", and
-   a link to the content library page. Then the footnote with the team audience line
-   (**Artifact standard**).
+- **`title`**: "Which rights and new content are we waiting on, and what needs a call?".
+  **`answer`**: what needs the reader now, with its count and date (calls needed, rights ending).
+  **`takeaway`**: the open requests and the oldest wait, or grants this month against last.
+- **`scope`**: `reader` from `recipient`, the program, when the records were read as `range`, the
+  brand's handles and every creator with a card in `accounts`, and the posts requested per
+  platform. No `question`.
+- **`figures`**: requests waiting on a creator (against the longest wait), granted this month
+  (against last month, with how many assets that adds to cleared for ads), and ad rights ending
+  within 30 days (against 90). **`sections.kpis`**: wanted, countered, declined, asset requests
+  open (against overdue), and, when `ugc` has run, one tile per library gap: the product and
+  format with the fewest cleared assets against the others, four at most.
+- **`live.team`**: two tiles from `team/spend`, fees granted this term against the budget
+  (`granted`, `vsField` `budget`) and fees in open requests against what they would leave
+  (`requested`, `vsField` `left`); and one table, "Where each fee comes from", from `team/fees`,
+  `rows`.
+- **`insights`**: the three findings that most change what the reader does (a counter on a strong
+  video, a grant not in writing, a gap the open requests do or do not fill). The first carries the
+  chart: rights items by status, one bar per month, or open asset requests by due week.
+- **`decisions`**: each **Your call** item with its cost line, and each proposed renewal. Six at
+  most, the soonest date first, with the rest counted in one evidence line and listed in the chat
+  summary.
+- **`actions`**: what the team does without a new approval, each dated: get a grant in writing,
+  follow up on a request, pull a post from ads by its end date when the right is left to lapse,
+  check delivered assets (`job` `content-review`).
+- **`sections.creators`**: one card per creator with an open or recent item, in this order:
+  countered, requested, wanted, asset requests, granted, declined.
+  - `verdict`: `yes` granted, `maybe` open (wanted, requested, countered, renewal requested, an
+    asset request not yet delivered), `no` declined or left to lapse. `group` is the status word.
+    `reason` says where the creator's items stand in one line. A `maybe` card's `settle` is the
+    your-call question, or what the request waits on.
+  - `details`, one line per item: the request (usage, channels, duration, requested date, days
+    waiting); the fee offered or agreed with where it came from; the proof line for a grant
+    ("email reply Oct 7") and "Get this in writing" when `inWriting` is false; the end date with
+    the call ("Renew requested", "Renew (proposed)", "Pull from ads by {date}"); a post left out
+    as covered by the deal; and for an asset request, what was asked for, the gap it fills, the
+    due date with days left or "overdue", comp, usage, status, and delivered files. In `propose`,
+    a new item's line ends "Proposed".
+  - `thumbs`: up to three of the posts in the request, linked, per **Creator card**, **Images**
+    (`thumb@80x80`). `image`: the profile picture.
+  - `tags`, for the filters below.
+- **`live.filters`**: `target` `creators`, with two facets in place of the page's tabs. `status`
+  (label "Status") holds each status the creator's items have (Wanted, Requested, Countered,
+  Granted, Declined, Asset request) and the flags "Needs your call", "Get this in writing" and
+  "Renewal proposed". `ends` (label "Rights end") holds "Within 30 days", "Within 60 days" and
+  "Within 90 days", each one a right's end date falls in.
+- **`sections.steps`**: the dates ahead, soonest first: each right ending within 90 days with its
+  call, and each asset request's due date.
+- **`drafts`**: one line per draft waiting, with what it waits on (a decision, or "Ready to copy
+  from the chat summary", or "In your {mailbox}" when a mailbox draft exists). The draft's
+  subject and body stay in the chat summary and the packet.
+- **`evidence`**: one line per grant this month (creator, posts, usage, channels, until, proof);
+  a link to the content library page; and anything counted past a list's limit.
+- **`gaps`**, **`method.notes`**: gaps hold what the records cannot show (signed agreements,
+  replies not handed over). The notes say where fees came from ("your usage fees" or "your
+  number") and that a post the deal covers is never requested.
+- **`footer`**: `notes` holds "Rights shown are what your records say. The signed agreement
+  decides paid use."; `source` is the source line with the team audience line (**Artifact
+  standard**).
 
-**Lens order.** `team` keeps the order above. `performance` and `creative` lead with Expiring
-and Granted this month. `brand` moves the proof lines and "Get this in writing" up.
+**Lens order.** The lens picks the answer, the insights and their order. `performance` and
+`creative` lead with expiring rights and this month's grants. `brand` leads with proof and
+"Get this in writing", and its cards put those detail lines first.
+
+**What the template does not carry**, so the page leaves it out: per-viewer done marks on the
+your-call list; the copy-ready draft blocks (the drafts' text is in the chat summary); the product
+by format grid (its thinnest cells are tiles); and an Editor-only value inside a creator's card
+(the fee basis and calculator reference are the team table, one row per request).
 
 ## What content sourcing never does
 

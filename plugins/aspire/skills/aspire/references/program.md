@@ -583,6 +583,11 @@ admins only, the way the CAS page keeps `agency`), never in the page itself. Add
 only on the order form. The footer says when the numbers were read from Atlas. The page's link
 is saved as a `page` finding on first publish.
 
+A program page whose reference names a template (**Affiliate**, **Content sourcing**, **Content
+library**) is filled from page data instead (`skills/page-standard/templates.md`): the template
+sets the layout, the theme goes in the data, and the Editor-only values go in the template's
+`team` part, on the same `team` path.
+
 Every program page carries the animated Aspire Atlas mark at the top right and the source
 line from **Artifact standard**.
 Program pages are team pages, so they use the team audience line; negotiation's terms summary is the

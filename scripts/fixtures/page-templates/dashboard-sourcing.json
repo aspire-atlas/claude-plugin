@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "template": "dashboard",
+  "example": true,
+  "title": "Which rights and new content are we waiting on, and what needs a call?",
+  "answer": "One counter needs your call and one ad right ends Dec 5: answer @weekendbuilds and renew with @buildwithmaya.",
+  "takeaway": "3 requests are open, the oldest for 19 days; 2 rights were granted this month, against 1 in October.",
+  "scope": {
+    "reader": "the influencer program lead",
+    "brand": "Brightside Toys",
+    "range": "Nov 1 to Nov 23, 2026",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:weekendbuilds",
+      "instagram:littleengineers",
+      "tiktok:marblemom",
+      "instagram:buildwithmaya",
+      "tiktok:playroomnotes"
+    ],
+    "platforms": [
+      {"network": "instagram", "posts": 5},
+      {"network": "tiktok", "posts": 1},
+      {"network": "youtube", "posts": 0, "note": "No posts requested there."}
+    ]
+  },
+  "figures": [
+    {
+      "label": "Requests waiting on a creator",
+      "value": 2,
+      "comparison": "the older has waited 19 days",
+      "status": "warn",
+      "source": "Atlas"
+    },
+    {
+      "label": "Granted this month",
+      "value": 2,
+      "comparison": "1 in October; 1 more post is now cleared for ads",
+      "status": "ok",
+      "source": "Atlas"
+    },
+    {
+      "label": "Ad rights ending within 30 days",
+      "value": 2,
+      "comparison": "2 within 90 days",
+      "status": "warn",
+      "source": "Atlas"
+    }
+  ],
+  "insights": [
+    {
+      "text": "The one counter is for the two strongest videos without ad rights.",
+      "evidence": "@weekendbuilds' Reels score 84 and 79 for ad readiness; she asked USD 450 for both.",
+      "comparison": "USD 300 was offered, and the library's median ad readiness is 68",
+      "so": "Decide the counter this week; both videos could run in December.",
+      "source": "Atlas",
+      "chart": {
+        "title": "Rights items by status",
+        "unit": "items",
+        "bars": [
+          {
+            "label": "October",
+            "segments": [
+              {"label": "Granted", "value": 1},
+              {"label": "Waiting", "value": 2},
+              {"label": "Declined", "value": 1}
+            ]
+          },
+          {
+            "label": "November",
+            "segments": [
+              {"label": "Granted", "value": 2},
+              {"label": "Waiting", "value": 3},
+              {"label": "Declined", "value": 0}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "A grant made by DM is not in writing yet.",
+      "evidence": "@marblemom said yes in a TikTok DM on Nov 18; no email or signed line is on record.",
+      "comparison": "the other grant this month has an email reply as proof",
+      "so": "Send the in-writing note before her video is reposted.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Gear garden is the product with the fewest videos cleared for ads.",
+      "evidence": "2 Gear garden videos are cleared, and the open asset request would add 2 more by Dec 9.",
+      "comparison": "Marble run kit has 4 and Castle builder set has 3",
+      "so": "Keep the asset request on its date; no second request is needed yet.",
+      "source": "Atlas"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Send",
+      "object": "the in-writing note to @marblemom",
+      "owner": "Influencer program lead",
+      "due": "2026-11-25",
+      "effect": "The organic repost grant is on record in an email",
+      "job": "content-sourcing",
+      "cost": {"kind": "none", "line": "No spend, time only"},
+      "source": "Atlas",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Follow",
+      "object": "up with @littleengineers on the Nov 4 request",
+      "owner": "Influencer program lead",
+      "due": "2026-11-25",
+      "effect": "A yes or a no before her deal's rights end Dec 12",
+      "job": "content-sourcing",
+      "cost": {"kind": "none", "line": "No spend, time only"},
+      "source": "Atlas"
+    },
+    {
+      "rank": 3,
+      "verb": "Check",
+      "object": "the 2 Gear garden videos from @playroomnotes when they arrive",
+      "owner": "Influencer program lead",
+      "due": "2026-12-09",
+      "effect": "4 Gear garden videos cleared for ads",
+      "job": "content-review",
+      "cost": {"kind": "none", "line": "No spend, time only"},
+      "source": "Atlas"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Answer @weekendbuilds' counter: USD 450 for paid usage of 2 Reels, against USD 300 offered",
+      "approver": "the influencer program lead",
+      "by": "2026-11-27",
+      "then": "Atlas drafts the reply and records the terms she agrees.",
+      "cost": {
+        "kind": "money",
+        "line": "Cost: USD 450 if accepted, USD 150 more than offered (her number)."
+      }
+    },
+    {
+      "text": "Renew paid usage with @buildwithmaya for 90 days from Dec 5",
+      "approver": "the influencer program lead",
+      "by": "2026-11-28",
+      "then": "Atlas drafts the renewal request and marks the right as renewal requested.",
+      "cost": {
+        "kind": "money",
+        "line": "Cost: USD 300, the fee she agreed in September (your usage fees)."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "text": "Granted this month: @marblemom, 1 video, organic repost, Instagram and TikTok, no end date, TikTok DM Nov 18.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Granted this month: @tinytinkerers, 1 Reel, paid usage on Meta ads until Feb 19, 2027, email reply Nov 9.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Drafts ready to copy are in the chat summary: the counter reply, the renewal request and the in-writing note.",
+      "source": "Our read"
+    }
+  ],
+  "gaps": [
+    "Signed agreements: Atlas holds what was requested and granted, not the contract, so the agreement decides paid use.",
+    "Replies: only replies pasted or handed over are recorded, so an answer sent elsewhere is not shown."
+  ],
+  "confidence": {
+    "level": "high",
+    "why": "Every status comes from a saved rights record with its date and proof line."
+  },
+  "sources": [
+    "Rights and asset request records saved for the fall ambassador program, read Nov 23, 2026",
+    "The content library's rights and ad readiness scores"
+  ],
+  "method": {
+    "notes": [
+      "Fees come from your usage fees, or from the number you gave. A fee shown as offered or agreed is on the request itself.",
+      "A post the creator's deal already covers is never requested. It is named on the creator's card as left out.",
+      "Rights shown are what your records say. The signed agreement decides paid use."
+    ]
+  },
+  "drafts": [
+    {"draft": "Reply to @weekendbuilds' counter", "waitsOn": "After you decide the counter"},
+    {"draft": "Renewal request to @buildwithmaya", "waitsOn": "After you approve the renewal"},
+    {"draft": "In-writing note to @marblemom", "waitsOn": "Ready to copy from the chat summary"}
+  ],
+  "sections": {
+    "kpis": [
+      {
+        "label": "Wanted, not yet requested",
+        "value": 4,
+        "comparison": "the library's worth-requesting list holds 4",
+        "status": "flat",
+        "source": "Atlas"
+      },
+      {
+        "label": "Countered",
+        "value": 1,
+        "comparison": "of 3 open requests",
+        "status": "warn",
+        "source": "Atlas"
+      },
+      {
+        "label": "Asset requests open",
+        "value": 1,
+        "comparison": "due Dec 9; none overdue",
+        "status": "ok",
+        "source": "Atlas"
+      },
+      {
+        "label": "Gear garden videos cleared for ads",
+        "value": 2,
+        "comparison": "Marble run kit 4, Castle builder set 3",
+        "status": "warn",
+        "source": "Atlas"
+      }
+    ],
+    "creators": [
+      {
+        "account": "instagram:weekendbuilds",
+        "href": "https://www.instagram.com/weekendbuilds/",
+        "name": "Dana Cole",
+        "group": "Countered",
+        "verdict": "maybe",
+        "reason": "Your call: she countered the paid usage request for 2 Reels with USD 450, above the USD 300 offered.",
+        "details": [
+          {
+            "label": "Request",
+            "value": "Paid usage on Meta ads for 2 Reels, 90 days. Requested Nov 4, countered Nov 12",
+            "source": "Atlas"
+          },
+          {
+            "label": "Fee",
+            "value": "USD 300 offered, from your usage fees. She asked for USD 450",
+            "source": "Brand memory"
+          },
+          {
+            "label": "Posts",
+            "value": "Reel of Oct 11 (ad readiness 84) and Reel of Oct 19 (ad readiness 79)",
+            "source": "Atlas"
+          }
+        ],
+        "tags": [
+          {"facet": "status", "value": "Countered"},
+          {"facet": "status", "value": "Needs your call"}
+        ],
+        "settle": "Accept USD 450, counter at USD 375, or let it go? Your usage fees allow up to the saved maximum."
+      },
+      {
+        "account": "instagram:littleengineers",
+        "href": "https://www.instagram.com/littleengineers/",
+        "name": "Ana Ruiz",
+        "group": "Requested",
+        "verdict": "maybe",
+        "reason": "Waiting 19 days for an answer on paid usage for 1 Reel; one follow-up has gone.",
+        "details": [
+          {
+            "label": "Request",
+            "value": "Paid usage on Meta ads for 1 Reel, 60 days. Requested Nov 4 by email, followed up Nov 14",
+            "source": "Atlas"
+          },
+          {
+            "label": "Fee",
+            "value": "USD 150 offered, from your usage fees",
+            "source": "Brand memory"
+          },
+          {
+            "label": "Left out",
+            "value": "Her Oct 2 Reel is covered by her deal until Dec 12, so it was not requested",
+            "source": "Atlas"
+          }
+        ],
+        "tags": [
+          {"facet": "status", "value": "Requested"},
+          {"facet": "ends", "value": "Within 30 days"},
+          {"facet": "ends", "value": "Within 60 days"},
+          {"facet": "ends", "value": "Within 90 days"}
+        ],
+        "settle": "Follow up once more on Nov 25, or close the request?"
+      },
+      {
+        "account": "tiktok:marblemom",
+        "href": "https://www.tiktok.com/@marblemom",
+        "name": "Jo Reyes",
+        "group": "Granted",
+        "verdict": "yes",
+        "reason": "Granted by DM on Nov 18: organic repost of 1 video, on Instagram and TikTok, with no end date.",
+        "details": [
+          {
+            "label": "Grant",
+            "value": "Organic repost, Instagram and TikTok, no end date, no fee. Proof: TikTok DM, Nov 18",
+            "source": "Atlas"
+          },
+          {
+            "label": "In writing",
+            "value": "Get this in writing: a DM is on record, an email is not",
+            "source": "Our read"
+          }
+        ],
+        "tags": [
+          {"facet": "status", "value": "Granted"},
+          {"facet": "status", "value": "Get this in writing"}
+        ]
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "name": "Maya Ortiz",
+        "group": "Granted",
+        "verdict": "yes",
+        "reason": "Paid usage for 1 Reel ends Dec 5. Renew: it is the highest-scoring video in the library.",
+        "details": [
+          {
+            "label": "Grant",
+            "value": "Paid usage on Meta ads, 90 days, until Dec 5, 2026. Proof: email reply, Sep 6",
+            "source": "Atlas"
+          },
+          {
+            "label": "Renewal",
+            "value": "Renew for 90 days at USD 300, the fee she agreed in September. Proposed",
+            "source": "Brand memory"
+          },
+          {
+            "label": "Post",
+            "value": "Reel of Oct 8, ad readiness 86",
+            "source": "Atlas"
+          }
+        ],
+        "tags": [
+          {"facet": "status", "value": "Granted"},
+          {"facet": "status", "value": "Renewal proposed"},
+          {"facet": "ends", "value": "Within 30 days"},
+          {"facet": "ends", "value": "Within 60 days"},
+          {"facet": "ends", "value": "Within 90 days"}
+        ]
+      },
+      {
+        "account": "tiktok:playroomnotes",
+        "href": "https://www.tiktok.com/@playroomnotes",
+        "name": "Lee Park",
+        "group": "Asset request",
+        "verdict": "maybe",
+        "reason": "Asked for 2 new Gear garden videos, due Dec 9; she has agreed and the product has shipped.",
+        "details": [
+          {
+            "label": "Asked for",
+            "value": "2 vertical videos, 20 to 30 seconds, hook in the first 3 seconds, no music. Due Dec 9, 16 days left",
+            "source": "Atlas"
+          },
+          {
+            "label": "Fills",
+            "value": "Gear garden has 2 videos cleared for ads, the fewest of the 3 products",
+            "source": "Atlas"
+          },
+          {
+            "label": "Pay and usage",
+            "value": "USD 400 for both, with paid usage on Meta ads for 90 days",
+            "source": "Brand memory"
+          }
+        ],
+        "tags": [{"facet": "status", "value": "Asset request"}],
+        "settle": "Nothing to settle until Dec 9; the videos are checked when they arrive."
+      }
+    ],
+    "steps": [
+      {
+        "when": "Dec 5",
+        "what": "@buildwithmaya's paid usage ends. Renew by then, or pull her Reel from ads.",
+        "who": "Paid social lead"
+      },
+      {"when": "Dec 9", "what": "@playroomnotes' 2 Gear garden videos are due."},
+      {
+        "when": "Dec 12",
+        "what": "@littleengineers' deal rights end. Pull her Oct 2 Reel from ads unless the request is granted.",
+        "who": "Paid social lead"
+      }
+    ]
+  },
+  "live": {
+    "capabilities": {
+      "db": {
+        "rules": [
+          {"path": "", "read": "interact", "write": "admin"},
+          {"path": "team", "read": "admin", "write": "admin"}
+        ]
+      }
+    },
+    "team": {
+      "tiles": [
+        {
+          "label": "Rights and new content fees granted this term",
+          "doc": "team/spend",
+          "field": "granted",
+          "comparison": "against the program budget of",
+          "vsField": "budget",
+          "source": "Brand memory"
+        },
+        {
+          "label": "Fees in open requests",
+          "doc": "team/spend",
+          "field": "requested",
+          "comparison": "which would leave this much of the budget:",
+          "vsField": "left",
+          "source": "Our read"
+        }
+      ],
+      "tables": [
+        {
+          "title": "Where each fee comes from",
+          "doc": "team/fees",
+          "field": "rows",
+          "empty": "No request carries a fee.",
+          "columns": [
+            {"label": "Creator", "field": "creator"},
+            {"label": "Request", "field": "request"},
+            {"label": "Fee", "field": "fee"},
+            {"label": "Basis", "field": "basis"},
+            {"label": "Calculator reference", "field": "reference"}
+          ]
+        }
+      ]
+    },
+    "filters": {
+      "target": "creators",
+      "facets": [{"key": "status", "label": "Status"}, {"key": "ends", "label": "Rights end"}]
+    }
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {"account": "instagram:brightsidetoys", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "tiktok:brightsidetoys", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:weekendbuilds", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:littleengineers", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "tiktok:marblemom", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:buildwithmaya", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "tiktok:playroomnotes", "newest": "2026-11-21", "fetched": "2026-11-23"}
+    ],
+    "notes": ["Rights shown are what your records say. The signed agreement decides paid use."],
+    "source": "Example. Invented brands and numbers, not from Atlas or the store. Not for any decision. Internal use only. Not for public publishing."
+  }
+}

@@ -306,7 +306,7 @@
       "properties": {
         "kpis": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/kpi"}},
         "creators": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/creator"}},
-        "posts": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/post"}},
+        "posts": {"type": "array", "minItems": 1, "maxItems": 100, "description": "Up to 20 posts, or up to 100 on a page whose filters run over them (the fill script's post-count rule).", "items": {"$ref": "#/$defs/post"}},
         "verdict": {"$ref": "#/$defs/verdict"},
         "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/step"}}
       }

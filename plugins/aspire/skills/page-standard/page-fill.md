@@ -61,6 +61,8 @@ NOT_READER = frozenset(("version", "template", "length", "account", "accounts", 
                         "capabilities", "doc", "field", "vsField", "id", "key", "type", "fingerprint", "target",
                         "facet", "collection"))
 CHART_SERIES = 6
+# Posts a page holds as cards. A page whose filters run over its posts holds up to the schema's cap.
+POSTS = 20
 # No figure reaches a quadrillion; the bound keeps every number a float can hold exactly.
 NUMBER_BOUND = 10 ** 15
 # A published page stays under 10MB (creator-card.md, Images, Budgets), well inside the Artifact limit.
@@ -230,6 +232,8 @@ def rules(data, templates, tools, phrases):
         for i, item in enumerate(items):
             if item["account"] not in data["scope"]["accounts"]:
                 errs.append(("scope-accounts", "%s[%d].account" % (path, i), "%s is not in scope.accounts" % item["account"]))
+    if len(sec.get("posts", [])) > POSTS and (data.get("live") or {}).get("filters", {}).get("target") != "posts":
+        errs.append(("post-count", "sections.posts", "holds at most %d posts unless the page's filters run over them" % POSTS))
     if sec.get("posts") and "question" not in data["scope"]:
         errs.append(("question", "scope.question", "a page that cites posts gives its question code"))
     costs = [("actions[%d].cost" % i, a["cost"]) for i, a in enumerate(data["actions"])]

@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "template": "dashboard",
+  "example": true,
+  "title": "Which posts do we still have rights to, and when do they expire?",
+  "answer": "9 of 24 creator posts are cleared for ads, and 3 of those end within 30 days: renew 2 and pull 1.",
+  "takeaway": "The 9 cleared posts are 38% of the library; 4 more score 76 or higher and have no ad rights yet.",
+  "scope": {
+    "reader": "the paid social lead",
+    "brand": "Brightside Toys",
+    "range": "May 27 to Nov 22, 2026",
+    "question": "P3",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "tiktok:dadbuildsit",
+      "instagram:tinytinkerers",
+      "tiktok:playroomnotes",
+      "instagram:blockparty.kids",
+      "tiktok:marblemom",
+      "instagram:weekendbuilds",
+      "instagram:littleengineers"
+    ],
+    "platforms": [
+      {"network": "instagram", "posts": 14},
+      {"network": "tiktok", "posts": 10},
+      {"network": "youtube", "posts": 0, "note": "No creator posts about the brand there."}
+    ]
+  },
+  "figures": [
+    {
+      "label": "Cleared for ads",
+      "value": "9 of 24",
+      "comparison": "7 at the last refresh, Nov 16",
+      "status": "ok",
+      "source": "Atlas"
+    },
+    {
+      "label": "Ad rights ending within 30 days",
+      "value": 3,
+      "comparison": "6 end within 90 days",
+      "status": "warn",
+      "source": "Atlas"
+    },
+    {
+      "label": "Worth requesting",
+      "value": 4,
+      "comparison": "of 19 scored videos; each scores 76 or higher",
+      "status": "flat",
+      "source": "Our read"
+    }
+  ],
+  "insights": [
+    {
+      "text": "The Marble run kit has the most posts cleared for ads; the Gear garden has the fewest.",
+      "evidence": "4 of 9 Marble run kit posts are cleared for ads, against 2 of 8 Gear garden posts.",
+      "comparison": "the Castle builder set sits between, at 3 of 7",
+      "so": "Ask for rights to Gear garden videos first: two of the four worth requesting show it.",
+      "source": "Atlas",
+      "chart": {
+        "title": "Posts by product and rights",
+        "unit": "posts",
+        "bars": [
+          {
+            "label": "Marble run kit",
+            "segments": [
+              {"label": "Cleared for ads", "value": 4},
+              {"label": "Organic only", "value": 1},
+              {"label": "In progress", "value": 1},
+              {"label": "No rights", "value": 3}
+            ]
+          },
+          {
+            "label": "Castle builder",
+            "segments": [
+              {"label": "Cleared for ads", "value": 3},
+              {"label": "Organic only", "value": 0},
+              {"label": "In progress", "value": 0},
+              {"label": "No rights", "value": 4}
+            ]
+          },
+          {
+            "label": "Gear garden",
+            "segments": [
+              {"label": "Cleared for ads", "value": 2},
+              {"label": "Organic only", "value": 1},
+              {"label": "In progress", "value": 1},
+              {"label": "No rights", "value": 4}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "Three ad rights end before Christmas week, and two of them are among the five strongest videos.",
+      "evidence": "@buildwithmaya's Reel (86) ends Dec 5, @tinytinkerers' (77) Dec 19; @littleengineers' (41) ends Dec 12.",
+      "comparison": "the library's median ad readiness is 68",
+      "so": "Renew the first two now and plan to pull the third from ads.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Two of the cleared posts are cleared only by the creator's deal, not by a recorded grant.",
+      "evidence": "@dadbuildsit's and @playroomnotes' TikTok videos show paid usage from the deal; one has no end date in the deal.",
+      "comparison": "7 of the 9 cleared posts have a recorded grant",
+      "so": "Record the two deal rights as grants so renewals and expiry alerts cover them.",
+      "source": "Atlas"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Renew",
+      "object": "paid usage with @buildwithmaya and @tinytinkerers before Dec 5",
+      "owner": "Paid social lead",
+      "due": "2026-11-28",
+      "effect": "Both videos stay in ads through the holidays",
+      "job": "content-sourcing",
+      "cost": {
+        "kind": "unpriced",
+        "line": "Cannot be priced: the renewal fee is not set yet; the program lead has it",
+        "missing": "the renewal fee",
+        "holder": "the program lead"
+      },
+      "source": "Atlas",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Pull",
+      "object": "@littleengineers' Reel from ads by Dec 12",
+      "owner": "Paid social lead",
+      "due": "2026-12-12",
+      "effect": "No ad runs past the end of its rights",
+      "job": "content-library",
+      "cost": {"kind": "none", "line": "No spend, time only"},
+      "source": "Atlas"
+    },
+    {
+      "rank": 3,
+      "verb": "Request",
+      "object": "ad rights to the 4 videos worth requesting",
+      "owner": "Influencer program lead",
+      "due": "2026-12-01",
+      "effect": "Up to 13 posts cleared for ads",
+      "job": "content-sourcing",
+      "cost": {
+        "kind": "unpriced",
+        "line": "Cannot be priced: the usage fees are not set yet; the program lead has them",
+        "missing": "the usage fees",
+        "holder": "the program lead"
+      },
+      "source": "Our read"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Settle @littleengineers' Reel: the deal covers paid usage until Dec 12, but a request for it was declined",
+      "approver": "the influencer program lead",
+      "by": "2026-11-28",
+      "then": "Atlas shows it as cleared or as declined on the next refresh.",
+      "cost": {"kind": "none", "line": "No spend, time only"}
+    }
+  ],
+  "evidence": [
+    {
+      "text": "Cleared for organic only: 2 posts, shown apart from the 9 cleared for ads.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Expired in the last 30 days: @buildwithmaya's feed video, Nov 14.",
+      "href": "https://www.instagram.com/reel/EXLIB17/",
+      "source": "Atlas"
+    },
+    {
+      "text": "Another brand's rights and contracts are not read; rights shown come from this brand's records and agreed deals.",
+      "source": "Our read"
+    }
+  ],
+  "gaps": [
+    "Signed contracts: Atlas holds the recorded grants and deals, not the agreements, so check the agreement before paid use.",
+    "Paid partnership label: Instagram's label is not held in Atlas, so a post's ad history is not shown.",
+    "On-screen checks: 13 of 19 videos were scored from the transcript and fields only, so people on screen are not checked on them."
+  ],
+  "confidence": {
+    "level": "medium",
+    "why": "Rights come from recorded grants and agreed deals; 13 videos were scored without frames."
+  },
+  "sources": [
+    "Creator posts about the brand that Atlas holds, May 27 to Nov 22, 2026",
+    "Rights records and agreed deals saved for the fall ambassador program"
+  ],
+  "method": {
+    "notes": [
+      "Cleared for ads means a current paid usage or whitelisting right, from a recorded grant or from the creator's agreed deal. Organic repost alone is cleared for organic.",
+      "Ad readiness is the hook score out of 100. The 6 highest-scoring new videos were read with frames; the rest were scored from the transcript and fields.",
+      "The cards are in order of rights first, then ad readiness. Filter them by product, format, theme, rights, end date, next move, ad readiness and safety, or search a handle."
+    ]
+  },
+  "drafts": [
+    {
+      "draft": "Renewal requests to @buildwithmaya and @tinytinkerers",
+      "waitsOn": "After you start content sourcing"
+    }
+  ],
+  "sections": {
+    "kpis": [
+      {
+        "label": "Posts in the library",
+        "value": 24,
+        "comparison": "21 at the last refresh, Nov 16",
+        "status": "ok",
+        "source": "Atlas"
+      },
+      {
+        "label": "Cleared for organic only",
+        "value": 2,
+        "comparison": "of 24 posts",
+        "status": "flat",
+        "source": "Atlas"
+      },
+      {
+        "label": "Requested or countered",
+        "value": 2,
+        "comparison": "the older request has waited 19 days",
+        "status": "warn",
+        "source": "Atlas"
+      },
+      {
+        "label": "No rights",
+        "value": 9,
+        "comparison": "of 24 posts; 4 are worth requesting",
+        "status": "flat",
+        "source": "Atlas"
+      }
+    ],
+    "posts": [
+      {
+        "href": "https://www.instagram.com/reel/EXLIB01/",
+        "account": "instagram:buildwithmaya",
+        "postedAt": "Oct 4, 2026, 6:11 PM ET",
+        "metrics": {"views": 109800, "likes": 5940, "comments": 236},
+        "usual": "2.8x their usual",
+        "why": "Reel. Paid usage on Meta ads until Dec 5, 2026. Ad readiness 86, from frames."
+      },
+      {
+        "href": "https://www.tiktok.com/@dadbuildsit/video/EXLIB02",
+        "account": "tiktok:dadbuildsit",
+        "postedAt": "Sep 5, 2026, 6:12 PM ET",
+        "metrics": {"views": 106100, "likes": 5730, "comments": 227},
+        "usual": "2.7x their usual",
+        "why": "TikTok video. Paid usage on Meta ads, from the deal, until Jan 3, 2027. Ad readiness 82, from frames."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB03/",
+        "account": "instagram:buildwithmaya",
+        "postedAt": "Oct 6, 2026, 6:13 PM ET",
+        "metrics": {"views": 102400, "likes": 5520, "comments": 218},
+        "usual": "2.6x their usual",
+        "why": "Reel. Whitelisting on Instagram until Feb 8, 2027. Ad readiness 79, from frames."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB04/",
+        "account": "instagram:tinytinkerers",
+        "postedAt": "Sep 7, 2026, 6:14 PM ET",
+        "metrics": {"views": 98700, "likes": 5310, "comments": 209},
+        "usual": "2.5x their usual",
+        "why": "Reel. Paid usage on Meta ads until Dec 19, 2026. Ad readiness 77, from frames."
+      },
+      {
+        "href": "https://www.tiktok.com/@playroomnotes/video/EXLIB05",
+        "account": "tiktok:playroomnotes",
+        "postedAt": "Oct 8, 2026, 6:15 PM ET",
+        "metrics": {"views": 95000, "likes": 5100, "comments": 200},
+        "usual": "2.5x their usual",
+        "why": "TikTok video. Paid usage on Meta ads, from the deal, no end date in the deal. Ad readiness 74, from frames."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB06/",
+        "account": "instagram:blockparty.kids",
+        "postedAt": "Sep 9, 2026, 6:16 PM ET",
+        "metrics": {"views": 91300, "likes": 4890, "comments": 191},
+        "usual": "2.4x their usual",
+        "why": "Reel. Paid usage on Meta ads until Feb 19, 2027. Ad readiness 71, from transcript and fields."
+      },
+      {
+        "href": "https://www.tiktok.com/@dadbuildsit/video/EXLIB07",
+        "account": "tiktok:dadbuildsit",
+        "postedAt": "Oct 10, 2026, 6:17 PM ET",
+        "metrics": {"views": 87600, "likes": 4680, "comments": 182},
+        "usual": "2.3x their usual",
+        "why": "TikTok video. Whitelisting on Instagram until Jan 17, 2027. Ad readiness 69, from transcript and fields. Safety flag: alcohol on screen."
+      },
+      {
+        "href": "https://www.tiktok.com/@marblemom/video/EXLIB08",
+        "account": "tiktok:marblemom",
+        "postedAt": "Sep 11, 2026, 6:18 PM ET",
+        "metrics": {"views": 83900, "likes": 4470, "comments": 173},
+        "usual": "2.2x their usual",
+        "why": "TikTok video. Paid usage on Meta ads until Apr 12, 2027. Ad readiness 68, from transcript and fields."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB09/",
+        "account": "instagram:weekendbuilds",
+        "postedAt": "Oct 12, 2026, 6:19 PM ET",
+        "metrics": {"views": 80200, "likes": 4260, "comments": 164},
+        "usual": "2.1x their usual",
+        "why": "Reel. No rights. Ad readiness 84, from frames. Worth requesting."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB10/",
+        "account": "instagram:littleengineers",
+        "postedAt": "Sep 13, 2026, 6:20 PM ET",
+        "metrics": {"views": 76500, "likes": 4050, "comments": 155},
+        "usual": "2.0x their usual",
+        "why": "Reel. No rights. Ad readiness 81, from frames. Worth requesting."
+      },
+      {
+        "href": "https://www.tiktok.com/@marblemom/video/EXLIB11",
+        "account": "tiktok:marblemom",
+        "postedAt": "Oct 14, 2026, 6:21 PM ET",
+        "metrics": {"views": 72800, "likes": 3840, "comments": 146},
+        "usual": "2.0x their usual",
+        "why": "TikTok video. Organic repost on Instagram, no end date. Ad readiness 78, from frames. Worth requesting."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB12/",
+        "account": "instagram:tinytinkerers",
+        "postedAt": "Sep 15, 2026, 6:22 PM ET",
+        "metrics": {"views": 69100, "likes": 3630, "comments": 137},
+        "usual": "1.9x their usual",
+        "why": "Reel. No rights. Ad readiness 76, from transcript and fields. Worth requesting."
+      },
+      {
+        "href": "https://www.tiktok.com/@playroomnotes/video/EXLIB13",
+        "account": "tiktok:playroomnotes",
+        "postedAt": "Oct 16, 2026, 6:23 PM ET",
+        "metrics": {"views": 65400, "likes": 3420, "comments": 128},
+        "usual": "1.8x their usual",
+        "why": "TikTok video. Requested Nov 4. Ad readiness 66, from transcript and fields."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB14/",
+        "account": "instagram:blockparty.kids",
+        "postedAt": "Sep 17, 2026, 6:24 PM ET",
+        "metrics": {"views": 61700, "likes": 3210, "comments": 119},
+        "usual": "1.7x their usual",
+        "why": "Reel. Creator countered Nov 12. Ad readiness 63, from transcript and fields."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB15/",
+        "account": "instagram:weekendbuilds",
+        "postedAt": "Oct 18, 2026, 6:25 PM ET",
+        "metrics": {"views": 58000, "likes": 3000, "comments": 110},
+        "usual": "1.6x their usual",
+        "why": "Reel. Check the deal. Ad readiness 58, from transcript and fields."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB16/",
+        "account": "instagram:littleengineers",
+        "postedAt": "Sep 19, 2026, 6:26 PM ET",
+        "metrics": {"views": 54300, "likes": 2790, "comments": 101},
+        "usual": "1.6x their usual",
+        "why": "Reel. Declined Oct 2. Ad readiness 55, from transcript and fields."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB17/",
+        "account": "instagram:buildwithmaya",
+        "postedAt": "Oct 20, 2026, 6:27 PM ET",
+        "metrics": {"views": 50600, "likes": 2580, "comments": 92},
+        "usual": "1.5x their usual",
+        "why": "Feed video. Expired Nov 14, 2026. Ad readiness 52, from transcript and fields."
+      },
+      {
+        "href": "https://www.tiktok.com/@dadbuildsit/video/EXLIB18",
+        "account": "tiktok:dadbuildsit",
+        "postedAt": "Sep 21, 2026, 6:28 PM ET",
+        "metrics": {"views": 46900, "likes": 2370, "comments": 83},
+        "usual": "1.4x their usual",
+        "why": "TikTok video. No rights. Ad readiness 49, from transcript and fields. Safety flag: alcohol on screen."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB19/",
+        "account": "instagram:tinytinkerers",
+        "postedAt": "Oct 22, 2026, 6:29 PM ET",
+        "metrics": {"likes": 2160, "comments": 74},
+        "why": "Carousel. Organic repost on Instagram, no end date. Not scored: no hook timing.",
+        "missing": {"views": "Instagram gives no view count for an image post"}
+      },
+      {
+        "href": "https://www.tiktok.com/@playroomnotes/video/EXLIB20",
+        "account": "tiktok:playroomnotes",
+        "postedAt": "Sep 23, 2026, 6:30 PM ET",
+        "metrics": {"likes": 1950, "comments": 65},
+        "why": "Image. No rights. Not scored: no hook timing.",
+        "missing": {"views": "Instagram gives no view count for an image post"}
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB21/",
+        "account": "instagram:blockparty.kids",
+        "postedAt": "Oct 24, 2026, 6:31 PM ET",
+        "metrics": {"views": 35800, "likes": 1740, "comments": 56},
+        "usual": "1.1x their usual",
+        "why": "Reel. No rights. Ad readiness 47, from transcript and fields. Blocked: a competitor's set is in frame."
+      },
+      {
+        "href": "https://www.tiktok.com/@marblemom/video/EXLIB22",
+        "account": "tiktok:marblemom",
+        "postedAt": "Sep 25, 2026, 6:32 PM ET",
+        "metrics": {"views": 32100, "likes": 1530, "comments": 47},
+        "usual": "1.1x their usual",
+        "why": "TikTok video. No rights. Ad readiness 44, from transcript and fields."
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB23/",
+        "account": "instagram:weekendbuilds",
+        "postedAt": "Oct 26, 2026, 6:33 PM ET",
+        "metrics": {"likes": 1320, "comments": 38},
+        "why": "Image. No rights. Not scored: no hook timing.",
+        "missing": {"views": "Instagram gives no view count for an image post"}
+      },
+      {
+        "href": "https://www.instagram.com/reel/EXLIB24/",
+        "account": "instagram:littleengineers",
+        "postedAt": "Sep 27, 2026, 6:34 PM ET",
+        "metrics": {"views": 24700, "likes": 1110, "comments": 29},
+        "usual": "0.9x their usual",
+        "why": "Reel. Records disagree: the deal covers it until Dec 12, 2026, a request was declined. Ad readiness 41, from transcript and fields."
+      }
+    ]
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {"account": "instagram:brightsidetoys", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "tiktok:brightsidetoys", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:buildwithmaya", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "tiktok:dadbuildsit", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:tinytinkerers", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "tiktok:playroomnotes", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:blockparty.kids", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "tiktok:marblemom", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:weekendbuilds", "newest": "2026-11-21", "fetched": "2026-11-23"},
+      {"account": "instagram:littleengineers", "newest": "2026-11-21", "fetched": "2026-11-23"}
+    ],
+    "notes": [
+      "Rights shown are what your records and agreed deals say. Check the signed agreement before paid use."
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas or the store. Not for any decision. Internal use only. Not for public publishing."
+  }
+}

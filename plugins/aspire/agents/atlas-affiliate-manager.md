@@ -140,9 +140,13 @@ person.
   (field paths from `atlas-search.md`; the census only for a path it does not list); build the recommendations and the
   commission lines (closed months only); add retire rows to the sheet when the store cannot turn
   codes off.
-- Build the page per the reference's **The page**, every code and figure marked proposed. When
-  the `page` finding exists, read that artifact with the Artifact tool and republish to its link;
-  otherwise publish a new one. Write the `team` page data right after.
+- Return the page as page data for the Dashboard template, per the reference's **The page**,
+  every code and figure marked proposed, and fill it with the fill script per
+  `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 8; write no HTML, and
+  make every fix in the data. Put `theme:brand` in the data's `theme` when saved. Publish the
+  printed page with the Artifact tool and the capabilities the fill script prints with
+  `--capabilities`. When the `page` finding exists, read that artifact with the Artifact tool and
+  republish to its link; otherwise publish a new one. Write the `team` page data right after.
 - Return the summary and the `affiliate-packet`.
 
 ### 3. Pass `record`
@@ -157,7 +161,8 @@ person.
    `account_review`, the run's `runKey`, an `idempotencyKey` each, the same `recordedAt` on
    each, `detail.by` `atlas-affiliate-manager`, `detail.recipient`. Add the `page` finding when
    none exists.
-5. Republish the page with the new statuses and rewrite the `team` page data. Rewrite the code
+5. Fill the page again from its data with the new statuses, republish it, and rewrite the `team`
+   page data. Rewrite the code
    sheet when rows changed.
 
 ## Output to the main thread (under 300 words, blocks after it excluded)

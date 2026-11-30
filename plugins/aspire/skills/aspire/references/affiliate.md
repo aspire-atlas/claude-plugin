@@ -191,7 +191,7 @@ CSV in the session's scratchpad folder (the working directory when there is none
 
 `action` is `create` or `turn off`. `currency` is filled for `fixed` only. The CSV carries no
 footnote (its columns are an import format): provenance goes in the file name and the hand-off
-message. The same rows are on the page with a download. Codes on the sheet stay `planned` (written with A1). When the user says
+message. The page gives the sheet's row count, and the file's path goes in the chat summary. Codes on the sheet stay `planned` (written with A1). When the user says
 they are in the store, A4 names them and the date, and `record` writes each `live` with
 `codeMethod` `sheet`. A `turn off` row becomes `retired` the same way.
 
@@ -663,81 +663,115 @@ one line each in the shape **Influencer program** sets (**Ledger lines hand-off*
 
 One page per program, the affiliate page, republished to the link in the `page` finding with
 key `affiliate`. Title "{Brand} {Program}: Affiliate". It answers question code I12
-(**Orchestration contract**, **3**), so its scope carries `data-question="I12"` and every
-timeline post carries that code's required metrics, or a note saying why one is missing. Load `artifact-design` and
-`artifact-capabilities` before building and `dataviz` for the charts; apply `theme:brand` per
-**Theme**, **Applying the theme**; draw creators with the creator card (**Creator card**, page
-profile); render for `recipient`.
+(**Orchestration contract**, **3**).
 
-**Who sees what.** The page is for the brand's team, never a creator. The sales goal, the
-budget, and the commission and discount maximums live only in page data under `team`,
-readable by Editors, the way the negotiation page keeps them. Declare on every publish (the
-whole object; restating replaces the set):
+The page uses the **Dashboard** template. Return its page data and fill it per
+`skills/page-standard/templates.md` (sections 1, 2, 7 and 8); write no HTML. The template sets
+the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved `theme:brand`
+in `theme` per **Theme**, **Applying the theme**; render for `recipient`.
+
+**Who sees what.** The page is for the brand's team, never a creator. Revenue, orders and
+commission show on the page. The sales goal, the budget, and the commission and discount
+maximums live only in page data under `team`, readable by Editors, through the template's `team`
+part. `live.capabilities` is this declaration, and the page is published with it on every publish
+(the whole object; restating replaces the set):
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}, "downloads": true}
+  {"path": "team", "read": "admin", "write": "admin"}
+ ]}}
 ```
 
-| Path | What it holds |
-| ---- | ------------- |
-| `team/goal` | The sales goal, term-to-date revenue, the share reached, the currency |
-| `team/creator-{net}-{handle}` | `commissionPctMax`, `codeDiscountPctMax`, the room for a raise |
-| `data/users/{id}/done` | Each person's done marks on the recommendations |
+| Document | What it holds |
+| -------- | ------------- |
+| `team/goal` | `revenue` (term-to-date code sales), `goal` (the sales goal), `share` (the share reached), `termGone` (how much of the term has passed) |
+| `team/maximums` | `rows`, one per creator: `creator` (the handle), `commission` (the rate now), `commissionMax`, `discountMax`, `room` (the room for a raise) |
 
-Write `team` right after each publish, one batch. On first publish say once: "Share this page
-with your team as Editor to see the sales goal and maximums. Never share it with creators."
+Every amount is stored as the words the page shows, with its currency ("USD 18,300", "12.5%").
+Write both documents right after each publish, in one batch. On first publish say once: "Share
+this page with your team as Editor to see the sales goal and maximums. Never share it with
+creators."
 
-Sections, in order:
+What goes in each field:
 
-1. **Header**: the program, the period ("September 2026" or "October 1 to 7, so far"), the
-   "Prepared for" chip, and a source chip: "Sales from {source label}, {currency}". The animated
-   Aspire Atlas mark sits at the top right (**Artifact standard**).
-2. **KPI row**: Revenue, Orders, Commission owed, and Revenue against the sales goal. The goal
-   tile renders only for Editors when `team/goal` reads back; others see "Sales goal: team
-   view". Each tile carries its source and currency, and the change from last month.
-3. **Your call and recommendations**: one card per item: the creator, the recommendation, the
-   evidence, its cost line, the answers with the recommended one first. Done marks per viewer.
-   Each card is a recommendation in the page standard's markup (`data-recommend`, `data-cost`,
-   `data-cost-line`).
-3b. **Commission tiers**: a table of each tier with its rate, its threshold, and how many
-   creators are in it ("Proposed" until the ladder is saved), then "Invite to {tier}" and "Hold"
-   for each tier above the lowest, one line per creator as **Commission tiers** words them, and
-   the invite list's total a month. With no ladder, one line saying tiers are not set.
-4. **Leaderboard**: creators ranked by revenue. Each row: the creator (avatar, handle, name,
-   type chip Affiliate or Hybrid), code, orders, revenue, AOV, commission and its basis, orders
-   per click when present, change from last month, and a small sparkline of daily orders.
-5. **Sales and posts**: the program total timeline with post markers and the shaded 4-day
-   windows, the post cards under it, then one small timeline per creator with 3 or more orders
-   (**Sales and posts timeline**). Each creator with a post card is a subject account: the
-   scope's `data-accounts` names them, and each gets its freshness entry
-   (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 9). The correlation line
-   under it, word for word.
-   Where the page says why a creator sold, the explanation block and any saved evidence
-   (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/blocks.md`, 3.21 and 3.22) sit under that
-   creator's timeline (**Why a creator sells**).
-6. **Codes**: every in-scope creator's code: code, discount, status (Planned, Live, Retired),
-   how it was made (In {store}, On the sheet), the date, and the last sale date. Codes not yet
-   live lead.
-7. **Code sheet**: shown when any sheet row exists: the rows and "Download code sheet".
-8. **Commission for the ledger**: one line per creator: period, amount, basis, due date, and
-   "Proposed" or "Sent to the ledger".
-9. **Data notes**: the source and how it was read, the column mapping for an export, refunds
-   included or not, "Other codes" with its order count, codes to check, creators with no
-   sales, what each explanation searched, and the timeline posts' engagement method and missing metrics, as section 8 of the
-   page standard words them.
-10. **Footer**: "Revenue is {source}'s figure in {currency}, read {timestamp}. Atlas data as of
-    {timestamp}. Sales and posts on the same days are a correlation, not proof." Then the footnote
-    with the team audience line (**Artifact standard**); its source line
-    names the store or affiliate platform as the source of the sales figures.
+- **`title`**: "Which affiliates are driving sales, and what do we owe in commission?".
+  **`answer`**: who made the sales, with the period's revenue and its share, and the commission
+  owed with its due date. **`takeaway`**: the change from last period, or the one creator behind
+  it.
+- **`scope`**: `reader` from `recipient`, the program and the period as `range` ("September 2026",
+  or "October 1 to 7, so far"), `question` `I12`, the brand's handles and every creator with a
+  card or a timeline post in `accounts`, the timeline posts per platform, and the store or
+  affiliate platform in `tools` by the name the reader knows.
+- **Source labels.** A sales figure from a connected store carries the store's name. One from an
+  uploaded export carries `You`, and `sources` names the export and the platform it came from.
+  Commission worked out from the saved rates is `Our read`.
+- **`figures`**: Revenue, Orders, and Commission owed, each with its currency in the label or the
+  value and the change from last period as its comparison. **`sections.kpis`**: average order
+  value, codes that sold out of codes live, codes not yet live, orders per click when the source
+  has clicks, and creators with no sales, each against last period or the roster.
+- **`live.team`**: two tiles, code sales this term against the sales goal (`team/goal`,
+  `revenue`, `vsField` `goal`) and the share reached against the term gone (`share`, `vsField`
+  `termGone`); and one table, "Room for a raise", from `team/maximums`, `rows`. No label,
+  comparison or column holds an amount.
+- **`insights`**: who drives the sales, with the chart (code sales by creator, one bar per period,
+  the top creators and "Other" as segments); what **Sales and posts timeline** found, worded as a
+  pattern and never a cause; and the finding behind the strongest recommendation (a tier
+  threshold passed, a code that stopped selling). Where the page says why a creator sold, the
+  explanation's claim and what it searched go in that creator's `details` (**Why a creator
+  sells**).
+- **`decisions`**: the **Your call** items and recommendations that need approval (a raise, a
+  tier invite, a hybrid deal, a promotion to paid, a code to retire), each with its cost line as
+  **Recommendations** words it. Six at most: the six with the most revenue behind them, with the
+  rest counted in one evidence line and listed in the chat summary.
+- **`actions`**: what the team does without a new approval, each dated: put the sheet codes in
+  the store, send the closed months' commission lines to the ledger (`job` `program-ledger`),
+  and the next report. In `propose` a step that waits on a decision is named in that decision's
+  `then`, not here.
+- **`sections.creators`**, the leaderboard: one card per in-scope creator, ranked by revenue.
+  - `verdict` is the call on the creator's code: `yes` keep or grow, `maybe` a your-call item or
+    a code not yet live (its `settle` is the question), `no` retire. `group` is the type and the
+    tier ("Affiliate · Silver", "Hybrid · Proposed Gold"). `reason` is the recommendation with
+    its evidence, or "Hold at {tier}" with the distance to the next threshold.
+  - `stats`: Code, Orders, Revenue, Average order, Commission, orders per click when present, and
+    Last sale. Orders and Revenue carry the change from last period in the value ("USD 4,180
+    (+29%)").
+  - `details`: the code's discount, status (Planned, Live, Retired), how it was made (In {store},
+    On the sheet) and its date; the commission basis and the line for the ledger (period, amount,
+    due date, "Proposed" or "Sent to the ledger"); the daily orders in words, in place of the
+    sparkline ("Most on Oct 9 (11 orders)"); and why it sold, when the page says so.
+  - `image`: the profile picture per **Creator card**, **Images**, page profile.
+  - Codes not yet live lead inside their verdict. A card carries no maximum, goal or budget.
+- **`sections.posts`**: the timeline's post cards (**Sales and posts timeline**), up to 20, most
+  orders after them first, each with the I12 metrics or the reason one is missing, and `why`
+  giving the orders on the creator's code in the 4 days after against the 4 days before.
+- **`sections.steps`**: the dated items, soonest first: decisions due, each period's commission
+  due date with the amounts, a sheet code's start date, and the next report.
+- **`evidence`**: the correlation line, word for word ("Sales and posts on the same days are a
+  correlation, not proof."); the commission tiers as saved or proposed, one line (each tier with
+  its rate and threshold); the creators per tier with the invite list and the hold list as
+  **Commission tiers** words them, and the invite list's total a month; with no ladder, one line
+  saying tiers are not set; the code sheet's row count; "Other codes" with its order count; and
+  codes to check.
+- **`gaps`**, **`method.notes`**: the three gaps that most change the read (refunds included or
+  not, clicks, creators with no sales). The notes hold the source and how it was read, the column
+  mapping for an export, how commission was worked out, and the timeline posts' engagement method
+  as section 8 of the page standard words it.
+- **`footer`**: the first `notes` line is "Revenue is {source}'s figure in {currency}, read
+  {timestamp}. Sales and posts on the same days are a correlation, not proof."; `source` is the
+  source line with the team audience line (**Artifact standard**), naming the store or affiliate
+  platform as the source of the sales figures.
 
-In `propose`, codes and figures show "Proposed". In `record`, the approved ones show their new
-status. The page never shows a customer's name, email, or address, an order's contents, the
-budget, a maximum, or the sales goal outside the team view.
+In `propose`, a proposed code's status reads "Proposed", and a proposed figure says so in its
+comparison or its detail line. In `record`, the approved ones show their new status. The page
+never shows a customer's name, email, or address, an order's contents, the budget, a maximum, or
+the sales goal outside the team view.
+
+**What the template does not carry**, so the page leaves it out: per-viewer done marks on the
+recommendations; the code sheet's rows and its download (the file's path is in the chat summary,
+**The code sheet**); the per-creator timelines and sparklines (their findings are in words); the
+tier table (it is evidence lines); and an Editor-only value inside a creator's card (the maximums
+are the team table, one row per creator).
 
 ## Sample mode
 

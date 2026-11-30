@@ -99,9 +99,13 @@ lens. Follow them exactly.
      cards with `search_posts` on the result ids.
    - `expiring`: join rights on the saved catalog and list per **Expiring rights** for the L1
      horizon.
-7. **Publish** (`build`) per **The library page**. Load `artifact-design` and
-   `dataviz` first; apply `theme:brand` when saved. Republish to the link in the library's
-   `page` finding; with none, publish a new page. In an unattended run with no `page` finding,
+7. **Publish** (`build`). Return the page as page data for the Dashboard template, per **The
+   library page**, and fill it with the fill script per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, section 1; write no HTML, and make
+   every fix in the data. Put `theme:brand` in the data's `theme` when saved. The grid's filters
+   are the data's `live.filters`, and the page needs no capabilities. Publish the printed page
+   with the Artifact tool: republish to the link in the library's `page` finding; with none,
+   publish a new page. In an unattended run with no `page` finding,
    publish nothing new per **Unattended runs**.
 8. **Write** `asset` findings when rule 4 allows, per **Asset findings**: new or changed only,
    batches of 50, one `idempotencyKey` each, plus the `page` finding after a first publish.
