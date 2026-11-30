@@ -219,9 +219,9 @@ session. Claude Code's terminal and plain-text hosts draw none: go straight to t
 ### Agent hand-off
 
 An agent that names creators the user may want to see ends its summary with a fenced JSON block
-labelled `creator-cards`: an array, at most six entries, one per person, holding the values
-already worked out under the rules below, with omitted sections left out as keys rather than
-set to null.
+labelled `creator-cards`: an array, at most six entries (twelve from a quick run), one per person,
+holding the values already worked out under the rules below, with omitted sections left out as keys
+rather than set to null.
 
 ```json
 [{"handle":"…","network":"instagram","name":"…","descriptor":"…","avatarUrl":"…",
