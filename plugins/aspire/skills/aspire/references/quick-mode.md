@@ -43,10 +43,9 @@ An agent with no row here has no quick mode. A quick launch of one runs in full.
 
 ## 2. Quick mode (the agent)
 
-When the launch block's `depth` is `quick` and your agent has a row in **1**, this section is the
-whole brief (with no row, follow **3** instead). It replaces every
-"read before starting" line in your file, your flow reference, the page standard, and every
-instruction to publish, save, or ask.
+When the launch block's `depth` is `quick` and you have a row in **1**, this section is the whole
+brief. It replaces every "read before starting" line in your file, your flow reference, the page
+standard, and every instruction to publish, save, or ask.
 
 1. **Read only your row above and this section.** Not your flow reference, not the page standard,
    not the lens, search, or card references: everything a quick run needs, the card and packet
@@ -110,19 +109,19 @@ instruction to publish, save, or ask.
     "openItems": []}
    ```
 
-   Replace every `{…}` with its value: a number where the field holds a count or minutes. `budget.stopped`
-   is `calls` or `minutes` when you reached that limit. Then your audit trail block, as always. No
-   `page-check` block.
+   Replace every `{…}` with its value: a number where the field holds a count or minutes, and JSON
+   `null`, unquoted, where it says null. `budget.stopped` is `calls` or `minutes` when you reached
+   that limit. Then your audit trail block, as always. No `page-check` block.
 
 ## 3. Run limits (every full run)
 
-When `depth` is `full` (or left out), or the agent has no row in **1**, each pass of the run (a `propose`, `draft`, `build`, or
-single pass) stops at `budget.calls` tool calls (40) or `budget.minutes` minutes (15),
-whichever comes first, counted as in **2**, step 4, with the clock read at the start and every 10
-calls after it. Here the count also leaves out reading this plugin's own files and the progress
-steps (the task list or `aspire_step`), so the limit counts the work, not the instructions. A
-`record` pass has no limit: it carries out exactly the list the person approved, all of it, so
-Atlas never holds half an approved batch.
+When `depth` is `full` (or left out), or the agent has no row in **1**, each pass of the run (a
+`propose`, `draft`, `build`, or single pass) stops at `budget.calls` tool calls (40) or
+`budget.minutes` minutes (15), whichever comes first, counted as in **2**, step 4, with the clock
+read at the start and every 10 calls after it. Here the count also leaves out reading this plugin's
+own files and the progress steps (the task list or `aspire_step`), so the limit counts the work,
+not the instructions. A `record` pass has no limit: it carries out exactly the list the person
+approved, all of it, so Atlas never holds half an approved batch.
 
 1. **At the limit, stop reading.** Make no new Atlas call and start no new step of your plan. Then
    build from what you hold: the page standard's build steps (writing the page, its checks, and
@@ -189,15 +188,16 @@ of a kind in a run, the person has heard what it costs and said yes:
 
 - **In a launch,** the Credits question (**Orchestration contract** **2**) is that yes, and the
   agent never goes past its cap. It is asked for every run that may make one of these calls,
-  whatever the agent's level: in a full run, content review of a published post and the
-  deliverable tracker's check with pasted links always ask it, whether or not Atlas holds the
-  post, with `{n}` one per post link given, so a cap of 0 there always means the person chose
-  "Fetch none". A CAS campaign's discovery and a scheduled discovery or screening run spend under
-  the standing approval their setup asked for, and that setup question is their announcement. An agent below `spend` (**Orchestration contract** **7**) that makes one
-  of these calls spends only within `approved.spend`, as a `spend` agent does, and is not raised to
-  `spend` for it. A flow question whose answer leads to one of these calls (the PPA questionnaire's
-  marketplace option, a freshness refresh offer) says "uses Atlas credits" in that option's
-  description.
+  whatever the agent's level. For a full content review of a published post, or the deliverable
+  tracker's check with pasted links, first look each link up with `search_posts`, which costs
+  nothing: `{n}` is the links Atlas does not hold, as the Credits table defines it. With none, ask
+  no Credits question; the cap of 0 then skips nothing, since both agents fetch only posts Atlas
+  lacks. A CAS campaign's discovery and a scheduled discovery or screening run spend under the
+  standing approval their setup asked for, and that setup question is their announcement. An agent
+  below `spend` (**Orchestration contract** **7**) that makes one of these calls spends only within
+  `approved.spend`, as a `spend` agent does, and is not raised to `spend` for it. A flow question
+  whose answer leads to one of these calls (the PPA questionnaire's marketplace option, a freshness
+  refresh offer) says "uses Atlas credits" in that option's description.
 - **In the main thread,** before calling one yourself and with no Credits answer that covers it,
   say one line and ask, header "Credits": "This {marketplace search, lookup of @handle, or
   discovery search} uses Atlas credits ({balance} left). Run it?" Options "Run it (Recommended)" /
