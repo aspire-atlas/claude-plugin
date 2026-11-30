@@ -26,7 +26,13 @@
     "method": {"$ref": "#/$defs/method"},
     "drafts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/draft"}},
     "sections": {"$ref": "#/$defs/sections"},
+    "groups": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "description": "A Shortlist's own names for its verdict groups, used in the group headings and the tally under the answer. Without it: To contact, Maybes, Left out.",
+      "properties": {"yes": {"$ref": "#/$defs/text40"}, "maybe": {"$ref": "#/$defs/text40"}, "no": {"$ref": "#/$defs/text40"}}
+    },
     "theme": {"$ref": "#/$defs/theme"},
+    "live": {"$ref": "#/$defs/live"},
     "footer": {"$ref": "#/$defs/footer"}
   },
   "$defs": {
@@ -38,6 +44,7 @@
     "text140": {"type": "string", "minLength": 1, "maxLength": 140},
     "text200": {"type": "string", "minLength": 1, "maxLength": 200},
     "text280": {"type": "string", "minLength": 1, "maxLength": 280},
+    "text600": {"type": "string", "minLength": 1, "maxLength": 600},
     "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
     "network": {"enum": ["instagram", "tiktok", "youtube"]},
     "account": {"type": "string", "pattern": "^(instagram|tiktok|youtube):[A-Za-z0-9_.]{1,64}$", "description": "{network}:{handle}, with no @."},
@@ -62,7 +69,7 @@
         "range": {"$ref": "#/$defs/text60"},
         "question": {"type": "string", "pattern": "^[A-Z][0-9]{1,2}$", "description": "The question code (page standard, section 8). Leave it out on a page that answers no code."},
         "preparedBy": {"$ref": "#/$defs/text80"},
-        "accounts": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/account"}},
+        "accounts": {"type": "array", "maxItems": 120, "items": {"$ref": "#/$defs/account"}},
         "platforms": {
           "type": "array", "minItems": 1, "maxItems": 3,
           "items": {
@@ -179,7 +186,7 @@
             "properties": {"label": {"$ref": "#/$defs/text120"}, "percent": {"type": "integer", "minimum": 1, "maximum": 100}}
           }
         },
-        "notes": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/text280"}}
+        "notes": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/text600"}}
       }
     },
     "draft": {
@@ -206,14 +213,43 @@
         "verdict": {"enum": ["yes", "maybe", "no"]},
         "reason": {"$ref": "#/$defs/text280"},
         "checks": {"$ref": "#/$defs/text200"},
+        "image": {"type": "string", "maxLength": 44000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
+                  "description": "The profile picture, embedded per creator-card.md, Images."},
+        "alt": {"$ref": "#/$defs/text140"},
+        "score": {
+          "type": "object", "additionalProperties": false, "required": ["label", "value"],
+          "description": "The card's score ring: a fit or match score out of 100.",
+          "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"type": "integer", "minimum": 0, "maximum": 100}}
+        },
         "stats": {
-          "type": "array", "maxItems": 3,
+          "type": "array", "maxItems": 12,
           "items": {
             "type": "object", "additionalProperties": false, "required": ["label", "value"],
             "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"$ref": "#/$defs/text40"}, "source": {"$ref": "#/$defs/source"}}
           }
         },
-        "settle": {"$ref": "#/$defs/text200", "description": "The one question that would settle a Maybe."}
+        "details": {
+          "type": "array", "maxItems": 12,
+          "description": "The card's details: brand safety, notes, the points per criterion, the contact route, a fee.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "value"],
+            "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"$ref": "#/$defs/text280"}, "source": {"$ref": "#/$defs/source"}}
+          }
+        },
+        "thumbs": {
+          "type": "array", "maxItems": 3,
+          "description": "Up to three of the creator's posts as thumbnails, evidence posts first.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["href", "image"],
+            "properties": {
+              "href": {"$ref": "#/$defs/link"},
+              "image": {"type": "string", "maxLength": 164000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"},
+              "alt": {"$ref": "#/$defs/text140"}
+            }
+          }
+        },
+        "settle": {"$ref": "#/$defs/text200", "description": "The one question that would settle a Maybe."},
+        "tags": {"$ref": "#/$defs/tags"}
       }
     },
     "post": {
@@ -222,6 +258,7 @@
         "href": {"$ref": "#/$defs/link"},
         "account": {"$ref": "#/$defs/account"},
         "postedAt": {"$ref": "#/$defs/text60", "description": "The post's own time with its time zone, as the page shows it."},
+        "tags": {"$ref": "#/$defs/tags"},
         "image": {"type": "string", "maxLength": 400000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"},
         "alt": {"$ref": "#/$defs/text140"},
         "metrics": {
@@ -268,10 +305,122 @@
       "description": "The typed sections a template may add. page-templates.json says which each template needs and allows.",
       "properties": {
         "kpis": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/kpi"}},
-        "creators": {"type": "array", "minItems": 1, "maxItems": 60, "items": {"$ref": "#/$defs/creator"}},
+        "creators": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/creator"}},
         "posts": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/post"}},
         "verdict": {"$ref": "#/$defs/verdict"},
         "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/step"}}
+      }
+    },
+    "tags": {
+      "type": "array", "maxItems": 24, "description": "A card's values for the page's filters (live.filters), one entry per value.",
+      "items": {"type": "object", "additionalProperties": false, "required": ["facet", "value"],
+                "properties": {"facet": {"$ref": "#/$defs/liveKey"}, "value": {"$ref": "#/$defs/text40"}}}
+    },
+    "liveKey": {"type": "string", "maxLength": 40, "pattern": "^[A-Za-z][A-Za-z0-9_]*$", "description": "A field name or id the page uses in page data."},
+    "liveId": {"type": "string", "maxLength": 120, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$", "description": "A document id: one path segment."},
+    "livePath": {"type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)+$", "description": "A page data document path: segments joined by slashes."},
+    "liveField": {"type": "string", "maxLength": 120, "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$", "description": "A field in a page data document; dots reach into nested fields."},
+    "live": {
+      "type": "object", "additionalProperties": false, "required": ["capabilities"],
+      "description": "The page's live parts (templates.md, section 8). Each renders a fallback first and lights up in the page when its capability answers.",
+      "properties": {
+        "capabilities": {"type": "object", "description": "The capability declaration the agent passes to the Artifact publish, exactly as passed. The fill checks each part's needs are in it."},
+        "team": {"$ref": "#/$defs/liveTeam"},
+        "form": {"$ref": "#/$defs/liveForm"},
+        "filters": {"$ref": "#/$defs/liveFilters"},
+        "approvals": {"$ref": "#/$defs/liveApprovals"}
+      }
+    },
+    "liveTeam": {
+      "type": "object", "additionalProperties": false,
+      "description": "Values only Editors read, from page data under team. Everyone else sees the fallback.",
+      "properties": {
+        "fallback": {"$ref": "#/$defs/text60", "description": "What a viewer without the team data sees in place of each value. Default: Team view."},
+        "tiles": {"type": "array", "maxItems": 12, "items": {
+          "type": "object", "additionalProperties": false, "required": ["label", "doc", "field", "comparison"],
+          "properties": {
+            "label": {"$ref": "#/$defs/text60"},
+            "doc": {"$ref": "#/$defs/livePath", "description": "The document under team, for example team/spend: an even number of segments."},
+            "field": {"$ref": "#/$defs/liveField"},
+            "comparison": {"$ref": "#/$defs/text140", "description": "What the value is set against, in words with no amount: every viewer sees it."},
+            "vsField": {"$ref": "#/$defs/liveField", "description": "A field in the same document whose value follows the comparison, for Editors."},
+            "source": {"$ref": "#/$defs/source"}
+          }}},
+        "tables": {"type": "array", "maxItems": 4, "items": {
+          "type": "object", "additionalProperties": false, "required": ["title", "columns"],
+          "description": "Rows from one document's list field (doc and field), or one row per document in a collection under team (collection).",
+          "properties": {
+            "title": {"$ref": "#/$defs/text60"},
+            "doc": {"$ref": "#/$defs/livePath", "description": "The document under team, for example team/overdue."},
+            "field": {"$ref": "#/$defs/liveField", "description": "The field in doc that holds the rows, a list of objects."},
+            "collection": {"$ref": "#/$defs/livePath", "description": "A collection under team, for example team/ledger/lines: an odd number of segments."},
+            "columns": {"type": "array", "minItems": 1, "maxItems": 6, "items": {
+              "type": "object", "additionalProperties": false, "required": ["label", "field"],
+              "properties": {"label": {"$ref": "#/$defs/text40"}, "field": {"$ref": "#/$defs/liveField"}}}},
+            "empty": {"$ref": "#/$defs/text120", "description": "What an Editor sees when the list is empty."}
+          }}}
+      }
+    },
+    "liveForm": {
+      "type": "object", "additionalProperties": false, "required": ["title", "collection", "fields", "rows"],
+      "description": "A form the team fills in, one row per item, each row saved as {collection}/{row id}. Viewers who cannot write see labels.",
+      "properties": {
+        "title": {"$ref": "#/$defs/text60"},
+        "note": {"$ref": "#/$defs/text200", "description": "A notice that always shows above the form."},
+        "collection": {"$ref": "#/$defs/liveKey"},
+        "fields": {"type": "array", "minItems": 1, "maxItems": 12, "items": {
+          "type": "object", "additionalProperties": false, "required": ["key", "label", "type"],
+          "properties": {
+            "key": {"$ref": "#/$defs/liveKey"},
+            "label": {"$ref": "#/$defs/text40"},
+            "type": {"enum": ["text", "select", "date"]},
+            "options": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/text60"}},
+            "private": {"type": "boolean", "description": "Its values come only from page data, never from the printed page: an address, a contact detail."}
+          }}},
+        "rows": {"type": "array", "maxItems": 200, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "label"],
+          "properties": {
+            "id": {"$ref": "#/$defs/liveId"},
+            "label": {"$ref": "#/$defs/text80"},
+            "values": {"type": "array", "maxItems": 12, "description": "What the row starts with. Every viewer of the page can read these.", "items": {
+              "type": "object", "additionalProperties": false, "required": ["key", "value"],
+              "properties": {"key": {"$ref": "#/$defs/liveKey"}, "value": {"$ref": "#/$defs/text200"}}}}
+          }}},
+        "empty": {"$ref": "#/$defs/text120", "description": "What the form shows with no rows."}
+      }
+    },
+    "liveFilters": {
+      "type": "object", "additionalProperties": false, "required": ["target", "facets"],
+      "description": "Filters over the creator or post cards, run in the page on the data embedded in it. Each card's values are its tags.",
+      "properties": {
+        "target": {"enum": ["creators", "posts"]},
+        "facets": {"type": "array", "minItems": 1, "maxItems": 8, "items": {
+          "type": "object", "additionalProperties": false, "required": ["key", "label"],
+          "properties": {"key": {"$ref": "#/$defs/liveKey"}, "label": {"$ref": "#/$defs/text40"}}}},
+        "search": {"type": "boolean", "description": "A text box over the cards' words."}
+      }
+    },
+    "liveApprovals": {
+      "type": "object", "additionalProperties": false, "required": ["collection", "items"],
+      "description": "Items an Editor decides on the page. Each decision is saved as {collection}/{their id}/actions/{item id}.",
+      "properties": {
+        "collection": {"$ref": "#/$defs/liveKey"},
+        "items": {"type": "array", "maxItems": 30, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "text", "fingerprint"],
+          "properties": {
+            "id": {"$ref": "#/$defs/liveId"},
+            "text": {"$ref": "#/$defs/text200"},
+            "fingerprint": {"$ref": "#/$defs/liveId", "description": "Copied into the decision, so a later run can tell the item changed after it was decided."},
+            "held": {"$ref": "#/$defs/text140", "description": "Why it cannot be approved on the page. It shows as Do this in a session, with no controls."},
+            "questions": {"type": "array", "maxItems": 6, "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "text", "options"],
+              "properties": {
+                "id": {"$ref": "#/$defs/liveKey"},
+                "text": {"$ref": "#/$defs/text140"},
+                "options": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"$ref": "#/$defs/text80"}},
+                "multi": {"type": "boolean"}
+              }}}
+          }}}
       }
     },
     "theme": {
@@ -296,7 +445,7 @@
       "type": "object", "additionalProperties": false, "required": ["updated", "freshness", "source"],
       "properties": {
         "updated": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$"},
-        "freshness": {"type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/freshness"}},
+        "freshness": {"type": "array", "maxItems": 120, "items": {"$ref": "#/$defs/freshness"}},
         "notes": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/text200"}},
         "source": {"type": "string", "minLength": 1, "maxLength": 600, "description": "The source line, word for word as artifact-standard.md, section 2 or 3, sets it for this page."}
       }
