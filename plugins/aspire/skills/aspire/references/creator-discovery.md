@@ -43,32 +43,21 @@ approvals to deliver and to run discovery unattended.
 
 ### Run
 
-Ask the run question, then launch `atlas-creator-discovery` (run mode `interactive`, `job`
-`discover` or `view`, campaign slug, `recipient`). Relay the summary, page link, numbered range,
-the top new candidates by name, and the agent's `Folded:` list when there is one, in text (cards
-only on request). Recording decisions stays in the main thread:
-one confirmation naming the rejected handles, then `append_insights`. Ask every question exactly
-as worded in the reference, at most four per call (**Guardrails**); the batch and decision
-confirmations confirm writes, S8 sends.
+Per **Main thread: setup, run, and schedule**: the run question, then `atlas-creator-discovery`;
+relay its summary in text (cards only on request); decisions stay in the main thread. Ask every
+question as worded here, at most four per call (**Guardrails**).
 
 ### Schedule (two schedules, one pass)
 
-Never for a CAS campaign (`type: creator-ads`); offer the CAS weekly call instead. Otherwise offer
-"Set up the recurring discovery now?" and follow **Readouts**, Schedule. This is the only flow
-that may start discovery work on a schedule, and only under the `campaign:{slug}-cadence` record
-the user saved. Unattended runs never ask questions and never record a verdict; with setup
-incomplete they publish a "setup needed" card and stop.
+Never for a CAS campaign (`type: creator-ads`); offer the CAS weekly call instead. Otherwise per
+**Scheduling** and **Scheduled (unattended) runs** below: the only flow that may start discovery
+work on a schedule, under the saved `campaign:{slug}-cadence` record.
 
 ## Why the discovery agent exists
 
-The creator brief plans one week and sources creators for it. Creator discovery is the layer under
-that: a standing pool of candidates for a named campaign, kept full over time. Each run adds
-creators nobody has seen yet, re-scores the ones already in the pool, and publishes one
-living shortlist. The user works through it in chat; decisions free slots; the next run
-refills them. Nothing about the pool lives in a session, so a teammate or a scheduled run
-picks up exactly where the last one left off.
-
-One discovery configuration per campaign. A profile may run several campaigns at once; every key,
+The creator brief sources creators for one week; discovery keeps a standing pool for a named
+campaign. Each run adds unseen creators, re-scores the pool, and republishes one shortlist;
+decisions free slots for the next run. The pool lives in Atlas, never in a session. Every key,
 `runKey`, and page is namespaced by the campaign slug.
 
 ## Setup: the interview is generated, not fixed
@@ -104,17 +93,13 @@ skip any the S1 answer already settles. Never ask more than five.
 
 Rules:
 
-- One `AskUserQuestion` per question, in order, never plain text. The tool adds its own free
-  text field; never add "Other" or "Skip".
-- S8 doubles as the **standing approval to deliver**. Say so in the confirmation: "Scheduled
-  runs will post to {channel} and email {recipients} without asking each time." The page and
-  chat summary always ship and need no destination.
-- S9 doubles as the **standing approval to run discovery unattended**. Say so plainly:
-  "Scheduled runs will search Atlas and the creator marketplace on their own to keep the
-  shortlist full." A campaign with no cadence record never runs discovery unattended.
-- Confirm the batch once before writing, then write all five records.
-- Derive `{slug}` from the campaign name: lowercase, hyphenated, no dates. Show it once so the
-  user can recognize it later; never ask them to invent it.
+- One `AskUserQuestion` per question, in order; never add "Other" or "Skip".
+- S8 is the **standing approval to deliver**: "Scheduled runs will post to {channel} and email
+  {recipients} without asking each time." The page and chat summary always ship.
+- S9 is the **standing approval to run discovery unattended**: "Scheduled runs will search Atlas
+  and the creator marketplace on their own to keep the shortlist full." No cadence record, no
+  unattended discovery.
+- `{slug}` is the campaign name, lowercase, hyphenated, no dates, shown once; never ask for it.
 - An interactive run's reader and save choice go on `lastrun:creator-discovery-{slug}`
   (**Orchestration contract**, **2**, Saved answers).
 - A teammate re-running setup sees the saved answers and is offered "Keep as saved
@@ -161,9 +146,9 @@ brand's own history is the stronger signal.
 | 4 | New creators already indexed in Atlas | `search_creators` filtered on the saved criteria (network, follower range, country, verification), then `search_posts` per shortlisted handle for topic evidence. |
 | 5 | New creators from outside the index | `search_creator_marketplace` against the criteria (one call per keyword, `networks` = the campaign's Networks answer, each network's filters mapped from the size band and countries, TikTok topic labels from `list_creator_marketplace_labels`; see **Marketplace search** below), and `WebSearch` / `WebFetch` for creators covering the campaign's topic. Resolve every web-sourced handle with `lookup_creators` before scoring it; an unresolvable handle is dropped, never scored from web copy alone. |
 
-In creator-ads mode only, the **Recommendation passes** (under **Creator-ads mode** below) run
-after tier 3 and before tier 4's own search. They add no tier: each creator they return is
-credited to tier 4 or tier 5 by the rule there. A regular campaign never runs them.
+Creator-ads mode works each lane in its own order (**Sourcing order** under **Creator-ads mode**
+below): the **Recommendation passes** and **Talkers from the posts index** run after tier 3 and
+before tier 4's own search. A regular campaign never runs them.
 
 **Lookalike seeds.** Tier 3 answers the growth question "where should the next dollar go?" by
 refilling the shortlist with creators like the ones already delivering.
@@ -174,7 +159,8 @@ refilling the shortlist with creators like the ones already delivering.
    (`program-{profile}-{slug}` prefix, `roster-health` findings, newest per creator, with
    `detail.seedEligible: true`); creators named in `went_well` findings of the weekly readout's growth lens (`readout-weekly-{profile}`
    prefix, `detail.creator` set, `detail.seedEligible: true`); `partner` creators whose collab
-   posts beat the brand's median. No seed qualifies: skip the tier and say so under Gaps.
+   posts beat the brand's median; in creator-ads mode, last, the lane's pool findings with
+   `source` `pitch`. No seed qualifies: skip the tier and say so under Gaps.
 2. **Find lookalikes three ways**, each excluding the dedupe set, the brand's handles, and
    every competitor:
    - Semantic `search_posts` with `queryText` = the seed's best post caption (plus the first
@@ -185,17 +171,13 @@ refilling the shortlist with creators like the ones already delivering.
    - When the seed is on Instagram: `search_creator_marketplace` with no `keyword`,
      `networks: ["instagram"]`, and `instagram: { filters: { similarToCreators: [the seed's
      handle], creatorMinFollowers, creatorMaxFollowers, excludeMessagedCreators: true } }` for
-     the band. One call per seed, never several seeds in one call, so every result is credited to the seed
-     that found it. TikTok has no
-     lookalike filter, so a TikTok seed gets the first two ways only. Never send `keyword` with
-     `similarToCreators`: the server rejects the two together (see **Creator brief**, **Atlas
-     quirks**). Never add `recommendationType` to this call either, in any mode: the server
-     accepts the pair but returns nothing.
-3. Read marketplace results through `search_creators` once they land (1 to 3 minutes after
-   each network's job completes, per **Creator brief**, **Atlas quirks**).
+     the band, one call per seed so each result is credited to its seed. A TikTok seed gets the
+     first two ways only. Never send `keyword` (rejected) or `recommendationType` (returns
+     nothing) with `similarToCreators` (**Creator brief**, **Atlas quirks**).
+3. Read marketplace results through `search_creators` once they land (**Creator brief**,
+   **Atlas quirks**).
    Record `source` `lookalike of @{seed}` and `detail.seed` on each candidate; the card's
-   the card's `details` name the seed with the source, per the card's **Badges** rule. A lookalike is scored like any other candidate: resemblance earns
-   no points of its own.
+   `details` name the seed with the source (**Badges**). Resemblance earns no points.
 
 **Marketplace search.** Follow **Creator brief**, **Atlas quirks**, Marketplace search, for
 the call shape, polling, and skips. For tier 5:
@@ -215,13 +197,11 @@ the call shape, polling, and skips. For tier 5:
   everything else), the first call carries one region and each extra region gets its own call
   with `networks: ["tiktok"]` only, so Instagram is searched once. For topic labels, call `list_creator_marketplace_labels` once per run and
   pass only ids whose name clearly matches the campaign's topic; none match, send none.
-- Record which networks ran and which were skipped (with the reason) in the run summary, and
-  list a skipped network under Gaps.
+- A skipped network goes under Gaps with the reason.
 
 Rules:
 
-- Work the tiers in order and stop as soon as the pool is at target. A run that fills from
-  tiers 1 and 2 alone is a good run, not a shallow one.
+- Work the tiers in order and stop at target; filling from tiers 1 and 2 alone is a good run.
 - Record the tier and the exact source on every candidate; the page shows it.
 - Never surface the brand's own handles, any `competitor` handle, any handle already
   decided for this campaign, or any creator whose active `creator:*` calibration has stance `reject`
@@ -338,8 +318,9 @@ handle or uuid), `idempotencyKey` per candidate per run.
 
 `detail` carries: `campaign`, `tier`, `source`, `fitScore`, `fitBreakdown` and `criteriaMap`
 (below), `evidence` (permalinks and the profile URL), `riskFlags`, `verdict`, `verdictAt` when
-decided, `seed` for a lookalike, `recommendationTypes` (creator-ads mode, every Meta ranking
-that returned the creator, per **Recommendation passes**), and `tierScheme: 2`. Records without `tierScheme` were written
+decided, `seed` for a lookalike, and `tierScheme: 2`; in creator-ads mode also
+`recommendationTypes` (**Recommendation passes**), `matchingPosts` (**Talkers from the posts
+index**), `noInstagram` and `excluded` (**Excluded and no Instagram**). Records without `tierScheme` were written
 before the lookalike tier: read their tier 3 as tier 4 and their tier 4 as tier 5.
 
 `fitBreakdown` and `criteriaMap` have exactly the shapes **Creator vetting**, **State written to
@@ -441,26 +422,19 @@ mark and the footer (**Artifact standard**). What goes in each field:
 
 Decisions happen in chat, in any later session, off the numbers on the page.
 
-- The user replies in their own words ("keep 1, 3 and 4, drop the rest", "drop 7", "all of
-  tier 2 in").
-- Resolve the numbers against the current run's shortlist. If the page has been republished
-  since, resolve against the newest run and say which run was used.
-- Confirm the batch once with `AskUserQuestion`, naming the counts and the handles being
-  rejected ("Keep @a, @b, @c and reject the other 9?"). One confirmation covers the batch.
-- Write the verdicts with `append_insights` under the current run's `runKey`. Never use
-  `supersede_calibration` or any destructive tool for a decision; a verdict is a new finding,
-  not an edit.
-- An undecided candidate is never auto-rejected by age. It stays in the pool until a person
-  rules on it.
-- Republish the page after writing, so the counts match.
+- The user replies in their own words ("keep 1, 3 and 4, drop the rest"). Resolve the numbers
+  against the newest run's shortlist, and say which run when the page was republished since.
+- Confirm the batch once with `AskUserQuestion`, naming the counts and the rejected handles
+  ("Keep @a, @b, @c and reject the other 9?").
+- Write the verdicts as new findings with `append_insights` under the current run's `runKey`,
+  never with `supersede_calibration` or a destructive tool, then republish the page.
+- An undecided candidate is never rejected by age; only a person rules on it.
 
 ## Delivery
 
-Read `campaign:{slug}-routing`. The page and chat summary always ship. Slack and email follow
-the readout rules in **Readouts**, **Delivery**: one message with the headline, the top
-bullets, and the page link; interactive runs confirm the send once; the S8 confirmation is the
-standing approval for unattended runs; never send to a destination that is not in the routing
-record.
+Per `campaign:{slug}-routing` and **Readouts**, **Delivery**: one message with the headline, top
+bullets and page link; interactive runs confirm the send once, unattended ones send under S8;
+never to a destination outside the routing record.
 
 ## Jobs and task names
 
@@ -489,21 +463,15 @@ setup, never asks these questions, and never records a decision.
 offer "Change setup" as an option on the run question. Several campaigns may be saved; ask with
 `AskUserQuestion` which one when more than one is active. Otherwise run **Setup** above:
 
-1. Ask S1: what the campaign is, in the user's own words.
-2. **Then write the refinement questions.** Read the S1 answer together with `brand:summary`,
-   `brand:business-context`, the brand red lines, and the `competitor` and `guideline` records (not
-   `review:` keys, which are content review only, nor `applicantreview:` keys, which are
-   one campaign's applicant screening only, nor `theme:` keys, which style pages, nor
-   `lastrun:` keys, which hold a flow's saved setup answers), and from
-   those compose 3 to 5 `AskUserQuestion` questions covering the dimensions above, in their
-   order, skipping anything S1 already settled. The options are inferred from the brief and the
-   brand context, never generic. Never ask more than five, never ask in plain text.
-3. Ask S7 (pool target), S8 (routing) and S9 (cadence), with the two standing-approval
-   statements above. Those two confirmations are the standing approvals.
-4. Confirm the batch once with `AskUserQuestion` ("Save this campaign setup for {brand}?
-   Everyone on the team and every scheduled run will use it."), then write all five records
-   with `append_calibration`, `provenance: "interview"`. A `key-exists` follows the Phase 5
-   supersede rule in SKILL.md with its own confirmation.
+1. Ask S1.
+2. Write S2 to S6 from the S1 answer, `brand:summary`, `brand:business-context`, the brand red
+   lines, and the `competitor` and `guideline` records (never `review:`, `applicantreview:`,
+   `theme:` or `lastrun:` keys), per **Writing the generated questions** above.
+3. Ask S7, S8 and S9 with the two standing-approval statements.
+4. Confirm the batch once ("Save this campaign setup for {brand}? Everyone on the team and every
+   scheduled run will use it."), then write the five records with `append_calibration`,
+   `provenance: "interview"`. A `key-exists` follows the Phase 5 supersede rule with its own
+   confirmation.
 
 **The run question.** Ask once with `AskUserQuestion`, in the setup reply's call just before its
 Credits question (**Orchestration contract** **2**), since its answer sets whether the run spends: "What
@@ -523,35 +491,27 @@ run question and Credits again, and Save only on a first run (a repeat run never
 For "Fill the shortlist" or "Show the current shortlist", launch `atlas-creator-discovery` with: tool prefix,
 `profile_id`, `profile_slug`, the campaign slug, the brand handles and networks, run mode
 `interactive`, `job` (`view` for "Show the current shortlist", else `discover`), and `recipient`
-(SKILL.md, **Reading the ask**; `growth` when the ask is for more creators like the ones
-working). Relay its summary, the page link, the numbered range the user can decide against, and the
-agent's `Folded:` list when there is one, so every folded candidate's number reaches the user.
-Name the top candidates added this run in text, with their shortlist numbers and fit scores.
-Then offer each item on the agent's "Proposed criteria changes" line through its own Destructive
-tools confirmation (`supersede_calibration` on `campaign:{slug}-criteria`, gate
-`approve-record-changes`), one per call; a declined proposal stays unsaved. A scheduled run's
-proposals wait on the page until someone runs discovery and is offered them.
-Keep the agent's `creator-cards` block (top six by fit score); the cards appear only when the
-user asks to see them (**Creator card**, **Cards in chat**).
+(SKILL.md, **Reading the ask**; `growth` for more creators like the ones working). Relay its
+summary, the page link, the numbered range, and its `Folded:` and `Excluded:` lists when there
+are any, and name the top additions with their numbers and fit scores. Then offer each
+"Proposed criteria changes" item through its own Destructive tools confirmation
+(`supersede_calibration` on `campaign:{slug}-criteria`, gate `approve-record-changes`), one per
+call; a scheduled run's proposals wait on the page. Keep the `creator-cards` block for when the
+user asks (**Creator card**, **Cards in chat**).
 
 **Recording decisions** ("Record decisions on the shortlist", or a reply against the page
 numbers) stays in the main thread, never the agent, per **Decisions** above. Rejected creators
 never reappear; accepted ones free their slot for the next run.
 
-**Scheduling.** A CAS campaign's discovery runs only from **CAS campaign**:
-when the campaign's `campaign:{slug}-brief` has the `type: creator-ads` line, never schedule
-discovery for it; offer the CAS weekly call instead. Otherwise, after the first successful run,
-or whenever the user asks, offer with `AskUserQuestion`: "Set up the recurring discovery now?"
-Options: "Yes, discovery and shortlist (Recommended)", "Discovery only", "Shortlist only", "Not
-now". On yes, follow the same mechanics as SKILL.md **Readouts**, Schedule
-(**Scheduling (main thread)**): read the times and timezone from `campaign:{slug}-cadence`,
-convert to UTC cron, create one task per job with the session's scheduled-task tools, named as in
-**Jobs and task names**, show the always-allow block in SKILL.md **1.6** and confirm both in
-one `AskUserQuestion` before creating them, and tell the user the tasks run in fresh sessions so
-Aspire Atlas must be enabled for scheduled tasks with its tools on Always allow, except the ones
-1.6 holds back. Prompts
-must say "do not ask questions", name the brand by its exact Atlas profile `name` and the
-campaign slug, and state no date.
+**Scheduling.** Never for a `type: creator-ads` campaign (**Schedule** above). Otherwise, after
+the first successful run or on request, ask "Set up the recurring discovery now?" with "Yes,
+discovery and shortlist (Recommended)", "Discovery only", "Shortlist only", "Not now". On yes,
+follow **Readouts**, Schedule (**Scheduling (main thread)**): times and timezone from
+`campaign:{slug}-cadence` as UTC cron, one task per job named as in **Jobs and task names**, the
+always-allow block in SKILL.md **1.6** confirmed with them in one `AskUserQuestion`, and the note
+that tasks run in fresh sessions, so Aspire Atlas must be enabled for them with its tools on
+Always allow, except the ones 1.6 holds back. Prompts say "do not ask questions", name the brand
+by its exact Atlas profile `name` and the campaign slug, and state no date.
 
 ## Scheduled (unattended) runs
 
@@ -562,17 +522,14 @@ A scheduled run starts a fresh session with nobody to answer questions.
   is missing (it still carries the mark and the footnote, with the "No Atlas data on this page" variant in
   **Artifact standard**), write nothing to Atlas, and end with "Run /aspire:aspire and ask for creator
   discovery setup."
-- **Discovery is allowed unattended for this agent**, and only this agent: the S9 cadence
-  record is the standing approval, and it covers `search_creators`, `search_creator_marketplace`
-  (including the lookalike tier, with `get_job_status` and `list_creator_marketplace_labels`),
-  `lookup_creators`, and web research. Every other scheduled run in this plugin still starts no
-  discovery work, except an applicant review's scheduled screening, which fetches only its own
-  applicants' accounts (**Applicant screening**, **Scheduled screening**).
-- Never run a destructive tool, and never record a verdict. Only a person decides, so an
-  unattended run publishes and writes `action_item` findings, nothing else.
+- **Discovery is allowed unattended for this agent only**, under the S9 cadence record:
+  `search_creators`, `search_creator_marketplace` (with `get_job_status` and
+  `list_creator_marketplace_labels`), `lookup_creators`, and web research. No other scheduled run
+  starts discovery work, except an applicant review's screening of its own applicants
+  (**Applicant screening**, **Scheduled screening**).
+- Never run a destructive tool or record a verdict: publish and write `action_item` findings only.
 - Resolve the date from the shell clock in the cadence record's timezone (`TZ=<tz> date +%F`),
-  never from the task prompt or the session header — the rule in **Readouts**,
-  **Resolving "today"**, applies here too.
+  per **Readouts**, **Resolving "today"**.
 - If Atlas returns an unauthorized error, publish the "setup needed" card with "Aspire Atlas
   needs a fresh sign in" and stop.
 - A discovery pass that finds nothing new publishes the page unchanged with "no new candidates
@@ -618,10 +575,10 @@ Everything above applies, with these changes:
   lane's own pool. The dormant account cap (50 with no posts in the last 30 days) is part of
   that procedure. Discovery runs before the camera screen, so the score carries "Scored without
   talks to camera: no read yet" unless the finding's copied `talksToCamera` holds a read. Competitor
-  work never changes the score: the card shows "Works with {competitor}" either way, and vetting
-  applies `"exclude"`. The rubric in **Scoring** above is for other
-  campaigns.
-- **Recommendation passes** fill each lane from Meta's own rankings, per the block below.
+  work never changes the score: under `"flag"` the card shows "Works with {competitor}", and
+  `"exclude"` leaves the creator out (**Excluded and no Instagram**). A creator with no hook rate
+  stays in the pool, scored without it. The rubric in **Scoring** is for other campaigns.
+- **Sourcing order** per lane, below.
 - **Ad figures on every card**, in the card's `stats` (the rates and the Meta counts) and `details`
   (past paid partners, talks to camera, partnership readiness, category, contact route, and Meta
   recommends), and in `detail.adFigures`, worded per **Creator card**, **Creator-ads details**. Write `detail.adFigures` with exactly these keys,
@@ -663,10 +620,24 @@ Everything above applies, with these changes:
 - **The page groups by lane.** Each card's `group` is "{lane} · #{number}", the cards follow the
   order the lanes were saved, and each lane's persona and "{undecided} of {target}" is a
   `sections.kpis` tile. Inside a lane, tiers and fit score sort as above. Numbering still runs
-  from 1 across the whole page. The file name "<Brand> Creator Discovery: <Campaign>" stays.
+  from 1 across the whole page. The file name "<Brand> Creator Discovery: <Campaign>" stays. The
+  run's left-out creators close the page as **Excluded** (**Excluded and no Instagram**).
 - **Decisions come from Gate 2.** The main thread writes the verdicts when the client's slate
   decisions close Gate 2 (**CAS campaign**, **Gate 2**). The agent still writes only undecided
   findings.
+
+### Sourcing order
+
+Per lane, each step runs only while the lane is short of its target (three times its need), and
+the lane stops at the target:
+
+1. Tiers 1 to 3, as above.
+2. **Recommendation passes**, until the lane holds two thirds of its target (twice its need).
+   Skipped when tiers 1 to 3 already reach that; without the cap they fill the whole pool.
+3. **Talkers from the posts index**, up to the target.
+4. Tier 4's index search, then tier 5's keyword and web passes.
+
+The summary says, per lane, how many creators each step added and how many it left out.
 
 ### Recommendation passes
 
@@ -676,11 +647,9 @@ of them are the strongest paid signal the marketplace offers: `high_ad_performan
 ranking, so each is its own pass. A regular campaign never runs them and never sends
 `recommendationType`.
 
-**When.** Per lane, after tier 3 and before tier 4's own `search_creators` pass, tier 5's
-keyword passes, and web research. Run the three in this order: `high_ad_performance`, then
-`most_ads_experience`, then `similar_brands`. Stop the moment the lane is at its target, and
-skip any pass left once it is. Tier 4's search and tier 5's keyword and web passes still run
-after, if the lane is still short.
+**When.** Step 2 of **Sourcing order**. Run the three in this order: `high_ad_performance`,
+then `most_ads_experience`, then `similar_brands`, and skip any pass left once the lane holds two
+thirds of its target.
 
 **The call.** One `search_creator_marketplace` per pass per lane, with no `keyword`:
 
@@ -693,9 +662,8 @@ after, if the lane is still short.
   a yes-only filter.
 
 Poll each job and read its results through `search_creators` per **Creator brief**, **Atlas
-quirks** (1 to 3 minutes after the job completes). `excludeMessagedCreators` is best effort, so
-the campaign dedupe set is still what keeps decided creators out. `most_ads_experience` can
-return nothing for a brand: that is a valid result, not an error.
+quirks**. `excludeMessagedCreators` is best effort; the dedupe set keeps decided creators out.
+`most_ads_experience` returning nothing is a valid result.
 
 **Tier and source.** No new tier, and `tierScheme` stays 2. Note the time each pass starts. A
 returned creator counts as already indexed when Atlas holds a post by them indexed before that
@@ -714,6 +682,54 @@ nothing to the fit score.
 
 **In the summary.** Per lane: which passes ran and how many creators each returned. A pass that
 returned nothing is named under Gaps as a gap line, never as an error.
+
+### Talkers from the posts index
+
+Step 3 of **Sourcing order**: creators who talk about the concept in their own analysed videos,
+specific to this campaign. Read only; no credits.
+
+1. For each casting keyword of the lane (`casting.keywords`, else derived as above), one
+   `search_posts` with `asProfileId`, `limit: 0`, a `bool` `should` of `match_phrase` on `text`,
+   `instagram.caption`, `tiktok.caption` and `analysis.transcript`, filtered to `mediaKind`
+   `video`, `analysis.analyzedAt` exists and `postedAt` in the last 180 days, with `aggs`
+   `{"authors": {"terms": {"field": "author.username", "size": 100}}}`.
+2. Merge the buckets across keywords and rank the authors by matching posts. Posts with no author
+   are in no bucket and are skipped.
+3. Skip the dedupe set, the brand's handles and every `competitor` handle; leave out a reject
+   record or, under `"exclude"`, competitor work (**Excluded and no Instagram**).
+4. Keep an author only when Atlas holds at least `match.talksToCamera.minPosts` (default 20)
+   analysed videos by them, the camera screen's minimum: one `search_posts` per author on
+   `author.username`, `mediaKind` `video` and `analysis.analyzedAt` exists, `limit: 1`, read from
+   `totalHits` (`limit: 0` goes only with `aggs`).
+5. Take authors in rank order until the lane is at its target.
+
+Each is tier 4 with `source` `Atlas posts: "{keyword}"` (their keyword with the most matching
+posts) and `detail.matchingPosts`, their count across keywords; the card's `details` show both.
+They are scored like every other candidate.
+
+### Excluded and no Instagram
+
+**Excluded.** Any step's creator who has an active `creator:*` reject record for this brand
+(**Rules** above, brand-wide rejects included), or, when `match.competitors` is `"exclude"`, whose
+bio, past paid partners or a partnership marked post names a saved competitor, is left out at
+sourcing: never written, so a later run under `"flag"` adds them. Under `"flag"` (the default)
+nothing changes: they enter the pool with the "Works with {competitor}" Badge. Under `"exclude"`,
+the step 5 re-score gives an undecided candidate with competitor work a new version with
+`detail.excluded` set to the reason; it holds no slot, and a re-score under `"flag"` returns it to
+the pool.
+
+The page closes with the run's left-out creators, after the lanes, in the Shortlist's `no` group,
+which a lanes page names `"no": "Rejected or excluded"`. Each is a `verdict` `no` card with no
+image or thumbs, `group` "Excluded · {lane} · {step}" (the step that found them, as its
+`source`), and `reason` "Rejected under the team's saved call: {reason}" or "Works with
+{competitor}". The template has no closed Collapsible, so they fold first, with the rejected
+creators, into one `evidence` line "Excluded ({n}): …", the full list in the chat reply. The page
+is the agency team's; the client never sees it.
+
+**No Instagram.** A CAS option runs as a Meta partnership ad from the creator's Instagram
+account. A candidate with no Instagram account Atlas already holds stays in the pool with the
+chip "No Instagram" in `details` and `detail.noInstagram: true`, and is never an option
+(**Creator vetting**, **Creator-ads lanes**). Nothing is looked up to find one.
 
 ## Atlas quirks that apply here
 

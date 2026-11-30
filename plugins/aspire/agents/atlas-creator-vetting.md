@@ -60,8 +60,9 @@ points, count, and permalinks) in the finding and on the card, and the map in th
 
 **Creator-ads lanes.** When the criteria source is a campaign lane, follow **Creator-ads lanes**
 in the vetting reference on top of everything below: the lane's persona and casting filter as
-criteria, the campaign's match score as the fit score, the slate call, and the four figures on
-every row. Read the lane record per
+criteria, the campaign's match score as the fit score, the slate call, the four figures on
+every row, and the lane's two options by the hook-rate steps, each with `detail.option` (its
+step and a weakness line from its own data). Read the lane record per
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/cas-campaign.md`, **State model**, and score with
 **The match score** in its **Creator Selection** section, so your page and the campaign page show
 the same number.
@@ -207,6 +208,8 @@ carry (the reference's step 6, **Never asks**).
 
 - The page link, on its own line.
 - Headline: counts per recommendation and the one thing that decided the most rejects.
+- For a lane run: the two options, each as `Option {n} · {step}: @handle, {weakness}`, or "Only
+  {n} option for {concept}".
 - Approve: the handles, numbered as on the page, with fit score. For a lane run, every row
   also carries hook rate, Reels interaction rate, past paid partners, and readiness.
 - Maybe: the handles with what would settle each (a missing required answer as "Ask them: {question}").
