@@ -319,7 +319,7 @@ handle or uuid), `idempotencyKey` per candidate per run.
 (below), `evidence` (permalinks and the profile URL), `riskFlags`, `verdict`, `verdictAt` when
 decided, `seed` for a lookalike, and `tierScheme: 2`; in creator-ads mode also
 `recommendationTypes` (**Recommendation passes**), `matchingPosts` (**Talkers from the posts
-index**) and `noInstagram` (**Excluded and no Instagram**). Records without `tierScheme` were written
+index**), and `noInstagram` and `excluded` (**Excluded and no Instagram**). Records without `tierScheme` were written
 before the lookalike tier: read their tier 3 as tier 4 and their tier 4 as tier 5.
 
 `fitBreakdown` and `criteriaMap` have exactly the shapes **Creator vetting**, **State written to
@@ -369,8 +369,8 @@ mark and the footer (**Artifact standard**). What goes in each field:
     (`Added by team` for `manual`), and number it from 1 across the whole shortlist, stable for
     the run, because those numbers are what the user replies with.
   - The page holds at most 100 cards, the pool's largest target. When the active list, pool, and
-    rejects come to more, fold in this order until they fit: the rejected creators, then the
-    active list, then the lowest-ranked pool candidates. Each fold is one `evidence` line under
+    rejects come to more, fold in this order until they fit: the Excluded creators (**Excluded and no
+    Instagram**), the rejected creators, then the active list, then the lowest-ranked pool candidates. Each fold is one `evidence` line under
     200 characters: its label, the count, the number range for pool candidates ("#101 to #134"),
     up to five handles (fewer when long handles would pass 200), "+N more", and, for pool
     candidates, that the full list is in the chat reply.
@@ -562,9 +562,8 @@ Everything above applies, with these changes:
   which the campaign page's edits are pulled into, else derived from the lane's persona and casting filter and named as derived
   on the page. Budget vs target uses **Rates and terms**, **Expected cost** (the
   roster's offer, counter or agreed fee for a creator carried from an earlier round, else the
-  calculator's target plus the uplift) and **Target rate**. Read the candidates' `roster` findings
-  on the `cas-campaign-{profile}-` prefix, every campaign of the brand's, for those fees and for
-  worked with the brand before.
+  calculator's target plus the uplift) and **Target rate**. The candidates' `roster` findings on the
+  `cas-campaign-{profile}-` prefix, across the brand's campaigns, give those fees and past work.
   Past paid partners are a plain count here; the category read is vetting's (**Creator vetting**,
   **Creator-ads lanes**), and the campaign page uses it once vetting has screened the lane.
   Write the result in `detail.match` (`{score, band, factors, without, conflict, pastDeals,
@@ -585,9 +584,8 @@ Everything above applies, with these changes:
   ("Ready", "Partly" or "Not yet"), `isPaidPartnershipMessagesEnabled`, `views`, `interactions`,
   `reach`, `engagedAccounts`, `category` and `contactRoute` (the route in words, never the
   address). One more key, `talksToCamera` (`{score, speech, toCamera, explainer, analysedPosts,
-  totalAnalysed, weights, minPosts, maxPosts, scoredAt}`), is the camera screen's read: discovery never writes it, and when
-  discovery writes a new version of a finding that holds one, it copies `talksToCamera` from the
-  newest version unchanged. `get_cas_selection` reads them for the selection widget; it also accepts the
+  totalAnalysed, weights, minPosts, maxPosts, scoredAt}`), is the camera screen's read: discovery
+  never writes it, and copies it unchanged into any new version of a finding that holds one. `get_cas_selection` reads them for the selection widget; it also accepts the
   Instagram field names cited below (`reelsHookRate`, `pastBrandPartnershipPartners`,
   `totalViews`, `accountInteractions`, `creatorMarketplaceReach`, `creatorEngagedAccounts`), so
   a finding written earlier still shows. The figures:
@@ -620,9 +618,8 @@ Everything above applies, with these changes:
   `sections.kpis` tile. Inside a lane, tiers and fit score sort as above. Numbering still runs
   from 1 across the whole page. The file name "<Brand> Creator Discovery: <Campaign>" stays. The
   run's left-out creators close the page as **Excluded** (**Excluded and no Instagram**).
-- **Decisions come from Gate 2.** The main thread writes the verdicts when the client's slate
-  decisions close Gate 2 (**CAS campaign**, **Gate 2**). The agent still writes only undecided
-  findings.
+- **Decisions come from Gate 2**: the main thread writes the verdicts when it closes (**CAS
+  campaign**, **Gate 2**).
 
 ### Sourcing order
 
@@ -664,19 +661,17 @@ Poll each job and read its results through `search_creators` per **Creator brief
 quirks**. `excludeMessagedCreators` is best effort; the dedupe set keeps decided creators out.
 `most_ads_experience` returning nothing is a valid result.
 
-**Tier and source.** No new tier, and `tierScheme` stays 2. Note the time each pass starts. A
-returned creator counts as already indexed when Atlas holds a post by them indexed before that
-time (the `search_posts` call for topic evidence answers it); they are tier 4. Anyone else
-entered the index through this pass and is tier 5. The `source` names the pass either way:
+**Tier and source.** No new tier; `tierScheme` stays 2. A returned creator with a post Atlas
+indexed before the pass started (the topic evidence `search_posts` answers it) is tier 4, anyone
+else tier 5. The `source` names the pass:
 `Meta: high ad performance`, `Meta: most ads experience`, or `Meta: similar brands`.
 
-**Keyword passes.** A creator-ads tier 5 keyword call may carry
-`recommendationType: "high_ad_performance"` beside the keyword; the pair works. Its source is
-`Meta: keyword "{kw}" + high ad performance`.
+**Keyword passes.** A creator-ads tier 5 keyword call may add
+`recommendationType: "high_ad_performance"`; its source is `Meta: keyword "{kw}" + high ad
+performance`.
 
-**Provenance, not points.** Record `detail.recommendationTypes` on every candidate any pass
-returned, listing each ranking that returned them. A creator two passes return keeps both and is
-written once, with the source of the first pass that found them. Recommendation types add
+**Provenance, not points.** Record `detail.recommendationTypes` (every ranking that returned the
+candidate); a creator two passes return is written once, with the first pass's source. They add
 nothing to the fit score.
 
 **In the summary.** Per lane: which passes ran and how many creators each returned. A pass that
@@ -693,9 +688,11 @@ Read only; no credits. Every call is per campaign network (a `network` filter).
    `analysis.analyzedAt` exists and `postedAt` in the last 180 days. Send it with `asProfileId`,
    `limit: 0` and `aggs` `{"authors": {"terms": {"field": "author.username", "size": 100}}}`:
    once with every keyword, which ranks the authors by matching posts, and once per keyword,
-   which gives each author's source keyword. Posts with no author are in no bucket.
-2. Skip the dedupe set, the brand's handles and every `competitor` handle; leave out a reject
-   record or, under `"exclude"`, competitor work (**Excluded and no Instagram**).
+   which gives each author's source keyword: the keyword with the most posts among the buckets
+   they appear in, else the first keyword. Posts with no author are in no bucket.
+2. Leave out a reject record or, under `"exclude"`, competitor work (**Excluded and no
+   Instagram**), checked before the dedupe set; then skip the dedupe set, the brand's handles
+   and every `competitor` handle.
 3. In rank order, keep an author only when Atlas holds at least `match.talksToCamera.minPosts`
    (default 20) analysed videos by them on that network, the camera screen's minimum: one
    `search_posts` on `author.username`, `network`, `mediaKind` `video` and `analysis.analyzedAt`
@@ -712,16 +709,18 @@ keywords counts once; the card's `details` show both. They are scored like every
 active `creator:*` reject record for this brand (**Rules** above, brand-wide rejects included),
 or, under `match.competitors` `"exclude"`, their bio, past paid partners or a partnership marked
 post names a saved competitor. Under `"flag"` (the default) a competitor's creator enters the
-pool with the "Works with {competitor}" Badge. Under `"exclude"`, a pool candidate with competitor
-work is shown under Excluded, counts toward no target, and is never vetted; nothing is written,
-so under `"flag"` they are back.
+pool with the "Works with {competitor}" Badge. Under `"exclude"`, the step 5 re-score writes a
+pool candidate with competitor work a new version with `detail.excluded` set to the reason, so
+every count that reads the findings can leave it out: it counts toward no target and is never
+screened or vetted. A re-score under `"flag"` writes it again without `excluded`.
 
-The page closes with this run's Excluded creators, after the lanes, in the Shortlist's `no`
+The page closes with the Excluded creators (this run's left-out ones and the pool's
+`detail.excluded` ones), after the lanes, in the Shortlist's `no`
 group, which a lanes page names `"no": "Rejected or excluded"`: one `verdict` `no` card each, no
-image or thumbs, `group` "Excluded · {lane} · {step}" (the step's `source`), `reason` "Rejected
+image or thumbs, `group` "Excluded · {lane} · {step}" (its `source`, the original one for a pool candidate), `reason` "Rejected
 under the team's saved call: {reason}" or "Works with {competitor}". They are cards; only past the
 100-card cap do they fold, first, per **The living page**. The chat reply's `Excluded:` list names
-them all. Only creators a step returned this run; the page is the agency's, never the client's.
+them all. Saved rejects no step returned stay off it. The page is the agency's, never the client's.
 
 **No Instagram.** A CAS option runs as a Meta partnership ad from the creator's Instagram
 account. A candidate with no Instagram account Atlas already holds stays in the pool with the

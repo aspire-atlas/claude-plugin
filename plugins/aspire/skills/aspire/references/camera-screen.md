@@ -43,9 +43,10 @@ Asked on its own, the main thread asks these before launching `atlas-camera-scre
 | CS3 | Which campaign? | The saved campaigns of the kind CS1 named, newest first, up to four, the newest "(Recommended)" |
 | CS4 | Which concept? | The campaign's saved lanes by name, up to four, the one with the most undecided creators "(Recommended)" |
 
-A creator ad campaign's pool reads the newest undecided candidates of the concept picked in CS4;
+A creator ad campaign's pool reads the newest undecided candidates of the concept picked in CS4,
+less any with `detail.excluded`;
 a discovery campaign's shortlist reads its undecided and accepted candidates (**The data read**).
-Either is shown on the page and nothing is written. Inside a CAS campaign the main thread asks nothing of its own: row 4's Run picker covers
+Either is shown on the page, nothing written. Inside a CAS campaign, row 4's Run picker covers
 the read and its saves (**In a CAS campaign**).
 
 ## The reader

@@ -949,7 +949,7 @@ vocabulary and start with the round once the campaign has more than one: "Round 
 | - | --------- | ---------------------- | ----------------- | ------- | ----------- | -------- |
 | 1 | No lanes saved | "No concepts yet." | Set up the campaign | **CAS campaign**, Setup | The setup records, Gate 1 cleared | None. After setup, offer the weekly call. |
 | 2 | Lanes saved, pool empty | "{n} concepts ready. No creators yet." | Find creators for every concept | `atlas-creator-discovery`, creator-ads mode | Discovery's undecided findings, one pool per lane | None |
-| 3 | Pool below target on any lane (under `"exclude"`, competitor work counts toward none) | "{concept}: {n} of {target} creators." One line per concept. | Find more creators for {concept} (the emptiest first) | `atlas-creator-discovery`, creator-ads mode | Same as row 2 | None |
+| 3 | Pool below target on any lane (a candidate with `detail.excluded` counts toward none) | "{concept}: {n} of {target} creators." One line per concept. | Find more creators for {concept} (the emptiest first) | `atlas-creator-discovery`, creator-ads mode | Same as row 2 | None |
 | 4 | Pool at target, Gate 2 not sent | "Every concept has enough creators to screen." or "Screened. Ready for the client." | Screen the {concept} creators, until every concept is screened and has its options (two, or as many as qualify); then send the creators for approval | `atlas-camera-screen`, then `atlas-creator-vetting` with the lane as criteria; then **Gate 2 packet** below | Both agents' findings; then a `roster` candidate per slate creator and Gate 2 `open` | Reminder at its due time |
 | 5 | Gate 2 open | "Creators with {approver} since {sent}. Due {due}." Past due: "{n} days late." | Pull the client's decisions. Past due: log the delay, or chase the backup. | **CAS campaign**, Run, **Pulling decisions** | `roster` approved (with `priority` for a Priority Yes), maybe, or rejected (with `rejectReason` when given), discovery verdicts, Gate 2 `cleared` once no creator awaits a decision; a `ledger` line when late | Removes the reminder |
 | 6 | Gate 2 cleared, no rates | "{n} creators approved. No fees yet." | Draft the fees and the offer emails | **Rates and terms** | `roster` rate `offered` with the offer; an offer `draft` per creator | None |
@@ -967,11 +967,11 @@ vocabulary and start with the round once the campaign has more than one: "Round 
 
 Rules:
 
-- **One next step.** The status screen offers one step as the first option: the step of the
-  live round whose next due date comes first, else the oldest live round's. Then at most two
-  others that always apply: "Log a delay", "Change setup". When a pasted reply is waiting, "Record a reply" replaces "Change setup" for that turn.
-  Otherwise, when a round can be started (**Rounds**, **Starting the next round**), "Start round
-  {n+1}" replaces "Change setup"; "Change setup" still runs when the CM asks for it.
+- **One next step.** The status screen offers one step first: the step of the live round due
+  first, else the oldest live round's. Then at most two others that always apply: "Log a delay",
+  "Change setup"; never a menu of every step. A pasted reply waiting puts "Record a reply" in
+  place of "Change setup" for that turn; otherwise a round that can be started (**Rounds**,
+  **Starting the next round**) puts "Start round {n+1}" there. The CM can still ask for setup.
 - **Slips.** A gate open past its due time is slipped. Logging the delay writes the
   gate as `slipped` with the days, writes one `ledger` line (with its round, and the creator for Gate 4b), writes a new finding for every
   later gate with a planned or due date, moved by the same days, and moves the round's dates and
@@ -1077,7 +1077,7 @@ Performance**, **Reading the results**).
 - **Discovery** (rows 2 and 3): `atlas-creator-discovery` with the campaign slug, run mode
   `interactive`, `campaign_type` `creator-ads`, the lane to fill, and `recipient` (`campaign`).
 - **Vetting** (row 4): `atlas-camera-screen` (**Camera screen**), then `atlas-creator-vetting` with the lane's pool as the list (the lane's
-  undecided candidates from discovery), the lane as the criteria source, and `recipient`
+  undecided candidates from discovery, less any with `detail.excluded`), the lane as the criteria source, and `recipient`
   (`campaign`, then `brand`). The Run picker confirms both saves: "Screen the {concept} creators and save the results to Atlas?" Without
   `vetting:thresholds`, you may offer V2 from **Creator vetting** first, with its own
   confirmation.

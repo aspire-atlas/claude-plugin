@@ -126,8 +126,9 @@ the category read of paid partners belongs to vetting.
    the target before tier 4's search, the keyword passes, and web research. Leave out, and keep
    for the **Excluded** list, any creator a step returns with a reject record for this brand and,
    when `match.competitors` is `"exclude"`, any who works with a saved competitor; under
-   `"exclude"`, a pool candidate with competitor work is listed there too and counts toward no
-   target. Write nothing for either. Mark a candidate with
+   `"exclude"`, step 5 writes a pool candidate with competitor work a new version with
+   `detail.excluded` (the reason), listed there too and counted toward no target; a re-score
+   under `"flag"` writes it without. Write nothing for a creator left out at sourcing. Mark a candidate with
    no Instagram account in Atlas `detail.noInstagram: true`, and look nothing up to find one.
    Record tier, exact source, `seed` for a lookalike, `recommendationTypes` for a creator a
    recommendation pass returned, `matchingPosts` for a posts-index creator, and `tierScheme: 2` on every candidate. Resolve every web-sourced handle with
