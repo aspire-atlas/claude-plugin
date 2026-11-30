@@ -551,36 +551,42 @@ parts. It renders for the primary `recipient` lens (**Recipient lens**). What go
   {program} stand, and what goes out next?"); the `answer` is the headline: "{n} of {m} creators
   contacted have replied ({rate}). {d} drafts are waiting and {f} follow-ups are due." The
   `takeaway` sets the reply rate against the program's earlier round, or against the tier with
-  the most creators contacted when there is no earlier round. `scope.range` is the program's
+  the most creators contacted when there is no earlier round; with neither, leave it out. With
+  no reply on record, a creator at Negotiating or a later stage counts as replied, and `method`
+  says so. `scope.range` is the program's
   term so far, `scope.tools` names the mailbox when a mailbox draft or a mailbox reply is on
   the page, and `scope.accounts` holds every creator on a card or a draft.
 - **`figures`**: replied out of contacted, drafts waiting, and follow-ups due, each against
   the count it is part of.
 - **`insights`**: three at most. The first is the pipeline, and its chart is one stacked bar of
   creators per stage: Approved, Contacted, Replied, Negotiating, "In the deal" for every later
-  stage, and "Declined or no reply". The others: which channel or tier gets replies, and what the
+  stage, and "Declined or no reply", leaving out a stage with no creators. The others: which channel or tier gets replies, and what the
   replies say that changes the offer or the message.
 - **`actions`**: recording the replies, sending the waiting drafts, each follow-up batch due,
   and each hand-off (`job` `creator-negotiation`, `product-fulfillment`, `content-sourcing`),
   with its date from the follow-up schedule.
 - **`decisions`**: one per approval this run asks for (the drafts, the mailbox drafts, the
-  replies to record), and each open "your call" with its question. "Nothing is recorded until
+  replies to record; `then` says what approving does, and that without it the drafts stay on
+  this page only), and each open "your call" with its question. "Nothing is recorded until
   you confirm in chat." is the `then` of the replies decision.
 - **`sections.kpis`**: the reply rate by channel and by tier, one tile each. A channel's rate is
   creators who replied on it over creators messaged on it; a tier's is creators who replied
   over creators contacted. The comparison is the other channel or tier. Under 5 contacted, the
   value is the counts ("1 of 2") and the comparison ends "too few to rate", never a percent.
-  Auto-replies never count.
+  Auto-replies never count. A channel or tier with nothing to set it against gets no tile, and
+  with no tile the section is left out.
 - **`sections.steps`**, in two groups: "Follow-ups due" (`when` the due date, `what` the step
   due and how many creators it covers with up to five handles, `details` the channels and the
-  days overdue), and "What happens next" (the dated moves after this run).
+  days overdue), and "What happens next" (the dated moves after this run). A contacted creator
+  with no follow-up date saved goes in "What happens next" with `when` "No date saved".
 - **`sections.creators`**, one card per creator (**Creator card**, **Data: what fills each
   section**), in stage order:
   - `verdict` is `yes` for a creator who replied or is in the deal, `maybe` for one approved or
     contacted and waiting (`settle` is what they wait on), and `no` for Declined or No reply
     with the date of the last note. `group` is the stage.
   - `reason` is the newest thing that happened: the reply's date, class, and one-line summary,
-    or the last note and its date. Never a reply's full text.
+    or the last note and its date; for a creator in the deal, the stage they are at and since
+    when. Never a reply's full text.
   - `details` hold the type, the stage, the channels, the last contact, the next follow-up, the
     post the first touch cited, the proposed record and next move for a reply from this run's
     pass 1, and "Your call needed" with the question when one is open.
@@ -599,7 +605,7 @@ parts. It renders for the primary `recipient` lens (**Recipient lens**). What go
   auto-replies received; and any creator skipped, with the reason.
 - **`gaps`**: what would change the read, such as a mailbox that is not connected.
 - **`footer`**: `notes` holds "This page is for your team, never for creators.", the fee rate
-  label when a fee shows, and that images are a snapshot.
+  label when a fee priced from the rate card shows (an agreed fee or a creator's counter needs none), and that images are a snapshot.
 - **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
 The page never shows the budget, the maximum, a product value limit, a team note, an email

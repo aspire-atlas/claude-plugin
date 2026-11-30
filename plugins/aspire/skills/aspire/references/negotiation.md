@@ -629,7 +629,8 @@ it back with `--capabilities`):
 | `team/spend` | `budget`, `committed`, `offersOut`, `remaining`, and `byType`, a list of `{type, committed, offersOut}` |
 | `team/negotiation/creators/{net}-{handle}` | `creator` (the handle), `target`, `max`, `room`, and `read`, the reason behind the room in one line |
 
-Every amount is stored as the words the page shows, with its currency ("USD 2,400"). A program
+Every amount is stored as the words the page shows, with its currency ("USD 2,400"), a zero
+included ("USD 0"). `byType`'s `type` is the deal type as the program names it. A program
 with more than one currency keeps one `team/spend-{currency}` document and one set of tiles per
 currency, never converted. Write `team` with the page data writes right after each publish, one
 batch per publish, and delete the document of a creator who left negotiation. On first publish
@@ -649,7 +650,8 @@ What goes in each other field:
 
 - **`title`** and **`answer`**: the `title` is the reader's question ("What should {brand}
   offer each {program} creator, and what needs your call?"); the `answer` counts the moves by
-  kind and the calls waiting. `scope.accounts` holds every creator on a card or a draft.
+  kind and the calls waiting. `scope.accounts` holds the brand's accounts and every creator on
+  a card or a draft.
 - **`figures`**: counts, never the budget: moves inside the program's terms out of all moves,
   your calls needed, and creators agreed out of the roster. Each against the count it is part
   of.
@@ -673,7 +675,8 @@ What goes in each other field:
   - `details` hold the type, our offer, their counter, the move ("Proposed: counter at USD
     850" in `propose`; the new status in `record` once approved), the levers, the second
     reason, the math in plain words, and the performance read. Never the target, the maximum,
-    or the room: those are in the team table.
+    or the room: those are in the team table. The proposed number itself shows to every viewer,
+    as the offer and the counter do, with nothing on the card saying how close it sits to them.
   - `score` is the fit score when one is on record. `image` and `thumbs` per **Creator card**,
     **Images**, page profile, thumbnails as `thumb@80x80`.
 - **`sections.messages`**: the drafts waiting, one per creator: `label` is the move ("Offer",

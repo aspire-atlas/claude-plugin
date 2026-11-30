@@ -74,7 +74,8 @@ must also be in `scope.tools`.
 
 **Costs.** A cost has a `kind` (`money`, `none`, `unpriced`, `team`, or `reader`) and the `line`
 the page shows, written as `recommendations.md` sets it. A monthly cost adds `period: "month"`. A
-cost that cannot be priced adds the `missing` figure and its `holder`, both shown in the line.
+cost that cannot be priced adds the `missing` figure and its `holder`, both shown in the line,
+which says "cannot be priced" in those words (the page check reads for them, R5).
 
 **Jobs.** `job` names the /aspire job that does the step: one of the brand snapshot report's jobs
 (`connect-channels`, `account-review`, `creator-discovery`, `creator-vetting`, `creator-brief`,
@@ -202,6 +203,9 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
   stale read) is the first `footer.notes` line and, when it changes the answer, `takeaway`.
 - **The question code.** `scope.question` is the launch block's `question`, or the code the flow
   answers for this reader (`orchestration.md`, **3**). A page that cites posts must carry one.
+- **Platforms.** `scope.platforms` names Instagram, TikTok, and YouTube, each with the posts
+  this page read on it. A platform with none has `posts` 0 and a `note` on what covering it would
+  add ("Connecting it would add long-form reviews."; the page already says "not covered" before it); the page check fails a scope that leaves one out (R2).
 - **Every number has a comparison and a source.** A figure, KPI tile, or stat with no baseline,
   prior period, peer, goal, or own usual to set against it stays off the page. Each insight,
   action, figure, and evidence line carries one of the source labels in section 2.

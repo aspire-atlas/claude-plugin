@@ -1234,7 +1234,7 @@ def footer(data, year):
     for x in f["freshness"]:
         name, network = handle(x["account"])
         attrs = 'data-fresh="%s" data-newest="%s"' % (e(x["account"]), x["newest"])
-        newest = "no posts in Atlas" if x["newest"] == "none" else "newest post " + day(x["newest"], year)
+        newest = "Atlas holds no posts" if x["newest"] == "none" else "newest post " + day(x["newest"], year)
         if "changed" in x:
             attrs += ' data-changed="%s"' % x["changed"]
             when = "last changed " + day(x["changed"], year)

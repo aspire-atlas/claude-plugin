@@ -71,7 +71,7 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
   `answer`, written last, names the strategy in one line: what gets made, when, and by whom.
   `takeaway` is the one number behind it, against its comparison. `scope.reader` comes from
   `recipient` (**Recipient lens**), `scope.range` is the lookback, and `scope.question` is the
-  launch block's `question`.
+  launch block's `question`, or `I4` when it gives none.
 - **`figures`**: the posts planned against the brand's usual cadence, the creators to ask first
   out of those who passed the fit check, and the fees at target against the sum of the opening
   offers and of the maximums.
@@ -80,7 +80,9 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
   named with its run date in `evidence`), and who the content is for (the engaged audience's age
   band, top country share, and gender split from `instagram.account.audienceDemographics`,
   against the buyer in the brand summary). The first insight's chart is the median engagements
-  per theme, or with more than 12 creators the followers by tier.
+  per theme, or with more than 12 creators the followers by tier. An insight with no data
+  behind it (no saved finding, no audience read) gives its place to the next strongest finding
+  from the posts, and what was missing is a `gaps` line.
 - **`actions`**: sending the first messages (`job` `creator-outreach`), shipping product
   (`product-fulfillment`), and reviewing each draft (`content-review`), each with its owner and
   date from the timeline.
@@ -111,8 +113,10 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
     the contact route. Never an email address.
   - `image` and `thumbs`: the profile picture and up to three sample posts, embedded per
     **Creator card**, **Images**, page profile, thumbnails as `thumb@80x80`.
-- **`evidence`**: the guardrails as two lines ("Required: ..." and "Off limits: ..."), the
-  budget scenarios as one line, and the creators considered and left off.
+- **`evidence`**: the guardrails as "Required: ..." and "Off limits: ..." lines, one line per
+  source (the brand's saved rules as `Brand memory`, the plan's own defaults as `Our read`), so
+  up to four; the budget scenarios as one line; and the creators considered and left off, with
+  how many were considered.
 - **`method`**: at most six `notes`: the derived targeting (buyer, category, off-audience
   signals) so the team can correct it, the fit rubric in one line, the discovery runs the
   shortlist came from, and how the fees were set.

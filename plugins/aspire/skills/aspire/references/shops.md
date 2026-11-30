@@ -474,29 +474,36 @@ mark and the footer (**Artifact standard**). The page has no live parts. What go
   launch block's `question` when it has one.
 - **`figures`**: one per shop covered: its readiness as "{ready} of {items}", with the other
   statuses counted in the comparison ("2 to check in Seller Center, 2 only you can confirm"),
-  and its stage in the label when the shop is past setup. A third figure when the store is
+  and its stage in the label when the shop is past setup. Its `status` is `ok` when every item
+  is Ready, `bad` when one is Missing, and `warn` otherwise. A third figure when the store is
   connected: lead products in stock, against the lead products.
 - **`insights`**: three at most, each with its number: which shop the evidence favors and why,
   the catalog gap that would hurt most, and what the brand's own best product posts say to make.
 - **`actions`**: the first open steps, each with its owner and a date (the launch date worked
-  back, else the next working day for the first and a week apart after it), `job` `shops`, or
+  back, else the next working day for each shop's first open step and a week apart after it
+  within that shop), `job` `shops`, or
   the flow a hand-off names (`creator-outreach`, `creator-discovery`). A fix the checklist found
   ranks first.
 - **`decisions`**: the open W3 items (**Your call**), one each: the question as `text`, with the
-  recommended option named in `then`. In `record`, an answered item leaves `decisions` and its
+  recommended option named in `then` ("Recommended: from your own stock, since the store shows
+  stock"), or "No recommendation: the evidence favors neither" when there is none. The options
+  are asked in chat, not listed here. The cost is `none` ("Cost: no spend to decide.") unless
+  the choice itself commits money. In `record`, an answered item leaves `decisions` and its
   answer is the Decided detail on the step it settles.
 - **`sections.steps`**, one group per shop and one for the cadence:
   - "{Shop} setup": the step order. `when` is "Step {n}", or the due date when the user gave a
     launch date; `what` is the step; `who` its owner. `details` hold Where, After (what it
-    depends on), and Readiness: each checklist row this step settles, with its status as the
-    first word and the evidence after it ("Check: Atlas shows a US audience, and the platform
-    decides whether the category is open"). A Ready row needs no detail. At stage `selling`,
+    depends on), and one Readiness detail: the checklist rows this step settles, each with its
+    status as the first word and the evidence after it ("Check: Atlas shows a US audience, and
+    the platform decides whether the category is open"), worst status first, in one value. Past
+    280 characters, keep the worst rows and count the rest. A Ready row is left out. At stage `selling`,
     the setup steps already done are one step ("Steps 1 to 6 are done").
   - "Running the shops": the cadence. `when` is Weekly, Monthly, or Quarterly; `what` is the
     row; `details` hold Where and Atlas helps with.
 - **`sections.creators`**, up to twelve cards (**Creator card**, **Data: what fills each
-  section**): `verdict` is `yes` for a creator to bring in now and `maybe` for one who waits on
-  rights or a check (`settle` names it); never `no`. `group` is the role in the shop plan.
+  section**): `verdict` is `yes` for a creator to bring in now (a program creator at Agreed or
+  later, or one the team accepted or approved) and `maybe` for one who waits on rights or a
+  check (`settle` names it); never `no`. `group` is the role in the shop plan.
   `reason` is the one real post with its numbers against their own median. `details` hold the
   role with "Check eligibility in Seller Center" on every TikTok affiliate role, the rights
   line, and where the creator came from. No fee and no commission on a card.
@@ -513,7 +520,7 @@ mark and the footer (**Artifact standard**). The page has no live parts. What go
   Atlas until you approve it in chat." in `propose`; "Saved to Atlas" or "Page only, not saved"
   in `record`), then "Requirements change. Commerce Manager and Seller Center show the current
   ones for your market. This plan is guidance, not legal or tax advice.", then that images are
-  a snapshot.
+  a snapshot when the page embeds any.
 - **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
 The full checklist, every step, and every creator are in the `shops-packet`, and the chat
