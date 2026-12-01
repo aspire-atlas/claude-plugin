@@ -388,7 +388,7 @@ publishes two pages. What goes in each field:
   shares (hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, then the end card +3s,
   `end` true), and `specs` the specs from **Cut list** that every cut shares, with the "±1.5s"
   tolerance on timecodes read from frames. Then one cut per recommended ad, in the posts' order:
-  - `title` names the cut and the post ("Cut 1: 14 seconds from @handle's unboxing"), `badge`
+  - `title` names the cut and the post ("Cut 1: 15 seconds from @handle's unboxing"), `badge`
     is the post's badge, `href` and `account` the post's, `length` the cut length, and `meta`
     the hook line, date, pattern, and the tests it runs in.
   - `beats`: one per beat, its `time` measured in the post, its `seconds`, and one line of
