@@ -562,5 +562,7 @@ content**.
    **Brand scope**), `confirmed=false` first, using `igMediaId` and
    `brand.igUserId`, or the code. Show the plan, confirm with `AskUserQuestion` ("Create this ad,
    paused, from **@{creator}**'s post?" Options: Not yet (Recommended) / Create it paused), then
-   call it with `confirmed=true`. Without the Meta Ads connector, say the post can be run from
-   Meta Ads Manager.
+   call it with `confirmed=true`. That makes a new campaign and ad set. To add the post to an ad
+   set that already exists with the code, follow **Atlas tools**, **Into an existing ad set, with
+   an ad code** instead. Without the Meta Ads connector, say the post can be run from Meta Ads
+   Manager.

@@ -294,6 +294,49 @@ Meta; its tools need their own sign in):
   after they approve it with `AskUserQuestion`. The ad is created paused. Unattended runs never
   boost.
 
+`ads_boost_ig_post` always makes its own new campaign and ad set. When the user wants the post in
+a campaign and ad set that already exist, use the next section instead.
+
+### Into an existing ad set, with an ad code
+
+Use the Meta Ads connector's `ads_create_ad` with an inline creative. The code goes inside
+`branded_content`, never at the top level of `creative`: the connector rejects a top-level
+`instagram_boost_post_access_token` before it reaches Meta.
+
+1. **The post.** Pass the code as `adCode` to `search_partnership_content` (or `search_posts`
+   with `partnership`) and take the row's `igMediaId`. The connector needs the post id even
+   though the code names the post.
+2. **The brand's identities.** Call `ads_get_ig_accounts` on the brand's ad account (**Meta Ads**,
+   **Brand scope**) and take the brand's own Instagram account `id` and its `page_id`. It must be
+   the brand, never the creator: with the creator here, Meta blocks the ad for missing Page or
+   Instagram permission. When no brand Instagram account comes back, or it has no `page_id`, stop
+   and say the brand links its Instagram account to the ad account in Meta Business settings
+   first.
+3. **The ad set.** Read it with `ads_get_ad_entities` (`level` `adset`) and use it only when it is
+   not `DELETED` or `ARCHIVED`.
+4. **Confirm, then create.** Ask with `AskUserQuestion` ("Create this ad, paused, from
+   **@{creator}**'s post in **{ad set name}**?" Options: Not yet (Recommended) / Create it
+   paused), then call `ads_create_ad` with `ad_account_id`, `ad_set_id`, `ad_name`, and:
+
+   ```json
+   {
+     "source_instagram_media_id": "<igMediaId>",
+     "instagram_user_id": "<brand Instagram account id>",
+     "branded_content": { "instagram_boost_post_access_token": "<the code>" },
+     "instagram_branded_content": { "sponsor_id": "<brand Instagram account id>" },
+     "facebook_branded_content": { "sponsor_page_id": "<brand page_id>" }
+   }
+   ```
+
+5. **Check the result.** Read `active_errors` in the response, or in Ads Manager drafts
+   (`status` `DRAFT`). Report any error as Meta wrote it and stop; never retry with the code moved
+   or the identities swapped. A clean draft is not yet proof Meta accepted the partnership: say
+   the ad is paused (or staged as a draft) and that the brand checks it in Ads Manager before
+   turning it on.
+
+Never repeat the code in the reply, and never put it in `ad_name`, `advertiser_request`, or
+anything other than `branded_content`.
+
 When the Meta Ads connector is not connected, say what to run and that the brand can do it in
 Meta Ads Manager; never pass the code anywhere else. Turning the ad on is `ads_activate_entity`,
 with its own confirmation, or the brand's step in Meta Ads Manager (**Meta Ads**, **Writes**).
