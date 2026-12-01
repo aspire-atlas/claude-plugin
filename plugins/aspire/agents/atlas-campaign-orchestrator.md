@@ -135,8 +135,9 @@ sample Next actions page instead, following
 hyphenated sample handles, the most recent US holiday's sample brand and colors, one program and
 one creator ad campaign, eight actions across the buckets, two of them waiting on a decision with
 their questions, one done, one changed since approval, the stage counts, and a sample banner.
-Set `example` to true in the page data and publish the sample with no page data capability, so
-the approvals show switched off.
+Set `example` to true in the page data and keep the full declaration in `live.capabilities`, so
+the fill passes. Leave `capabilities` out of the Artifact publish, so the approvals show switched
+off.
 Call no Atlas tool, ask nothing, and return that file's short output instead of your normal one
 (no audit trail block).
 

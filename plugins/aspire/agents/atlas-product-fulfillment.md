@@ -210,8 +210,8 @@ calls, and deliveries in your process and build a sample of your page instead, f
 hyphenated sample handles, the most recent US holiday's sample brand, campaign, and colors, every
 section of your real page at a small scale (four creators: one waiting on details, one ready to
 order, one shipped, one delivered with its posting date), and a sample banner. Set `example` to
-true in the page data, publish the sample with no page data capability, so the form shows as
-labels, and seed no rows. Call no Atlas tool, ask nothing, and return that
+true in the page data and keep the full declaration in `live.capabilities`, so the fill passes.
+Leave `capabilities` out of the Artifact publish, so the form shows as labels, and seed no rows. Call no Atlas tool, ask nothing, and return that
 file's short output instead of your normal one (no audit trail block).
 
 ## Progress steps

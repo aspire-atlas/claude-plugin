@@ -254,7 +254,8 @@ save. No row, label, or value carries a product value, a fee, terms, or a contac
   `takeaway`: the parcels past their delivery window, when there are any.
 - `sections.kpis`: first "Creators owed product", against the creators on the roster ("of 14
   on the roster"), then one tile per status that has a row, in this order: Waiting on details (to
-  request and requested), Ready to order (received), Ordered, Shipped, Delivered, Issue. Each
+  request and requested), Ready to order (received), Ordered, Shipped, Delivered, Issue,
+  Returned. Each
   `value` is its count and each `comparison` sets it against the creators owed product ("of 12
   owed product"). Issue is `bad`, a count past its window `warn`.
 - `figures`: parcels past their delivery window, of those shipped; rows changed on the form and
@@ -268,7 +269,7 @@ save. No row, label, or value carries a product value, a fee, terms, or a contac
   and checking a parcel cost no spend. Ordering is `team`: "Cost: in the team view." With nothing
   due, the one action is the next shipping check.
 - `decisions`: each open issue as its `yourCall` question, and a pick over the cap or out of
-  stock. A replacement's cost is `team`.
+  stock. A replacement's cost is `team`. Past six, show five and count the rest in the sixth.
 - `live.team`: one tile, "Product ready to order", `doc` `team/orders`, `field` `readyValue`,
   `comparison` "catalog value of the rows ready to order", `source` the store by name when it was
   read, else `Brand memory`.
@@ -276,6 +277,7 @@ save. No row, label, or value carries a product value, a fee, terms, or a contac
   each row with tracking and no store read ("@a: check the tracking", with the carrier's link);
   each creator skipped and why. Past ten lines, show nine and count the rest in the tenth.
 - `gaps`: what the run could not read (the store's orders, a creator with no posts to match).
+  Past three, show two and count the rest in the third.
 - `scope`: `accounts` holds the brand's own accounts; `tools` names the store when it was read;
   `na` holds `R2`, since the page tracks orders and cites no posts ("R2 n/a: the page tracks
   orders, not posts" in the page check's notes).
