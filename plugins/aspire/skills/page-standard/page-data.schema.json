@@ -497,7 +497,7 @@
             "questions": {"type": "array", "maxItems": 6, "items": {
               "type": "object", "additionalProperties": false, "required": ["id", "text", "options"],
               "properties": {
-                "id": {"$ref": "#/$defs/liveKey"},
+                "id": {"$ref": "#/$defs/liveId", "description": "The key its answer is saved under in the decision's answers. A flow's own question id fits as it is (orchestrator.md, Questions)."},
                 "text": {"$ref": "#/$defs/text140"},
                 "options": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"$ref": "#/$defs/text80"}},
                 "multi": {"type": "boolean"}

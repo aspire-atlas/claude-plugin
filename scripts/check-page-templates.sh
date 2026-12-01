@@ -94,7 +94,8 @@ for a in sorted(agents - jobs - waiting):
 # until it is added, so the list stays true.
 CONVERTED = {"daily-insights-report", "weekly-insights-report", "market-signal", "quarterly-signal",
              "profile-analyst", "content-review", "post-analysis", "quality-review", "creator-profile",
-             "ad-reuse"}
+             "ad-reuse", "program-dashboard", "program-ledger", "roster-manager", "deliverable-tracker",
+             "product-fulfillment", "campaign-orchestrator"}
 for a, where in sorted(mapped.items()):
     if where == ["none"] or a not in agents or a in waiting:
         continue
