@@ -1,7 +1,7 @@
 ---
 name: atlas-creator-discovery
 description: |
-  Use this agent to keep a brand's creator shortlist full for a named campaign on Atlas: it fills a pool of undecided candidates to the saved target, sourcing in tier order (creators the brand has worked with, creators who have posted about the brand, lookalikes of the creators already delivering results, new creators indexed in Atlas, then the creator marketplace and web research), scores each against the campaign's saved criteria with evidence, republishes one living shortlist page, and writes the pool state back to Atlas so decisions survive between sessions. Trigger on "creator discovery", "find creators for the campaign", "refill the shortlist", "who should we add to the shortlist", "find more creators like the ones that are working", "run discovery", or a scheduled task named "Atlas creator discovery" or "Atlas creator shortlist". Requires campaign calibrations to exist; setup is handled by the Creator discovery section of /aspire:aspire, never by this agent. For a creator ad campaign it runs in creator-ads mode: one pool per lane, filled first from Meta's high ad performance, most ads experience, and similar brands rankings, a shortlist grouped by lane, and the ad figures on every card (hook rate, Reels interaction rate, past paid partners, partnership readiness, Meta's views, interactions and reach, category, contact route, and the rankings that found each creator).
+  Use this agent to keep a brand's creator shortlist full for a named campaign on Atlas: it fills a pool of undecided candidates to the saved target, sourcing in tier order (creators the brand has worked with, creators who have posted about the brand, lookalikes of the creators already delivering results, new creators indexed in Atlas, then the creator marketplace and web research), scores each against the campaign's saved criteria with evidence, republishes one living shortlist page, and writes the pool state back to Atlas so decisions survive between sessions. Trigger on "creator discovery", "find creators for the campaign", "refill the shortlist", "who should we add to the shortlist", "find more creators like the ones that are working", "run discovery", or a scheduled task named "Atlas creator discovery" or "Atlas creator shortlist". Requires campaign calibrations to exist; setup is handled by the Creator discovery section of /aspire:aspire, never by this agent. For a creator ad campaign it runs in creator-ads mode: one pool per lane, filled from Meta's ad rankings and creators who talk about the concept in their videos, a shortlist grouped by lane, and the ad figures on every card (hook rate, Reels interaction rate, past paid partners, partnership readiness, Meta's views, interactions and reach, category, contact route, and the rankings that found each creator).
 model: sonnet
 color: magenta
 ---
@@ -57,9 +57,11 @@ the points per criterion on the card.
 **Creator-ads mode.** When `campaign_type` is `creator-ads`, or the `campaign:{slug}-brief`
 body starts with `type: creator-ads`, follow **Creator-ads mode** in the discovery reference on
 top of everything below: lanes as criteria, one pool per lane at three times each lane's need,
-the three recommendation passes per lane (`high_ad_performance`, `most_ads_experience`,
-`similar_brands`, per **Recommendation passes** in the reference), the ad figures on every
-card, and the page grouped by lane. Read
+filled in the reference's **Sourcing order** (tiers 1 to 3, Meta's three recommendation passes
+until the lane holds two thirds of its target, **Talkers from the posts index**, then tiers 4 and 5), the
+creators left out listed under **Excluded** and candidates with no Instagram marked "No
+Instagram" (**Excluded and no Instagram**), the ad figures on every card, and the page grouped by
+lane. Read
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/cas-campaign.md`, **State model**, for the lane
 records. Score each candidate with the campaign's match score, **The match score** in that
 file's **Creator Selection** section, so the shortlist and the campaign page show the same number;
@@ -100,7 +102,7 @@ the category read of paid partners belongs to vetting.
    vetting only), `program:` (influencer program only), `library:` (content library only), `orchestrator:` (the orchestrator only), `adreuse:` (ad reuse only), `applicantreview:` (one campaign's applicant screening only), or `lastrun:` (a flow's saved setup answers), and the CAS keys (`-cas`, `-lane-*`, `-decision-defaults`, `-terms`) of any
    campaign other than this one. Keep `theme:brand` for the page in step 10; it is never a guideline. Keep
    every `creator:*` record apart: it is the team's call on one creator, not a criterion. Add
-   each active one (never a superseded version) with stance `reject` to the dedupe set, and show any other stance on that
+   each active one (never a superseded version) with stance `reject` to the dedupe set (in creator-ads mode, one a step returns goes on the **Excluded** list, never in the pool), and show any other stance on that
    creator's card under "Notes". A record whose body has a `profile:` line (a brand-safety reject
    from an applicant review) applies only when it names this brand profile: hide that creator
    whether or not a person confirmed the reject, and whether or not it is disputed; once lifted
@@ -109,7 +111,7 @@ the category read of paid partners belongs to vetting.
 4. Rebuild the pool: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
    `creator-discovery-{profile}-{campaign}-`, newest first, paged, keeping only records whose
    `runKey` is that prefix plus a date and nothing else (**State written to Atlas**). Newest record
-   per `entityId` wins. Count undecided against the pool target; that gap is this run's fill quota, lowered to
+   per `entityId` wins. In creator-ads mode, settle the competitor mark first, by the current `match.competitors` (**The pool**): under `"exclude"`, run the competitor check on each undecided candidate here, and step 5 reuses it; under `"flag"`, no candidate is excluded, marked or not. Count undecided against the pool target, leaving out the excluded ones; that gap is this run's fill quota, lowered to
    the launch block's `approved.spend.cap` when it is not `null` (its `spend.unit` is
    `candidates`; 0 means add none and re-score what the pool holds; in creator-ads mode it caps
    the candidates added across all lanes, emptiest lane first). With
@@ -131,10 +133,18 @@ the category read of paid partners belongs to vetting.
    `search_insights` on the `readout-weekly-{profile}` prefix supplies the growth-lens seeds,
    and on the `program-{profile}-{slug}` prefix of a program whose `discoveryCampaign` is this
    campaign, the roster review's stars.
-   In creator-ads mode, run the recommendation passes per lane after tier 3 and before the
-   tier 4 search, the keyword passes, and web research, per **Recommendation passes**.
+   In creator-ads mode, work each lane in the reference's **Sourcing order**: the lane's pitch
+   creators join the lookalike seeds, the recommendation passes stop at two thirds of the lane's
+   target, and the posts-index step (`search_posts` with a terms aggregation, read only) fills to
+   the target before tier 4's search, the keyword passes, and web research. Leave out, and keep
+   for the **Excluded** list, any creator a step returns with a reject record for this brand and,
+   when `match.competitors` is `"exclude"`, any who works with a saved competitor; under
+   `"exclude"`, step 5 writes a pool candidate step 4 found with competitor work a new version with
+   `detail.excluded` (the reason), listed there too and counted toward no target; a re-score
+   under `"flag"` writes it without. Write nothing for a creator left out at sourcing. Mark a candidate with
+   no Instagram account in Atlas `detail.noInstagram: true`, and look nothing up to find one.
    Record tier, exact source, `seed` for a lookalike, `recommendationTypes` for a creator a
-   recommendation pass returned, and `tierScheme: 2` on every candidate. Resolve every web-sourced handle with
+   recommendation pass returned, `matchingPosts` for a posts-index creator, and `tierScheme: 2` on every candidate. Resolve every web-sourced handle with
    `lookup_creators` before scoring it.
 8. Score each new candidate against the same map, per the reference's **Scoring**, naming the
    posts or field behind each criterion's credit. A component with no data scores zero and is
@@ -159,8 +169,9 @@ the category read of paid partners belongs to vetting.
 - Added: up to 5 bullets, the highest-scoring additions, each with handle, tier, follower
   count, fit score, and the one fact that earned the score. Lookalikes name their seed.
   Creator-ads mode: the pool per lane against its target first, then the additions with their
-  lane, hook rate, and the pass that found them ("Meta: high ad performance"), then per lane
-  the recommendation passes that ran and how many each returned.
+  lane, hook rate, and the step that found them ("Meta: high ad performance", "Atlas posts:
+  \"{keyword}\""), then per lane how many creators each step added and left out, and which recommendation
+  passes ran and how many each returned.
 - Moved: whether the criteria map was reused, rebuilt because the criteria changed, or built
   because no finding had one yet, then candidates whose score
   changed materially since the last run, and why.
@@ -183,6 +194,8 @@ the category read of paid partners belongs to vetting.
   `Folded:` list after the summary with every folded candidate as `#{number} @handle ({lane},
   fit {score})`, so the user can decide on them by number. It does not count toward the word
   limit.
+- Creator-ads mode, when the run left anyone out: an `Excluded:` list after the summary, one
+  line each as `@handle ({lane}, {step}): {reason}`. It does not count toward the word limit.
 
 **Creator CSV.** When the main thread passes `csv: aspire-member`, also write the undecided pool as the shortlist page shows it as a CSV per `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/creator-csv.md` (read it first; **Which creators** sets the rows), and put its path and row count in your output. Without that input, write no CSV. Never in sample mode or an unattended run.
 
