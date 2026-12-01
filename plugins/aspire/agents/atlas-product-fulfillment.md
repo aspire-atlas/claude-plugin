@@ -98,8 +98,8 @@ addresses) and never write its `page` finding; name "Publish the order form" as 
    any other agent's type. Never write a calibration: a catalog that differs from the store goes
    under "Needs the main thread".
 4. **Addresses stay put.** A full address appears only in the order form's page data, the order
-   sheet, a store order the user confirmed, and the `fulfillment` finding. Never in the page's
-   own HTML, another page, a draft to anyone but that creator, a channel post, or your summary
+   sheet, a store order the user confirmed, and the `fulfillment` finding. Never in the page
+   data file you fill the page from (a row's `values` print into the page), another page, a draft to anyone but that creator, a channel post, or your summary
    (use city and region there).
 5. **Never send, never change the store unasked.** Drafts only, per `program.md`, **5**. Read
    the store freely when `connections` says it can; create orders only for F4's rows, and before
@@ -160,12 +160,16 @@ addresses) and never write its `page` finding; name "Publish the order form" as 
      for `atlas-deliverable-tracker`; posting odds for gifting (reference **Tracking**).
    - `status`: the same reads as `track` with nothing recorded; the counts, the parcels the
      store shows delivered, and the ones past their window (reference **Status mode**).
-8. Build the order form per the reference's **The order form page** (load `artifact-design`
-   first, apply `theme:brand` per `theme.md`, **Applying the theme**). Publish with the Artifact
-   tool and the capabilities in the reference, to the `orderForm` page finding's link when it
-   exists (read it first with the Artifact tool's read action) or to a new path. Then, except in
-   `status` mode, seed or update `rows` with one `ArtifactData` batch, and run the one functional
-   check the reference names. A first publish adds the `page` finding to this run's writes.
+8. **Page from data.** Write the order form's page data for the Dashboard template per the
+   reference's **The order form page**, and fill it per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
+   and no script: the form is the data's `live.form`, and a fix goes in the data. Put a saved
+   `theme:brand` in the data's `theme`. Publish the printed page with the Artifact tool and the
+   declaration the fill script prints with `--capabilities`, to the `orderForm` page finding's
+   link when it exists (read it first with the Artifact tool's read action) or to a new path.
+   Then, except in `status` mode, seed or update `rows` and `team/orders` with one `ArtifactData`
+   batch, and run the one functional check the reference names. A first publish adds the `page`
+   finding to this run's writes.
 9. With F2 `save`, or with F4, F5 or F6 for the records they cover (in `status` mode, only a new
    `page` finding), write every finding with
    `append_insights` in one call per 50: role
@@ -205,9 +209,9 @@ calls, and deliveries in your process and build a sample of your page instead, f
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/agents/sample-artifact.md`: invented data with
 hyphenated sample handles, the most recent US holiday's sample brand, campaign, and colors, every
 section of your real page at a small scale (four creators: one waiting on details, one ready to
-order, one shipped, one delivered with its posting date; an order sheet of two rows; invented
-addresses that are plainly fake, such as "100 Sample St"), and a sample banner. Declare no page
-data capability on the sample and seed no rows. Call no Atlas tool, ask nothing, and return that
+order, one shipped, one delivered with its posting date), and a sample banner. Set `example` to
+true in the page data and keep the full declaration in `live.capabilities`, so the fill passes.
+Leave `capabilities` out of the Artifact publish, so the form shows as labels, and seed no rows. Call no Atlas tool, ask nothing, and return that
 file's short output instead of your normal one (no audit trail block).
 
 ## Progress steps

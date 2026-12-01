@@ -113,7 +113,7 @@
       "collection": "decisions",
       "items": [
         {"id": "renew-buildwithmaya", "text": "Offer @buildwithmaya a December renewal at her current terms", "fingerprint": "f-7c21",
-         "questions": [{"id": "channel", "text": "How should the offer go out?", "options": ["Email draft", "Instagram message draft"]}]},
+         "questions": [{"id": "N4-ig-buildwithmaya", "text": "How should the offer go out?", "options": ["Email draft", "Instagram message draft"]}]},
         {"id": "codes-december", "text": "Create the December discount codes in the store", "fingerprint": "f-1a09",
          "held": "Placing store changes needs a session, so you can confirm each code."}
       ]
