@@ -653,7 +653,8 @@ data. All four follow these rules:
   "Proposed:". After `record`, the page shows what was saved.
 - **Sample mode** sets `example: true` and no `live`. The invented team figures are up to six
   `sections.kpis` tiles whose labels start "Team view:", ahead of the page's own tiles, and
-  nothing is declared or written. Rows a team table would hold (lines, a breakdown) are evidence
+  nothing is declared or written. The two together hold at most twelve: cut from the end of the
+  page's own list. Rows a team table would hold (lines, a breakdown) are evidence
   lines, a few of each. An account takes no hyphen, so a sample handle's hyphens are written as
   underscores in page data (`instagram:sample_maya_cooks`); the Example label marks the page.
 
