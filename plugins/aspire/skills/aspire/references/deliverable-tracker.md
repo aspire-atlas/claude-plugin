@@ -592,8 +592,8 @@ and embed post images per `templates.md`, section 7.
 - `evidence`: matched posts past the twenty, counted in one line by status; the creators Atlas
   holds no posts from since their due date; and Stories to confirm by hand.
 - `drafts`: one line per draft, or per template when there are more than five ("Chase notes to
-  @a and @b"), waiting on T3, on T4 ("In your {mailbox}" once made), or on sending. Leave it
-  empty in an unattended run.
+  @a and @b"), waiting on T3, on T4 ("In your {mailbox}" once made), or on sending. Past five lines, the fifth counts the rest
+  ("and 4 more drafts, in the chat summary"). Leave it empty in an unattended run.
 - `gaps`: what the check could not see (Stories Atlas does not hold, an account with no posts in
   Atlas, a label the brand's Meta partnership data does not show), each with what would fill it.
 - `method.notes`: the grace days used; "Yes means everything owed so far is up, Maybe means a
@@ -610,7 +610,8 @@ Editor-only page data, in the document `team/goals`: `posts.progress` ("62 of 12
 `live` with one tile, "Posts goal" (`team/goals`, `posts.progress`, comparison "against the
 program's target", `vsField` `posts.pace`), and the declaration; write the document right after
 the publish. With no `posts` goal the page data has no `live`, and the page is published with no
-capability.
+capability. When the page was published with one before (its `page` finding exists), republish
+with the empty declaration `{}`, which clears the old one, and delete `team/goals`.
 
 In `propose`, a status the user has not approved starts "Proposed:" in the card's `reason` and
 the post's `why`. The page never shows the budget, a fee, a maximum, a target, a team note, an

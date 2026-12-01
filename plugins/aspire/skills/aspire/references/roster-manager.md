@@ -587,9 +587,9 @@ to see costs. Never share it with creators."
   `answer`: the segment counts and the first move in one sentence ("2 of 8 creators are stars
   and 1 should be retired: renew @a before Dec 1"), against the last review when one exists.
   `takeaway`: the review window.
-- `scope`: the reader, the brand, the review window as `range`, `question` `I11` (or the launch
-  block's), the brand's handles and every reviewed creator's account, and the program posts per
-  platform.
+- `scope`: the reader, the brand, the review window as `range`, the brand's handles and every
+  reviewed creator's account, and the program posts per platform. The page has no post cards, so
+  it carries no question code unless the launch block gives one.
 - `figures`: stars, slipping or dormant, and renewals due, each against the last review ("was 1
   in the Oct 30 review") or, with no earlier review, against the creators reviewed.
 - `sections.kpis`: creators per segment not already a figure, the roster's median share of quota
@@ -629,7 +629,8 @@ to see costs. Never share it with creators."
   skipped for a draft, with the reason; and the roster medians the calls were set against, as
   rates and counts.
 - `drafts`: one line per draft or per template when there are more than five ("Check-in notes to
-  @a and @b"), waiting on K1, on K4 ("In your {mailbox}" once made), or on sending.
+  @a and @b"), waiting on K1, on K4 ("In your {mailbox}" once made), or on sending. Past five lines,
+  the fifth counts the rest ("and 4 more drafts, in the chat summary").
 - `gaps`: the signals not judged for most of the roster, each with what would let them be
   judged.
 - `method.notes`: how each signal is called, the strongest rules first; "Yes means keep, Maybe

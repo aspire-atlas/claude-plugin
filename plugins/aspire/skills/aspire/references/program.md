@@ -614,9 +614,11 @@ data. All four follow these rules:
   ```
 
   Write the `team` documents with `ArtifactData` in one batch right after each publish. Set each
-  document whole, so no figure from an earlier run stays. Then list the page's documents and
-  delete every one under `team` or `data/users` that the reference's table does not name: a page
-  first published before it used the template holds documents at paths nothing reads now.
+  document whole, so no figure from an earlier run stays. Then list the collection `team` and
+  delete every document in it that the reference's table does not name: a page first published
+  before it used the template can hold documents nothing reads now. `ArtifactData` lists one
+  collection at a time, so a reference that needs another collection swept names it. Done marks
+  an earlier page kept under `data/users` cannot be listed; they hold no amount and stay.
 - **Paths.** A document that a tile or a table's list reads has two segments (`team/spend`). Rows
   kept as one document each sit in a collection of three (`team/ledger/lines`, with one document
   per row under it). Use no other depth.
@@ -631,7 +633,7 @@ data. All four follow these rules:
 - **Sales are an amount.** A sales or revenue figure is in a currency, so it goes only in the
   team documents, like spend.
 - **Caps.** The fill refuses a list over its cap, so cut before filling: `actions` 12,
-  `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, and six bars in a
+  `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, `drafts` 5, `gaps` 3, and six bars in a
   chart. Past a cap, the last item counts the rest and says where they are ("and 14 more lines,
   in the team view"). `sections.creators` holds 100 cards: keep No, then Maybe, then Yes, and
   count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
