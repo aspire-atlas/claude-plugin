@@ -22,8 +22,9 @@ CLAUDE_PLUGIN_ROOT="$PWD/plugins/aspire" bash -c "$cmd"
 check="$d/product-truth-acme-run1-check.py"
 [ -s "$check" ] || { echo "FAIL the save command wrote no snippet"; exit 1; }
 
-# The page: a line that wraps, a non-breaking space, negations, a qualifier elsewhere on the page.
-printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\n\nAccuracy figures apply when the confidence category is high.\n' > "$d/product-truth-acme-run1-page-1.txt"
+# The page: a paragraph that wraps, a non-breaking space, a list, negations, hedges, a hyphenated word,
+# a dash, and a qualifier elsewhere on the page.
+printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n' > "$d/product-truth-acme-run1-page-1.txt"
 
 # Each case: file name, expected keep, expected why, then the claim JSON.
 fail=0 n=0 files=() expect=()
@@ -33,20 +34,30 @@ add 2 true kept '{"claim": "The #1 AI detector", "quote": "The #1 AI detector, v
 add 3 false "blank quote" '{"claim": "Rated 4.8", "quote": "  \t ", "disclaimer": null}'
 add 4 false "quote not on the page" '{"claim": "Never wrong", "quote": "Never wrong, ever.", "disclaimer": null}'
 add 5 false "claim not cut from the quote" '{"claim": "The most accurate AI detector", "quote": "The #1 AI detector, verified by multiple independent sources.", "disclaimer": null}'
-add 6 false "claim cuts a negation" '{"claim": "cure acne overnight", "quote": "Our cream does not cure acne overnight.", "disclaimer": null}'
+add 6 false "claim does not start a sentence" '{"claim": "cure acne overnight", "quote": "Our cream does not cure acne overnight.", "disclaimer": null}'
 add 7 false "disclaimer not on the page" '{"claim": "The #1 AI detector", "quote": "The #1 AI detector", "disclaimer": "in independent lab tests"}'
 add 8 false "blank claim" '{"claim": "", "quote": "Rated 4.8 out of 5 stars", "disclaimer": null}'
 add 9 false "claim file unreadable: JSONDecodeError" '{"claim": '
-add 10 true kept '{"claim": "Verified by multiple independent sources", "quote": "verified by multiple independent sources.", "disclaimer": null}'
-add 11 false "claim cuts a negation" '{"claim": "Approved by the FDA", "quote": "Not approved by the FDA.", "disclaimer": null}'
-add 12 false "claim cuts a negation" '{"claim": "cure acne overnight", "quote": "cure acne overnight.", "disclaimer": null}'
+add 10 false "claim does not start a sentence" '{"claim": "Verified by multiple independent sources", "quote": "verified by multiple independent sources.", "disclaimer": null}'
+add 11 false "claim does not start a sentence" '{"claim": "Approved by the FDA", "quote": "Not approved by the FDA.", "disclaimer": null}'
+add 12 false "claim does not start a sentence" '{"claim": "cure acne overnight", "quote": "cure acne overnight.", "disclaimer": null}'
 add 13 false "quote not on the page" '{"claim": "cure acne", "quote": "t cure acne", "disclaimer": null}'
 add 14 false "claim not cut from the quote" '{"claim": "Save 50% on plans", "quote": "Save up to 50% on plans.", "disclaimer": null}'
 add 15 false "claim not cut from the quote" '{"claim": "Rated 5 stars", "quote": "Rated 4.8 out of 5 stars", "disclaimer": null}'
-add 16 true kept '{"claim": "it does soothe skin", "quote": "It does not irritate, and it does soothe skin.", "disclaimer": null}'
+add 16 false "claim does not start a sentence" '{"claim": "it does soothe skin", "quote": "It does not irritate, and it does soothe skin.", "disclaimer": null}'
 add 17 true kept '{"claim": "Save up to 50% on plans", "quote": "Save up to 50% on plans.", "disclaimer": ""}'
 add 18 false "disclaimer not on the page" '{"claim": "Save up to 50% on plans", "quote": "Save up to 50% on plans.", "disclaimer": "a"}'
 add 19 false "quote not on the page" '{"claim": "AI detect", "quote": "AI detect", "disclaimer": null}'
+add 20 false "claim does not start a sentence" '{"claim": "50% on plans", "quote": "50% on plans.", "disclaimer": null}'
+add 21 false "claim does not start a sentence" '{"claim": "5 stars", "quote": "5 stars", "disclaimer": null}'
+add 22 false "claim does not start a sentence" '{"claim": "reduce redness", "quote": "reduce redness.", "disclaimer": null}'
+add 23 false "claim does not start a sentence" '{"claim": "clinically proven", "quote": "clinically proven.", "disclaimer": null}'
+add 24 false "quote not on the page" '{"claim": "toxic formula", "quote": "toxic formula.", "disclaimer": null}'
+add 25 false "claim does not start a sentence" '{"claim": "a cure for acne", "quote": "a cure for acne.", "disclaimer": null}'
+add 26 true kept '{"claim": "Fast and gentle", "quote": "Fast — and gentle.", "disclaimer": null}'
+add 27 true kept '{"claim": "Works on every skin type", "quote": "Works on every skin type", "disclaimer": null}'
+add 28 true kept '{"claim": "This may reduce redness", "quote": "This may reduce redness.", "disclaimer": null}'
+add 29 true kept '{"claim": "Our cream does not cure acne", "quote": "Our cream does not cure acne overnight.", "disclaimer": null}'
 
 out=$(python3 -I "$check" "$d/product-truth-acme-run1-page-1.txt" "${files[@]}")
 i=0

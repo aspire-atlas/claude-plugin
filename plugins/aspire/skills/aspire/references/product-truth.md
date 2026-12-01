@@ -151,9 +151,9 @@ point and summarised after it, only the text returned word for word counts. The 
 ## Will say
 
 A claim is a sentence a creator could say about the product, in the page's own words. It may be
-shortened only by cutting words from either end of its `quote`, never from the middle and never
-reworded: the claim's words are one unbroken stretch of the quote's words. To say less, pick a
-shorter quote.
+shortened only by cutting words from its end, never from its start or middle, and never reworded:
+the claim starts where a sentence, list item, heading or paragraph starts on the page, and its words
+are one unbroken stretch from there.
 
 Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOff, endsOn}`.
 
@@ -188,13 +188,14 @@ What the snippet checks, in this order (`why` names the first that fails):
   them.
 - **Claim not cut from the quote**: the claim's words are one unbroken stretch of the quote's words,
   compared without case and without the punctuation at either end of a word. A claim that drops
-  words from the middle ("Save up to 50%" to "Save 50%", "Rated 4.8 out of 5 stars" to "Rated 5
-  stars") or rewords the quote fails here, even with a real quote attached.
-- **Claim cuts a negation**: a "not", "no", "never", "without" or "-n't" word in the three page words
-  just before the claim, in the same clause (no comma, semicolon, colon or full stop between), drops
-  the claim. "Does not cure acne" never becomes "cure acne", and "Not approved by the FDA" never
-  becomes "Approved by the FDA", whether the cut is in the claim or in the quote. "It does not
-  irritate, and it does soothe skin" still gives "it does soothe skin".
+  words from the middle ("Save up to 50%" to "Save 50%") or rewords the quote fails here, even with a
+  real quote attached.
+- **Claim does not start a sentence**: on the page, the claim's first word starts a sentence (after
+  ".", "!", "?" or ";"), a paragraph, a list item or a heading. Cutting the start of a sentence can
+  reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save up to 50%" to
+  "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a cure" to "a
+  cure"), so a claim is cut only at its end. A quote that starts inside a word ("non-toxic" to
+  "toxic") is not on the page at all.
 - **Disclaimer not on the page**: a disclaimer is at least three words and found on the page on
   whole words, flattened the same way. An empty disclaimer means none, as `null` does. The
   disclaimer is the page's qualifier for this claim; the snippet can't judge that, so you do.
@@ -332,15 +333,15 @@ import json
 import re
 import sys
 
-ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
-CLAUSE_END = ",;:.!?\u2026"
-CLOSERS = "\"')]}\u201d\u2019\u00bb"
-NEGATIONS = {"not", "no", "never", "without", "none", "nor", "neither", "cannot"}
-WORD = r"[\w'\u2019]"
+ENDS = ".,;:!?\"'()[]{}“”‘’«»…—–-"
+SENTENCE_END = ".!?;…"
+CLOSERS = "\"')]}”’»"
+MARKER = re.compile(r"^\s*(#+|>|[-*•–—]|\d+[.)])\s")
+WORD = r"[\w'’-]"
 
 
 def flat(text):
-    return re.sub(r"\s+", " ", text).strip()
+    return " ".join(text.split())
 
 
 def norm(token):
@@ -348,11 +349,31 @@ def norm(token):
 
 
 def words(text):
-    return [w for w in (norm(t) for t in flat(text).split(" ")) if w]
+    return [w for w in (norm(t) for t in text.split()) if w]
 
 
-def negation(word):
-    return word in NEGATIONS or word.endswith("n't") or word.endswith("n\u2019t")
+def tokens_of(text):
+    """Every page token, and the ones that start a paragraph, list item or heading line."""
+    tokens, line_starts, blank = [], set(), True
+    for line in text.splitlines():
+        parts = line.split()
+        if not parts:
+            blank = True
+            continue
+        if blank or MARKER.match(line):
+            line_starts.add(len(tokens))
+        tokens.extend(parts)
+        blank = False
+    return tokens, line_starts
+
+
+def starts_sentence(tokens, line_starts, i):
+    j = i - 1
+    if i in line_starts or j < 0:
+        return True
+    if tokens[j].rstrip(CLOSERS)[-1:] in SENTENCE_END:
+        return True
+    return j in line_starts and not norm(tokens[j])
 
 
 def found(needle, page):
@@ -360,41 +381,35 @@ def found(needle, page):
     return [m.start() for m in re.finditer(pattern, page)]
 
 
-def negated_before(tokens, at):
-    for k in range(at - 1, max(at - 4, -1), -1):
-        if tokens[k].rstrip(CLOSERS)[-1:] in CLAUSE_END:
-            return False
-        if negation(norm(tokens[k])):
-            return True
-    return False
-
-
-def check(page, item):
+def check(text, item):
     if not isinstance(item, dict):
         return False, "not a claim object"
+    page = flat(text)
     quote = flat(str(item.get("quote") or ""))
     if not quote:
         return False, "blank quote"
-    starts = found(quote, page)
+    starts = [s for s in found(quote, page) if s == 0 or page[s - 1] == " "]
     if not starts:
         return False, "quote not on the page"
     claim = words(str(item.get("claim") or ""))
     if not claim:
         return False, "blank claim"
-    raw = quote.split(" ")
-    q = [norm(t) for t in raw]
-    runs = [i for i in range(len(q) - len(claim) + 1) if q[i:i + len(claim)] == claim]
-    if not runs:
-        return False, "claim not cut from the quote"
-    tokens = page.split(" ")
-    clean = False
+    tokens, line_starts = tokens_of(text)
+    width = len(quote.split(" "))
+    placed = False
     for start in starts:
         first = page[:start].count(" ")
-        for i in runs:
-            if not negated_before(tokens, first + i):
-                clean = True
-    if not clean:
-        return False, "claim cuts a negation"
+        spots = [k for k in range(first, first + width) if norm(tokens[k])]
+        q = [norm(tokens[k]) for k in spots]
+        for i in range(len(q) - len(claim) + 1):
+            if q[i:i + len(claim)] == claim:
+                placed = True
+                if starts_sentence(tokens, line_starts, spots[i]):
+                    return disclaimer_check(page, item)
+    return False, "claim does not start a sentence" if placed else "claim not cut from the quote"
+
+
+def disclaimer_check(page, item):
     disclaimer = flat(str(item.get("disclaimer") or ""))
     if disclaimer and (len(words(disclaimer)) < 3 or not found(disclaimer, page)):
         return False, "disclaimer not on the page"
@@ -407,14 +422,14 @@ def main():
         sys.exit(1)
     try:
         with open(sys.argv[1], encoding="utf-8") as f:
-            page = flat(f.read())
+            text = f.read()
     except (OSError, UnicodeDecodeError) as e:
         print(json.dumps({"error": "page file unreadable: " + type(e).__name__}))
         sys.exit(1)
     for path in sys.argv[2:]:
         try:
             with open(path, encoding="utf-8") as f:
-                keep, why = check(page, json.load(f))
+                keep, why = check(text, json.load(f))
         except (OSError, UnicodeDecodeError, ValueError) as e:
             keep, why = False, "claim file unreadable: " + type(e).__name__
         name = path.replace("\\", "/").rsplit("/", 1)[-1]
