@@ -25,6 +25,7 @@ it on the claims slide. Every page the pitch publishes follows the **Artifact st
 | [The result file](#the-result-file) | The file, the result packet, and the chat reply |
 | [Saved answers](#saved-answers) | What it keeps between runs |
 | [Scheduled path](#scheduled-path) | Interactive only |
+| [The quote check snippet](#the-quote-check-snippet) | The Python the quote check runs |
 
 ## The ask
 
@@ -92,7 +93,9 @@ item, or that no connector in the session can reach goes under **Not read** with
 **The brand's domain.** The website in `brand:business-context`, else `website`. The domain and its
 subdomains count (`help.{domain}` and `www.{domain}` are the brand's own); any other domain does
 not, a lookalike included. The host the brand's product pages load their images from counts too,
-for images only.
+for images only. With no website from either, no page is read: every product's link goes under
+`notRead` with "No brand website on record", and the material, the brand records and the don't-list
+are still read and built.
 
 **Product pages, per product.** Its own page, then the pages linked from it: the FAQ, "how it
 works", plans or pricing, and claims or legal pages. At most 8 pages per product. With no page link
@@ -133,6 +136,7 @@ it or guessed for it:
 | Not found | 404, or the link leads nowhere |
 | Off the brand's domain | The link is not on the brand's domain or its subdomains |
 | Over the 8-page limit | The product already has 8 pages read |
+| No brand website on record | Neither `brand:business-context` nor `website` gives the brand's website, so no page is read |
 
 **A page read only in part.** When the fetch returns the page cut off, or word for word up to some
 point and summarised after it, only the text returned word for word counts. The page goes under
@@ -158,24 +162,37 @@ Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOf
 - `endsOn`: an offer's end date as the page gives it (`YYYY-MM-DD`), else `null`.
 
 **The quote check.** A claim is kept only when its `quote` is found word for word in the text the
-fetch returned for its page. Page text never goes on a command line, so the check works on files:
+fetch returned for its page, the `claim` is cut from that quote, and its `disclaimer`, when it has
+one, is on the same page. Page text never goes on a command line, so the check works on files, with
+the Python snippet in **The quote check snippet**:
 
-1. Write the quote with the Write tool to `product-truth-{brand-slug}-{runId}-quote-{n}.txt`, on one
-   line.
-2. Flatten both files the same way: every run of spaces, tabs, line breaks and non-breaking spaces
-   becomes one plain space, and the space left at either end is trimmed. A line that wraps on the
-   page still matches, a "4.8 out of 5" the page writes with a non-breaking space matches a quote
-   typed with a plain one, and a quote that stops before a comma still matches:
-   `perl -CSD -0777 -pe 's/[\s\x{A0}]+/ /g; s/^ //; s/ $//' < {file} > {file}.flat`, once for the
-   page file and once for the quote file.
-3. An empty quote drops the claim: when `test -s {quote file}.flat` fails, the quote was blank, and
-   an empty pattern would match any page.
-4. Match: `grep -c -F -f {quote file}.flat {page file}.flat`. A count of 0 drops the claim.
+1. Once per run, save the snippet to the scratch folder as
+   `product-truth-{brand-slug}-{runId}-check.py` with the command in that section.
+2. Per claim, write `{"claim": ..., "quote": ..., "disclaimer": ...}` with the Write tool to
+   `product-truth-{brand-slug}-{runId}-claim-{n}.json`.
+3. Per page, run the snippet once on the page file and every claim file taken from it:
+   `python3 -I {check file} {page file} {claim file} ...`. It prints one line per claim file:
+   `{"file", "keep", "why"}`. A claim with `keep` `false` is dropped, never repaired.
 
-Nothing else is evened out: case, punctuation and quote marks stay as the page has them. A quote
-that is not found is dropped, never repaired. With no shell, compare the quote with the returned
-text yourself, and say in the audit trail that the check was made by reading; do the same when
-`perl` is missing.
+What the snippet checks, in this order (`why` names the first that fails):
+
+- **Blank quote**: an empty quote would match any page.
+- **Quote not on the page**: both texts are flattened the same way first. Every run of spaces, tabs,
+  line breaks and non-breaking spaces becomes one plain space, and the ends are trimmed, so a line
+  that wraps on the page still matches and "4.8 out of 5" written with a non-breaking space matches a
+  quote typed with a plain one. Nothing else is evened out: case, punctuation and quote marks stay as
+  the page has them.
+- **Claim not cut from the quote**: every word of the claim appears in the quote, in the same order,
+  compared without case and without the punctuation at either end of a word. A reworded or stronger
+  claim fails here even with a real quote attached.
+- **Claim cuts a negation**: a "not", "no", "never", "without" or "-n't" word of the quote that sits
+  inside the stretch the claim was cut from is kept in the claim. "Does not cure acne" never becomes
+  "does cure acne".
+- **Disclaimer not on the page**: a disclaimer is found word for word in the page text, flattened
+  the same way.
+
+With no shell, or no `python3`, compare each claim with the returned text yourself by the same
+checks, and say in the audit trail that the check was made by reading.
 
 Rules:
 
@@ -284,3 +301,107 @@ lists with the rest of the pitch.
 ## Scheduled path
 
 Interactive only. An unattended launch returns one "setup needed" line and reads nothing.
+
+## The quote check snippet
+
+Save it once per run, with the scratch folder's path in place of `{scratch}`:
+
+<!-- product-truth-check-run -->
+```
+awk '/^<!-- product-truth-check -->$/{f=1;next} /^<!-- \/product-truth-check -->$/{f=0} f' "${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/product-truth.md" | sed '1d;$d' > "{scratch}/product-truth-{brand-slug}-{runId}-check.py"
+```
+<!-- /product-truth-check-run -->
+
+It reads only the page file and the claim files it is given, which the agent saved in the scratch
+folder, writes nothing, and prints one line per claim file. Step 8 deletes it with the run's other
+files.
+
+<!-- product-truth-check -->
+```python
+import json
+import re
+import sys
+
+ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
+NEGATIONS = {"not", "no", "never", "without", "none", "nor", "neither", "cannot"}
+
+
+def flat(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def words(text):
+    out = []
+    for word in flat(text).split(" "):
+        word = word.strip(ENDS).casefold()
+        if word:
+            out.append(word)
+    return out
+
+
+def negation(word):
+    return word in NEGATIONS or word.endswith("n't") or word.endswith("n\u2019t")
+
+
+def cut_check(claim, quote):
+    q = words(quote)
+    at = []
+    i = 0
+    for word in words(claim):
+        while i < len(q) and q[i] != word:
+            i += 1
+        if i == len(q):
+            return "claim not cut from the quote at '" + word + "'"
+        at.append(i)
+        i += 1
+    for j in range(at[0], at[-1] + 1):
+        if j not in at and negation(q[j]):
+            return "claim cuts '" + q[j] + "' from the quote"
+    return None
+
+
+def check(page, item):
+    if not isinstance(item, dict):
+        return False, "not a claim object"
+    quote = flat(str(item.get("quote") or ""))
+    if not quote:
+        return False, "blank quote"
+    if quote not in page:
+        return False, "quote not on the page"
+    claim = str(item.get("claim") or "")
+    if not words(claim):
+        return False, "blank claim"
+    problem = cut_check(claim, quote)
+    if problem:
+        return False, problem
+    disclaimer = item.get("disclaimer")
+    if disclaimer is not None:
+        d = flat(str(disclaimer))
+        if not d or d not in page:
+            return False, "disclaimer not on the page"
+    return True, "kept"
+
+
+def main():
+    if len(sys.argv) < 3:
+        print(json.dumps({"error": "give the page file, then one or more claim files"}))
+        return
+    try:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            page = flat(f.read())
+    except (OSError, UnicodeDecodeError) as e:
+        print(json.dumps({"error": "page file unreadable: " + type(e).__name__}))
+        return
+    for path in sys.argv[2:]:
+        try:
+            with open(path, encoding="utf-8") as f:
+                keep, why = check(page, json.load(f))
+        except (OSError, UnicodeDecodeError, ValueError) as e:
+            keep, why = False, "claim file unreadable: " + type(e).__name__
+        name = path.replace("\\", "/").rsplit("/", 1)[-1]
+        print(json.dumps({"file": name, "keep": keep, "why": why}, ensure_ascii=False))
+
+
+main()
+```
+<!-- /product-truth-check -->

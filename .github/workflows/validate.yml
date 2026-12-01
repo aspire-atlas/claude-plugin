@@ -113,6 +113,9 @@ jobs:
       - name: The review export snippet gives every fixture its result
         run: bash scripts/check-review-export.sh
 
+      - name: The product truth quote check snippet gives every case its verdict
+        run: bash scripts/check-product-truth.sh
+
       - name: The skill layout check gives every fixture its result
         run: bash scripts/check-skill-layout.sh --fixtures
 
