@@ -86,6 +86,7 @@ Where step 5 above hands each agent off. Each named section owns the connection 
 | `atlas-quality-review` | **Quality review** (it asks for the work to review first; Phase 1 and Phase 2 + 3 only when the Atlas re-check is wanted) |
 | `atlas-camera-screen` | Phase 1, then Phase 2 + 3, then **Camera screen** |
 | `atlas-cas-creative-review` | Phase 1, then Phase 2 + 3, then **CAS creative review** |
+| `atlas-cas-pitch` | Phase 1, then Phase 2 + 3, then **CAS pitch** |
 
 ## Older agent names
 

@@ -64,6 +64,7 @@
     }
   },
   "notTemplated": {
-    "ppa-pitch": "Its page is a deck with a fixed set of eleven slides (ppa-pitch.md), not a page."
+    "ppa-pitch": "Its page is a deck with a fixed set of eleven slides (ppa-pitch.md), not a page.",
+    "cas-pitch": "Its plan pass publishes nothing; its page is a deck the build pass makes (cas-pitch.md), not a page."
   }
 }

@@ -116,6 +116,8 @@ taking Save's slot first and then folding Scope into Heard's free text ("Instagr
 messages at most before it builds, after the **Prompt coach** when it runs. Never ask again what
 this reply or the coach settled, never in plain text, and never in an unattended run.
 
+The **CAS pitch**'s confirm round is its setup reply and storyline.
+
 ### Before the questions
 
 Up to five plain lines open the message, before the picker: statements, never questions, with no
@@ -411,8 +413,7 @@ below, never from what an agent's prompt says it may do.
 | Send | Reaches someone outside the brand: a message sent to a creator, an order, a discount code in a store, a listing, a payment | Every recipient, order, or payment, one by one: one question per item, never a batch. |
 | Spend | Uses credits beyond the ordinary search: fetching handles or posts Atlas does not hold, or starting discovery work for new candidates | The Credits question (**2**), before the run: the work in fetches or candidates, with its cap. |
 
-**Every agent's highest level**, the most it can propose. Spend is asked before the launch
-(Credits, **2**); every other level is confirmed from the packet.
+**Every agent's highest level**, the most it can propose.
 
 | Agent | Level | What reaches it |
 | ----- | ----- | --------------- |
@@ -421,6 +422,7 @@ below, never from what an agent's prompt says it may do.
 | `atlas-camera-screen` | write | Saves each read on the creator's discovery finding |
 | `atlas-campaign-orchestrator` | read | Ranks next actions; writes nothing |
 | `atlas-cas-creative-review` | write | Saves the baseline; comments on cuts |
+| `atlas-cas-pitch` | write | Saves the pitch |
 | `atlas-content-library` | write | Saves the library's records |
 | `atlas-content-review` | write | Saves findings and review lessons |
 | `atlas-content-sourcing` | write | Saves rights requests and asset requests as drafts |
