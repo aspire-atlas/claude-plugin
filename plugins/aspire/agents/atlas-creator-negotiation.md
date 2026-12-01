@@ -132,7 +132,8 @@ step needs one of those, skip that step and name it in your output as needing a 
    Publish the printed page with the Artifact tool, with the declaration the fill script prints
    with `--capabilities`. When a `page` finding with key `negotiation` exists, read that artifact
    first and republish to its link; otherwise publish a new one (its link is saved in `record`).
-   Write the `team` page data right after.
+   Load the `artifact-capabilities` skill before the first publish. Write the `team` page data
+   right after, with `ArtifactData`.
 7. Return the summary and the `negotiation-packet` (below).
 
 ### 3. Pass `record`
@@ -147,7 +148,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    the same `recordedAt` on every finding, an `idempotencyKey` each, `detail.recipient` on
    each. Add the `page` finding when none exists yet.
 5. Fill the negotiation page again from the data with the new statuses, republish it with the
-   same declaration, and rewrite the `team` page data with the new spend.
+   same declaration, and rewrite the `team` page data with the new spend, with `ArtifactData`.
 
 ## Output to the main thread (under 300 words, plus the blocks)
 

@@ -631,20 +631,23 @@ it back with `--capabilities`):
 
 Every amount is stored as the words the page shows, with its currency ("USD 2,400"), a zero
 included ("USD 0"). `byType`'s `type` is the deal type as the program names it. A program
-with more than one currency keeps one `team/spend-{currency}` document and one set of tiles per
-currency, never converted. Write `team` with the page data writes right after each publish, one
+with more than one currency keeps no `team/spend`: it keeps one `team/spend-{currency}` document
+per currency, never converted, and the tiles and the by-type table below are repeated per
+currency, each reading its own document with the currency in its label or title ("Committed,
+EUR"). `live.team` holds at most twelve tiles and four tables, so past three currencies the
+by-type tables give way to the three with the most committed and chat lists the rest. Write `team` with the page data writes right after each publish, one
 batch per publish, and delete the document of a creator who left negotiation. On first publish
 say once in chat: "Share this page with your team as Editor to see budget and maximums. Never
 share it with creators; their terms summary is the page to share."
 
 `live.team` holds:
 
-- `tiles`, each reading `team/spend`: Committed (`field` `committed`, `comparison` "against
+- `tiles`, each reading the spend document: Committed (`field` `committed`, `comparison` "against
   your program budget", `vsField` `budget`), Offers out (`offersOut`), and Remaining
   (`remaining`). Labelled as the user's budget. No label or comparison carries an amount.
 - `tables`: "Target, maximum and room", from the collection `team/negotiation/creators`, with
   the columns Creator, Target, Maximum, Room, and Why; and "Spend by deal type", from
-  `team/spend`'s `byType`.
+  the spend document's `byType`.
 
 What goes in each other field:
 
@@ -674,8 +677,11 @@ What goes in each other field:
   - `reason` is the recommended move and number with its first reason.
   - `details` hold the type, our offer, their counter, the move ("Proposed: counter at USD
     850" in `propose`; the new status in `record` once approved), the levers, the second
-    reason, the math in plain words, and the performance read. Never the target, the maximum,
-    or the room: those are in the team table. The proposed number itself shows to every viewer,
+    reason, the math, and the performance read. On the card the math is the median views and
+    the rate per 1,000 views at our offer and at their counter, beside the rate card's range
+    for those views, which every viewer may see. Never the target, the maximum, or the room,
+    and so never the "max per creator" sentence of **Show the math**: those are in the team
+    table, and the full math goes in that creator's `read`. The proposed number itself shows to every viewer,
     as the offer and the counter do, with nothing on the card saying how close it sits to them.
   - `score` is the fit score when one is on record. `image` and `thumbs` per **Creator card**,
     **Images**, page profile, thumbnails as `thumb@80x80`.
@@ -683,8 +689,9 @@ What goes in each other field:
   "Counter", "Accept", "Decline", "Renewal", "Change"), with the `channel`, the `subject`, the
   `body` as plain text, and `note` "In your {mailbox} drafts" when a mailbox draft exists, else
   what it waits on.
-- **`evidence`**: one line per agreed creator, with the deal line and the terms summary as its
-  link (past nine, the tenth counts the rest), and creators declined or skipped with the reason.
+- **`evidence`**, ten lines at most: one line per agreed creator, with the deal line and the
+  terms summary as its link (past eight, the ninth counts the rest), and one line for the
+  creators declined or skipped, with the count, up to five handles, and the reasons.
 - **`method`**: how a price is built (the rate card, the creator's median views, the
   performance read) and that a move above the maximum or outside the standard terms is never
   proposed.

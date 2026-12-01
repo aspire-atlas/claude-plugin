@@ -91,7 +91,7 @@ by its name without the `atlas-` prefix. The page shows it in plain words.
 | `posts` | Each post's link, account, time, `metrics` it shows, `missing` metrics with the reason, its views against the usual, a `why` line, an optional quote, and its filter values (`tags`, section 8). A ranked post adds its `badge` (F1), its `score` out of 100, its `group` (shown as a heading over the posts in it), and up to three `checks`, one per insight in their order: `ok` where it meets it, `warn` with the fix where it misses | 3.8 |
 | `verdict` | The `call`, its `status`, the `reason`, and the `checks` behind it | 3.25 |
 | `steps` | Dated plan steps: `when`, `what`, and `who`. A step may add a `group` (shown as a heading over the steps that share it: a phase, a shop, a week) and up to eight labelled `details` (a deliverable's angle, what it must include, its target; where a setup step is done) | 3.17 |
-| `messages` | Draft messages to creators, ready to copy: the creator's `account`, a `label` (First message, Counter), the `channel`, the `subject` when it has one, the `body` as plain text with one paragraph per line, who reads it (`to`) when that is not the creator, and a `note` on where the draft sits or what it waits on. A blank still to fill is in square brackets and shows marked | Section 7 |
+| `messages` | Draft messages to creators, ready to copy: the creator's `account`, a `label` (First message, Counter), the `channel`, the `subject` when it has one, the `body` as plain text with one paragraph per line, who reads it (`to`) when that is not the creator, and a `note` on where the draft sits or what it waits on. A blank still to fill, in the subject or the body, is in square brackets and shows marked and counted. The subject and body are the words the creator reads, so the banned-phrase list does not apply to them; tool names and ids are still refused | Section 7 |
 | `storyboards` | One `cut` per ad: its `title`, the post it is cut from (`account`, `href`, one of `posts`), its `badge`, its `length` in seconds, whether a frame scan confirmed the timecodes (`scanned`), a `meta` line, its `beats` (each a `name`, `time`, `seconds`, one line of `text`, and a real frame `image` with its `alt`, an `insert` naming where the footage comes from, or neither for "No frame at this time"; the last may be the `end` card), and its edit `notes`. Optionally the beat `structure` every cut shares and the `specs` they share, shown once above the cuts | 3.9 |
 | `tests` | The test plan: how long each test `runs`, one row per test (its `name`, the one `variable`, the `cuts` in it, the `measure`, the `hypothesis`, and the `scale`, `fix`, and `stop` rules), and each measure defined once in `measures` | 3.15 |
 
@@ -161,7 +161,8 @@ order the groups first appear. A Shortlist of posts to run as ads (ad reuse, P1)
 per recommended ad and the test plan after the posts, so the reader sees the picks, how to cut
 them, and how to test them in that order.
 
-A Plan shows its steps under their `group` headings, in the order the groups first appear, and its
+A Plan shows its steps under their `group` headings, in the order the groups first appear, with any
+step that has no group first, and its
 draft messages after the creator cards under "Drafts to send". Its creator cards keep the verdict
 chip, so the flow's reference says what Yes, Maybe, and No mean on its page.
 

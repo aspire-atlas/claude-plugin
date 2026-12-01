@@ -567,7 +567,8 @@ parts. It renders for the primary `recipient` lens (**Recipient lens**). What go
   with its date from the follow-up schedule.
 - **`decisions`**: one per approval this run asks for (the drafts, the mailbox drafts, the
   replies to record; `then` says what approving does, and that without it the drafts stay on
-  this page only), and each open "your call" with its question. "Nothing is recorded until
+  this page only), and each open "your call" with its question. Past six, the sixth counts
+  the rest, which the chat reply lists. "Nothing is recorded until
   you confirm in chat." is the `then` of the replies decision.
 - **`sections.kpis`**: the reply rate by channel and by tier, one tile each. A channel's rate is
   creators who replied on it over creators messaged on it; a tier's is creators who replied
@@ -578,7 +579,9 @@ parts. It renders for the primary `recipient` lens (**Recipient lens**). What go
 - **`sections.steps`**, in two groups: "Follow-ups due" (`when` the due date, `what` the step
   due and how many creators it covers with up to five handles, `details` the channels and the
   days overdue), and "What happens next" (the dated moves after this run). A contacted creator
-  with no follow-up date saved goes in "What happens next" with `when` "No date saved".
+  with no follow-up date saved goes in "What happens next" with `when` "No date saved", all such
+  creators in one step with the count and up to five handles. Past 40 steps, merge the
+  follow-ups due on one date into one step.
 - **`sections.creators`**, one card per creator (**Creator card**, **Data: what fills each
   section**), in stage order:
   - `verdict` is `yes` for a creator who replied or is in the deal, `maybe` for one approved or

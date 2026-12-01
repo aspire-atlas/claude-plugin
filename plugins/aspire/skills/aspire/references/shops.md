@@ -11,7 +11,7 @@ this flow leans on:
 
 | What | Defined in |
 | ---- | ---------- |
-| Creator cards and images | **Creator card**, **Page rendering**, **Images**, **Agent hand-off** |
+| Creator cards and images | **Creator card**, **Data: what fills each section**, **Images**, **Agent hand-off** |
 | Rights on creator posts, the cleared-for-ads shelf | **Content library**, **Rights**; **Influencer program**, **Working state** (`asset`, `rights`) |
 | Hook patterns | **Ad reuse**, **Hook patterns** |
 | Discovery and vetting verdicts | **Creator discovery** and **Creator vetting**, **State written to Atlas** |
@@ -454,8 +454,9 @@ done, and written as a new `step` finding with `status` done once W4 approves.
 the packet's `basedOn`, write nothing and report "the plan changed since the proposal; run the
 shops plan again".
 
-**Later runs** read the newest `step` per key and lead the page with what changed since the
-last plan: steps done, steps still open, and new checklist gaps.
+**Later runs** read the newest `step` per key and say what changed since the last plan (steps
+done, steps still open, and new checklist gaps) in the page's first evidence line and first in
+the chat summary.
 
 ## The shops page
 

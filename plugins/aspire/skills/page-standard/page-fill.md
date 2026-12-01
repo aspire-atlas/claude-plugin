@@ -466,7 +466,7 @@ def live_rules(data, tpl):
                 errs.append(("live-approvals", "live.approvals.items[%d]" % i, "a held item asks no questions on the page"))
     return errs
 
-QUOTED = re.compile(r"(?:\.quote|^sections\.creators\[\d+\]\.name)$")
+QUOTED = re.compile(r"(?:\.quote|^sections\.creators\[\d+\]\.name|^sections\.messages\[\d+\]\.(?:body|subject))$")
 
 def names_tool(word, tools):
     """A tool name alone or inside a prefixed name such as mcp__atlas__search_posts."""
@@ -731,7 +731,8 @@ def actions(data, year):
     steps = data.get("sections", {}).get("steps")
     if steps:
         # Steps that share a group sit under its heading, in the order the groups first appear.
-        groups = []
+        # Steps with no group come first, so they never read as part of the group above them.
+        groups = [None] if any("group" not in s for s in steps) else []
         for s in steps:
             if s.get("group") not in groups:
                 groups.append(s.get("group"))
@@ -835,20 +836,27 @@ def post(p):
 
 BLANK = re.compile(r"\[[^\[\]\n]{1,60}\]")
 
+def marked_blanks(text):
+    out, at = [], 0
+    for b in BLANK.finditer(text):
+        out += [e(text[at:b.start()]), "<mark>%s</mark>" % e(b.group(0))]
+        at = b.end()
+    return "".join(out) + e(text[at:])
+
 def message(m):
     name, network = handle(m["account"])
-    # A blank still to fill, in square brackets, is marked so nobody sends it unfilled.
-    blanks = len(BLANK.findall(m["body"]))
-    body = "".join("<p>%s</p>" % BLANK.sub(lambda b: "<mark>%s</mark>" % b.group(0), e(line))
-                   for line in m["body"].split("\n") if line.strip())
+    # A blank still to fill, in square brackets, is marked so nobody sends it unfilled. The count
+    # and the marks both come from the text as written, before it is escaped.
+    blanks = len(BLANK.findall(m["body"])) + len(BLANK.findall(m.get("subject", "")))
+    body = "".join("<p>%s</p>" % marked_blanks(line) for line in m["body"].split("\n") if line.strip())
     chips = chip(m["channel"]) + (chip("To %s" % m["to"]) if "to" in m else "")
     if blanks:
         chips += chip("%d to fill in" % blanks, "pb-warn")
     head = '<p><b>%s</b> for %s <span class="pb-muted">on %s</span> %s</p>' % (e(m["label"]), e(name), network, chips)
-    subject = '<p class="pb-label">Subject</p><p class="pf-subject">%s</p>' % e(m["subject"]) if "subject" in m else ""
+    subject = '<p class="pb-label">Subject</p><p class="pf-subject" data-quoted>%s</p>' % marked_blanks(m["subject"]) if "subject" in m else ""
     note = '<p class="pb-muted">%s</p>' % e(m["note"]) if "note" in m else ""
     return ('<article class="pb-card pf-message" data-block="message" data-account="%s" data-blanks="%d">%s%s'
-            '<div class="pf-message-body">%s</div>%s</article>' % (e(m["account"]), blanks, head, subject, body, note))
+            '<div class="pf-message-body" data-quoted>%s</div>%s</article>' % (e(m["account"]), blanks, head, subject, body, note))
 
 def flex(seconds):
     return "%g" % seconds
@@ -925,7 +933,7 @@ def evidence(data):
     if "tests" in sec:
         out.append(test_plan(sec["tests"]))
     if sec.get("messages"):
-        out.append('<h3 class="pb-h">Drafts to send</h3><p class="pb-muted">Nothing here is sent from this page. Copy a draft, or ask in chat to send it.</p>'
+        out.append('<h3 class="pb-h">Drafts to send</h3><p class="pb-muted">Nothing here is sent from this page. Copy a draft to send it.</p>'
                    '<div class="pf-messages">%s</div>' % "".join(message(m) for m in sec["messages"]))
     if data.get("evidence"):
         items = "".join('<li data-source="%s">%s %s</li>' % (e(v["source"]), ('<a href="%s">%s</a>' % (e(v["href"]), e(v["text"]))) if "href" in v else e(v["text"]), source_chip(v["source"]))
