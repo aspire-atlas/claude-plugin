@@ -373,9 +373,12 @@ The page data, from the plan, the packets, and the executions the agent was give
   with a current packet and per `observe` action, in rank order. `id` is the action's `id` and
   `fingerprint` the plan's fingerprint for it. `text` is the title and the why, with the handles
   involved and, for an answer the plan chose before the propose pass, "Proposed for {answer}".
-  An action with a decision the cycle has not carried out yet opens its `text` with "Decided by
-  an Editor." so another Editor sees it before deciding again. `text` holds 200 characters:
-  keep the title whole, then cut the why at a whole handle or word to fit.
+  An action among the open decisions the cycle passed in (**6**, step 6) opens its `text` with
+  "Decided by an Editor.", so another Editor sees it before deciding again. That covers only a
+  decision left waiting after a run, under `suggest` or past `maxPerRun`; two Editors deciding
+  within the same hour are settled by the newest decision (**6**, step 3). `text` holds 200
+  characters: keep "Decided by an Editor.", the title, and "Proposed for {answer}" whole, and
+  cut only the why between them, at a whole handle or word.
   An `observe` action has no questions. Past 30 items, show the first 30 and count the rest in
   `footer.notes`. A `page` action's `questions` are its packet's `questions`:
   - Each has its `qid` as `id`, exactly the options the packet offered, and `multi`. An answer
@@ -410,15 +413,17 @@ The page data, from the plan, the packets, and the executions the agent was give
   Leave the part out when no packet is current.
 - `evidence`, ten lines at most, in this order, each kind keeping its place before the next
   takes what is left:
-  1. One line per held approval that sits beside a question above, and one per approval that
-     didn't run because a required question had no answer, naming the question.
-  2. **Where everything stands**: one line per program and campaign in scope with its count per
-     stage (**1**) and the link to that flow's own page from its `page` finding. Past four,
-     show three and count the rest in the fourth.
-  3. **Running and done**: the decisions of the last 7 days, newest first, each with its status
-     from its `execution` (approved and waiting for the next run, done with `wrote`, didn't run
-     with the reason, changed since you decided). It takes the lines left, and its last line
-     counts the decisions not shown by status.
+  1. Up to five lines: one per held approval that sits beside a question above, then one per
+     approval of the last 7 days that didn't run because a required question had no answer,
+     naming the question. Past five, show four and count the rest in the fifth.
+  2. **Where everything stands**, up to three lines: one per program and campaign in scope with
+     its count per stage (**1**) and the link to that flow's own page from its `page` finding.
+     Past three, show two and count the rest in the third.
+  3. **Running and done**, the lines left, which is two or more: the decisions of the last 7
+     days, newest first, each with its status from its `execution` (approved and waiting for
+     the next run, done with `wrote`, didn't run with the reason, changed since you decided).
+     Leave out the ones group 1 already lists. Its last line counts the decisions not shown, by
+     status.
 
   A packet's summary is not an evidence line: it is the `proposes` of its `team/packets` row,
   which the Editors who decide can read.
@@ -493,8 +498,9 @@ differences are in **7** and **9**. It runs in the main thread (the **Orchestrat
    already carried out, or is being carried out. A `running` one older than 3 hours with no
    outcome after it gets an `execution` finding `failed`, "didn't finish", and is never retried
    automatically; a new approval on the page starts it again. When more than one Editor has
-   decided the same action, only the decision with the newest `updatedAt` counts; the older
-   ones are passed over and nothing is written for them. For each other decision newer than
+   decided the same action, only the decision with the newest `updatedAt` counts. Each older
+   one gets an `execution` finding on its own `updatedAt`, `stale`, "another Editor decided
+   after you", so it is never picked up again and **Running and done** shows what became of it. For each other decision newer than
    its action's newest `execution`:
    - `not-now`: hide the action for 7 days.
    - `session`: move it to **Do this in a session**.
@@ -526,7 +532,8 @@ differences are in **7** and **9**. It runs in the main thread (the **Orchestrat
    returned packet as a `packet` finding with its **Questions**. An agent that returns "needs a
    person" turns its action into `session`.
 6. **Publish.** Launch `atlas-campaign-orchestrator` with `mode: publish`, the plan, the current
-   packets, and the executions of the last 7 days. It republishes the page and seeds `team/packets`.
+   packets, the executions of the last 7 days, and the open decisions: the ids of the actions
+   whose newest decision is still newer than its `execution` after step 4. It republishes the page and seeds `team/packets`.
 7. **Tell people** (**8**).
 8. **Finish.** Write a `plan` finding when the action set, a bucket, or a due date changed since
    the newest one, carrying `postedAt` and `dmed`. Write the `run` finding again, `finished`, or

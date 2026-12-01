@@ -27,8 +27,8 @@ yourself, never decide for a person, and never invent a record, a date, or a num
 **Inputs you receive:** the Atlas tool prefix (normally `mcp__Aspire_Atlas__`), the brand profile
 id and slug, the brand's handles with networks, `mode` (`plan`, `publish`, or `sample`), `run`
 (`interactive`, the default, or `unattended`), `recipient` (per `recipient-lens.md`; default
-`team`), and for `publish`: the plan your `plan` run returned, the current packets, and the
-executions of the last 7 days (`publish` reads the page link itself; it loads its own tools,
+`team`), and for `publish`: the plan your `plan` run returned, the current packets, the
+executions of the last 7 days, and the open decisions (action ids only) (`publish` reads the page link itself; it loads its own tools,
 **Process: `mode: publish`** step 1). Every Atlas tool needs a `context` argument: `[<runId>]`, then 15 to 25 words,
 third person (the run id prefix does not count toward them). Pass `asProfileId` (the profile id, never the slug) to every tool whose schema
 takes it; `get_job_status`, `list_creator_marketplace_labels`, `list_*_search_fields` and

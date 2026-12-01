@@ -319,10 +319,10 @@ field that matches is unchanged, and the record keeps its own `line1` and `line2
 `tracking`. Only a field that differs is read:
 
 - `shipStreet`: the whole value is `line1`, and `line2` is emptied.
-- `tracking`: when the value starts with a carrier the record or the store names, that is the
-  `carrier` and the rest, spaces kept, the `tracking`. A value that is only that carrier's name
-  sets the `carrier` and no `tracking`. Otherwise the whole value is the `tracking`, the
-  `carrier` stays as it was, and the F5 line says the carrier was not named.
+- `tracking`: the words before the first word that holds a digit are the `carrier`, and the
+  rest, spaces kept, is the `tracking` ("Royal Mail RM12 345" is Royal Mail and "RM12 345"). A
+  value with no digit is a `carrier` and no `tracking`. A value that starts with a digit is the
+  `tracking`: the `carrier` stays as it was, and the F5 line says the carrier was not named.
 - `status` maps back to the record's lowercase word.
 
 A row with no field that differs is not a change, whatever its `updatedAt`. Each change still needs its line in F5.
