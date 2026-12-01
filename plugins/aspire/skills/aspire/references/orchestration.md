@@ -436,6 +436,7 @@ below, never from what an agent's prompt says it may do.
 | `atlas-post-analysis` | spend | Refetches the post |
 | `atlas-ppa-pitch` | write | Saves the pitch |
 | `atlas-product-fulfillment` | send | Places orders in a connected store |
+| `atlas-product-truth` | read | Reads the brand's product pages; saves nothing |
 | `atlas-profile-analyst` | spend | Refreshes a public handle the person named |
 | `atlas-program-dashboard` | write | Saves the weekly snapshot |
 | `atlas-program-ledger` | write | Records invoices and payments; never pays |

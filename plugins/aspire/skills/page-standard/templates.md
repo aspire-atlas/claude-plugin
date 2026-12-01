@@ -182,6 +182,9 @@ The PPA pitch uses no template: its page is a deck with a fixed set of eleven sl
 (`ppa-pitch.md`). An agent's own reference still wins where it sets a layout the template does not
 cover, as `SKILL.md`, section 1, says.
 
+Product truth uses no template either: it publishes no page, and the CAS pitch shows its result
+on the pitch's claims slide.
+
 ## 7. Fitting a flow's page into the data
 
 A flow that renders through a template keeps its own rules for what to read, what to compute, and

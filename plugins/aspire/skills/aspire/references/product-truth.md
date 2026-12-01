@@ -1,0 +1,261 @@
+# Product truth
+
+Before a creator ad pitch shows a single script line, the campaign needs to know what a creator may
+say about each product, what they must never say or show, and how to say the names. This flow
+answers that from the brand's own product pages and the material the user gave in the run.
+`atlas-product-truth` reads the pages, keeps each claim with the page and the exact line it came
+from, and returns one result file. It publishes no page and saves nothing: it runs only inside the
+CAS pitch (the pitch's step 2), and the pitch saves its result with the rest of the pitch and shows
+it on the claims slide. Every page the pitch publishes follows the **Artifact standard** and the
+`page-standard` skill (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`).
+
+## Contents
+
+| Section | What it holds |
+| ------- | ------------- |
+| [The ask](#the-ask) | The question code it serves, and when it runs |
+| [The reader](#the-reader) | Who reads its lists, through the pitch |
+| [Required metrics](#required-metrics) | The page standard's row, which the pitch carries |
+| [Inputs](#inputs) | The products in scope and the material from the run |
+| [What it reads](#what-it-reads) | Product pages on the brand's domain, the material, brand records |
+| [Will say](#will-say) | Claims a creator may make, each with its source line |
+| [Where the pages disagree](#where-the-pages-disagree) | Conflicts between the brand's own pages |
+| [Won't say or show](#wont-say-or-show) | The don't-list, each line with its source |
+| [Pronunciation](#pronunciation) | How to say the names, only from a source |
+| [The result file](#the-result-file) | The file, the result packet, and the chat reply |
+| [Saved answers](#saved-answers) | What it keeps between runs |
+| [Scheduled path](#scheduled-path) | Interactive only |
+
+## The ask
+
+| Code | Question |
+| ---- | -------- |
+| P7 | Pitch a creator ad campaign for {brand} from one prompt. |
+
+The agent answers no question on its own. The CAS pitch launches it at its step 2 with `job`
+`cas-pitch`, after the pitch's setup round has settled the products and the material. It asks
+nothing: the pitch's own questions cover the products in scope, and the conflicts and missing
+pronunciations it returns become the pitch's questions for the client.
+
+Launched any other way, with a launch block but no `job` `cas-pitch`, it calls no tool and returns
+one line: "Runs inside the CAS pitch: ask for the CAS pitch for {brand}."
+
+## The reader
+
+The reader is the pitch's reader: the client's budget owner, and the client team that signs off on
+both lists before anything is filmed. Every line they see must trace to the brand's own page, so
+they can check it in one click and sign it off. The creators see the lists later, in the CAS brief.
+
+## Required metrics
+
+The pitch's page carries the page standard's required-metrics row for P7
+(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8). This flow builds no page, so it
+adds nothing to the row and drops nothing from it. Its lists feed the pitch's claims slide. It reads
+no post, creator or account from Atlas, so page-standard's Data freshness rule (section 9) has no
+account to apply to here; the pitch applies it to the figures it shows. Every page this flow reads
+carries its own read time instead (`readAt`, **The result file**).
+
+## Inputs
+
+- **`products`**: the products in scope, each a name and optionally a page link. When the launch
+  gives none, take them in this order and stop at the first that names any:
+  1. the products named in `brand:summary` and `brand:business-context`;
+  2. `products` in the brand's newest CAS campaign record (`campaign:{slug}-cas`, by its recorded
+     time), and nothing else from that record;
+  3. the product listing on the brand's site (its shop, products or plans page).
+- **`material`**: what the user gave in this run, each item with a label the pitch wrote
+  ("Client email, 12 Nov") and a kind:
+  - `pasted`: text pasted into the prompt; `file`: an attached file;
+  - `link`: a link the session can already read. A Google Doc counts only when a Google Drive
+    connector is already in the session;
+  - `email` or `meeting`: one email thread or one meeting the prompt names ("the 12 Nov email from
+    the client", "the kickoff call"). It is read only when a mail or meeting connector is already in
+    the session, and only that one thread or meeting.
+- **`website`**: the website of the brand's linked channel, which the pitch passes from the
+  profile's status. It is used only when `brand:business-context` gives no website.
+
+The agent never searches a mailbox, a calendar or meeting notes beyond the one item the prompt
+names, and never asks for a connector or offers to connect one. To find the named item, it runs one
+search narrowed by what the prompt gives (the date, the sender, the subject, the meeting's name) and
+takes it only when exactly one item matches. A named item it can't find, that matches more than one
+item, or that no connector in the session can reach goes under **Not read** with the reason:
+
+- Good: `{"url": "Client email, 12 Nov", "reason": "No mail connector in this session"}`, and the
+  run carries on.
+- Bad: "Connect Gmail so I can read the client's email?", or a search of the whole inbox for
+  anything from the client.
+
+## What it reads
+
+**The brand's domain.** The website in `brand:business-context`, else `website`. The domain and its
+subdomains count (`help.{domain}` and `www.{domain}` are the brand's own); any other domain does
+not, a lookalike included. The host the brand's product pages load their images from counts too,
+for images only.
+
+**Product pages, per product.** Its own page, then the pages linked from it: the FAQ, "how it
+works", plans or pricing, and claims or legal pages. At most 8 pages per product. With no page link
+for a product, find its page with a web search limited to the brand's domain (`site:{domain}
+{product}`), and take a result only on that domain.
+
+**The material**, as **Inputs** allows. Its text is read for the run only and never saved.
+
+**Brand records**, read with `get_brand_context`: brand red lines (**Atlas tools**, Calibration kinds),
+`guideline` records, `competitor` records, and the voice section (`voice_and_content_ops`). Drop the keys other
+flows own, as every flow does: `review:`, `vetting:`, `applicantreview:`, `lastrun:`,
+`orchestrator:`, `adreuse:`, `theme:`, `fees:`, and a CAS campaign's own keys
+(`campaign:{slug}-cas` apart from its `products`, `-lane-*`, `-terms`, `-decision-defaults`).
+
+**How a page is read.** Fetch each page and ask the fetch for the page's text word for word, not a
+summary, and to say where it stopped quoting if it did. Save each page's returned text to the scratch
+folder (`product-truth-page-{n}.txt`) for the quote check in **Will say**, and take `readAt` for
+the page from the shell clock (`date -u +%FT%TZ`) as the fetch returns.
+
+**A page it cannot read** goes under `notRead` with one of these reasons, and no claim is taken from
+it or guessed for it:
+
+| Reason | When |
+| ------ | ---- |
+| Blocked | The site refused the fetch (403, a bot wall) |
+| Needs a login | The page asks to sign in before it shows anything |
+| Nothing readable | The page renders nothing the fetch can read (a script-only page, a grid that didn't load) |
+| Not found | 404, or the link leads nowhere |
+| Off the brand's domain | The link is not on the brand's domain or its subdomains |
+| Over the 8-page limit | The product already has 8 pages read |
+
+**A page read only in part.** When the fetch returns the page cut off, or word for word up to some
+point and summarised after it, only the text returned word for word counts. The page goes under
+`notReadInFull` with how far it was read, and nothing is taken from the rest:
+
+- Good: `{"url": "{product page}", "readTo": "Word for word to about 40,000 of 67,000 characters,
+  up to the size guide; care, materials and reviews came back summarised"}`, with no claim about the
+  materials.
+- Bad: "Made from recycled wool" as a will-say line, taken from the summarised part of the same page.
+
+## Will say
+
+A claim is a sentence a creator could say about the product, in the page's own words. It may be
+shortened by cutting words, never reworded in meaning: every word of the claim appears in its
+`quote`, in the same order.
+
+Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOff, endsOn}`.
+
+- `kind`: `feature`, `benefit`, `proof`, `price` or `offer`.
+- `quote`: the page's line the claim was cut from, word for word.
+- `disclaimer`: the qualifier the page gives for it, word for word, or `null`.
+- `needsSignOff`: `true` for a proof claim whose page gives no qualifier, else `false`.
+- `endsOn`: an offer's end date as the page gives it (`YYYY-MM-DD`), else `null`.
+
+**The quote check.** A claim is kept only when its `quote` is found word for word in the text the
+fetch returned for its page, the saved `product-truth-page-{n}.txt`: check it with `grep -F` on the
+quote, after collapsing runs of spaces and line breaks into one space. Nothing else is evened out:
+case, punctuation and quote marks stay as the page has them. A quote that is not found is dropped,
+never repaired. With no shell, compare the quote with the returned text yourself, and say in the
+audit trail that the check was made by reading.
+
+Rules:
+
+- **Proof claims** (a number, a study, "#1", "most accurate", an award, a rating, a user count, a
+  comparison) stay will-say. With no qualifier on the page, `needsSignOff` is `true`; with one, it is
+  the `disclaimer`. A rating keeps its count.
+  - Good: `{"claim": "Rated 4.8 out of 5 stars", "kind": "proof", "disclaimer": null,
+    "needsSignOff": true}`, with the quote "Rated 4.8 out of 5 stars from 160 ratings".
+  - Good: an accuracy figure kept with the page's qualifier "when the confidence category is high"
+    as its `disclaimer`, and `needsSignOff` `false`.
+  - Bad: "Over 20 million users" with `needsSignOff` `false`, when the page gives no source for it.
+- **An absolute claim the brand's own pages contradict** (a guarantee against the brand's own
+  disclaimer) is never will-say. It goes on the don't-list with both quotes.
+  - Good: won't-say "Never be falsely accused of cheating", with the students page's quote beside
+    the FAQ's "no detector is perfect" and "should not be used to punish students".
+  - Bad: "Never be falsely accused of cheating" as a will-say line because the students page says it.
+- **Testimonials and reviews** (a named customer's or a publication's words) are never will-say: a
+  creator can't speak them as their own. They are left out of every list.
+- **Price and offer claims** carry their `kind`, so the pitch keeps them apart: prices and offers
+  change, and a creator says them only in an asset marked promo. An offer that ended before the date
+  of its page's `readAt` is dropped; one that ends on that date is kept with its `endsOn`.
+- **A line only in the material** (the client said it, no page says it) is never will-say. It goes
+  in `clientSaid` as `{line, source}`, with the material's label as the source, for the pitch's
+  questions.
+  - Good: `clientSaid`: `{"line": "Works in every language", "source": "Client email, 12 Nov"}`.
+  - Bad: "Works in every language" as a will-say line with the client's email as its source.
+
+## Where the pages disagree
+
+Two of the brand's pages that state different facts about the same thing (a plan's limits, a price,
+what a tier includes) make a conflict: `{topic, quotes: [{url, quote}]}`, with every page's line on
+it. Neither line is will-say. The pitch puts each conflict to the client as a question.
+
+- Good: `{"topic": "Free plan limits", "quotes": [...]}` with the students page, the FAQ and the
+  plans article each giving their own words a month and files per batch, and no will-say line about
+  the free plan.
+- Bad: "Free to start, 10,000 words a month" as will-say, taken from one of the three pages.
+
+## Won't say or show
+
+Each line is `{line, source}`, from:
+
+- brand red lines and `guideline` records that limit what an ad says or shows (source: the record's
+  key);
+- every saved competitor: never named or shown (source: the `competitor` record's key);
+- what the brand's pages say the product does not do or promise (source: `{url, quote}`);
+- absolute claims the brand's own pages contradict (**Will say**; source: both quotes);
+- lines the material rules out, quoted (source: its label);
+- two fixed rules, always present, with source "Atlas creative rule":
+  - "One product on camera, with no other item from its category in frame."
+  - "No price or offer talk unless the asset is marked promo."
+
+A guideline that sets something an ad must include (a disclosure, a tag) is not a won't-say line;
+it is left for the CAS brief.
+
+## Pronunciation
+
+The brand's name and each product's name, with how to say it, only when a source gives it: a brand
+page, a video the page links whose words the fetch returns (a transcript or captions), or the
+material. Each is `{term, say, source}`. When no source gives one, the term goes in
+`noPronunciation`, and the pitch asks the client. Never a guessed pronunciation.
+
+- Good: `"noPronunciation": ["Inkwell", "Replay"]`, when no page or material says how to say them.
+- Bad: `{"term": "Inkwell", "say": "INK-well", "source": "common usage"}`.
+
+## The result file
+
+Write `product-truth-{brand-slug}.json` to the session's scratch folder:
+
+```json
+{"brand": "{brand name}", "readAt": "{UTC time from the shell clock}",
+ "products": [{"name": "{product}", "url": "{its page}",
+   "claims": [{"claim": "...", "kind": "feature",
+               "source": {"url": "...", "quote": "...", "readAt": "..."},
+               "disclaimer": null, "needsSignOff": false, "endsOn": null}],
+   "dontSay": [{"line": "...", "source": "..."}],
+   "pronunciation": [{"term": "...", "say": "...", "source": "..."}],
+   "noPronunciation": ["..."],
+   "clientSaid": [{"line": "...", "source": "{material label}"}],
+   "conflicts": [{"topic": "...", "quotes": [{"url": "...", "quote": "..."}]}],
+   "notRead": [{"url": "...", "reason": "..."}],
+   "notReadInFull": [{"url": "...", "readTo": "..."}]}],
+ "material": [{"label": "Client email, 12 Nov", "kind": "email"}]}
+```
+
+- `readAt`: the shell clock when the reads finished, in UTC; each claim keeps its own page's time.
+- `material` lists each item by label and kind only. The file holds no material text beyond the
+  single lines `clientSaid` and `dontSay` quote: never a pasted passage, a file's body or an email.
+- An item of material that was named but not read goes under `notRead` of every product, with its
+  label in `url`.
+- A product with no page read at all keeps its entry, with empty lists and its `notRead`.
+
+**The result packet.** `page` is the file's path. `findings` has one line per product: "{product}:
+{n} will-say lines, {s} need sign-off, {m} don't-say lines, {c} conflicts, {k} pages not read",
+where {k} counts `notRead` and `notReadInFull` together. `proposals`, `questions` and `openItems` are
+empty, `storyline` `pass` is `none`, and `next` names no agent: the pitch carries on.
+
+**The chat reply** to the pitch is the findings lines and the file's path. The pitch, not this
+agent, shows the lists to the person.
+
+## Saved answers
+
+None. The agent saves nothing and keeps no `lastrun:` record; the pitch saves the result file's
+lists with the rest of the pitch.
+
+## Scheduled path
+
+Interactive only. An unattended launch returns one "setup needed" line and reads nothing.

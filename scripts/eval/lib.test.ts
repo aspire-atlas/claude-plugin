@@ -658,7 +658,7 @@ test('every client case names a ticket per assertion and has both fixture pages,
   // P11; the pitch deck, creative packet and camera screen are their own.
   const resolved = config.questions.map(resolveQuestion)
   expect(resolved.map((q: any) => q.question)).toEqual(['I4', 'I11', 'O1', 'O2', 'O3', 'I1', 'P1', 'O3', null, 'P10', null, null, null, 'P11', 'P7', 'P8', 'I13'])
-  expect(resolved.map((q: any) => q.assertions.length)).toEqual([0, 0, 0, 0, 0, 0, 0, 3, 5, 0, 0, 0, 0, 0, 11, 12, 4])
+  expect(resolved.map((q: any) => q.assertions.length)).toEqual([0, 0, 0, 0, 0, 0, 0, 3, 5, 0, 0, 0, 0, 0, 12, 12, 4])
 })
 
 test('an expected figure joins an assertion only when local.json names everything it asks about', () => {
