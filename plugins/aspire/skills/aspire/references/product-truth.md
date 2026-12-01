@@ -162,15 +162,20 @@ fetch returned for its page. Page text never goes on a command line, so the chec
 
 1. Write the quote with the Write tool to `product-truth-{brand-slug}-{runId}-quote-{n}.txt`, on one
    line.
-2. Collapse every run of spaces, tabs and line breaks into one space in both files, so a line that
-   wraps on the page still matches: `tr -s '[:space:]' ' ' < {page file} > {page file}.flat`, and
-   for the quote, also trim the space left at either end, or a quote that stops before a comma
-   never matches: `tr -s '[:space:]' ' ' < {quote file} | sed 's/^ //; s/ $//' > {quote file}.flat`.
-3. Match: `grep -c -F -f {quote file}.flat {page file}.flat`. A count of 0 drops the claim.
+2. Flatten both files the same way: every run of spaces, tabs, line breaks and non-breaking spaces
+   becomes one plain space, and the space left at either end is trimmed. A line that wraps on the
+   page still matches, a "4.8 out of 5" the page writes with a non-breaking space matches a quote
+   typed with a plain one, and a quote that stops before a comma still matches:
+   `perl -CSD -0777 -pe 's/[\s\x{A0}]+/ /g; s/^ //; s/ $//' < {file} > {file}.flat`, once for the
+   page file and once for the quote file.
+3. An empty quote drops the claim: when `test -s {quote file}.flat` fails, the quote was blank, and
+   an empty pattern would match any page.
+4. Match: `grep -c -F -f {quote file}.flat {page file}.flat`. A count of 0 drops the claim.
 
 Nothing else is evened out: case, punctuation and quote marks stay as the page has them. A quote
 that is not found is dropped, never repaired. With no shell, compare the quote with the returned
-text yourself, and say in the audit trail that the check was made by reading.
+text yourself, and say in the audit trail that the check was made by reading; do the same when
+`perl` is missing.
 
 Rules:
 
