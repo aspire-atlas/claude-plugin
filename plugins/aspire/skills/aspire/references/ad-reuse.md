@@ -355,12 +355,14 @@ publishes two pages. What goes in each field:
   pass they are the storyline's bullets, in their order and wording
   (`skills/page-standard/storyline.md`).
   - `text` is the claim. `evidence` starts with the headline stat ("9 of 12 put {brand} on screen
-    in the first second"), names the posts behind it, and ends with the frame pair in words: where
-    the learning works and where it misses, each with its handle and timecode ("Works: @handle,
-    0:01. Misses: @handle, the product first at 0:07"). Both come from frames already extracted and
-    viewed (**What to read per candidate**); a side no frame read shows says "no frame read shows
-    this". A learning that rests on fewer than 3 posts says how few.
-  - `comparison` is what the stat is set against (the other posts, the median, the account's own).
+    in the first second") and names the posts behind it: up to three handles, then "+N more". It
+    holds 280 characters. A learning that rests on fewer than 3 posts says how few.
+  - `comparison` is what the stat is set against (the other posts, the median, the account's own)
+    in a few words, then the frame pair: where the learning works and where it misses, each with
+    its handle and timecode ("the other 3 wait until 0:04 or later. Works: @handle, 0:01. Misses:
+    @handle, 0:07"). It holds 140 characters. Both sides come from frames already extracted and
+    viewed (**What to read per candidate**); a side no frame read shows is left out, and
+    `method.notes` says no frame read shows it.
   - Only the first learning carries a `chart`, a stacked bar of the data behind it from this run
     (seconds to the first brand appearance by candidate, or the median score by group). The
     others give their measure in words in `evidence`.
@@ -371,18 +373,19 @@ publishes two pages. What goes in each field:
   a path unless the other path has fewer than two). `group` is `Found` or `Briefed`, found first,
   never mixed, and never compare organic traction across them (**Candidate pool**, **Two
   paths**). Each card holds:
-  - `badge`, its rank within its path (F1, F2, B1); `score`, the hook score with `label` "Hook
-    score, measured", "Hook score, creator average" or "Hook score, proxy";
+  - `badge`, its rank within its path (F1, F2, B1); `score`, the hook score rounded to a whole
+    number (half rounds up), with `label` "Hook score, measured", "Hook score, creator average" or "Hook score, proxy";
   - `image`, the opening frame (`thumb@96x171`), with any measured early rate in `why`;
   - `metrics` and `missing` for the P1 row (`skills/page-standard/SKILL.md`, section 8), `usual`;
-  - `checks`, one per learning in the insights' order: `ok` and how the post meets it ("{brand}
+  - `checks`, one per learning in the insights' order, no more and no fewer (the fill refuses
+    any other count): `ok` and how the post meets it ("{brand}
     on screen at 0:00"), or `warn` and the fix the cut list makes ("Never names {brand}: add the
     logo over the first seconds"). Each fix is a row or an edit note in the cut list. A miss no
     cut can fix is `bad` and says so;
   - `why`, one line on why it was picked: what it adds as a paid ad that the other recommended
     posts don't.
 - **`sections.storyboards`, how to cut them**: `structure` holds the five beats every cut
-  shares (hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, then the end card +2s,
+  shares (hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, then the end card +3s,
   `end` true), and `specs` the specs from **Cut list** that every cut shares, with the "±1.5s"
   tolerance on timecodes read from frames. Then one cut per recommended ad, in the posts' order:
   - `title` names the cut and the post ("Cut 1: 14 seconds from @handle's unboxing"), `badge`
@@ -404,7 +407,11 @@ publishes two pages. What goes in each field:
   targets or the account's own results; with neither, the rule names the measure and says the
   threshold is set from the first test week. `runs` is how long each test runs before its call,
   and `measures` defines each measure once.
-- **`evidence`**, at most ten lines, in this order:
+- **`evidence`**, at most ten lines, in this order. When the lines below come to more than ten,
+  they give way in this order until ten remain: the Cut list lines fold into one ("4 more cuts,
+  with their in and out points in the chat summary"); then the Rights lines fold into one that
+  counts the candidates by status and names the soonest expiry. Held back and Every post scored
+  always keep their line. What a folded line dropped goes in the chat summary.
   - **Held back**: one line naming every candidate with a **run** or **cut first** verdict that
     was not picked, with its score and the reason in a few words ("@handle's torn paper tutorial
     (88): the same format as the watercolor post, held for round two"), and the count of
@@ -424,8 +431,10 @@ publishes two pages. What goes in each field:
   override (**Hook score**, **Verdict bands**), and the hook pattern table as one line per
   leading pattern with its median retention score and level mix ("Product first: median 81, 3
   measured, 2 proxy"). The ratings matrix goes in the chat summary.
-- **`gaps`**: paid results ("Paid results: a connected Meta ad account would show which of these
-  cuts already ran and what they cost"), boosted views where organic is not held, and candidates
+- **`gaps`**: on a page shared outside the team (a page for a client), `gaps` stays empty, because
+  the fill refuses any, and the gaps below go in the chat summary. Otherwise: paid results ("Paid
+  results: a connected Meta ad account would show which of these cuts already ran and what they
+  cost"), boosted views where organic is not held, and candidates
   scored on cover frames only. When `reuse_scope` includes `creators`, a fourth goes in the chat
   summary: creator posts rarely carry measured watch time, because it comes from the account
   owner's insights, so most creator candidates score retention on the creator average or the

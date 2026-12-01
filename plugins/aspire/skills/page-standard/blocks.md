@@ -1131,19 +1131,19 @@ read it)
 | Key takeaway and the four recommendations | 3.3 for the answer and takeaway; the four items go in 3.6 |
 | Caveat on organic data and boosted views | 3.12 |
 | Scoring method: six criteria with weights, what 5 and 1 mean, score bands, the override | 3.11 |
-| How the 12 posts scored: thumbnail, handle, source, date, length, score bar, verdict, note | 3.16 |
+| How the 12 posts scored: thumbnail, handle, source, date, length, score bar, verdict, note | One evidence line of counts by verdict and path; the table goes in the chat summary |
 | How Atlas got there: posts considered, about the brand, videos, read frame by frame, scored, recommended | The flow's own strip (section 6) |
-| What Atlas learned: headline stat, claim, paragraph, chart, works and misses frame pair, "So Atlas recommends" | 3.4, a `pb-stat` line and one chart per learning; the frame pair is two `figure`s with a `pb-chip` each |
+| What Atlas learned: headline stat, claim, paragraph, chart, works and misses frame pair, "So Atlas recommends" | 3.4; only the first learning carries a chart, and the frame pair is words in the comparison (handle and timecode for each side) |
 | The posts Atlas recommends, found then briefed, each checked against every learning with a check mark or a "+" fix, and why it was picked; the held back with their scores | 3.8 per post; the checks are the flow's own list (section 6); held back in prose, counts only for a client |
-| Seconds to first product appearance chart | 3.4, the chart of whichever learning it proves |
-| Hook variant bars | The hook pattern table, the flow's own (section 6), in 3.11 |
+| Seconds to first product appearance chart | 3.4, the chart when the first learning is the one it proves; otherwise that learning gives it in words |
+| Hook variant bars | 3.11, one method note per leading pattern with its median score |
 | The five beat structure and the specs every cut shares | 3.9, structure strip and specs grid |
 | Six storyboards: badge, hook, handle, date, pattern, length, tests, stills or insert tiles, timecodes, duration bar, edit notes | 3.9 |
 | Test table: question, ads, judged on, hypothesis; Scale, Fix, and Stop cards; metric definitions | 3.15 |
-| Test weeks | 3.17 |
+| Test weeks | The dates on the next steps (3.6) |
 | Approvals and access needed, with when | 3.5 |
-| Rights for each candidate (prose in the example) | 3.10, adds a row per candidate with expiry |
-| Ratings matrix | 3.11, in `details` |
+| Rights for each candidate (prose in the example) | One evidence line per recommended candidate, with its source and expiry |
+| Ratings matrix | Not on the page: it goes in the chat summary |
 | Brief for the next creator round | 3.13, a draft on offer |
 | Data and scope note | 3.11 |
 | Two brand tabs on one page | One page per brand: the scope header names one brand, and the source line and "Prepared for" chip then match the brand on screen |

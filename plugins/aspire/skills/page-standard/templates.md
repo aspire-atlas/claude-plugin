@@ -108,7 +108,8 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `dates`: every date is a real date, `footer.updated` a real date and time.
 - `maybe-settle`: every Maybe carries its settle question.
 - `post-metrics`: a metric is shown or missing, never both.
-- `storyboard`: a cut's beats add up to its length; the post it is cut from is one of `sections.posts`, whose card shows its metrics; a beat holds a frame or an insert, never both; a frame has its `alt`; only the last beat is the end card.
+- `storyboard`: a cut's beats add up to its length; the post it is cut from is one of `sections.posts`, whose card shows its metrics, and the cut names that post's account; a beat holds a frame or an insert, never both; a frame has its `alt`; only the last beat is the end card.
+- `post-checks`: a post that carries `checks` has one per insight, in the insights' order.
 - `test-measures`: every test's measure is defined in `sections.tests.measures`.
 - `one-chart`: only the first insight carries a chart.
 - `chart-series`: a chart has at most six segment labels, so each keeps its own color.

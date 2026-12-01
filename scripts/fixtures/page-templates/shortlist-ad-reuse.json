@@ -154,7 +154,7 @@
       },
       {
         "label": "Brand by 3 seconds",
-        "percent": 20
+        "percent": 15
       },
       {
         "label": "Works without sound",
@@ -162,7 +162,7 @@
       },
       {
         "label": "Retention",
-        "percent": 15
+        "percent": 20
       },
       {
         "label": "A segment that stands alone",
@@ -276,23 +276,23 @@
         },
         {
           "name": "End card",
-          "time": "+2s",
-          "seconds": 2,
+          "time": "+3s",
+          "seconds": 3,
           "end": true
         }
       ],
       "specs": [
-        "9:16, under 15 seconds",
+        "9:16, 15 seconds",
         "Captions on every spoken line",
         "Timecodes within 1.5 seconds until scanned"
       ],
       "cuts": [
         {
-          "title": "Cut 1: 14 seconds from @makerjune's unboxing",
+          "title": "Cut 1: 15 seconds from @makerjune's unboxing",
           "account": "instagram:makerjune",
           "href": "https://www.instagram.com/reel/EXAMPLE1/",
           "badge": "F1",
-          "length": 14,
+          "length": 15,
           "scanned": true,
           "meta": "Product-first hook, Oct 12. Runs in tests A and B.",
           "beats": [
@@ -330,8 +330,8 @@
             },
             {
               "name": "End card",
-              "time": "+2s",
-              "seconds": 2,
+              "time": "+3s",
+              "seconds": 3,
               "text": "Product name and offer.",
               "insert": "The brand supplies the end card",
               "end": true
@@ -343,11 +343,11 @@
           ]
         },
         {
-          "title": "Cut 2: 14 seconds from @dadbuildsit's build",
+          "title": "Cut 2: 15 seconds from @dadbuildsit's build",
           "account": "tiktok:dadbuildsit",
           "href": "https://www.tiktok.com/@dadbuildsit/video/EXAMPLE2",
           "badge": "B1",
-          "length": 14,
+          "length": 15,
           "scanned": false,
           "meta": "Build hook, Nov 3. Runs in test A.",
           "beats": [
@@ -384,8 +384,8 @@
             },
             {
               "name": "End card",
-              "time": "+2s",
-              "seconds": 2,
+              "time": "+3s",
+              "seconds": 3,
               "text": "Product name and offer.",
               "insert": "The brand supplies the end card",
               "end": true
@@ -412,7 +412,7 @@
         },
         {
           "name": "B",
-          "variable": "Length: 14 against 6 seconds",
+          "variable": "Length: 15 against 6 seconds",
           "cuts": "1 and a 6-second cut of 1",
           "measure": "Cost per click",
           "hypothesis": "The shorter cut costs less per click",
