@@ -47,7 +47,7 @@ agent only through this skill or a shortcut.
 2. **Say it started.** One line after the launch: which agent, what it is doing, and that the
    user can keep going, and the model when the table gave one, with how to change it
    ("Profile analyst is running in the background on Sonnet to save tokens. Say 'use Opus' to
-   run it again on a bigger model. Ask for anything else meanwhile."). An agent on `inherit`
+   run it again on a bigger model."). An agent on `inherit`
    names no model and offers no override. An override ("use Opus") applies to that launch
    only: launch again with the model named; the next launch goes back to the table. Then end
    the turn. Never wait on it, poll it, or sleep.
