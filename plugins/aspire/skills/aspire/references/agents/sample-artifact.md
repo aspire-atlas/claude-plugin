@@ -137,8 +137,8 @@ print(json.dumps({"holiday": name, "date": day.isoformat(), "year": day.year, "d
 | `atlas-affiliate-manager` | A month of affiliate sales for the holiday campaign: leaderboard, codes, sales and posts timeline, commission lines | 4 creators, 2 sheet rows |
 | `atlas-content-sourcing` | A sourcing tracker for the holiday campaign: rights requests by status, expiring rights, an asset request, grants this month | 5 creators, 1 asset request |
 | `atlas-deliverable-tracker` | The holiday gifting and paid push's posting tracker: owed vs posted, a late Reel, a disclosure fix, a gifted post expected | 4 creators, 6 deliverables |
-| `atlas-roster-manager` | The holiday program's roster review: segment board, quota bars, renewals due, re-engage list | 6 creators, 2 renewals |
-| `atlas-program-ledger` | The holiday campaign's ledger: budget, committed, paid, remaining, burn by month, lines, an overdue invoice, an unmatched payment | 4 creators, 1 unmatched row |
+| `atlas-roster-manager` | The holiday program's roster review: segments, quota delivered, renewals due, re-engage list | 6 creators, 2 renewals |
+| `atlas-program-ledger` | The holiday campaign's ledger: budget, committed, paid, remaining, lines by month, an overdue invoice, an unmatched payment | 4 creators, 1 unmatched row |
 | `atlas-campaign-orchestrator` | The holiday brand's Next actions: one program and one creator ad campaign, actions across the buckets, two waiting on a decision, one done, one changed since approval, the stage strips | 8 actions |
 | `atlas-program-dashboard` | One sample program's dashboard: goals with pacing, the funnel, deliverables, content, performance, spend in the team view, roster health, the attention list | 8 creators, 4 posts |
 | `atlas-shops` | The sample brand's shops plan for the holiday: readiness for Instagram Shop and TikTok Shop, the step order, lead products and posts to tag, creators for the shop by role, the running cadence | 2 shops, 4 creators |
