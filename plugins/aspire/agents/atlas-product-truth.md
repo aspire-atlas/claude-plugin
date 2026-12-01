@@ -66,8 +66,8 @@ Read this before starting:
    campaign's own keys (`campaign:{slug}-cas` apart from its `products`, `-lane-*`, `-terms`,
    `-decision-defaults`).
 3. **Settle the products and the domain** per the flow reference's **Inputs** and **What it reads**.
-   With no website from either source, skip step 4 only: put every product's link under `notRead`
-   with "No brand website on record" and go on to step 5.
+   With no website from either source, skip step 4 only: put every product's link (its name when it
+   has none) under `notRead` with "No brand website on record" and go on to step 5.
 4. **Read the pages**, per product, per **What it reads**: its page and the linked pages it names,
    at most 8, on the brand's domain only. Use web search only as `site:{domain}` queries. Save each
    page's returned text to the scratch folder, named with the brand slug and the run id, and take

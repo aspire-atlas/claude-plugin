@@ -94,7 +94,8 @@ item, or that no connector in the session can reach goes under **Not read** with
 subdomains count (`help.{domain}` and `www.{domain}` are the brand's own); any other domain does
 not, a lookalike included. The host the brand's product pages load their images from counts too,
 for images only. With no website from either, no page is read: every product's link goes under
-`notRead` with "No brand website on record", and the material, the brand records and the don't-list
+`notRead` with "No brand website on record" (a product with no link is listed by its name in `url`), and the
+material, the brand records and the don't-list
 are still read and built.
 
 **Product pages, per product.** Its own page, then the pages linked from it: the FAQ, "how it
@@ -150,8 +151,9 @@ point and summarised after it, only the text returned word for word counts. The 
 ## Will say
 
 A claim is a sentence a creator could say about the product, in the page's own words. It may be
-shortened by cutting words, never reworded in meaning: every word of the claim appears in its
-`quote`, in the same order.
+shortened only by cutting words from either end of its `quote`, never from the middle and never
+reworded: the claim's words are one unbroken stretch of the quote's words. To say less, pick a
+shorter quote.
 
 Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOff, endsOn}`.
 
@@ -172,34 +174,42 @@ the Python snippet in **The quote check snippet**:
    `product-truth-{brand-slug}-{runId}-claim-{n}.json`.
 3. Per page, run the snippet once on the page file and every claim file taken from it:
    `python3 -I {check file} {page file} {claim file} ...`. It prints one line per claim file:
-   `{"file", "keep", "why"}`. A claim with `keep` `false` is dropped, never repaired.
+   `{"file", "keep", "why"}`. Only a claim whose file has a line with `keep` `true` stays; every other
+   claim is dropped, never repaired.
 
 What the snippet checks, in this order (`why` names the first that fails):
 
 - **Blank quote**: an empty quote would match any page.
-- **Quote not on the page**: both texts are flattened the same way first. Every run of spaces, tabs,
-  line breaks and non-breaking spaces becomes one plain space, and the ends are trimmed, so a line
-  that wraps on the page still matches and "4.8 out of 5" written with a non-breaking space matches a
-  quote typed with a plain one. Nothing else is evened out: case, punctuation and quote marks stay as
-  the page has them.
-- **Claim not cut from the quote**: every word of the claim appears in the quote, in the same order,
-  compared without case and without the punctuation at either end of a word. A reworded or stronger
-  claim fails here even with a real quote attached.
-- **Claim cuts a negation**: a "not", "no", "never", "without" or "-n't" word of the quote that sits
-  inside the stretch the claim was cut from is kept in the claim. "Does not cure acne" never becomes
-  "does cure acne".
-- **Disclaimer not on the page**: a disclaimer is found word for word in the page text, flattened
-  the same way.
+- **Quote not on the page**: the quote is found in the page text, starting and ending on whole
+  words. Both texts are flattened the same way first: every run of spaces, tabs, line breaks and
+  non-breaking spaces becomes one plain space, and the ends are trimmed, so a line that wraps on the
+  page still matches and "4.8 out of 5" written with a non-breaking space matches a quote typed with
+  a plain one. Nothing else is evened out: case, punctuation and quote marks stay as the page has
+  them.
+- **Claim not cut from the quote**: the claim's words are one unbroken stretch of the quote's words,
+  compared without case and without the punctuation at either end of a word. A claim that drops
+  words from the middle ("Save up to 50%" to "Save 50%", "Rated 4.8 out of 5 stars" to "Rated 5
+  stars") or rewords the quote fails here, even with a real quote attached.
+- **Claim cuts a negation**: a "not", "no", "never", "without" or "-n't" word in the three page words
+  just before the claim, in the same clause (no comma, semicolon, colon or full stop between), drops
+  the claim. "Does not cure acne" never becomes "cure acne", and "Not approved by the FDA" never
+  becomes "Approved by the FDA", whether the cut is in the claim or in the quote. "It does not
+  irritate, and it does soothe skin" still gives "it does soothe skin".
+- **Disclaimer not on the page**: a disclaimer is at least three words and found on the page on
+  whole words, flattened the same way. An empty disclaimer means none, as `null` does. The
+  disclaimer is the page's qualifier for this claim; the snippet can't judge that, so you do.
 
-With no shell, or no `python3`, compare each claim with the returned text yourself by the same
-checks, and say in the audit trail that the check was made by reading.
+**When the snippet fails.** It prints an `error` line and exits non-zero when it gets no claim file
+or cannot read the page. With an error, no output, no shell or no `python3`, compare that page's
+claims with its returned text yourself by the same checks, and say in the audit trail that the check
+was made by reading.
 
 Rules:
 
 - **Proof claims** (a number, a study, "#1", "most accurate", an award, a rating, a user count, a
   comparison) stay will-say. With no qualifier on the page, `needsSignOff` is `true`; with one, it is
   the `disclaimer`. A rating keeps its count.
-  - Good: `{"claim": "Rated 4.8 out of 5 stars", "kind": "proof", "disclaimer": null,
+  - Good: `{"claim": "Rated 4.8 out of 5 stars from 160 ratings", "kind": "proof", "disclaimer": null,
     "needsSignOff": true}`, with the quote "Rated 4.8 out of 5 stars from 160 ratings".
   - Good: an accuracy figure kept with the page's qualifier "when the confidence category is high"
     as its `disclaimer`, and `needsSignOff` `false`.
@@ -308,7 +318,7 @@ Save it once per run, with the scratch folder's path in place of `{scratch}`:
 
 <!-- product-truth-check-run -->
 ```
-awk '/^<!-- product-truth-check -->$/{f=1;next} /^<!-- \/product-truth-check -->$/{f=0} f' "${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/product-truth.md" | sed '1d;$d' > "{scratch}/product-truth-{brand-slug}-{runId}-check.py"
+awk '/^<!-- product-truth-check -->$/{f=1;next} /^<!-- \/product-truth-check -->$/{f=0} f' "${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/product-truth.md" | sed '1d;$d' > "{scratch}/product-truth-{brand-slug}-{runId}-check.py" && [ -s "{scratch}/product-truth-{brand-slug}-{runId}-check.py" ]
 ```
 <!-- /product-truth-check-run -->
 
@@ -323,41 +333,40 @@ import re
 import sys
 
 ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
+CLAUSE_END = ",;:.!?\u2026"
+CLOSERS = "\"')]}\u201d\u2019\u00bb"
 NEGATIONS = {"not", "no", "never", "without", "none", "nor", "neither", "cannot"}
+WORD = r"[\w'\u2019]"
 
 
 def flat(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def norm(token):
+    return token.strip(ENDS).casefold()
+
+
 def words(text):
-    out = []
-    for word in flat(text).split(" "):
-        word = word.strip(ENDS).casefold()
-        if word:
-            out.append(word)
-    return out
+    return [w for w in (norm(t) for t in flat(text).split(" ")) if w]
 
 
 def negation(word):
     return word in NEGATIONS or word.endswith("n't") or word.endswith("n\u2019t")
 
 
-def cut_check(claim, quote):
-    q = words(quote)
-    at = []
-    i = 0
-    for word in words(claim):
-        while i < len(q) and q[i] != word:
-            i += 1
-        if i == len(q):
-            return "claim not cut from the quote at '" + word + "'"
-        at.append(i)
-        i += 1
-    for j in range(at[0], at[-1] + 1):
-        if j not in at and negation(q[j]):
-            return "claim cuts '" + q[j] + "' from the quote"
-    return None
+def found(needle, page):
+    pattern = "(?<!" + WORD + ")" + re.escape(needle) + "(?!" + WORD + ")"
+    return [m.start() for m in re.finditer(pattern, page)]
+
+
+def negated_before(tokens, at):
+    for k in range(at - 1, max(at - 4, -1), -1):
+        if tokens[k].rstrip(CLOSERS)[-1:] in CLAUSE_END:
+            return False
+        if negation(norm(tokens[k])):
+            return True
+    return False
 
 
 def check(page, item):
@@ -366,32 +375,42 @@ def check(page, item):
     quote = flat(str(item.get("quote") or ""))
     if not quote:
         return False, "blank quote"
-    if quote not in page:
+    starts = found(quote, page)
+    if not starts:
         return False, "quote not on the page"
-    claim = str(item.get("claim") or "")
-    if not words(claim):
+    claim = words(str(item.get("claim") or ""))
+    if not claim:
         return False, "blank claim"
-    problem = cut_check(claim, quote)
-    if problem:
-        return False, problem
-    disclaimer = item.get("disclaimer")
-    if disclaimer is not None:
-        d = flat(str(disclaimer))
-        if not d or d not in page:
-            return False, "disclaimer not on the page"
+    raw = quote.split(" ")
+    q = [norm(t) for t in raw]
+    runs = [i for i in range(len(q) - len(claim) + 1) if q[i:i + len(claim)] == claim]
+    if not runs:
+        return False, "claim not cut from the quote"
+    tokens = page.split(" ")
+    clean = False
+    for start in starts:
+        first = page[:start].count(" ")
+        for i in runs:
+            if not negated_before(tokens, first + i):
+                clean = True
+    if not clean:
+        return False, "claim cuts a negation"
+    disclaimer = flat(str(item.get("disclaimer") or ""))
+    if disclaimer and (len(words(disclaimer)) < 3 or not found(disclaimer, page)):
+        return False, "disclaimer not on the page"
     return True, "kept"
 
 
 def main():
     if len(sys.argv) < 3:
         print(json.dumps({"error": "give the page file, then one or more claim files"}))
-        return
+        sys.exit(1)
     try:
         with open(sys.argv[1], encoding="utf-8") as f:
             page = flat(f.read())
     except (OSError, UnicodeDecodeError) as e:
         print(json.dumps({"error": "page file unreadable: " + type(e).__name__}))
-        return
+        sys.exit(1)
     for path in sys.argv[2:]:
         try:
             with open(path, encoding="utf-8") as f:
