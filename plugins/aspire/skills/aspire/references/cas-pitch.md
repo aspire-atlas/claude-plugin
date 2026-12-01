@@ -43,18 +43,22 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    creator), the market and any package prices from the prompt; prices pre-fill the Pricing
    answer and are never written into a file of this plugin. The user's pasted text, attached files, readable links and any
    email or meeting the prompt names are the `material`, each with a label and kind (**Product
-   truth**, Inputs). Detect the image tools for `connections.image` (**Influencer program**,
+   truth**, Inputs). Read each named email or meeting yourself with the session's own mail or
+   meeting tool and keep its text on the item; when no tool can read it, the item keeps its label
+   with no text. Detect the image tools for `connections.image` (**Influencer program**,
    section 4) and keep them for Review, which a later step adds.
 2. **Product truth.** Launch `atlas-product-truth` with `job` `cas-pitch`, the products, the
    material and the linked channel's website. Keep the result file's path.
 3. **Research.** Launch `atlas-cas-pitch` with `pass` `plan` and the inputs below.
 4. **Talks to camera.** Launch `atlas-camera-screen` with `job` `pitch`, every candidate's
-   handle and network, and `settings.match.talksToCamera` as its `match` (none when unset). Write each read onto its candidate's `talksToCamera` in the model file.
+   handle and network, `question` I13, and `settings.match.talksToCamera` as its `match` (none
+   when unset). Write each read onto its candidate's `talksToCamera` in the model file.
 5. **The confirm round.** One `AskUserQuestion` with the packet's four questions (**The confirm
    round**). It is the run's setup reply and its storyline (**Orchestration contract**, section
    2): nothing is asked before it, and there is no Credits question, since the pitch uses no
    credits. "Change something" and "Change them" take the free text and relaunch the `plan` pass
-   for that part only (`change`), then the round is asked again. The main thread writes the other
+   for that part only (`change`), step 4 runs again for every candidate whose `talksToCamera` is
+   still null, then the round is asked again. The main thread writes the other
    answers into the model file itself: Variants' typed slots change only those slots; the other
    scheme takes its default slots, with a `reason` naming the switch; Pricing sets `pricing`.
    Until the build pass is available, the run ends there with the model file's path.
@@ -229,9 +233,12 @@ campaign**) with these figures.
 The packet's `questions` hold exactly four, in this order, for one `AskUserQuestion`:
 
 1. **Pitch**, header "Pitch": "{n} concepts for {products}: {concept name (job)}, … Presented as
-   {presenter}, {look}. {What's missing, if anything.} Build the deck?" Options: "Build and save to
-   Atlas (Recommended)", "Build without saving", "Change something". With no client material it
-   adds: "No client notes given. Paste them, or name an email or meeting to read."
+   {presenter}, {look}. {What's missing, if anything.} Keep this plan?" Options: "Keep this plan
+   (Recommended)", "Change something". Until the build pass is available, keeping it ends the run
+   with the model file's path; with the build pass, the options become "Build and save to Atlas
+   (Recommended)", "Build without saving" and "Change something". With no client material it
+   adds: "No client notes given. Paste them, or name an email or meeting to read." For each
+   material item with no text it adds: "{label} could not be read, so nothing from it is quoted."
 2. **Variants**, header "Variants": "{scheme}: V1 {name} {length}, V2 …. {reason}" Options: "Use
    it (Recommended)", the other scheme, "Change it" (the user types the slots to change in the free
    text).

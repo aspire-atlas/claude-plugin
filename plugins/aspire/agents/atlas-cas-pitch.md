@@ -30,14 +30,17 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `pass`: `plan`; no default. The build, revise, record and export passes are not in this file
   yet: with any other `pass`, call no tool and return one line, "That pass is not available yet."
 - `productTruth`: the product truth result file's path; default none.
-- `material`: what the user gave in this run, each item with its label, kind and text; default none.
+- `material`: what the user gave in this run, each item with its label, kind and text; default
+  none. An item with no text could not be read: quote nothing from it, and name it in the Pitch
+  question (**The confirm round**).
 - `ask`: the prompt's own words, with the products, concept count, package, market and anything
   else it names.
 - `round`: `1`, or `n+1` with the previous pitch's `runKey`; default `1`.
 - `presentation`: `{presenter, look, investment, voice}`; default the brand-team defaults.
 - `aspireUser`: true only when the main thread recognized an Aspire user; default false.
-- `settings`, `lastScheme`, `lastPricing`: from the brand's newest saved CAS pitch or CAS
-  campaign; default none.
+- `settings`: from the brand's newest CAS campaign; `lastScheme`: from the brand's newest saved
+  CAS pitch, else its newest CAS campaign; `lastPricing`: from the brand's newest saved CAS pitch;
+  each default none.
 - `change`: on a relaunch from the confirm round, the part to change and the user's words;
   default none.
 
