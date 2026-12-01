@@ -312,9 +312,18 @@ words, "USD 480"; "Nothing ready to order" when there are none):
   wins over the old one.
 - Never overwrite a field a person typed with an empty value. Never delete a row.
 
-**Reading a row back.** `shipStreet` is the record's `line1`, with `line2` left empty; the last
-word of `tracking` is the tracking number and the words before it the carrier; `status` maps back
-to the record's lowercase word. Each change still needs its line in F5.
+**Reading a row back.** Compare each field with what seeding would write from the record. A
+field that matches is unchanged, and the record keeps its own `line1` and `line2`, `carrier` and
+`tracking`. Only a field that differs is read:
+
+- `shipStreet`: the whole value is `line1`, and `line2` is emptied.
+- `tracking`: when the value starts with a carrier the record or the store names, that is the
+  `carrier` and the rest, spaces kept, the `tracking`. A value that is only that carrier's name
+  sets the `carrier` and no `tracking`. Otherwise the whole value is the `tracking`, the
+  `carrier` stays as it was, and the F5 line says the carrier was not named.
+- `status` maps back to the record's lowercase word.
+
+A row with no field that differs is not a change, whatever its `updatedAt`. Each change still needs its line in F5.
 
 **The check**, once after the first publish in a session: list `rows`, then list `rows` again
 with `as_level` `view`, which must come back empty. Report both in the audit trail.
