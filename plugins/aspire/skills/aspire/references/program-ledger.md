@@ -555,7 +555,8 @@ overdue invoice without seeing anyone's fee.
   (`{CUR}.remaining`, "of your budget, after product cost"), "Product cost" (`{CUR}.product`, "a
   cost, not owed to creators"), and "Forecast to term end" (`{CUR}.forecast`, "spent and
   committed, plus offers out"). With no budget set, leave out Budget and Remaining. Then one tile
-  per other currency, "{CUR}, not counted toward your budget" (`{CUR}.summary`), up to twelve
+  per other currency, "{CUR}, not counted toward your budget" (`{CUR}.summary`, comparison "in its
+  own currency, apart from your budget"), up to twelve
   tiles in all; a currency past the cap still has its rows in the breakdown.
 - `tables`: "Overdue" (`team/overdue`, `lines`: Creator, What, Amount, Due, Days overdue,
   Invoice; `empty` "Nothing is overdue."), "Lines" (the collection `team/ledger/lines`: Creator,
@@ -564,8 +565,9 @@ overdue invoice without seeing anyone's fee.
   line."), and "By month, type and creator" (`team/breakdown`, `rows`: Group, Name, Paid, Owed,
   To come, Product).
 
-Each run sets the line documents again and deletes none: a void line keeps its document, with
-the status Void. On first publish say once: "Share this page with your team as Editor to see
+Each run sets every line's document again and deletes a document whose line the run does not
+hold, such as a proposed line that was never saved. A void line is still a line: it keeps its
+document, with the status Void. On first publish say once: "Share this page with your team as Editor to see
 amounts and the budget; Contributors see statuses only. Never share it with creators."
 
 **What the template does not carry on this page.** The Lines table has no filters and comes in
@@ -578,7 +580,8 @@ the file is the one each run writes (**The finance export**), and its path is in
 - `title`: "What do we owe creators in {program}, and what is paid?". `answer`: the counts in one
   sentence, overdue first ("3 lines are overdue, 5 are invoiced and waiting, and 12 are paid"),
   with the oldest overdue date as its comparison. `takeaway`: the months left in the term.
-- `scope`: the reader, the brand, the term as `range`, and the brand's handles. The page cites no
+- `scope`: the reader, the brand, the term as `range`, the brand's handles, and one `platforms`
+  entry for each of Instagram, TikTok and YouTube, with `posts` 0 and the note "The ledger reads no posts." The page cites no
   posts, so it carries no question code unless the launch block gives one.
 - `figures`: lines overdue (against the last run, or "of {n} open lines"), invoiced and waiting,
   and paid this month (against last month).
@@ -587,7 +590,7 @@ the file is the one each run writes (**The finance export**), and its path is in
   count against the total it is part of.
 - `insights`: up to three, on counts and dates only: where the overdue lines sit (one creator,
   one kind, one month), what the unmatched rows have in common, what comes due next month. The
-  first may chart lines by status (Paid, Invoiced, Owed, Overdue), one bar per month, as counts.
+  first may chart lines by status (Paid, Invoiced, Owed, Overdue), one bar per month for the last six months with lines, as counts.
 - `actions`: one per overdue line, oldest first: "Chase @{handle}'s {what}: invoiced {date}, {n}
   days overdue, reference {ref}", `job` `program-ledger`, the cost kind `team`. Then the
   unmatched rows to settle as one action with their count, then commission still to settle in
@@ -595,7 +598,8 @@ the file is the one each run writes (**The finance export**), and its path is in
   Nothing open: the next payments update, with its date.
 - `decisions`: the G5 items the user has not answered (a near twin, a short or over payment, a
   reversal, a move backward), each with the question, the approver, and what the ledger records
-  then. No amount in the text.
+  then. No amount in the text. Past six, the sixth counts the rest, and all of them go back in
+  the packet.
 - `sections.steps`: the open lines by due date, soonest first, one step per line: `when` is the
   due date or "On posting", `what` is "@{handle}, {what}: {status}, reference {ref}", up to
   twenty. Past twenty, the twentieth counts the rest. Product lines come last, as "Product cost
@@ -634,5 +638,5 @@ program**, **7**). Declare no page data capability and seed nothing.
 - Count product as cash owed, or fee calculator figures as spend.
 - Write `roster`, `terms`, `fulfillment`, `deliverable`, `affiliate`, `rights`, `draft`, or a
   calibration, or message a creator.
-- Put an amount in the page's own HTML, or the budget anywhere but the team view.
+- Put an amount in a field everyone sees, or the budget anywhere but the team view.
 - Run unattended, look a creator up, start discovery, or touch a creator ad campaign's records.

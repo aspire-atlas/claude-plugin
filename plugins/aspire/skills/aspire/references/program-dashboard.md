@@ -257,8 +257,9 @@ goal. Never a default target.
 actual ÷ elapsed share, shown only once 14 days or 10% of the term have passed. Before the term
 starts: "Starts {date}". After it ends: the final number against the target, no projection.
 
-Targets, pace, and projections are team view only (**The page**, Who sees what). The page itself
-shows the actual and the change since the last snapshot.
+Targets, pace, and projections are team view only (**The page**, Who sees what). The fields everyone
+sees show the actual and the change since the last snapshot, except the `sales` actual, which is
+an amount and stays in the team view.
 
 ### (b) Funnel
 
@@ -522,11 +523,11 @@ creators."
 - `scope`: the lens's reader, the brand, the term as `range`, `question` `I11` (or the launch
   block's), the brand's handles and every account on a post card, and the program posts per
   platform.
-- `figures`: three of the headline KPIs (a), the ones the primary lens leads with: the actual,
+- `figures`: three of the headline KPIs (a), never `sales`, the ones the primary lens leads with: the actual,
   and the change since the last snapshot as the comparison. With no earlier snapshot, the
   comparison is the count it is a share of ("of 24 owed so far").
 - `sections.kpis`: up to twelve more, each with a comparison, in this order until the cap: the
-  rest of (a); the funnel's weakest conversion step with its median days (b); the on-time rate,
+  rest of (a) but `sales`; the funnel's weakest conversion step with its median days (b); the on-time rate,
   the disclosure rate and posts due in the next 7 days (c); assets cleared for ads and rights
   expiring in 30 days (d); views, engagement rate and lift against the creators' own posts (e);
   creators per roster segment and the review date (g). A number with nothing to set it against
@@ -536,11 +537,12 @@ creators."
   (On time, Posted late, Late, Missing, Needs a fix), one bar per program type. Once three or
   more snapshots exist in the term, the trend in a headline metric is an insight's evidence in
   words ("3 snapshots, the last the highest").
-- `actions`: the attention list (h), in its order, one action per item: the verb and object are
+- `actions`: the attention list (h) without item 2, in its order, one action per item: the verb and object are
   the item's next step with its count and up to five handles ("Check posts: 3 late, @a, @b and
   @c"), the `job` is the flow that handles it, the `owner` is the program's team role, and `due`
   is the item's own date (a due date, a follow-up date, a renewal date, an expiry) or today when
-  it has none. The first item that may lead is `first`. Item 19 names the creators and the
+  it has none. Item 10's `job` is `creator-outreach` and item 21's is `creator-discovery`; item 1 never
+  reaches the page, since the run stops on it (run rule 1). The first action is `first`. Item 19 names the creators and the
   count, with the cost kind `team`. Past twelve items, the twelfth counts the rest. Nothing
   open: one action, the next dashboard run, with its date.
 - `decisions`: the "Your call needed" items (h, item 2), each with its question as `text`, the
@@ -646,7 +648,7 @@ Declare no page data capability and write nothing. Scale: 8 creators, 4 posts.
 - Draft, send, or create a mailbox draft. Read a mailbox, or read or change a store.
 - Show a number it does not have as zero, or estimate spend, sales, views, or rights.
 - Use the fee calculator as spend, add currencies together, or convert one to another.
-- Put the budget, a target, an amount, or another creator's terms on the page shell, in a
+- Put the budget, a target, an amount, or another creator's terms in a field everyone sees, in a
   channel post, or anywhere a creator could see it.
 - Look a creator or post up, start discovery, call `append_calibration`, or call a tool in the
   Destructive tools table.

@@ -104,7 +104,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    `get_brand_context`, `search_calibrations`, `search_insights`, `list_insight_search_fields`,
    `list_post_search_fields`, `list_creator_search_fields`, `search_posts`, `search_creators`,
    `append_insights` (only in `record`, or unattended when a write is allowed), and
-   `lookup_posts` (only in `check` with T0), and `report_checkpoint`. In `record` with T4, load the connected mailbox's
+   `lookup_posts` (only in `check` with T0), and `report_checkpoint`. With a `posts` goal, load `ArtifactData` for the page's `team` data. In `record` with T4, load the connected mailbox's
    draft tool named in `connections`. Unattended, load the Slack and email delivery tools
    only when the routing names them and they exist. When `connections` was not passed (a
    scheduled run), detect the mail connection per `program.md` **4**; an unattended run never

@@ -80,7 +80,7 @@ come from `content-library.md` (**Rights**, **Expiring rights**) and the statuse
    finding of the run and the footer's timestamp. Load tools with `ToolSearch` `select:` under
    the given prefix: `search_calibrations`, `search_insights`, `list_insight_search_fields`,
    `list_post_search_fields`, `list_creator_search_fields`, `search_posts`, `search_creators`,
-   `report_checkpoint`, and `append_insights` (only with B1 "Save", or unattended when the cadence names the
+   `report_checkpoint`, `ArtifactData` (for the page's `team` data), and `append_insights` (only with B1 "Save", or unattended when the cadence names the
    dashboard). Load the Slack and email delivery tools only with B2 "Post" or in an unattended
    run, and only when the routing names them and they exist.
 2. `search_calibrations` per the reference's **Setup records**. Parse every `program:` body with

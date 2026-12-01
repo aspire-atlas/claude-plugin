@@ -574,7 +574,8 @@ lets the team download the order sheet from the page.
 
 ## 7. Pages
 
-Each program agent publishes one page, republished to the same link (its `page` finding). Load
+Each program agent publishes one page, republished to the same link (its `page` finding). Except
+for the four pages under **Pages on the Dashboard template** below, load
 `artifact-design` before building and `dataviz` for any chart; apply `theme:brand` per
 **Theme**; draw creators with the creator card (**Creator card**); render for `recipient`
 (**Recipient lens**). Program pages are for the brand's team, never for creators. Budget,
@@ -595,7 +596,8 @@ The dashboard, the ledger, the roster health page and the posts page are filled 
 agent writes the page data for the Dashboard template and the fill script prints the page
 (`skills/page-standard/templates.md`, sections 1, 2, 7 and 8). The agent writes no HTML, and the
 template sets the layout, the blocks, the mark and the source line, so the loading and drawing
-rules above do not apply to these four pages. Each reference's **The page** maps its page onto the
+rules above do not apply to these four pages, and `ArtifactData` is loaded with the run's other
+tools whenever the page has a team part. Each reference's **The page** maps its page onto the
 data. All four follow these rules:
 
 - **Team values are a live part.** The budget, targets, pace against a target and every amount go
@@ -612,7 +614,9 @@ data. All four follow these rules:
   ```
 
   Write the `team` documents with `ArtifactData` in one batch right after each publish. Set each
-  document whole, so no figure from an earlier run stays.
+  document whole, so no figure from an earlier run stays. Then list the page's documents and
+  delete every one under `team` or `data/users` that the reference's table does not name: a page
+  first published before it used the template holds documents at paths nothing reads now.
 - **Paths.** A document that a tile or a table's list reads has two segments (`team/spend`). Rows
   kept as one document each sit in a collection of three (`team/ledger/lines`, with one document
   per row under it). Use no other depth.
@@ -624,6 +628,14 @@ data. All four follow these rules:
   `evidence`, the team part's own labels and comparisons, and the chat summary hold counts,
   rates, dates and statuses only. An action or decision that costs money carries the cost kind
   `team` ("Cost: in the team view.").
+- **Sales are an amount.** A sales or revenue figure is in a currency, so it goes only in the
+  team documents, like spend.
+- **Caps.** The fill refuses a list over its cap, so cut before filling: `actions` 12,
+  `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, and six bars in a
+  chart. Past a cap, the last item counts the rest and says where they are ("and 14 more lines,
+  in the team view"). `sections.creators` holds 100 cards: keep No, then Maybe, then Yes, and
+  count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
+  is cut to 15 and "…". `title` holds 90 characters: cut a long program name at a word.
 - **What the template does not carry.** These pages leave out:
   - per-viewer done marks: an item leaves its list when a later run finds it handled;
   - an Editor-only value inside a row everyone sees: that row holds no amount, and the amount
@@ -639,8 +651,11 @@ data. All four follow these rules:
   `footer.freshness` entry (`skills/page-standard/SKILL.md`, section 9).
 - **Proposed and saved.** In a `propose` pass, a line the user has not approved yet starts with
   "Proposed:". After `record`, the page shows what was saved.
-- **Sample mode** sets `example: true` and no `live`. The invented team figures are
-  `sections.kpis` tiles whose labels start "Team view:", and nothing is declared or written.
+- **Sample mode** sets `example: true` and no `live`. The invented team figures are up to six
+  `sections.kpis` tiles whose labels start "Team view:", ahead of the page's own tiles, and
+  nothing is declared or written. Rows a team table would hold (lines, a breakdown) are evidence
+  lines, a few of each. An account takes no hyphen, so a sample handle's hyphens are written as
+  underscores in page data (`instagram:sample_maya_cooks`); the Example label marks the page.
 
 ## 8. Reminders and schedules
 

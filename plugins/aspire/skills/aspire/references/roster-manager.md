@@ -295,8 +295,8 @@ negotiation instead.
 
 ## Drafts
 
-Every note to a creator is a `draft` finding (**Influencer program**, **5**): shown ready to copy in chat
-and on the page, created in the mailbox only after K4, never sent by the agent. A draft's
+Every note to a creator is a `draft` finding (**Influencer program**, **5**): shown ready to copy in chat,
+named on the page without its text, created in the mailbox only after K4, never sent by the agent. A draft's
 identity is the creator, the template, and the channel.
 
 Voice and channel follow **Creator outreach** exactly: **Channels** (routes, word limits, a DM has no
@@ -583,7 +583,7 @@ to see costs. Never share it with creators."
 
 ### The page data
 
-- `title`: "Who on the {program} roster should we renew, rebook, re-engage, or retire?".
+- `title`: "Which {program} creators should we renew, re-engage, or retire?".
   `answer`: the segment counts and the first move in one sentence ("2 of 8 creators are stars
   and 1 should be retired: renew @a before Dec 1"), against the last review when one exists.
   `takeaway`: the review window.
