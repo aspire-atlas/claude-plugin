@@ -151,9 +151,10 @@ point and summarised after it, only the text returned word for word counts. The 
 ## Will say
 
 A claim is a sentence a creator could say about the product, in the page's own words. It may be
-shortened only by cutting words from its end, never from its start or middle, and never reworded:
-the claim starts where a sentence, list item, heading or paragraph starts on the page, and its words
-are one unbroken stretch from there.
+shortened only by cutting whole clauses, never words from inside one, and never reworded: the claim
+starts where a sentence, list item, heading or paragraph starts on the page (or after a colon, when
+its first word has a capital), ends where a clause ends (at a comma, semicolon, colon, full stop, or
+the end of a paragraph or list item), and its words are one unbroken stretch in between.
 
 Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOff, endsOn}`.
 
@@ -191,11 +192,18 @@ What the snippet checks, in this order (`why` names the first that fails):
   words from the middle ("Save up to 50%" to "Save 50%") or rewords the quote fails here, even with a
   real quote attached.
 - **Claim does not start a sentence**: on the page, the claim's first word starts a sentence (after
-  ".", "!", "?" or ";"), a paragraph, a list item or a heading. Cutting the start of a sentence can
-  reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save up to 50%" to
-  "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a cure" to "a
-  cure"), so a claim is cut only at its end. A quote that starts inside a word ("non-toxic" to
-  "toxic") is not on the page at all.
+  ".", "!", "?" or ";", but not after an abbreviation such as "e.g." or "U.S."), a paragraph, a list
+  item or a heading, or follows a colon with a capital letter ("Key benefit: Reduces redness"). A
+  line that starts with a list marker counts only after a blank line, another list item or heading,
+  or a line that ended a sentence, so a wrapped line starting with "-" is not a start. Cutting the
+  start of a sentence can reverse or strengthen it ("Not approved by the FDA" to "Approved by the
+  FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness", "It is not, in our
+  view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on
+  the page at all.
+- **Claim does not end a clause**: the claim's last word ends a clause on the page (a comma,
+  semicolon, colon, full stop, "!" or "?" after it, or the end of a paragraph or list item). Cutting
+  a clause short can drop its qualifier ("Safe for children over 12" to "Safe for children", "Free
+  shipping on orders over 100 dollars" to "Free shipping").
 - **Disclaimer not on the page**: a disclaimer is at least three words and found on the page on
   whole words, flattened the same way. An empty disclaimer means none, as `null` does. The
   disclaimer is the page's qualifier for this claim; the snippet can't judge that, so you do.
@@ -333,11 +341,14 @@ import json
 import re
 import sys
 
-ENDS = ".,;:!?\"'()[]{}“”‘’«»…—–-"
-SENTENCE_END = ".!?;…"
-CLOSERS = "\"')]}”’»"
-MARKER = re.compile(r"^\s*(#+|>|[-*•–—]|\d+[.)])\s")
-WORD = r"[\w'’-]"
+ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
+SENTENCE_END = ".!?;\u2026"
+CLAUSE_END = SENTENCE_END + ",:"
+CLOSERS = "\"')]}\u201d\u2019\u00bb"
+ABBREVIATIONS = {"e.g.", "i.e.", "dr.", "mr.", "mrs.", "ms.", "st.", "vs.", "approx.", "u.s.",
+                 "u.k.", "no.", "fig.", "inc.", "co."}
+MARKER = re.compile(r"^\s*(#+|>|[-*\u2022]|\d+[.)])\s")
+WORD = r"[\w'\u2019-]"
 
 
 def flat(text):
@@ -353,27 +364,45 @@ def words(text):
 
 
 def tokens_of(text):
-    """Every page token, and the ones that start a paragraph, list item or heading line."""
-    tokens, line_starts, blank = [], set(), True
+    """Every page token; where a paragraph, list item or heading starts; where one ends."""
+    tokens, starts, ends = [], set(), set()
+    blank, after_break = True, True
     for line in text.splitlines():
         parts = line.split()
         if not parts:
+            if tokens:
+                ends.add(len(tokens) - 1)
             blank = True
             continue
-        if blank or MARKER.match(line):
-            line_starts.add(len(tokens))
+        marker = MARKER.match(line) if (blank or after_break) else None
+        if marker:
+            if tokens:
+                ends.add(len(tokens) - 1)
+            starts.add(len(tokens) + 1)
+        elif blank:
+            starts.add(len(tokens))
         tokens.extend(parts)
         blank = False
-    return tokens, line_starts
+        after_break = bool(marker) or parts[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END
+    if tokens:
+        ends.add(len(tokens) - 1)
+    return tokens, starts, ends
 
 
-def starts_sentence(tokens, line_starts, i):
+def starts_clause(tokens, starts, i):
     j = i - 1
-    if i in line_starts or j < 0:
+    if i in starts or j < 0:
         return True
-    if tokens[j].rstrip(CLOSERS)[-1:] in SENTENCE_END:
+    before = tokens[j].rstrip(CLOSERS)
+    if before.casefold() in ABBREVIATIONS:
+        return False
+    if before[-1:] in SENTENCE_END:
         return True
-    return j in line_starts and not norm(tokens[j])
+    return before[-1:] == ":" and tokens[i].lstrip(ENDS)[:1].isupper()
+
+
+def ends_clause(tokens, ends, k):
+    return k in ends or tokens[k].rstrip(CLOSERS)[-1:] in CLAUSE_END
 
 
 def found(needle, page):
@@ -394,19 +423,23 @@ def check(text, item):
     claim = words(str(item.get("claim") or ""))
     if not claim:
         return False, "blank claim"
-    tokens, line_starts = tokens_of(text)
+    tokens, starts_at, ends_at = tokens_of(text)
     width = len(quote.split(" "))
-    placed = False
+    why = "claim not cut from the quote"
     for start in starts:
         first = page[:start].count(" ")
         spots = [k for k in range(first, first + width) if norm(tokens[k])]
         q = [norm(tokens[k]) for k in spots]
         for i in range(len(q) - len(claim) + 1):
-            if q[i:i + len(claim)] == claim:
-                placed = True
-                if starts_sentence(tokens, line_starts, spots[i]):
-                    return disclaimer_check(page, item)
-    return False, "claim does not start a sentence" if placed else "claim not cut from the quote"
+            if q[i:i + len(claim)] != claim:
+                continue
+            if not starts_clause(tokens, starts_at, spots[i]):
+                why = "claim does not start a sentence"
+            elif not ends_clause(tokens, ends_at, spots[i + len(claim) - 1]):
+                why = "claim does not end a clause"
+            else:
+                return disclaimer_check(page, item)
+    return False, why
 
 
 def disclaimer_check(page, item):

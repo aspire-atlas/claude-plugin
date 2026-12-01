@@ -24,7 +24,7 @@ check="$d/product-truth-acme-run1-check.py"
 
 # The page: a paragraph that wraps, a non-breaking space, a list, negations, hedges, a hyphenated word,
 # a dash, and a qualifier elsewhere on the page.
-printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n' > "$d/product-truth-acme-run1-page-1.txt"
+printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n\n## Clinically proven results\n\n1) Works with sensitive skin\n2) Gentle on eyes\n\nOur serum is not\n\xe2\x80\x94 a cure for wrinkles.\nWe never use\n- harsh sulfates in any formula.\n\nSafe for children over 12. Free shipping on orders over 100 dollars.\nKey benefit: Reduces redness in a week.\nNot sold in the U.S. Ships fast.\n' > "$d/product-truth-acme-run1-page-1.txt"
 
 # Each case: file name, expected keep, expected why, then the claim JSON.
 fail=0 n=0 files=() expect=()
@@ -57,7 +57,17 @@ add 25 false "claim does not start a sentence" '{"claim": "a cure for acne", "qu
 add 26 true kept '{"claim": "Fast and gentle", "quote": "Fast — and gentle.", "disclaimer": null}'
 add 27 true kept '{"claim": "Works on every skin type", "quote": "Works on every skin type", "disclaimer": null}'
 add 28 true kept '{"claim": "This may reduce redness", "quote": "This may reduce redness.", "disclaimer": null}'
-add 29 true kept '{"claim": "Our cream does not cure acne", "quote": "Our cream does not cure acne overnight.", "disclaimer": null}'
+add 29 false "claim does not end a clause" '{"claim": "Our cream does not cure acne", "quote": "Our cream does not cure acne overnight.", "disclaimer": null}'
+add 30 true kept '{"claim": "Clinically proven results", "quote": "Clinically proven results", "disclaimer": null}'
+add 31 true kept '{"claim": "Works with sensitive skin", "quote": "Works with sensitive skin", "disclaimer": null}'
+add 32 true kept '{"claim": "Gentle on eyes", "quote": "Gentle on eyes", "disclaimer": null}'
+add 33 false "claim does not start a sentence" '{"claim": "a cure for wrinkles", "quote": "a cure for wrinkles.", "disclaimer": null}'
+add 34 false "claim does not start a sentence" '{"claim": "harsh sulfates in any formula", "quote": "harsh sulfates in any formula.", "disclaimer": null}'
+add 35 false "claim does not end a clause" '{"claim": "Safe for children", "quote": "Safe for children over 12.", "disclaimer": null}'
+add 36 false "claim does not end a clause" '{"claim": "Free shipping", "quote": "Free shipping on orders over 100 dollars.", "disclaimer": null}'
+add 37 true kept '{"claim": "Reduces redness in a week", "quote": "Reduces redness in a week.", "disclaimer": null}'
+add 38 false "claim does not start a sentence" '{"claim": "Ships fast", "quote": "Ships fast.", "disclaimer": null}'
+add 39 true kept '{"claim": "Safe for children over 12", "quote": "Safe for children over 12.", "disclaimer": null}'
 
 out=$(python3 -I "$check" "$d/product-truth-acme-run1-page-1.txt" "${files[@]}")
 i=0
