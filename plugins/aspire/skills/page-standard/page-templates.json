@@ -4,7 +4,7 @@
   "order": ["title", "answer", "insights", "actions", "decisions", "evidence", "method", "gaps", "drafts", "footer"],
   "screen": {"width": 1280, "height": 800},
   "slots": {"kpis": "answer", "team": "answer", "approvals": "decisions", "form": "decisions", "filters": "evidence", "verdict": "answer", "steps": "actions", "creators": "evidence", "posts": "evidence",
-            "messages": "evidence"},
+            "messages": "evidence", "storyboards": "evidence", "tests": "evidence"},
   "templates": {
     "readout": {
       "name": "Readout",
@@ -20,9 +20,9 @@
       "for": "Ranked creators or posts, each with a verdict and its reason.",
       "needsOne": ["creators", "posts"],
       "needs": [],
-      "allows": ["kpis", "creators", "posts"],
+      "allows": ["kpis", "creators", "posts", "storyboards", "tests"],
       "live": [],
-      "length": {"default": {"screens": null, "growsWith": ["sections.creators", "sections.posts"]}},
+      "length": {"default": {"screens": null, "growsWith": ["sections.creators", "sections.posts", "sections.storyboards", "sections.tests"]}},
       "agents": ["creator-discovery", "creator-vetting", "ad-reuse", "camera-screen"]
     },
     "verdict": {

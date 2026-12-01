@@ -528,29 +528,29 @@ collects the client's shipping edits (**CAS campaign** **1d** and **1e**).
   read every row, and so every creator's address. No flow suggests sharing it with a creator,
   links it in a draft, or offers creators a way to fill in their own row. Creators send their
   details by reply; the team records them. The form itself says so at the top.
-- `atlas-product-fulfillment` builds and republishes it. One row per creator owed product:
-  handle, name, product (a picker from the catalog when the creator chooses), options (size,
-  color), ship to (name, address, city, region, postal code, country) or pickup, delivery notes,
-  and status (to request, requested, received, ordered, shipped, delivered, issue, returned).
-- Publish with the Artifact tool and the page data capabilities below; load
-  `artifact-capabilities` and `artifact-design` first. Apply `theme:brand` per **Theme**.
+- `atlas-product-fulfillment` builds and republishes it through the Dashboard template
+  (**Product fulfillment**, **The order form page**). One row per creator owed product: handle,
+  product, options (size, color), ship to (name, street, city, region, postal code, country) or
+  a pickup date, delivery notes, status (to request, requested, received, ordered, shipped,
+  delivered, issue, returned), and the carrier and tracking number.
+- Publish with the Artifact tool and the page data capabilities below, which the page data
+  carries as `live.capabilities`. Put `theme:brand` in the data's `theme` per **Theme**.
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "rows", "read": "interact", "write": "interact"},
-  {"path": "data/users/{self}", "write": "interact"}
+  {"path": "team", "read": "admin", "write": "admin"},
+  {"path": "rows", "read": "interact", "write": "interact"}
  ]},
- "user": {}, "downloads": true}
+ "user": {}}
 ```
 
-Every publish carries the whole object: restating capabilities replaces the set. `downloads`
-lets the team download the order sheet from the page.
+Every publish carries the whole object: restating capabilities replaces the set.
 
 | Path | Who writes | What it holds |
 | ---- | ---------- | ------------- |
-| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipTo` `{name, line1, line2, city, region, postalCode, country}`, `pickup`, `notes`, `status`, `carrier`, `tracking`, `updatedBy`, `updatedAt` |
-| `data/users/{id}/done` | Each person | Their done marks on the form's to-do list |
+| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipName`, `shipStreet`, `shipCity`, `shipRegion`, `shipPostalCode`, `shipCountry`, `pickup`, `notes`, `status`, `tracking`, `updatedBy`, `updatedAt` |
+| `team/orders` | The fulfillment agent | `readyValue`: the catalog value of the rows ready to order, for Editors only |
 
 - **Share it.** On first publish, say once: "Share this order form with your team as
   Contributor, so their entries save. Only share it inside your team: everyone on it can see
@@ -574,13 +574,15 @@ lets the team download the order sheet from the page.
 
 ## 7. Pages
 
-Each program agent publishes one page, republished to the same link (its `page` finding). Load
+Each program agent publishes one page, republished to the same link (its `page` finding). Except
+for the four pages under **Pages on the Dashboard template** below, load
 `artifact-design` before building and `dataviz` for any chart; apply `theme:brand` per
 **Theme**; draw creators with the creator card (**Creator card**); render for `recipient`
 (**Recipient lens**). Program pages are for the brand's team, never for creators. Budget,
 maximums and targets live only in Editor-only page data (path `team`, read and written by
 admins only, the way the CAS page keeps `agency`), never in the page itself. Addresses appear
-only on the order form. The footer says when the numbers were read from Atlas. The page's link
+only on the order form. A page whose reference renders it through a template is filled from data
+instead (`skills/page-standard/templates.md`), with the theme in the data. The footer says when the numbers were read from Atlas. The page's link
 is saved as a `page` finding on first publish.
 
 Every program page carries the animated Aspire Atlas mark at the top right and the source
@@ -588,6 +590,76 @@ line from **Artifact standard**.
 Program pages are team pages, so they use the team audience line; negotiation's terms summary is the
 one exception (**Creator negotiation**). Files made for import (order sheet, code sheet, finance CSV)
 have no footnote.
+
+### Pages on the Dashboard template
+
+The dashboard, the ledger, the roster health page and the posts page are filled from data. The
+agent writes the page data for the Dashboard template and the fill script prints the page
+(`skills/page-standard/templates.md`, sections 1, 2, 7 and 8). The agent writes no HTML, and the
+template sets the layout, the blocks, the mark and the source line, so the loading and drawing
+rules above do not apply to these four pages, and `ArtifactData` is loaded with the run's other
+tools whenever the page has a team part. Each reference's **The page** maps its page onto the
+data. All four follow these rules:
+
+- **Team values are a live part.** The budget, targets, pace against a target and every amount go
+  in page data under `team` and show through `live.team`: tiles and tables only Editors read.
+  Everyone else sees "Team view" in their place. Load `artifact-capabilities` before the first
+  publish, put this declaration in `live.capabilities`, and publish with what the fill script's
+  `--capabilities` prints:
+
+  ```json
+  {"db": {"rules": [
+    {"path": "", "read": "interact", "write": "admin"},
+    {"path": "team", "read": "admin", "write": "admin"}
+  ]}}
+  ```
+
+  Write the `team` documents with `ArtifactData` in one batch right after each publish. Set each
+  document whole, so no figure from an earlier run stays. Then list the collection `team` and
+  delete every document in it that the reference's table does not name: a page first published
+  before it used the template can hold documents nothing reads now. `ArtifactData` lists one
+  collection at a time, so a reference that needs another collection swept names it. Done marks
+  an earlier page kept under `data/users` cannot be listed; they hold no amount and stay.
+- **Paths.** A document that a tile or a table's list reads has two segments (`team/spend`). Rows
+  kept as one document each sit in a collection of three (`team/ledger/lines`, with one document
+  per row under it). Use no other depth.
+- **Values are the words the page shows.** An amount is stored with its currency first
+  ("USD 21,400"), one currency per value, never added to another and never converted. A count, a
+  share or a pace is stored as its words too ("62 of 120 posts", "Behind"). A bare number would
+  show with no unit.
+- **No amount anywhere else.** `figures`, `sections`, `insights`, `actions`, `decisions`,
+  `evidence`, the team part's own labels and comparisons, and the chat summary hold counts,
+  rates, dates and statuses only. An action or decision that costs money carries the cost kind
+  `team` ("Cost: in the team view.").
+- **Sales are an amount.** A sales or revenue figure is in a currency, so it goes only in the
+  team documents, like spend.
+- **Caps.** The fill refuses a list over its cap, so cut before filling: `actions` 12,
+  `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, `drafts` 5, `gaps` 3, and six bars in a
+  chart. Past a cap, the last item counts the rest and says where they are ("and 14 more lines,
+  in the team view"). `sections.creators` holds 100 cards: keep No, then Maybe, then Yes, and
+  count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
+  is cut to 15 and "…". `title` holds 90 characters: cut a long program name at a word.
+- **What the template does not carry.** These pages leave out:
+  - per-viewer done marks: an item leaves its list when a later run finds it handled;
+  - an Editor-only value inside a row everyone sees: that row holds no amount, and the amount
+    sits in a team table's row;
+  - a counts fallback in place of a team value: the counts are ordinary tiles everyone sees;
+  - a file download from the page;
+  - the text of a draft: `drafts` names each one and what it waits on, and the text is in the
+    chat summary, the `draft` finding, and the mailbox draft when one was made.
+- **Creator cards** (`sections.creators`) need a `verdict`. Each reference says what yes, maybe
+  and no mean on its page, one `method.notes` line says it on the page, and every Maybe carries
+  the question that would settle it.
+- **Accounts.** Every creator or post on a card is in `scope.accounts` and has its
+  `footer.freshness` entry (`skills/page-standard/SKILL.md`, section 9).
+- **Proposed and saved.** In a `propose` pass, a line the user has not approved yet starts with
+  "Proposed:". After `record`, the page shows what was saved.
+- **Sample mode** sets `example: true` and no `live`. The invented team figures are up to six
+  `sections.kpis` tiles whose labels start "Team view:", ahead of the page's own tiles, and
+  nothing is declared or written. The two together hold at most twelve: cut from the end of the
+  page's own list. Rows a team table would hold (lines, a breakdown) are evidence
+  lines, a few of each. An account takes no hyphen, so a sample handle's hyphens are written as
+  underscores in page data (`instagram:sample_maya_cooks`); the Example label marks the page.
 
 ## 8. Reminders and schedules
 

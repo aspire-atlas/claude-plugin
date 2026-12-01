@@ -41,11 +41,11 @@ Asked on its own, the main thread asks these before launching `atlas-camera-scre
 | CS1 | Which creators should I read? Type the handles in the free text field, or pick a campaign. | "Type the handles in the box below (Recommended)" / "A creator ad campaign's pool" (then CS3 and CS4) / "A discovery campaign's shortlist" (then CS3) |
 | CS2 | Which network are the handles on? Asked only when pasted handles name none. | "Instagram (Recommended)" / "TikTok" / "YouTube" |
 | CS3 | Which campaign? | The saved campaigns of the kind CS1 named, newest first, up to four, the newest "(Recommended)" |
-| CS4 | Which concept? | The campaign's saved lanes by name, up to four, the one with the most undecided creators "(Recommended)" |
+| CS4 | Which concept? | The campaign's saved lanes by name, up to four, the one with the most unexcluded undecided creators "(Recommended)" |
 
 A creator ad campaign's pool reads the newest undecided candidates of the concept picked in CS4;
 a discovery campaign's shortlist reads its undecided and accepted candidates (**The data read**).
-Either is shown on the page and nothing is written. Inside a CAS campaign the main thread asks nothing of its own: row 4's Run picker covers
+Shown, nothing written. Inside a CAS campaign, row 4's Run picker covers
 the read and its saves (**In a CAS campaign**).
 
 ## The reader
@@ -75,7 +75,7 @@ metrics to a row, never drop one.
    to Atlas** reads its pool: the prefix also matches a longer slug. Good: for `spring`, keep `...-spring-2026-11-20`. Bad: keep
    `...-spring-teachers-2026-11-20`, or drop every record because none is exactly the prefix. The newest record per `entityId` wins (**Creator
    discovery**, **State written to Atlas**). Then keep the creators whose newest record is an
-   `action_item` (undecided); for a discovery campaign's shortlist, also keep `went_well`
+   `action_item` (undecided) without `detail.excluded`; for a discovery campaign's shortlist, also keep `went_well`
    (accepted), since those are the creators the team kept. With a lane (CS4, or `lane` from row
    4), keep only findings whose `detail.lane` is that lane. One rejected since an older undecided
    record drops out.
@@ -172,10 +172,9 @@ analysed posts (no analysed videos in Atlas, 0 of 0)". Bad: "@handle: speech 0%,
 
 Launched from row 4 with `job` `cas-screen`, the campaign slug, the lane and `save`.
 
-- **Who is read.** Every undecided candidate in the lane's pool (the newest finding per
-  `entityId` is an `action_item` with `detail.lane` the lane) whose finding has no
-  `detail.adFigures.talksToCamera` yet. A creator added by a refill (row 3) is read the next time
-  row 4 runs. Two stored reads are read again, since Atlas may hold more now: one with a `null`
+- **Who is read.** Only the lane's undecided candidates without `detail.excluded` are read,
+  read again or re-scored (the newest finding per `entityId` is an `action_item` with
+  `detail.lane` the lane). Each whose finding has no `detail.adFigures.talksToCamera` yet is read. A refill's (row 3) creator is read at the next row 4. Two stored reads are read again, since Atlas may hold more now: one with a `null`
   score (under the minimum when saved), and one whose `analysedPosts` is under the current
   `maxPosts` while its `totalAnalysed` is higher (`maxPosts` was raised). A stored read whose
   `analysedPosts` is over the current `maxPosts` (`maxPosts` was lowered) is read again too, so

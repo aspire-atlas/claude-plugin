@@ -550,7 +550,7 @@ one-line description, a duration bar, and the edit notes (`SKILL.md`, section 3,
 cut-downs**).
 
 - Use the flow's own cut length when it sets one (`ad-reuse.md`). Otherwise use the five beats:
-  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +2s.
+  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +3s.
 - Every still is a real frame from the post at that timecode. A beat with no frame keeps its slot
   and says "No frame at this time".
 - The duration bar has one span per beat, each `flex` set to the beat's seconds. The end card uses
@@ -567,19 +567,19 @@ cut-downs**).
 <!-- block:storyboard -->
 ```html
 <article class="pb-card pb-board" data-account="instagram:makerjune" data-block="storyboard" data-scanned="yes">
-  <h3 class="pb-h">Cut 1: 14 seconds from @makerjune's unboxing</h3>
+  <h3 class="pb-h">Cut 1: 15 seconds from @makerjune's unboxing</h3>
   <ol class="pb-beats">
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Child gasps as the lid opens" width="132" height="235"><span class="pb-tc">0:00 to 0:03</span><span><b>Hook.</b> The lid opens and the child gasps.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Logo on the box side" width="132" height="235"><span class="pb-tc">0:03 to 0:06</span><span><b>Brand.</b> The logo turns to camera.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Pieces laid out on the floor" width="132" height="235"><span class="pb-tc">0:06 to 0:09</span><span><b>Build.</b> The pieces go together.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Finished playset lit up" width="132" height="235"><span class="pb-tc">0:09 to 0:12</span><span><b>Reveal.</b> The playset lights up.</span></li>
-    <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="End card with the product name" width="132" height="235"><span class="pb-tc">+2s</span><span><b>End card.</b> Product name and offer.</span></li>
+    <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="End card with the product name" width="132" height="235"><span class="pb-tc">+3s</span><span><b>End card.</b> Product name and offer.</span></li>
   </ol>
-  <div class="pb-bar" role="img" aria-label="Beats: 3, 3, 3, 3 and 2 seconds"><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span class="pb-end" style="flex:2"></span></div>
+  <div class="pb-bar" role="img" aria-label="Beats: 3, 3, 3, 3 and 3 seconds"><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span class="pb-end" style="flex:3"></span></div>
   <ul class="pb-notes"><li>Cut the first 1.5 seconds of the original, before the lid moves.</li><li>Add captions; 70% of views play without sound.</li></ul>
 </article>
 <!-- A beat with no footage in the post: <li class="pb-frame"><span class="pb-insert">The brand supplies this shot</span><span class="pb-tc">Insert</span><span><b>Brand.</b> Logo on white.</span></li> -->
-<!-- The structure strip, once above the cuts: <div class="pb-bar pb-bar-tall" role="img" aria-label="Five beats"><span style="flex:3">Hook, 0 to 3s</span><span style="flex:3">Brand, 3 to 6s</span><span style="flex:3">Build, 6 to 9s</span><span style="flex:3">Reveal, 9 to 12s</span><span class="pb-end" style="flex:2">End card, +2s</span></div> -->
+<!-- The structure strip, once above the cuts: <div class="pb-bar pb-bar-tall" role="img" aria-label="Five beats"><span style="flex:3">Hook, 0 to 3s</span><span style="flex:3">Brand, 3 to 6s</span><span style="flex:3">Build, 6 to 9s</span><span style="flex:3">Reveal, 9 to 12s</span><span class="pb-end" style="flex:3">End card, +3s</span></div> -->
 ```
 <!-- /block:storyboard -->
 
@@ -1121,8 +1121,8 @@ the example lacked, so the rebuilt page passes a check the example did not.
 | Section menu | Page layout |
 | Footer notes and source line | The flow's footer and `artifact-standard.md` |
 
-**P1, which creator posts to run as ads and how to cut them** (plan; paid social and creative read
-it)
+**P1, which creator posts to run as ads and how to cut them** (shortlist; paid social and creative
+read it)
 
 | Example element | Block |
 | --------------- | ----- |
@@ -1131,19 +1131,19 @@ it)
 | Key takeaway and the four recommendations | 3.3 for the answer and takeaway; the four items go in 3.6 |
 | Caveat on organic data and boosted views | 3.12 |
 | Scoring method: six criteria with weights, what 5 and 1 mean, score bands, the override | 3.11 |
-| How the 12 posts scored: thumbnail, handle, source, date, length, score bar, verdict, note | 3.16 |
+| How the 12 posts scored: thumbnail, handle, source, date, length, score bar, verdict, note | One evidence line of counts by verdict and path; the table goes in the chat summary |
 | How Atlas got there: posts considered, about the brand, videos, read frame by frame, scored, recommended | The flow's own strip (section 6) |
-| What Atlas learned: headline stat, claim, paragraph, chart, works and misses frame pair, "So Atlas recommends" | 3.4, a `pb-stat` line and one chart per learning; the frame pair is two `figure`s with a `pb-chip` each |
+| What Atlas learned: headline stat, claim, paragraph, chart, works and misses frame pair, "So Atlas recommends" | 3.4; only the first learning carries a chart, and the frame pair is words in the comparison (handle and timecode for each side) |
 | The posts Atlas recommends, found then briefed, each checked against every learning with a check mark or a "+" fix, and why it was picked; the held back with their scores | 3.8 per post; the checks are the flow's own list (section 6); held back in prose, counts only for a client |
-| Seconds to first product appearance chart | 3.4, the chart of whichever learning it proves |
-| Hook variant bars | The hook pattern table, the flow's own (section 6), in 3.11 |
+| Seconds to first product appearance chart | 3.4, the chart when the first learning is the one it proves; otherwise that learning gives it in words |
+| Hook variant bars | 3.11, one method note per leading pattern with its median score |
 | The five beat structure and the specs every cut shares | 3.9, structure strip and specs grid |
 | Six storyboards: badge, hook, handle, date, pattern, length, tests, stills or insert tiles, timecodes, duration bar, edit notes | 3.9 |
 | Test table: question, ads, judged on, hypothesis; Scale, Fix, and Stop cards; metric definitions | 3.15 |
-| Test weeks | 3.17 |
+| Test weeks | The dates on the next steps (3.6) |
 | Approvals and access needed, with when | 3.5 |
-| Rights for each candidate (prose in the example) | 3.10, adds a row per candidate with expiry |
-| Ratings matrix | 3.11, in `details` |
+| Rights for each candidate (prose in the example) | One evidence line per recommended candidate, with its source and expiry |
+| Ratings matrix | Not on the page: it goes in the chat summary |
 | Brief for the next creator round | 3.13, a draft on offer |
 | Data and scope note | 3.11 |
 | Two brand tabs on one page | One page per brand: the scope header names one brand, and the source line and "Prepared for" chip then match the brand on screen |
