@@ -218,7 +218,8 @@ restates the set replaces it):
 
 This is **Influencer program**, **6**, exactly. In the share menu's words: the team shared as
 Contributor or Editor reads and edits rows; a Viewer or Commenter, and anyone outside the brand's
-organization, reads no rows at all; only Editors read `team`.
+organization, reads no row and sees only each creator's product, options, pickup date, and
+status; only Editors read `team`.
 
 **The form** (`live.form`): `title` "Product orders", `collection` `rows`, and `note` "For your
 team only. Don't share this form with creators: everyone who can fill it in sees every creator's
@@ -228,7 +229,7 @@ The fields, in this order:
 
 | `key` | Label | Type | Holds |
 | ----- | ----- | ---- | ----- |
-| `product` | Product | `select` over the catalog's names when they fit a select's limits in `page-data.schema.json`; otherwise `text` | The product picked, or empty while the creator chooses |
+| `product` | Product | `select` over the catalog's names and any other product a row or record already holds, when they fit a select's limits in `page-data.schema.json`; otherwise `text` | The product picked, or empty while the creator chooses |
 | `options` | Options | `text` | Size, color |
 | `shipName` | Ship to: name | `text`, `private` | The recipient |
 | `shipStreet` | Street | `text`, `private` | The street lines on one line |
@@ -239,10 +240,10 @@ The fields, in this order:
 | `pickup` | Pickup date | `date` | The visit date when the creator collects the product. A row with one needs no address |
 | `notes` | Delivery notes | `text`, `private` | |
 | `status` | Status | `select`: To request, Requested, Received, Ordered, Shipped, Delivered, Issue, Returned | The record's status in the form's words |
-| `tracking` | Carrier and tracking | `text` | The carrier's name, then the tracking number |
+| `tracking` | Carrier and tracking | `text`, `private` | The carrier's name, then the tracking number |
 
 A row's `values` are printed into the page, where every viewer reads them, so they hold only
-`product`, `options`, `pickup`, `status`, and `tracking`. The seven `private` fields start with no
+`product`, `options`, `pickup`, and `status`. The eight `private` fields start with no
 value and come only from the row's document. The form stamps `updatedBy` and `updatedAt` on every
 save. No row, label, or value carries a product value, a fee, terms, or a contact detail.
 
@@ -251,7 +252,8 @@ save. No row, label, or value carries a product value, a fee, terms, or a contac
 - `title`: "Where does each {program name} product order stand?". `answer`: the finding with its
   counts ("7 of 12 creators have their product; 3 still owe details and 2 are ready to order").
   `takeaway`: the parcels past their delivery window, when there are any.
-- `sections.kpis`: one tile per status that has a row, in this order: Waiting on details (to
+- `sections.kpis`: first "Creators owed product", against the creators on the roster ("of 14
+  on the roster"), then one tile per status that has a row, in this order: Waiting on details (to
   request and requested), Ready to order (received), Ordered, Shipped, Delivered, Issue. Each
   `value` is its count and each `comparison` sets it against the creators owed product ("of 12
   owed product"). Issue is `bad`, a count past its window `warn`.
@@ -304,13 +306,15 @@ words, "USD 480"; "Nothing ready to order" when there are none):
   the `ship` fields when F5 recorded them, pinned to the version read in Process step 5. A pin
   that fails means a person edited it since: leave their edit and list it under "Needs
   confirmation".
-- A row that holds a `shipTo` object or a `carrier` field was saved by a form that kept them that
-  way. Read those as the same details, and add the flat fields above beside them when seeding.
+- A row that holds a `shipTo` object, a `carrier` field, or a lowercase `status` was saved by a
+  form that kept them that way. When seeding, add each flat field the row lacks from them and
+  write `status` in the form's words, whatever the row's age. Once a row has a flat field, it
+  wins over the old one.
 - Never overwrite a field a person typed with an empty value. Never delete a row.
 
-**Reading a row back.** `shipStreet` is the record's `line1`, with `line2` left empty; the first
-word of `tracking` is the carrier when it names one; `status` maps back to the record's lowercase
-word. Each change still needs its line in F5.
+**Reading a row back.** `shipStreet` is the record's `line1`, with `line2` left empty; the last
+word of `tracking` is the tracking number and the words before it the carrier; `status` maps back
+to the record's lowercase word. Each change still needs its line in F5.
 
 **The check**, once after the first publish in a session: list `rows`, then list `rows` again
 with `as_level` `view`, which must come back empty. Report both in the audit trail.

@@ -289,6 +289,8 @@ approval:
   the agent's reference says the question is asked only when something applies).
 - An option that says "Change something" or asks the person to type is never shown as an option.
   The page offers "Ask for changes" instead (**5**).
+- A question left with one option is not asked on the page: approving the item answers it with
+  that option, and the cycle fills it in when it reads the decision (**6**, step 3).
 - Approvals the agent asks **before** its propose pass (S0, A5, A6) are chosen by the plan: the
   agent's recommended option, or what the dispatch row implies. They go into `launch`, show on
   the page as "Proposed for {answer}", and change only through "Ask for changes".
@@ -361,25 +363,36 @@ The page data, from the plan, the packets, and the executions the agent was give
   holds `R2`, since the page ranks work and cites no posts.
 - `figures`: waiting on an Editor, approved and not yet run, and done in the last 7 days, each
   against the count in the plan before this one ("2 more than the last plan").
-- `sections.kpis`: one tile per bucket that has an action (**Ranking**), its count against the
-  plan before this one. The first plan sets each against the actions in the plan ("of 14 actions").
+- `sections.kpis`: first "Actions in the plan", then one tile per bucket that has an action
+  (**Ranking**), each count against the plan before this one. The first plan sets each bucket
+  against the actions in the plan ("of 14 actions") and the first tile against the programs and
+  campaigns read ("across 2 programs").
 - `insights`: up to three: what leads the ranking and why, what changed since the plan before
   (new, moved up, gone), and anything in scope the run could not read.
 - `live.approvals` (**Waiting on you**): `collection` `decisions`, one item per `page` action
-  with a current packet, in rank order. `id` is the action's `id` and `fingerprint` the plan's
-  fingerprint for it. `text` is the title and the why, with the handles involved and, for an
-  answer the plan chose before the propose pass, "Proposed for {answer}". `questions` are the
-  packet's `questions`, each with its `qid` as `id`, its `text`, exactly the options the packet
-  offered, and `multi`. A packet that holds a held approval and a question an Editor may answer
-  shows the question, and names the held approval in an evidence line ("Decide this deal in a
-  session" for a deal outside the program's standard terms or maximums). A packet with only
-  held approvals is one item with `held` saying why it needs a session. Past 30 items, show the
-  first 30 and count the rest in `footer.notes`.
+  with a current packet and per `observe` action, in rank order. `id` is the action's `id` and
+  `fingerprint` the plan's fingerprint for it. `text` is the title and the why, with the handles
+  involved and, for an answer the plan chose before the propose pass, "Proposed for {answer}".
+  An `observe` action has no questions. Past 30 items, show the first 30 and count the rest in
+  `footer.notes`. A `page` action's `questions` are its packet's `questions`:
+  - Each has its `qid` as `id`, exactly the options the packet offered, and `multi`. An answer
+    is read back by its option's words, so never shorten, reword, or drop an option. A question
+    left with one option is left out (**Questions**).
+  - `text` is the agent's question with any amount taken out ("@d: the fee in the team view,
+    for 1 Reel"); the amount stays in `team/packets`.
+  - A packet that does not fit is one `held` item, "This proposal has more to decide than the
+    page holds.": more than six questions, a question with more than six options, an option
+    over 80 characters or holding an amount, or a question over 140 characters once its amounts
+    are out.
+  - A packet that holds a held approval and a question an Editor may answer shows the question
+    and names the held approval in an evidence line ("Decide this deal in a session" for a deal
+    outside the program's standard terms or maximums). A packet with only held approvals is one
+    item with `held` saying why it needs a session.
 - `decisions`: one line for the items above ("Approve, change, or put off the 3 proposals
   below"), `approver` "an Editor on this page", `by` the earliest `due` among them, `then` what
   the level does with an approval, and cost `team` when any packet holds an amount, else no
   spend. Empty when nothing waits.
-- `actions`: the ranked actions with no packet yet, then the `session` actions, in rank order,
+- `actions`: the ranked `page` actions with no packet yet, then the `session` actions, in rank order,
   up to twelve; past twelve the twelfth counts the rest by bucket. **Coming up** is owned by
   "The next hourly run" with the effect "A proposal to approve on this page" (or "after
   {title}"). **Do this in a session** is owned by the reader, and its effect names what to
@@ -390,7 +403,8 @@ The page data, from the plan, the packets, and the executions the agent was give
 - `live.team`: one table, "Proposals in full", `doc` `team/packets`, `field` `rows`, with the
   columns Action (`action`), Proposes (`proposes`), Amounts (`amounts`), and Drafts (`drafts`).
   Leave the part out when no packet is current.
-- `evidence`: first **Running and done**, one line per decision of the last 7 days with its
+- `evidence`: first one line per held approval that sits beside a question above. Then
+  **Running and done**, one line per decision of the last 7 days with its
   status from its `execution` (approved and waiting for the next run, done with `wrote`, didn't
   run with the reason, changed since it was approved). Then **Where everything stands**, one
   line per program and campaign in scope with its count per stage (**1**) and the link to that
@@ -478,7 +492,8 @@ differences are in **7** and **9**. It runs in the main thread (the **Orchestrat
      "changed since you approved"). A `page` action is also checked for: a packet exists for the
      decision's `fingerprint` and has not expired (else `failed`, "the proposal expired; a new
      one is below"); every `required` question has an answer that is one of its `options` (else
-     `failed`, naming the question). An `observe` action has no packet and no questions, so
+     `failed`, naming the question). A question the page did not ask, because one option was left
+     (**Questions**), takes that option. An `observe` action has no packet and no questions, so
      those two checks never apply to it.
 4. **Carry out approvals**, at most `maxPerRun`, in rank order. For a `page` action, launch the
    agent's record pass with the packet from Atlas (never the page's copy), the answers mapped to
