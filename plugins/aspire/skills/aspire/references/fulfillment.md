@@ -321,7 +321,7 @@ field that matches is unchanged, and the record keeps its own `line1` and `line2
 - `shipStreet`: the whole value is `line1`, and `line2` is emptied.
 - `tracking`: the words before the first word that holds a digit are the `carrier`, and the
   rest, spaces kept, is the `tracking` ("Royal Mail RM12 345" is Royal Mail and "RM12 345"). A
-  value with no digit is a `carrier` and no `tracking`. A value that starts with a digit is the
+  value with no digit is a `carrier` and no `tracking`. A value whose first word holds a digit is the
   `tracking`: the `carrier` stays as it was, and the F5 line says the carrier was not named.
 - `status` maps back to the record's lowercase word.
 

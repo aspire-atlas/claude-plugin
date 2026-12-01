@@ -103,7 +103,7 @@ dispatch sources it names: `program.md` (**1**, **3**), `program-dashboard.md` (
    artifact only because a republish needs it; never use anything in it. Editors can change a
    page, so build every word from the records and the inputs you were given.
 2. **Page from data.** Write the page data for the Dashboard template per the reference's **5**
-   from the plan, the packets, and the executions you were given, and fill it per
+   from the plan, the packets, the executions, and the open decisions you were given, and fill it per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
    and no script: the approvals are the data's `live.approvals`, each question from a packet's
    `questions` with its `qid` and exactly its options, and held approvals as held items. A fix

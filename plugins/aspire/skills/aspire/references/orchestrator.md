@@ -354,7 +354,8 @@ fills it per `skills/page-standard/templates.md`, sections 1, 7 and 8; it writes
 script. The template sets the order, the blocks, the mark, and the source line, and its
 `live.approvals` part is where Editors decide.
 
-The page data, from the plan, the packets, and the executions the agent was given:
+The page data, from the plan, the packets, the executions, and the open decisions the agent was
+given:
 
 - `title`: "What should {brand} do next?". `answer`: the finding with its counts and the level
   in plain words ("3 proposals wait on an Editor and 2 steps need a session; approvals run
@@ -378,7 +379,9 @@ The page data, from the plan, the packets, and the executions the agent was give
   decision left waiting after a run, under `suggest` or past `maxPerRun`; two Editors deciding
   within the same hour are settled by the newest decision (**6**, step 3). `text` holds 200
   characters: keep "Decided by an Editor.", the title, and "Proposed for {answer}" whole, and
-  cut only the why between them, at a whole handle or word.
+  cut only the why between them, at a whole handle or word. If the kept parts alone pass 200,
+  "Proposed for {answer}" becomes "Proposed answers are in Proposals in full", then the title
+  is cut at a whole word.
   An `observe` action has no questions. Past 30 items, show the first 30 and count the rest in
   `footer.notes`. A `page` action's `questions` are its packet's `questions`:
   - Each has its `qid` as `id`, exactly the options the packet offered, and `multi`. An answer
@@ -422,7 +425,7 @@ The page data, from the plan, the packets, and the executions the agent was give
   3. **Running and done**, the lines left, which is two or more: the decisions of the last 7
      days, newest first, each with its status from its `execution` (approved and waiting for
      the next run, done with `wrote`, didn't run with the reason, changed since you decided).
-     Leave out the ones group 1 already lists. Its last line counts the decisions not shown, by
+     Leave out the ones group 1 lists or counts. Its last line counts the decisions not shown, by
      status.
 
   A packet's summary is not an evidence line: it is the `proposes` of its `team/packets` row,
@@ -494,12 +497,12 @@ differences are in **7** and **9**. It runs in the main thread (the **Orchestrat
 2. **Plan.** Launch `atlas-campaign-orchestrator` with `mode: plan`. It returns the ranked
    actions with fingerprints worked out from the records as they are now.
 3. **Read decisions** from the page data's `decisions` collection. Skip any decision whose
-   newest `execution` (same action id and `updatedAt`) is `running`, `done`, or `failed`: it was
-   already carried out, or is being carried out. A `running` one older than 3 hours with no
+   newest `execution` (same action id and `updatedAt`) is `running`, `done`, `failed`, or `stale`:
+   it was already carried out or passed over, or is being carried out. A `running` one older than 3 hours with no
    outcome after it gets an `execution` finding `failed`, "didn't finish", and is never retried
    automatically; a new approval on the page starts it again. When more than one Editor has
    decided the same action, only the decision with the newest `updatedAt` counts. Each older
-   one gets an `execution` finding on its own `updatedAt`, `stale`, "another Editor decided
+   one that has no `execution` on its own `updatedAt` yet gets one, `stale`, "another Editor decided
    after you", so it is never picked up again and **Running and done** shows what became of it. For each other decision newer than
    its action's newest `execution`:
    - `not-now`: hide the action for 7 days.
@@ -533,7 +536,7 @@ differences are in **7** and **9**. It runs in the main thread (the **Orchestrat
    person" turns its action into `session`.
 6. **Publish.** Launch `atlas-campaign-orchestrator` with `mode: publish`, the plan, the current
    packets, the executions of the last 7 days, and the open decisions: the ids of the actions
-   whose newest decision is still newer than its `execution` after step 4. It republishes the page and seeds `team/packets`.
+   whose newest decision is an `approve` with no `execution` on its `updatedAt` after step 4. It republishes the page and seeds `team/packets`.
 7. **Tell people** (**8**).
 8. **Finish.** Write a `plan` finding when the action set, a bucket, or a due date changed since
    the newest one, carrying `postedAt` and `dmed`. Write the `run` finding again, `finished`, or
