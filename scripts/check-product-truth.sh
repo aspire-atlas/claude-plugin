@@ -24,7 +24,7 @@ check="$d/product-truth-acme-run1-check.py"
 
 # The page: a paragraph that wraps, a non-breaking space, a list, negations, hedges, a hyphenated word,
 # a dash, and a qualifier elsewhere on the page.
-printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n\n## Clinically proven results\n\n1) Works with sensitive skin\n2) Gentle on eyes\n\nOur serum is not\n\xe2\x80\x94 a cure for wrinkles.\nWe never use\n- harsh sulfates in any formula.\n\nSafe for children over 12. Free shipping on orders over 100 dollars.\nKey benefit: Reduces redness in a week.\nNot sold in the U.S. Ships fast.\nSafe for adults, when used as directed. Clinically proven? Not yet.\nMyth: Cures acne overnight. Not included: Lifetime warranty.\n' > "$d/product-truth-acme-run1-page-1.txt"
+printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n\n## Clinically proven results\n\n1) Works with sensitive skin\n2) Gentle on eyes\n\nOur serum is not\n\xe2\x80\x94 a cure for wrinkles.\nWe never use\n- harsh sulfates in any formula.\n\nSafe for children over 12. Free shipping on orders over 100 dollars.\nKey benefit: Reduces redness in a week.\nNot sold in the U.S. Ships fast.\nSafe for adults, when used as directed. Clinically proven? Not yet.\nMyth: Cures acne overnight. Not included: Lifetime warranty.\nMade in the U.S. from imported materials.\nClinically proven to reduce wrinkles; results vary by skin type. Cures acne\xe2\x80\xa6 in some cases.\n' > "$d/product-truth-acme-run1-page-1.txt"
 
 # Each case: file name, expected keep, expected why, then the claim JSON.
 fail=0 n=0 files=() expect=()
@@ -73,6 +73,10 @@ add 41 false "claim does not end a clause" '{"claim": "Clinically proven", "quot
 add 42 false "claim does not start a sentence" '{"claim": "Cures acne overnight", "quote": "Cures acne overnight.", "disclaimer": null}'
 add 43 false "claim does not start a sentence" '{"claim": "Lifetime warranty", "quote": "Lifetime warranty.", "disclaimer": null}'
 add 44 true kept '{"claim": "Safe for adults, when used as directed", "quote": "Safe for adults, when used as directed.", "disclaimer": null}'
+add 45 false "claim does not end a clause" '{"claim": "Made in the U.S.", "quote": "Made in the U.S.", "disclaimer": null}'
+add 46 false "claim does not end a clause" '{"claim": "Clinically proven to reduce wrinkles", "quote": "Clinically proven to reduce wrinkles;", "disclaimer": null}'
+add 47 false "claim does not end a clause" '{"claim": "Cures acne", "quote": "Cures acne\u2026", "disclaimer": null}'
+add 48 true kept '{"claim": "Made in the U.S. from imported materials", "quote": "Made in the U.S. from imported materials.", "disclaimer": null}'
 
 out=$(python3 -I "$check" "$d/product-truth-acme-run1-page-1.txt" "${files[@]}")
 i=0

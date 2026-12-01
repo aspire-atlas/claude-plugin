@@ -190,7 +190,7 @@ What the snippet checks, in this order (`why` names the first that fails):
   words from the middle ("Save up to 50%" to "Save 50%") or rewords the quote fails here, even with a
   real quote attached.
 - **Claim does not start a sentence**: on the page, the claim's first word starts a sentence (after
-  ".", "!", "?" or ";", but not after an abbreviation such as "e.g." or "U.S."), a paragraph, a list
+  ".", "!" or "?", but not after an abbreviation such as "e.g." or "U.S."), a paragraph, a list
   item or a heading. A start after a colon does not count, since the label can take the claim back
   ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list marker counts only after a blank line, another list item or heading,
   or a line that ended a sentence, so a wrapped line starting with "-" is not a start. Cutting the
@@ -198,11 +198,13 @@ What the snippet checks, in this order (`why` names the first that fails):
   FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness", "It is not, in our
   view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on
   the page at all.
-- **Claim does not end a clause**: the claim's last word ends a sentence on the page (a full stop,
-  "!", ";" or "..." after it, or the end of a paragraph, list item or heading). Never a comma, colon
-  or question mark: cutting there drops the qualifier or the answer ("Safe for children over 12" to
-  "Safe for children", "Safe for children, when used as directed" to "Safe for children", "Clinically
-  proven? Not yet." to "Clinically proven").
+- **Claim does not end a clause**: the claim's last word ends a sentence on the page (a full stop
+  or "!" after it, but not an abbreviation such as "U.S.", or the end of a paragraph, list item or
+  heading). Never a comma, colon, semicolon, "..." or question mark: cutting there drops the
+  qualifier or the answer ("Safe for children over 12" to "Safe for children", "Safe for children,
+  when used as directed" to "Safe for children", "Made in the U.S. from imported materials" to "Made
+  in the U.S.", "Clinically proven to reduce wrinkles; results vary" to "Clinically proven to reduce
+  wrinkles", "Clinically proven? Not yet." to "Clinically proven").
 
 The snippet checks the cut, not the meaning. Read the sentence after each kept claim too: when it
 takes the claim back or limits it ("Works on every skin type. Except sensitive skin."), the claim
@@ -345,7 +347,8 @@ import re
 import sys
 
 ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
-SENTENCE_END = ".!?;\u2026"
+SENTENCE_END = ".!?"
+CLAIM_END = ".!"
 CLOSERS = "\"')]}\u201d\u2019\u00bb"
 ABBREVIATIONS = {"e.g.", "i.e.", "dr.", "mr.", "mrs.", "ms.", "st.", "vs.", "approx.", "u.s.",
                  "u.k.", "fig.", "inc.", "co."}
@@ -402,7 +405,10 @@ def starts_clause(tokens, starts, i):
 
 
 def ends_clause(tokens, ends, k):
-    return k in ends or tokens[k].rstrip(CLOSERS)[-1:] in SENTENCE_END.replace("?", "")
+    if k in ends:
+        return True
+    last = tokens[k].rstrip(CLOSERS)
+    return last[-1:] in CLAIM_END and last.casefold() not in ABBREVIATIONS
 
 
 def found(needle, page):
