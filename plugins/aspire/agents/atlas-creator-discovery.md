@@ -111,7 +111,7 @@ the category read of paid partners belongs to vetting.
 4. Rebuild the pool: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
    `creator-discovery-{profile}-{campaign}-`, newest first, paged, keeping only records whose
    `runKey` is that prefix plus a date and nothing else (**State written to Atlas**). Newest record
-   per `entityId` wins. Count undecided against the pool target, leaving out any with `detail.excluded` and, in creator-ads mode under `"exclude"`, any with competitor work that step 5 will mark (**The pool**); that gap is this run's fill quota, lowered to
+   per `entityId` wins. In creator-ads mode, settle the competitor mark first, by the current `match.competitors` (**The pool**): under `"exclude"`, run the competitor check on each undecided candidate here, and step 5 reuses it; under `"flag"`, no candidate is excluded, marked or not. Count undecided against the pool target, leaving out the excluded ones; that gap is this run's fill quota, lowered to
    the launch block's `approved.spend.cap` when it is not `null` (its `spend.unit` is
    `candidates`; 0 means add none and re-score what the pool holds; in creator-ads mode it caps
    the candidates added across all lanes, emptiest lane first). With
@@ -139,7 +139,7 @@ the category read of paid partners belongs to vetting.
    the target before tier 4's search, the keyword passes, and web research. Leave out, and keep
    for the **Excluded** list, any creator a step returns with a reject record for this brand and,
    when `match.competitors` is `"exclude"`, any who works with a saved competitor; under
-   `"exclude"`, step 5 writes a pool candidate with competitor work a new version with
+   `"exclude"`, step 5 writes a pool candidate step 4 found with competitor work a new version with
    `detail.excluded` (the reason), listed there too and counted toward no target; a re-score
    under `"flag"` writes it without. Write nothing for a creator left out at sourcing. Mark a candidate with
    no Instagram account in Atlas `detail.noInstagram: true`, and look nothing up to find one.

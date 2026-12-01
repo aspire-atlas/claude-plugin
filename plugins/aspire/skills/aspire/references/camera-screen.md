@@ -45,7 +45,7 @@ Asked on its own, the main thread asks these before launching `atlas-camera-scre
 
 A creator ad campaign's pool reads the newest undecided candidates of the concept picked in CS4;
 a discovery campaign's shortlist reads its undecided and accepted candidates (**The data read**).
-Either is shown, nothing written. Inside a CAS campaign, row 4's Run picker covers
+Shown, nothing written. Inside a CAS campaign, row 4's Run picker covers
 the read and its saves (**In a CAS campaign**).
 
 ## The reader
@@ -172,10 +172,9 @@ analysed posts (no analysed videos in Atlas, 0 of 0)". Bad: "@handle: speech 0%,
 
 Launched from row 4 with `job` `cas-screen`, the campaign slug, the lane and `save`.
 
-- **Who is read.** Every undecided candidate in the lane's pool (the newest finding per
-  `entityId` is an `action_item` with `detail.lane` the lane, without `detail.excluded`) whose
-  finding has no `detail.adFigures.talksToCamera` yet. A creator added by a refill (row 3) is read the next time
-  row 4 runs. Two stored reads are read again, since Atlas may hold more now: one with a `null`
+- **Who is read.** Only the lane's undecided candidates without `detail.excluded` are read,
+  read again or re-scored (the newest finding per `entityId` is an `action_item` with
+  `detail.lane` the lane). Each whose finding has no `detail.adFigures.talksToCamera` yet is read. A refill's (row 3) creator is read at the next row 4. Two stored reads are read again, since Atlas may hold more now: one with a `null`
   score (under the minimum when saved), and one whose `analysedPosts` is under the current
   `maxPosts` while its `totalAnalysed` is higher (`maxPosts` was raised). A stored read whose
   `analysedPosts` is over the current `maxPosts` (`maxPosts` was lowered) is read again too, so

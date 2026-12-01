@@ -116,9 +116,9 @@ The pool is the set of candidates **awaiting a decision**. Its target size is S7
 | `accepted` | The user kept it; it moves to the active list at the top of the page | No |
 | `rejected` | The user dropped it; it never appears again | No |
 
-An undecided candidate whose newest finding has `detail.excluded` (creator-ads mode, **Excluded
-and no Instagram**) is listed under Excluded and occupies no slot: every count of undecided
-candidates (quota, `figures`, lane tiles, row 3, the camera screen) leaves it out.
+In creator-ads mode under `"exclude"`, an undecided candidate with competitor work (`detail.excluded`,
+**Excluded and no Instagram**) occupies no slot, and every count (quota, `figures`, lane tiles,
+row 3, the camera screen) leaves it out. Under `"flag"` a stored mark is cleared, so it counts.
 
 Any decision frees a slot for an unseen candidate.
 A rejected creator never comes back from any source: the dedupe set is every entity id ever
@@ -201,7 +201,7 @@ the call shape, polling, and skips. For tier 5:
   everything else), the first call carries one region and each extra region gets its own call
   with `networks: ["tiktok"]` only, so Instagram is searched once. For topic labels, call `list_creator_marketplace_labels` once per run and
   pass only ids whose name clearly matches the campaign's topic; none match, send none.
-- A skipped network goes under Gaps.
+- A skipped network goes under Gaps with the reason.
 
 Rules:
 
@@ -545,11 +545,10 @@ campaign, set up by the **CAS campaign** section of SKILL.md, not by S1 to
 S9. The main thread passes `campaign_type` `creator-ads` and the lane to fill when there is one.
 Everything above applies, with these changes:
 
-- **Lanes replace S1.** Each `campaign:{slug}-lane-{lane}` record is one criteria set: its
-  persona and casting filter, plus the shared `campaign:{slug}-criteria`. Score a candidate
-  against its own lane only.
-- **One pool per lane.** Every finding carries `detail.lane`. The target per lane is in
-  `campaign:{slug}-pool`: three times the creators that lane needs. Fill the named lane, or the
+- **Lanes replace S1.** Each `campaign:{slug}-lane-{lane}` record (persona and casting filter,
+  plus the shared `campaign:{slug}-criteria`) is one criteria set; score against its own lane.
+- **One pool per lane.** Every finding carries `detail.lane`; each lane's target, in
+  `campaign:{slug}-pool`, is three times its need. Fill the named lane, or the
   emptiest lane first when none is named, and stop each lane at its target. The dedupe set
   stays campaign-wide, so a creator sits in one lane only.
 - **The setup check** reads `-brief`, `-criteria`, `-pool`, `-cadence` and a `-lane-*` record;
@@ -713,9 +712,9 @@ keywords counts once; the card's `details` show both. They are scored like every
 active `creator:*` reject record for this brand (**Rules** above, brand-wide rejects included),
 or, under `match.competitors` `"exclude"`, their bio, past paid partners or a partnership marked
 post names a saved competitor. Under `"flag"` (the default) a competitor's creator enters the
-pool with the "Works with {competitor}" Badge. Under `"exclude"`, the step 5 re-score writes a
-pool candidate with competitor work a new version with `detail.excluded` set to the reason, so
-every count leaves it out (**The pool**) and it is never screened or vetted. A re-score under `"flag"` writes it again without `excluded`.
+pool with the "Works with {competitor}" Badge. Under `"exclude"`, the competitor check runs on
+the pool when the quota is set, and the step 5 re-score marks each match `detail.excluded` (the
+reason), so it holds no slot (**The pool**) and is never screened or vetted. A re-score under `"flag"` writes it again without `excluded`.
 
 The page closes with the Excluded creators (this run's left-out ones and the pool's
 `detail.excluded` ones), after the lanes, in the Shortlist's `no`
