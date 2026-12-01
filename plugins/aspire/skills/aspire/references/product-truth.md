@@ -199,8 +199,9 @@ What the snippet checks, in this order (`why` names the first that fails):
   view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on
   the page at all.
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page (a full stop
-  or "!" after it, but not an abbreviation such as "U.S.", or the end of a paragraph, list item or
-  heading). Never a comma, colon, semicolon, "..." or question mark: cutting there drops the
+  or "!" after it, followed by a word that does not start in lowercase, and not an abbreviation
+  such as "U.S." or "hrs.", or the end of a paragraph, list item or heading). A sentence start is
+  read the same way: after a full stop, the claim's first word does not start in lowercase. Never a comma, colon, semicolon, "..." or question mark: cutting there drops the
   qualifier or the answer ("Safe for children over 12" to "Safe for children", "Safe for children,
   when used as directed" to "Safe for children", "Made in the U.S. from imported materials" to "Made
   in the U.S.", "Clinically proven to reduce wrinkles; results vary" to "Clinically proven to reduce
@@ -394,12 +395,16 @@ def tokens_of(text):
     return tokens, starts, ends
 
 
+def lower_start(token):
+    return token.lstrip(ENDS)[:1].islower()
+
+
 def starts_clause(tokens, starts, i):
     j = i - 1
     if i in starts or j < 0:
         return True
     before = tokens[j].rstrip(CLOSERS)
-    if before.casefold() in ABBREVIATIONS:
+    if before.casefold() in ABBREVIATIONS or lower_start(tokens[i]):
         return False
     return before[-1:] in SENTENCE_END
 
@@ -408,7 +413,9 @@ def ends_clause(tokens, ends, k):
     if k in ends:
         return True
     last = tokens[k].rstrip(CLOSERS)
-    return last[-1:] in CLAIM_END and last.casefold() not in ABBREVIATIONS
+    if last[-1:] not in CLAIM_END or last.casefold() in ABBREVIATIONS:
+        return False
+    return k + 1 >= len(tokens) or not lower_start(tokens[k + 1])
 
 
 def found(needle, page):
