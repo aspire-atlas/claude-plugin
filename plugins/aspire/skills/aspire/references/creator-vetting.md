@@ -50,10 +50,8 @@ answers).
 
 ### Run
 
-Get the list (R1; the Aspire app only with a browser tool, the user signs in, read only), check
-what Atlas holds, ask R2 to R4 in one call (R3 approves the fetches, R4 the write), then R5 on its
-own once the criteria source is settled (it picks the visual check), then launch `atlas-creator-vetting` with the list, criteria source,
-approved fetches, R4 answer, visual check, and `recipient`, in batches of 100 (25 with a visual
+Per **Main thread: the run**: the list (R1), what Atlas holds, R2 to R4 in one call, R5 once the
+criteria source is settled, then `atlas-creator-vetting` in batches of 100 (25 with a visual
 check). Relay the page and counts in text (cards only on request); offer the shortlist add.
 
 ### Feedback: save the team's call on each creator
@@ -65,30 +63,20 @@ outside a run: "Save this about @handle for future vetting and discovery?"
 
 ### Scheduled screening of applicants
 
-A scheduled task screens an applicant review's new applicants, 100 at a time, with nobody present,
-under the standing approval **Applicant review**, **Scheduled screening setup** saves. An
-unattended run whose prompt names an applicant review goes straight to **Scheduled screening**; any
-other unattended vetting stops. It never asks: anything that needs a decision becomes a Maybe with
-its question.
+A scheduled task screens an applicant review's new applicants, 100 at a time, under the standing
+approval **Applicant review**, **Scheduled screening setup** saves: an unattended run naming a
+review goes to **Scheduled screening**, any other stops. It never asks; an open decision becomes
+a Maybe with its question.
 
 ## Why the vetting agent exists
 
-Creator discovery finds creators. Vetting starts from a list the team already has: applicants
-to a program, creators a teammate exported from the Aspire app, a list an agency sent over.
-Each creator on it needs a call, fast: approve, reject, or look closer. The agent checks every
-handle for brand fit and brand safety against the brand's saved calibrations, recommends
-**Approve**, **Maybe**, or **Reject** with the evidence behind it, and asks the team for its
-own call. What the team says about a creator is saved as a calibration, so the next vetting
-run, creator discovery, and every teammate start from it. The recommendations are saved as
-insights, so a creator vetted once is never vetted blind again.
-
-Vetting is interactive. A person supplies the list and a person makes the final call. The one
-scheduled run is **Scheduled screening**, where the list is an applicant review's new applicants and
-the schedule a person saved approves the run; it recommends and records statuses, and the call
-still belongs to people. Never schedule any other vetting; outside it, if `AskUserQuestion` is
-unavailable, say in one line that vetting needs a person to supply the list and make the call, and
-stop. For one creator in depth, use
-**Creator profile** in SKILL.md; to find new creators, **Creator discovery**.
+Vetting starts from a list the team already has (applicants, an Aspire export, an agency's list)
+and checks every handle for brand fit and brand safety against the saved calibrations, recommends
+**Approve**, **Maybe**, or **Reject** with the evidence, and asks for the team's own call. The
+team's calls are saved as calibrations and the recommendations as insights, so no creator is
+vetted blind twice. A person supplies the list and makes the call; the one scheduled run is
+**Scheduled screening** above. Anywhere else, without `AskUserQuestion`, say in one line that
+vetting needs a person to supply the list and make the call, and stop.
 
 ## Setup: define what fit means, once, for everyone
 
@@ -1051,23 +1039,19 @@ persona fit, and paid track record. Everything above applies, with these changes
 
 **Criteria source.** `campaign:{slug}-lane-{lane}` plus `campaign:{slug}-criteria`. The list
 is the lane's undecided candidates from discovery (`creator-discovery-{profile}-{slug}-{date}` records,
-`detail.lane`); the list name is "{campaign}: {lane}" and its slug `{slug}-{lane}`. R1 and R2
+`detail.lane`), less any with `detail.excluded`; the list name is "{campaign}: {lane}" and its slug `{slug}-{lane}`. R1 and R2
 are answered by the launch. R3 is skipped: the campaign's saved cadence approves lookups for its
 lanes (SKILL.md, **Guardrails**). R4 is answered by the CAS Run picker. R5 is skipped, and no
 visual check runs.
 
-**Fit score for a creator-ads lane** is the campaign's match score, out of 100: the one procedure
-in **CAS campaign**, **Creator Selection**, **The match score**, with the lane's concept,
-the round's casting keywords and target cities, and the weights and settings saved in `match`
-in `campaign:{slug}-cas` (the defaults there without it). When `match` has a `basis`, the page says
-"Weights tuned {date} from {n} client decisions" in its About this data, else "Default weights". The two paid screens are two of its
-factors:
+**Fit score for a creator-ads lane** is the campaign's match score, out of 100, by **CAS
+campaign**, **Creator Selection**, **The match score**, with the lane's concept and the settings
+in `match` in `campaign:{slug}-cas`. About this data says "Weights tuned {date} from {n} client
+decisions" when `match` has a `basis`, else "Default weights". The two paid screens are factors:
 
-- **Persona fit is Brief fit.** Read the concept's casting keywords and target cities from
-  `casting` in the lane record. Only when it
-  holds none, derive them from the lane's persona and casting
-  filter, and say on the page that they are derived, not saved. Judge each keyword
-  against the captions of the last 90 days' posts only, and cite the post for every match.
+- **Persona fit is Brief fit.** The casting keywords and target cities are `casting` in the lane
+  record, else derived from the persona and casting filter and named as derived. Judge each
+  keyword against the last 90 days' captions only, citing the post for every match.
 - **Paid track record is Paid history**, with the partners part read by category:
   `instagram.pastBrandPartnershipPartners` and partnership marked posts give 1 for two or more
   partners in the brand's category, 0.6 for one in it or two or more near it, 0.3 for paid
@@ -1075,8 +1059,8 @@ factors:
   vetting screened.
 - The category comes from `brand:summary` and `brand:business-context`, as in the creator
   brief's **Fit rubric**. "Near" means a category the same buyer shops in.
-- **Talks to camera** reads `detail.adFigures.talksToCamera` from the discovery finding; with no
-  read, or under the minimum, it is left out and named.
+- **Talks to camera** is the discovery finding's `detail.adFigures.talksToCamera`; none, or
+  under the minimum, is left out and named.
 - Performance, Budget vs target and Content reach are worked out exactly as that section says,
   Budget vs target from **Rates and terms**, **Expected cost** (before step 3, the calculator's
   target plus the uplift, unless a roster finding holds an offer, counter or agreed fee) and
@@ -1089,37 +1073,58 @@ factors:
 - Competitor work never changes the score. With `competitors` `"exclude"`, a creator whose bio, paid
   partners or a partnership marked post names a saved competitor is recommended Reject with "Works with {competitor}";
   with `"flag"` the card shows that Badge. A saved competitor's own handle is still a hard stop.
-- Partnership readiness isn't scored; it stays a figure on every row.
-- For the paid track record, read the discovery finding's `detail.recommendationTypes` when
-  present. It is supporting evidence, never points: cite it in plain words, for example "Meta
-  ranks this creator under high ad performance".
+- Partnership readiness is never scored.
+- The discovery finding's `detail.recommendationTypes` is evidence for the paid track record,
+  never points ("Meta ranks this creator under high ad performance").
 - Write the result in `detail.match`: `{score, client, band, factors, paidPartners, without, conflict,
   pastDeals, weights, scoredAt}`, `paidPartners` being the partners part by category
   (`{value, partners: [{name, category}]}`, `category` in, near or outside), which the campaign page
-  takes as it is, `score` being the six factor score and `client` the one without
-  Budget vs target, with `fitScore` equal to `score`. The page shows the date of the run, and names
+  takes as it is, `score` the six factor score, `client` the one without Budget vs target, and
+  `fitScore` = `score`. The page shows the date of the run, and names
   the inputs that can differ from the campaign page's as that section lists them.
-- Brand safety runs exactly as today, and every hard stop still decides first.
-- **The checks in "What we look for"** are the client score's factors, Budget vs target left
-  out, so no check ever shows price. The score shown beside them, in the checks table and on the
-  cards, is `client`, the score without Budget vs target, never `score`. A factor is a pass at 0.7 or more, a partial pass at 0.35 or
-  more, and a miss below that; a factor left out for missing data carries no mark, as above.
+- Brand safety runs as above; every hard stop decides first.
+- **The checks in "What we look for"** are the client score's factors, so no check shows price,
+  and the score beside them, in the table and on the cards, is `client`, never `score`. A factor
+  passes at 0.7, partly passes at 0.35, and misses below; one left out for missing data has no mark.
 
 **The recommendation is the slate call.** Approve, Maybe, or Reject, by **The recommendation**
 above against `vetting:thresholds`. A creator who would be Can't vet appears on the slate as
-Maybe, with "not enough data to judge" as what would settle it. Every Reject carries its reason
-in plain words, never price, because the CM may pass it on to the client; the Gate 2 packet itself
-shows the recommendation to the agency only (**CAS campaign**, **Gate 2**).
+Maybe, with "not enough data to judge" as what would settle it. Every Reject's reason is in
+plain words, never price, since the CM may pass it on; Gate 2 shows the recommendation to the
+agency only (**CAS campaign**, **Gate 2**).
 
-**Output rows carry the four figures**: hook rate, Reels interaction rate, past paid partners,
-and partnership readiness, in each finding's `detail.adFigures` (with the key names
-**Creator discovery**, **Ad figures on every card**, pins) and on each card, beside the
-recommendation. Findings also carry `detail.campaign` and `detail.lane`. The CAS campaign
-composes the Gate 2 packet from them.
+**Two options per concept.** After the score and the recommendation, each lane picks its two
+options, the creators the strategy deck casts:
 
-**The feedback loop still runs**, but the client's slate decisions are not F1: they come back
-at Gate 2 and are written by the main thread. F1 here is the agency team's own call before the
-packet goes out.
+1. **Who can be one:** not recommended Reject and not marked "No Instagram"
+   (`detail.noInstagram`), since an option runs as a partnership ad from the creator's Instagram
+   account.
+2. **Hook-rate steps**, `hookRate.steps` in `match` (default `[45, 35]`): those at or above the
+   first step; fewer than two, the next step, and so on; after the last, those below it, then
+   those with no hook rate.
+3. **Rank** that group by `client`; a tie goes to the higher talks to camera score. The top two
+   are options 1 and 2. Fewer qualify: the lane takes what it has and the page says "Only {n}
+   option for {concept}".
+
+A step down only widens who can be an option; it removes no one.
+Each option's finding carries `detail.option`: `{rank, step, weakness}`. `step` is "found at
+{step}%" for the step it came from, "found below {last step}%" or "no hook rate on file",
+with the campaign's own numbers.
+`weakness` is one line from the option's own data, never opinion, the first that applies:
+"Weakness: Works with {competitor}"; a missing figure, hook rate first ("Weakness: No hook rate
+on file", "Weakness: Not enough analysed videos to score talks to camera"); else its lowest client
+factor with the figure its card shows ("Weakness: Talks to camera 38/100", "Weakness: Hook rate
+41%"). The page leads with them: the `answer` names both, and their cards are numbered 1 and 2,
+first in their verdict group, with `group` "Option {n} · {step}" and the weakness line first in
+`details`; the rest of the slate follows as before.
+
+**Output rows carry the four figures** (hook rate, Reels interaction rate, past paid partners,
+partnership readiness) in `detail.adFigures` (keys per **Creator discovery**, **Ad figures on
+every card**) and on each card. Findings also carry `detail.campaign` and `detail.lane`; Gate 2
+is composed from them.
+
+**The feedback loop still runs**: F1 is the agency team's call before the packet goes out; the
+client's decisions come back at Gate 2, written by the main thread.
 
 ## Atlas quirks that apply here
 
