@@ -24,18 +24,18 @@ check="$d/product-truth-acme-run1-check.py"
 
 # The page: a paragraph that wraps, a non-breaking space, a list, negations, hedges, a hyphenated word,
 # a dash, and a qualifier elsewhere on the page.
-printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n\n## Clinically proven results\n\n1) Works with sensitive skin\n2) Gentle on eyes\n\nOur serum is not\n\xe2\x80\x94 a cure for wrinkles.\nWe never use\n- harsh sulfates in any formula.\n\nSafe for children over 12. Free shipping on orders over 100 dollars.\nKey benefit: Reduces redness in a week.\nNot sold in the U.S. Ships fast.\n' > "$d/product-truth-acme-run1-page-1.txt"
+printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n\n## Clinically proven results\n\n1) Works with sensitive skin\n2) Gentle on eyes\n\nOur serum is not\n\xe2\x80\x94 a cure for wrinkles.\nWe never use\n- harsh sulfates in any formula.\n\nSafe for children over 12. Free shipping on orders over 100 dollars.\nKey benefit: Reduces redness in a week.\nNot sold in the U.S. Ships fast.\nSafe for adults, when used as directed. Clinically proven? Not yet.\nMyth: Cures acne overnight. Not included: Lifetime warranty.\n' > "$d/product-truth-acme-run1-page-1.txt"
 
 # Each case: file name, expected keep, expected why, then the claim JSON.
 fail=0 n=0 files=() expect=()
 add() { printf '%s' "$4" > "$d/product-truth-acme-run1-claim-$1.json"; files+=("$d/product-truth-acme-run1-claim-$1.json"); expect+=("{\"file\": \"product-truth-acme-run1-claim-$1.json\", \"keep\": $2, \"why\": \"$3\"}"); }
 add 1 true kept '{"claim": "Rated 4.8 out of 5 stars from 160 ratings", "quote": "Rated 4.8 out of 5 stars from 160 ratings.", "disclaimer": null}'
-add 2 true kept '{"claim": "The #1 AI detector", "quote": "The #1 AI detector, verified by multiple independent sources.", "disclaimer": "when the confidence category is high"}'
+add 2 true kept '{"claim": "The #1 AI detector, verified by multiple independent sources", "quote": "The #1 AI detector, verified by multiple independent sources.", "disclaimer": "when the confidence category is high"}'
 add 3 false "blank quote" '{"claim": "Rated 4.8", "quote": "  \t ", "disclaimer": null}'
 add 4 false "quote not on the page" '{"claim": "Never wrong", "quote": "Never wrong, ever.", "disclaimer": null}'
 add 5 false "claim not cut from the quote" '{"claim": "The most accurate AI detector", "quote": "The #1 AI detector, verified by multiple independent sources.", "disclaimer": null}'
 add 6 false "claim does not start a sentence" '{"claim": "cure acne overnight", "quote": "Our cream does not cure acne overnight.", "disclaimer": null}'
-add 7 false "disclaimer not on the page" '{"claim": "The #1 AI detector", "quote": "The #1 AI detector", "disclaimer": "in independent lab tests"}'
+add 7 false "disclaimer not on the page" '{"claim": "The #1 AI detector, verified by multiple independent sources", "quote": "The #1 AI detector, verified by multiple independent sources.", "disclaimer": "in independent lab tests"}'
 add 8 false "blank claim" '{"claim": "", "quote": "Rated 4.8 out of 5 stars", "disclaimer": null}'
 add 9 false "claim file unreadable: JSONDecodeError" '{"claim": '
 add 10 false "claim does not start a sentence" '{"claim": "Verified by multiple independent sources", "quote": "verified by multiple independent sources.", "disclaimer": null}'
@@ -65,9 +65,14 @@ add 33 false "claim does not start a sentence" '{"claim": "a cure for wrinkles",
 add 34 false "claim does not start a sentence" '{"claim": "harsh sulfates in any formula", "quote": "harsh sulfates in any formula.", "disclaimer": null}'
 add 35 false "claim does not end a clause" '{"claim": "Safe for children", "quote": "Safe for children over 12.", "disclaimer": null}'
 add 36 false "claim does not end a clause" '{"claim": "Free shipping", "quote": "Free shipping on orders over 100 dollars.", "disclaimer": null}'
-add 37 true kept '{"claim": "Reduces redness in a week", "quote": "Reduces redness in a week.", "disclaimer": null}'
+add 37 false "claim does not start a sentence" '{"claim": "Reduces redness in a week", "quote": "Reduces redness in a week.", "disclaimer": null}'
 add 38 false "claim does not start a sentence" '{"claim": "Ships fast", "quote": "Ships fast.", "disclaimer": null}'
 add 39 true kept '{"claim": "Safe for children over 12", "quote": "Safe for children over 12.", "disclaimer": null}'
+add 40 false "claim does not end a clause" '{"claim": "Safe for adults", "quote": "Safe for adults, when used as directed.", "disclaimer": null}'
+add 41 false "claim does not end a clause" '{"claim": "Clinically proven", "quote": "Clinically proven?", "disclaimer": null}'
+add 42 false "claim does not start a sentence" '{"claim": "Cures acne overnight", "quote": "Cures acne overnight.", "disclaimer": null}'
+add 43 false "claim does not start a sentence" '{"claim": "Lifetime warranty", "quote": "Lifetime warranty.", "disclaimer": null}'
+add 44 true kept '{"claim": "Safe for adults, when used as directed", "quote": "Safe for adults, when used as directed.", "disclaimer": null}'
 
 out=$(python3 -I "$check" "$d/product-truth-acme-run1-page-1.txt" "${files[@]}")
 i=0

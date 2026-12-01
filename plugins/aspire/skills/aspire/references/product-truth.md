@@ -150,11 +150,9 @@ point and summarised after it, only the text returned word for word counts. The 
 
 ## Will say
 
-A claim is a sentence a creator could say about the product, in the page's own words. It may be
-shortened only by cutting whole clauses, never words from inside one, and never reworded: the claim
-starts where a sentence, list item, heading or paragraph starts on the page (or after a colon, when
-its first word has a capital), ends where a clause ends (at a comma, semicolon, colon, full stop, or
-the end of a paragraph or list item), and its words are one unbroken stretch in between.
+A claim is a sentence a creator could say about the product, in the page's own words. It is never
+shortened inside a sentence and never reworded: the claim is a whole sentence, list item, heading or
+paragraph of the page, word for word, so it keeps every qualifier the sentence carries.
 
 Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOff, endsOn}`.
 
@@ -193,17 +191,22 @@ What the snippet checks, in this order (`why` names the first that fails):
   real quote attached.
 - **Claim does not start a sentence**: on the page, the claim's first word starts a sentence (after
   ".", "!", "?" or ";", but not after an abbreviation such as "e.g." or "U.S."), a paragraph, a list
-  item or a heading, or follows a colon with a capital letter ("Key benefit: Reduces redness"). A
-  line that starts with a list marker counts only after a blank line, another list item or heading,
+  item or a heading. A start after a colon does not count, since the label can take the claim back
+  ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list marker counts only after a blank line, another list item or heading,
   or a line that ended a sentence, so a wrapped line starting with "-" is not a start. Cutting the
   start of a sentence can reverse or strengthen it ("Not approved by the FDA" to "Approved by the
   FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness", "It is not, in our
   view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on
   the page at all.
-- **Claim does not end a clause**: the claim's last word ends a clause on the page (a comma,
-  semicolon, colon, full stop, "!" or "?" after it, or the end of a paragraph or list item). Cutting
-  a clause short can drop its qualifier ("Safe for children over 12" to "Safe for children", "Free
-  shipping on orders over 100 dollars" to "Free shipping").
+- **Claim does not end a clause**: the claim's last word ends a sentence on the page (a full stop,
+  "!", ";" or "..." after it, or the end of a paragraph, list item or heading). Never a comma, colon
+  or question mark: cutting there drops the qualifier or the answer ("Safe for children over 12" to
+  "Safe for children", "Safe for children, when used as directed" to "Safe for children", "Clinically
+  proven? Not yet." to "Clinically proven").
+
+The snippet checks the cut, not the meaning. Read the sentence after each kept claim too: when it
+takes the claim back or limits it ("Works on every skin type. Except sensitive skin."), the claim
+is dropped or that limit goes on the don't-list with its quote.
 - **Disclaimer not on the page**: a disclaimer is at least three words and found on the page on
   whole words, flattened the same way. An empty disclaimer means none, as `null` does. The
   disclaimer is the page's qualifier for this claim; the snippet can't judge that, so you do.
@@ -343,10 +346,9 @@ import sys
 
 ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
 SENTENCE_END = ".!?;\u2026"
-CLAUSE_END = SENTENCE_END + ",:"
 CLOSERS = "\"')]}\u201d\u2019\u00bb"
 ABBREVIATIONS = {"e.g.", "i.e.", "dr.", "mr.", "mrs.", "ms.", "st.", "vs.", "approx.", "u.s.",
-                 "u.k.", "no.", "fig.", "inc.", "co."}
+                 "u.k.", "fig.", "inc.", "co."}
 MARKER = re.compile(r"^\s*(#+|>|[-*\u2022]|\d+[.)])\s")
 WORD = r"[\w'\u2019-]"
 
@@ -396,13 +398,11 @@ def starts_clause(tokens, starts, i):
     before = tokens[j].rstrip(CLOSERS)
     if before.casefold() in ABBREVIATIONS:
         return False
-    if before[-1:] in SENTENCE_END:
-        return True
-    return before[-1:] == ":" and tokens[i].lstrip(ENDS)[:1].isupper()
+    return before[-1:] in SENTENCE_END
 
 
 def ends_clause(tokens, ends, k):
-    return k in ends or tokens[k].rstrip(CLOSERS)[-1:] in CLAUSE_END
+    return k in ends or tokens[k].rstrip(CLOSERS)[-1:] in SENTENCE_END.replace("?", "")
 
 
 def found(needle, page):
