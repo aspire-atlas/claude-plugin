@@ -34,7 +34,7 @@
   "insights": [
     {
       "text": "Posts that show the toy in the first second hold viewers longer.",
-      "evidence": "The 3 posts with the toy on screen by 0:01 scored a median 81 on the hook score.",
+      "evidence": "The 3 posts with the toy on screen by 0:01 scored a median 81 on the hook score. Works: @makerjune, 0:01. Misses: @dadbuildsit, 0:07.",
       "comparison": "against a median of 54 for the other 9",
       "so": "Open every cut on the product.",
       "source": "Atlas",
@@ -64,7 +64,7 @@
     },
     {
       "text": "Spoken hooks work without sound only when captioned.",
-      "evidence": "4 of the 5 spoken hooks had no captions.",
+      "evidence": "4 of the 5 spoken hooks had no captions. Works: @makerjune, 0:02. Misses: no frame read shows this.",
       "comparison": "the captioned one scored 22 points higher",
       "so": "Add captions to every cut.",
       "source": "Atlas"
@@ -192,7 +192,7 @@
         "group": "Found",
         "badge": "F1",
         "score": {
-          "label": "Hook score",
+          "label": "Hook score, measured",
           "value": 82
         },
         "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAIAAABLKsIUAAAAE0lEQVR4nGOQC4jChRhG5Qa9HABVvnCBlCdxqQAAAABJRU5ErkJggg==",
@@ -225,7 +225,7 @@
         "group": "Briefed",
         "badge": "B1",
         "score": {
-          "label": "Hook score",
+          "label": "Hook score, proxy",
           "value": 74
         },
         "metrics": {

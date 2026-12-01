@@ -48,7 +48,8 @@ both are passed by default. Detail lives in this file. For one post, use
    write it per this file, **Account map record**: `append_calibration` when none
    is saved, or `supersede_calibration` with the saved record's `ifVersion` to add new accounts.
 3. Relay the page link, the top patterns, the top candidates by name in text per **Visual
-   output** (the posts are drawn only when the user asks to see them), and the rights line. Say plainly that usage rights for creator posts are not held
+   output** (the posts are drawn only when the user asks to see them), the rights line, and the
+   agent's `off-page` block per **Page**, **What the page leaves to the chat summary**. Say plainly that usage rights for creator posts are not held
    in Atlas unless a brief or record says otherwise. When the user asks to see the ads a
    candidate has already run, read `search_ads` with `groupBy` ad and the candidate's
    `igMediaIds`, then call `show_ads` with up to 12 of those rows' `ad.adId` and the same dates;
@@ -354,15 +355,17 @@ publishes two pages. What goes in each field:
 - **`insights`, what Atlas learned**: up to three learnings. On a `build` or `state` storyline
   pass they are the storyline's bullets, in their order and wording
   (`skills/page-standard/storyline.md`).
-  - `text` is the claim. `evidence` starts with the headline stat ("9 of 12 put {brand} on screen
-    in the first second") and names the posts behind it: up to three handles, then "+N more". It
-    holds 280 characters. A learning that rests on fewer than 3 posts says how few.
-  - `comparison` is what the stat is set against (the other posts, the median, the account's own)
-    in a few words, then the frame pair: where the learning works and where it misses, each with
-    its handle and timecode ("the other 3 wait until 0:04 or later. Works: @handle, 0:01. Misses:
-    @handle, 0:07"). It holds 140 characters. Both sides come from frames already extracted and
-    viewed (**What to read per candidate**); a side no frame read shows is left out, and
-    `method.notes` says no frame read shows it.
+  - `text` is the claim. `evidence` holds 280 characters, in two parts. First the headline stat
+    in one sentence of at most 150 characters ("9 of 12 put {brand} on screen in the first
+    second"), with the number of posts behind it and no handles: the posts are the cards below. A
+    learning that rests on fewer than 3 posts says how few. Then the frame pair, in exactly this
+    form: "Works: @handle, 0:01. Misses: @handle, 0:07." Each side is one handle and one timecode,
+    with no other words, so the pair fits in 100 characters with the longest handles. Both sides
+    come from frames already extracted and viewed (**What to read per candidate**); a side no
+    frame read shows is written in place ("Misses: no frame read shows this."), never in
+    `method.notes`.
+  - `comparison` is what the stat is set against (the other posts, the median, the account's
+    own), and nothing else. It holds 140 characters.
   - Only the first learning carries a `chart`, a stacked bar of the data behind it from this run
     (seconds to the first brand appearance by candidate, or the median score by group). The
     others give their measure in words in `evidence`.
@@ -378,7 +381,7 @@ publishes two pages. What goes in each field:
   - `image`, the opening frame (`thumb@96x171`), with any measured early rate in `why`;
   - `metrics` and `missing` for the P1 row (`skills/page-standard/SKILL.md`, section 8), `usual`;
   - `checks`, one per learning in the insights' order, no more and no fewer (the fill refuses
-    any other count): `ok` and how the post meets it ("{brand}
+    any other count, and a card with none): `ok` and how the post meets it ("{brand}
     on screen at 0:00"), or `warn` and the fix the cut list makes ("Never names {brand}: add the
     logo over the first seconds"). Each fix is a row or an edit note in the cut list. A miss no
     cut can fix is `bad` and says so;
@@ -425,12 +428,13 @@ publishes two pages. What goes in each field:
     cut first, 7 leave; 9 found, 3 briefed"). The full tables, ranked by hook score within each
     path with the retention label, go in the chat summary; on a page for a client they list
     only the recommended posts.
-- **`method`**: `weights` are the six parts of the hook score. `notes`, at most six, give the
-  counts from the tiles with the counts set aside by the account map and the competitor screen,
-  the retention levels and thresholds, the hook evidence rule, the verdict bands and the
-  override (**Hook score**, **Verdict bands**), and the hook pattern table as one line per
-  leading pattern with its median retention score and level mix ("Product first: median 81, 3
-  measured, 2 proxy"). The ratings matrix goes in the chat summary.
+- **`method`**: `weights` are the six parts of the hook score. `notes` holds exactly five, so it stays inside the six the fill allows: the counts from the
+  tiles with the counts set aside by the account map and the competitor screen; the retention
+  levels and thresholds; the hook evidence rule; the verdict bands and the override (**Hook
+  score**, **Verdict bands**); and the hook pattern table as one note, each leading pattern (three
+  at most) with its median retention score and level mix, separated by semicolons ("Product
+  first: median 81, 3 measured, 2 proxy; Question: median 64, 1 measured, 3 proxy"). Nothing else
+  goes in `notes`. The ratings matrix goes in the chat summary.
 - **`gaps`**: on a page shared outside the team (a page for a client), `gaps` stays empty, because
   the fill refuses any, and the gaps below go in the chat summary. Otherwise: paid results ("Paid
   results: a connected Meta ad account would show which of these cuts already ran and what they
@@ -443,6 +447,16 @@ publishes two pages. What goes in each field:
   that led, and the rights requests for candidates without them.
 - **`footer`**: the sources, `updated` from the shell clock, one `freshness` entry per cited
   account, the images-are-a-snapshot note, and the artifact-standard source line.
+
+**What the page leaves to the chat summary.** "The chat summary" above means the agent's
+`off-page` block (**Output to the main thread** in the agent file), which is not counted in its
+word limit. It holds, each under its own heading and only when the run has it: every post scored,
+as the two tables by path; the ratings matrix; what a folded evidence line dropped (the extra
+cuts with their in and out points, the rights per candidate); and the gaps the page does not
+list (every gap on a page for a client, and the creator watch-time gap). In step 3 of **Ad
+reuse**, the main thread shows the block under its summary: in full on a page for a client,
+whose gaps appear nowhere else, and otherwise as one line naming what it holds, shown when the
+user asks.
 
 Labels on the page are plain words only, never a field name. Images follow **Creator card**,
 **Images**, page profile; frames follow **Content review**, **The page**, page mechanics. Put

@@ -316,7 +316,7 @@
       "type": "object", "additionalProperties": false, "required": ["name", "time", "seconds", "text"],
       "properties": {
         "name": {"$ref": "#/$defs/text40", "description": "The beat, as Hook or End card."},
-        "time": {"$ref": "#/$defs/text40", "description": "Its timecodes in the post, as 0:00 to 0:03, or +2s for an end card."},
+        "time": {"$ref": "#/$defs/text40", "description": "Its timecodes in the post, as 0:00 to 0:03, or +3s for an end card."},
         "seconds": {"type": "number", "minimum": 0.1, "maximum": 120},
         "text": {"$ref": "#/$defs/text140", "description": "What happens in the beat, in one line."},
         "image": {"type": "string", "maxLength": 400000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", "description": "A real frame from the post at this timecode."},
@@ -328,7 +328,7 @@
     "storyboard": {
       "type": "object", "additionalProperties": false, "required": ["title", "account", "href", "length", "scanned", "beats"],
       "properties": {
-        "title": {"$ref": "#/$defs/text90", "description": "The cut, as Cut 1: 14 seconds from @makerjune's unboxing."},
+        "title": {"$ref": "#/$defs/text90", "description": "The cut, as Cut 1: 15 seconds from @makerjune's unboxing."},
         "account": {"$ref": "#/$defs/account"},
         "href": {"$ref": "#/$defs/link", "description": "The post it is cut from, one of sections.posts."},
         "badge": {"$ref": "#/$defs/text40", "description": "The rank of the post it is cut from, as F1."},

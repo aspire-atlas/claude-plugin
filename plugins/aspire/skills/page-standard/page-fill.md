@@ -225,11 +225,13 @@ def rules(data, templates, tools, phrases):
             if len(series) > CHART_SERIES:
                 errs.append(("chart-series", "insights[%d].chart" % i,
                              "a chart has at most %d segment labels, one color each" % CHART_SERIES))
-    post_links = {p["href"]: p["account"] for p in sec.get("posts", [])}
+    # Handles are not case-sensitive, so accounts are matched in lower case.
+    post_links = {p["href"]: p["account"].lower() for p in sec.get("posts", [])}
     for i, p in enumerate(sec.get("posts", [])):
-        if "checks" in p and len(p["checks"]) != len(data["insights"]):
+        # A ranked card (one with a badge or a score) answers every insight, so none is skipped.
+        if ("checks" in p or "badge" in p or "score" in p) and len(p.get("checks", [])) != len(data["insights"]):
             errs.append(("post-checks", "sections.posts[%d].checks" % i,
-                         "holds one check per insight, in the insights' order: %d, not %d" % (len(data["insights"]), len(p["checks"]))))
+                         "holds one check per insight, in the insights' order: %d, not %d" % (len(data["insights"]), len(p.get("checks", [])))))
     boards = sec.get("storyboards", {})
     structure = boards.get("structure", [])
     for j, b in enumerate(structure[:-1]):
@@ -242,7 +244,7 @@ def rules(data, templates, tools, phrases):
             errs.append(("storyboard", path + ".beats", "the beats add up to %s seconds, not the cut's %s" % (num(total), num(cut["length"]))))
         if cut["href"] not in post_links:
             errs.append(("storyboard", path + ".href", "the post it is cut from is one of sections.posts, whose card shows its metrics"))
-        elif cut["account"] != post_links[cut["href"]]:
+        elif cut["account"].lower() != post_links[cut["href"]]:
             errs.append(("storyboard", path + ".account", "is the account of the post it is cut from, %s" % post_links[cut["href"]]))
         for j, b in enumerate(cut["beats"]):
             where = "%s.beats[%d]" % (path, j)

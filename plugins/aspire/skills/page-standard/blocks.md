@@ -550,7 +550,7 @@ one-line description, a duration bar, and the edit notes (`SKILL.md`, section 3,
 cut-downs**).
 
 - Use the flow's own cut length when it sets one (`ad-reuse.md`). Otherwise use the five beats:
-  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +2s.
+  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +3s.
 - Every still is a real frame from the post at that timecode. A beat with no frame keeps its slot
   and says "No frame at this time".
 - The duration bar has one span per beat, each `flex` set to the beat's seconds. The end card uses
@@ -567,19 +567,19 @@ cut-downs**).
 <!-- block:storyboard -->
 ```html
 <article class="pb-card pb-board" data-account="instagram:makerjune" data-block="storyboard" data-scanned="yes">
-  <h3 class="pb-h">Cut 1: 14 seconds from @makerjune's unboxing</h3>
+  <h3 class="pb-h">Cut 1: 15 seconds from @makerjune's unboxing</h3>
   <ol class="pb-beats">
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Child gasps as the lid opens" width="132" height="235"><span class="pb-tc">0:00 to 0:03</span><span><b>Hook.</b> The lid opens and the child gasps.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Logo on the box side" width="132" height="235"><span class="pb-tc">0:03 to 0:06</span><span><b>Brand.</b> The logo turns to camera.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Pieces laid out on the floor" width="132" height="235"><span class="pb-tc">0:06 to 0:09</span><span><b>Build.</b> The pieces go together.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Finished playset lit up" width="132" height="235"><span class="pb-tc">0:09 to 0:12</span><span><b>Reveal.</b> The playset lights up.</span></li>
-    <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="End card with the product name" width="132" height="235"><span class="pb-tc">+2s</span><span><b>End card.</b> Product name and offer.</span></li>
+    <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="End card with the product name" width="132" height="235"><span class="pb-tc">+3s</span><span><b>End card.</b> Product name and offer.</span></li>
   </ol>
-  <div class="pb-bar" role="img" aria-label="Beats: 3, 3, 3, 3 and 2 seconds"><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span class="pb-end" style="flex:2"></span></div>
+  <div class="pb-bar" role="img" aria-label="Beats: 3, 3, 3, 3 and 3 seconds"><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span class="pb-end" style="flex:3"></span></div>
   <ul class="pb-notes"><li>Cut the first 1.5 seconds of the original, before the lid moves.</li><li>Add captions; 70% of views play without sound.</li></ul>
 </article>
 <!-- A beat with no footage in the post: <li class="pb-frame"><span class="pb-insert">The brand supplies this shot</span><span class="pb-tc">Insert</span><span><b>Brand.</b> Logo on white.</span></li> -->
-<!-- The structure strip, once above the cuts: <div class="pb-bar pb-bar-tall" role="img" aria-label="Five beats"><span style="flex:3">Hook, 0 to 3s</span><span style="flex:3">Brand, 3 to 6s</span><span style="flex:3">Build, 6 to 9s</span><span style="flex:3">Reveal, 9 to 12s</span><span class="pb-end" style="flex:2">End card, +2s</span></div> -->
+<!-- The structure strip, once above the cuts: <div class="pb-bar pb-bar-tall" role="img" aria-label="Five beats"><span style="flex:3">Hook, 0 to 3s</span><span style="flex:3">Brand, 3 to 6s</span><span style="flex:3">Build, 6 to 9s</span><span style="flex:3">Reveal, 9 to 12s</span><span class="pb-end" style="flex:3">End card, +3s</span></div> -->
 ```
 <!-- /block:storyboard -->
 

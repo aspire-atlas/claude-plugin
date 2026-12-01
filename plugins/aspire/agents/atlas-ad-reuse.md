@@ -133,7 +133,15 @@ exactly, and render for the primary lens per **Rendering for a lens**.
 - Forward note: two or three lines the requester can paste to the reader.
 - Closing line: how many findings were saved to Atlas under this run and the `runKey`, or
   "nothing saved".
-- Visual payload, after the summary, as a fenced JSON block labelled `visual-data`: the same
+- Off-page detail, after the summary and not counted in the 250 words, as a fenced block
+  labelled `off-page`, per the reference, **What the page leaves to the chat summary**. Under
+  its own heading each, and only what this run has: "Every post scored" (the two tables by path,
+  one row per post with handle, date, length, hook score, retention label, verdict, and a note;
+  on a page for a client, only the recommended posts); "Ratings" (the matrix, one row per scored
+  post with its six parts); "More cuts" and "Rights" (what a folded evidence line dropped); and
+  "Gaps" (every gap when the page is for a client, and the creator watch-time gap). Leave out a
+  heading with nothing under it, and the block when it would be empty.
+- Visual payload, after the off-page block, as a fenced JSON block labelled `visual-data`: the same
   top five candidates, in the same order, with `permalink`, `mediaUrl`, `thumbnailUrl`, `profilePictureUrl`,
   `postedAt`, `mediaProductType`, caption excerpt (120 chars), path, hook score, pattern, `retentionSource`, and the
   metric values used. Project `media.mediaUrl`, `media.thumbnailUrl` and
