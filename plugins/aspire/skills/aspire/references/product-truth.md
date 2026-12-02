@@ -179,8 +179,9 @@ the Python snippet in **The quote check snippet**:
 What the snippet checks, in this order (`why` names the first that fails). First it drops Markdown
 and HTML marks from the page, the quote and the claim, since a fetch often returns Markdown: images
 go, links keep their words, paired bold, italic and code marks go (a lone footnote "*" stays), HTML
-tags go (struck-through text with them, and a block tag such as a list item or paragraph becomes a
-line break, so two items never run together), and a setext or HTML heading counts as a heading. So
+tags go (struck-through text with them; an HTML list item becomes a Markdown one, a paragraph or
+other block a new paragraph, and a table cell or line break a new line, so two items never run
+together), and a setext or HTML heading counts as a heading. So
 does a line that is one bold or italic span, starts a block and ends no sentence or label
 ("**Plan limits**", but not "**Myths:**" or a bold line inside a paragraph).
 
@@ -195,17 +196,18 @@ does a line that is one bold or italic span, starts a block and ends no sentence
   compared without case and without the punctuation at either end of a word. A claim that drops
   words from the middle ("Save up to 50%" to "Save 50%") or rewords the quote fails here, even with a
   real quote attached.
+- **Claim runs across two paragraphs or items**: the claim stops at the end of the paragraph, list
+  item or heading it starts in ("Free gifts" and "Gentle on lips." are two items, never one claim).
 - **Claim does not start a sentence**: on the page, the claim's first word starts a sentence (after
   ".", "!" or "?", but not after an abbreviation such as "e.g." or "U.S."), a paragraph, a list item
   or a heading. A start after a colon does not count, since the label can take the claim back
   ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list
   marker counts only after a blank line, another list item or heading, or a line that ended a
   sentence or a label (":"), so a wrapped line starting with "-" is not a start. Under a label that
-  negates ("We never use:", "Not included:"), an item that starts in lowercase finishes the label's
-  sentence ("- parabens in any formula"), so no lowercase item in that list is a start. Under any
-  other label ("Every plan includes:") items are starts, and the label comes back in `under`.
-  Cutting the start of a sentence can
-  reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save up to 50%" to
+  negates ("We never use:", "Not included:"), an item or paragraph that starts in lowercase finishes
+  the label's sentence ("- parabens in any formula"), so it is not a start. Under any other label
+  ("Every plan includes:") items are starts, and the label comes back in `under`. Cutting the start
+  of a sentence can reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save up to 50%" to
   "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a cure" to "a
   cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on the page at all.
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
@@ -382,8 +384,10 @@ REF_LINK = re.compile(r"\[([^\]]+)\]\[[^\]]*\]")
 EMPHASIS = re.compile(r"(?<![\w*_])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*_])")
 HTML_HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1\s*>", re.I)
 STRUCK = re.compile(r"<(del|s|strike)\b[^>]*>.*?</\1\s*>", re.I | re.S)
-BLOCK_TAG = re.compile(r"</?(p|li|br|div|tr|td|th|ul|ol|table|thead|tbody|section|article|header"
-                       r"|footer|main|nav|aside|blockquote|dl|dt|dd|hr|figure|figcaption)\b[^<>]*>", re.I)
+LIST_TAG = re.compile(r"</?(ul|ol|li)\b[^<>]*>", re.I)
+LINE_TAG = re.compile(r"<(br|td|th|dt|dd)\b[^<>]*>", re.I)
+BLOCK_TAG = re.compile(r"</?(p|div|tr|table|thead|tbody|section|article|header|footer|main|nav"
+                       r"|aside|blockquote|dl|hr|figure|figcaption)\b[^<>]*>", re.I)
 TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>")
 NEGATIONS = {"not", "never", "no", "none", "nor", "without", "cannot", "excluded", "excludes"}
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
@@ -413,12 +417,27 @@ def plain_line(line, opens_block):
     return line
 
 
+def list_mark():
+    """An HTML list item becomes a Markdown one, indented by how deep its list sits."""
+    depth = [0]
+
+    def mark(m):
+        tag, closing = m.group(1).lower(), m.group(0)[1] == "/"
+        if tag in ("ul", "ol"):
+            depth[0] = max(depth[0] + (-1 if closing else 1), 0)
+            return "\n"
+        return "\n" if closing else "\n" + "  " * max(depth[0] - 1, 0) + "- "
+    return mark
+
+
 def plain(text):
     """The page without Markdown or HTML marks. Block tags become line breaks, so the words of
     two list items or paragraphs never run together."""
     text = STRUCK.sub("", text)
     text = HTML_HEADING.sub(lambda m: "\n\n" + "#" * int(m.group(1)) + " " + m.group(2) + "\n\n", text)
-    text = BLOCK_TAG.sub("\n", text)
+    text = LIST_TAG.sub(list_mark(), text)
+    text = LINE_TAG.sub("\n", text)
+    text = BLOCK_TAG.sub("\n\n", text)
     lines, previous = [], ""
     for line in text.splitlines():
         last = previous.rstrip().rstrip(CLOSERS)[-1:]
@@ -487,7 +506,8 @@ def tokens_of(text):
         elif blank or after_heading:
             if tokens:
                 ends.add(len(tokens) - 1)
-            starts.add(len(tokens))
+            if not (blank and label and label_negates and lower_start(parts[0])):
+                starts.add(len(tokens))
             paragraph = []
             if blank:
                 paragraph, label, label_indent = [], "", None
@@ -580,7 +600,9 @@ def check(text, item):
         for i in range(len(q) - len(claim) + 1):
             if q[i:i + len(claim)] != claim:
                 continue
-            if not starts_clause(tokens, starts_at, spots[i]):
+            if any(k in ends_at for k in range(spots[i], spots[i + len(claim) - 1])):
+                why = "claim runs across two paragraphs or items"
+            elif not starts_clause(tokens, starts_at, spots[i]):
                 why = "claim does not start a sentence"
             elif not ends_clause(tokens, ends_at, spots[i + len(claim) - 1]):
                 why = "claim does not end a clause"
