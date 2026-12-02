@@ -374,7 +374,8 @@ LINK = re.compile(r"\[([^\]]*)\]" + URL)
 REF_LINK = re.compile(r"\[([^\]]+)\]\[[^\]]*\]")
 EMPHASIS = re.compile(r"(?<![\w*_])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*_])")
 HTML_HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1\s*>", re.I)
-TAG = re.compile(r"<[^>]+>")
+STRUCK = re.compile(r"<(del|s|strike)\b[^>]*>.*?</\1\s*>", re.I)
+TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>")
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
 
 
@@ -383,6 +384,7 @@ def plain_line(line):
     for mark, keep in ESCAPES.items():
         line = line.replace(mark, keep)
     line = HTML_HEADING.sub(lambda m: "#" * int(m.group(1)) + " " + m.group(2), line)
+    line = STRUCK.sub("", line)
     line = TAG.sub("", line)
     line = IMAGE.sub("", line)
     line = LINK.sub(r"\1", line)
@@ -416,12 +418,16 @@ def words(text):
     return [w for w in (norm(t) for t in text.split()) if w]
 
 
+def indent(line):
+    return len(line) - len(line.lstrip())
+
+
 def tokens_of(text):
     """Every page token; where a paragraph, list item or heading starts; where one ends; and the
     headings and list label each token sits under."""
     tokens, starts, ends, under = [], set(), set(), []
-    blank, after_break = True, True
-    headings, label, paragraph, last_text = {}, "", [], None
+    blank, after_break, after_heading = True, True, False
+    headings, label, label_indent, paragraph, last_text = {}, "", None, [], None
     for line in text.splitlines():
         parts = line.split()
         if not parts:
@@ -432,38 +438,51 @@ def tokens_of(text):
         if UNDERLINE.match(line) and last_text and not blank:
             level = 1 if line.strip()[0] == "=" else 2
             headings = {k: v for k, v in headings.items() if k < level}
+            parent = " > ".join(headings[k] for k in sorted(headings))
+            under[len(under) - len(last_text.split()):] = [parent] * len(last_text.split())
             headings[level] = last_text
-            label, last_text = "", None
+            label, label_indent, last_text = "", None, None
+            ends.add(len(tokens) - 1)
             under.extend([""] * len(parts))
             tokens.extend(parts)
-            after_break = True
+            after_break, after_heading = True, True
             continue
         marker = MARKER.match(line) if (blank or after_break) else None
         if marker:
             if tokens:
                 ends.add(len(tokens) - 1)
             starts.add(len(tokens) + 1)
-        elif blank:
+        elif blank or after_heading:
+            if tokens:
+                ends.add(len(tokens) - 1)
             starts.add(len(tokens))
-            paragraph, label = [], ""
+            if blank:
+                paragraph, label, label_indent = [], "", None
         heading = bool(marker) and marker.group(1).startswith("#")
         if heading:
             level = len(marker.group(1))
             headings = {k: v for k, v in headings.items() if k < level}
             headings[level] = " ".join(parts[1:])
-            label = ""
+            label, label_indent = "", None
+        elif marker and label_indent is not None and indent(line) <= label_indent:
+            label, label_indent = "", None
         path = " > ".join(headings[k] for k in sorted(headings))
-        under.extend([path + (" | " + label if label else "")] * len(parts))
+        under.extend([" | ".join(x for x in (path, label) if x)] * len(parts))
         if marker and not heading:
             paragraph = parts[1:]
         else:
             paragraph = paragraph + parts
-        if not heading and parts[-1].rstrip(CLOSERS).endswith(":"):
+        ends_label = parts[-1].rstrip(CLOSERS).endswith(":")
+        if not heading and ends_label:
             label = " ".join(paragraph)
+            label_indent = indent(line) if marker else None
         last_text = None if (marker or heading) else " ".join(parts)
         tokens.extend(parts)
-        blank = False
-        after_break = bool(marker) or parts[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END
+        if heading:
+            ends.add(len(tokens) - 1)
+        blank, after_heading = False, heading
+        after_break = (bool(marker) or ends_label
+                       or parts[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END)
     if tokens:
         ends.add(len(tokens) - 1)
     return tokens, starts, ends, under
