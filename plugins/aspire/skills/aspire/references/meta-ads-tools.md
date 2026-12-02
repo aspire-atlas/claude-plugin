@@ -91,6 +91,7 @@ Atlas first: it ties paid results to creators and posts, which Meta's tools do n
 | Paid results for creators, posts, campaigns, or days (spend, impressions, clicks, views, purchases, the ratios) | **Atlas** | `list_ad_accounts`, `list_ad_search_fields`, `search_ads` |
 | Which creator posts can run as partnership ads, permission, ad codes, ad readiness | **Atlas** | `search_partnership_content`, `search_posts` with `partnership` |
 | Running a creator's post as a partnership ad | **Atlas** to find it, then **Meta Ads** to create it paused | `search_partnership_content`, then `ads_boost_ig_post` (**Atlas tools**, **Next step**) |
+| Adding a creator's post to an existing ad set with an ad code | **Atlas** to find it, then **Meta Ads** to create it paused | `search_partnership_content`, `ads_get_ig_accounts`, then `ads_create_ad` (**Atlas tools**, **Into an existing ad set, with an ad code**) |
 | How the brand's ad sets compare with similar advertisers | **Meta Ads** | `ads_insights_industry_benchmark` |
 | Which ads did best in the auction, where bid or quality would help | **Meta Ads** | `ads_insights_auction_ranking_benchmarks` |
 | Unusual swings in ad performance | **Meta Ads** | `ads_insights_anomaly_signal` |
@@ -157,8 +158,8 @@ outside brand scope, and it is read only.
   line "Scheduled {daily|weekly} insights report: ad performance for the report window." and
   nothing else. An interactive agent launched without `meta_request` sends the same line.
 - **No Atlas data in Meta inputs** beyond the ids a call needs (an Instagram media id or the
-  brand's Instagram user id for `ads_boost_ig_post`, or an ad code under the ad code rules in
-  **Atlas tools**). Never build a Meta custom audience from Atlas data: creator lists, audience
+  brand's Instagram user id for `ads_boost_ig_post` or `ads_create_ad`, or an ad code under the
+  ad code rules in **Atlas tools**). Never build a Meta custom audience from Atlas data: creator lists, audience
   data, emails, or handles. The plugin never calls `ads_update_custom_audience_users`, which
   uploads hashed personal data; say it is done in Meta Ads Manager.
 - **Activity logs.** `ads_account_get_activity_logs` can return IP addresses and device or browser
@@ -262,7 +263,7 @@ classified correctly.
 | ---- | ---- | --- |
 | `ads_create_campaign` | Write | Creates a campaign, paused; a campaign budget is said in the confirmation |
 | `ads_create_ad_set` | Write | Creates an ad set, paused; its budget is said in the confirmation |
-| `ads_create_ad` | Write | Creates an ad, paused |
+| `ads_create_ad` | Write | Creates an ad, paused; a creator's post with an ad code into an existing ad set (**Atlas tools**, **Into an existing ad set, with an ad code**) |
 | `ads_update_entity` | Write; **own confirmation** for a budget, spend cap, or bid | Edits a campaign, ad set, or ad; never sets it active (use `ads_activate_entity`) |
 | **`ads_activate_entity`** | Write, **own confirmation** | Turns a paused object on; it starts spending |
 | `ads_create_creative` | Write | Creates a creative |

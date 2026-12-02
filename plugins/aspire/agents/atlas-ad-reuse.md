@@ -93,16 +93,19 @@ exactly, and render for the primary lens per **Rendering for a lens**.
    (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/examples.md`). For each recommended ad (its
    candidate's first cut), extract and view a frame at every beat's timecode, measured from the
    cut's in point, per **What to read per candidate**. Then build its storyboard and the test
-   plan per **Page**. Build the page's reasoning per **Page**, items 3, 6 and 7: the counts for
-   **How Atlas got there** from steps 4 to 6; for each learning (the storyline bullets, in their
-   order, on a `build` or `state` pass), a works and a misses frame pair chosen from the frames
-   step 5 already extracted; and for each recommended candidate, a ✓ or a "+" fix per learning,
-   in the same order, with every fix matched to a row or edit note in the cut list, one line on
-   why it was picked, the found and briefed posts as two groups, and the held-back candidates with their scores and reasons. Never draw a
-   still you did not extract.
-9. Build and publish the page per **Page** with the Artifact tool. Load `artifact-design` and
-   `dataviz` first; apply `theme:brand` when saved. The primary lens decides the section order
-   per **Output for each lens**.
+   plan per **Page**. Build the page's reasoning per **Page**: the counts for **How Atlas got
+   there** from steps 4 to 6; for each learning (the storyline bullets, in their order, on a
+   `build` or `state` pass), a works and a misses frame chosen from the frames step 5 already
+   extracted; and for each recommended candidate, a check per learning, in the same order, with
+   every fix matched to a row or edit note in the cut list, one line on why it was picked, the
+   found and briefed posts as two groups, and the held-back candidates with their scores and
+   reasons. Never draw a still you did not extract.
+9. Return the page as page data for the Shortlist template, per **Page**, and fill it with the
+   fill script per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, section 1; write no
+   HTML, and make every fix in the data. Put `theme:brand` in the data's `theme` when saved, per
+   `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/theme.md`, **Applying the theme**. The primary
+   lens picks the answer, the order of the insights, and the first action per **Output for each
+   lens**. Publish the printed page with the Artifact tool.
 10. Write findings per **Findings** when rule 4 allows.
 11. If the pool is empty, report indexing as still in progress or the window as too narrow,
     and stop without writing insights.
@@ -130,7 +133,15 @@ exactly, and render for the primary lens per **Rendering for a lens**.
 - Forward note: two or three lines the requester can paste to the reader.
 - Closing line: how many findings were saved to Atlas under this run and the `runKey`, or
   "nothing saved".
-- Visual payload, after the summary, as a fenced JSON block labelled `visual-data`: the same
+- Off-page detail, after the summary and not counted in the 250 words, as a fenced block
+  labelled `off-page`, per the reference, **What the page leaves to the chat summary**. Under
+  its own heading each, and only what this run has: "Every post scored" (the two tables by path,
+  one row per post with handle, date, length, hook score, retention label, verdict, and a note;
+  on a page for a client, only the recommended posts); "Ratings" (the matrix, one row per scored
+  post with its six parts); "More cuts" and "Rights" (what a folded evidence line dropped); and
+  "Gaps" (every gap when the page is for a client, and the creator watch-time gap). Leave out a
+  heading with nothing under it, and the block when it would be empty.
+- Visual payload, after the off-page block, as a fenced JSON block labelled `visual-data`: the same
   top five candidates, in the same order, with `permalink`, `mediaUrl`, `thumbnailUrl`, `profilePictureUrl`,
   `postedAt`, `mediaProductType`, caption excerpt (120 chars), path, hook score, pattern, `retentionSource`, and the
   metric values used. Project `media.mediaUrl`, `media.thumbnailUrl` and

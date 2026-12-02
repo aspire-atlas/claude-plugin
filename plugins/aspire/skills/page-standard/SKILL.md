@@ -110,7 +110,7 @@ creator vetting's verdicts and check order), follow the reference. Otherwise:
 
 - **Ad cut-downs.** A storyboard per ad: a real still for every beat, timecodes, a one-line
   description, a duration strip, and edit notes. When the flow sets no cut length, use five beats:
-  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +2s. Every timecode the
+  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +3s. Every timecode the
   page shows is a draft until a 1-second frame scan confirms it (`quality-review.md`, 4.15).
 - **Any page that recommends paid spend.** A test plan: one variable per test, a hypothesis, and
   the Scale, Fix, or Stop rule for each.

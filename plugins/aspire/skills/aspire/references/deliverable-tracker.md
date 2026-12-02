@@ -537,50 +537,86 @@ launches with `run: unattended`. It follows **Influencer program** **9**:
 ## The page
 
 One page per program, title "{Brand} {Program}: Posts", republished to the link in the newest
-`page` finding with key `tracker`. Program pages are for the brand's team, never for creators.
-Load `artifact-design` first and `dataviz` for the charts; apply `theme:brand` per **Theme**,
-**Applying the theme**; draw creators with the creator card (**Creator card**, page profile, no
-actions); render for the primary `recipient` lens. Sections, in order:
+`page` finding with key `tracker` (read that artifact with the Artifact tool first). Program
+pages are for the brand's team, never for creators. The page is the Dashboard template, filled
+from data and rendered with the fill script, per **Influencer program**, **7**, **Pages on the
+Dashboard template**; the agent writes no HTML. Put a saved `theme:brand` in the data's `theme`,
+and embed post images per `templates.md`, section 7.
 
-1. **Header**: the "Prepared for" chip, the program name and term, type chips, and "checked
-   {date}". The animated Aspire Atlas mark sits at the top right
-   (**Artifact standard**).
-2. **Headline**: one line. "{p} of {o} posts owed so far are up ({rate} on time). {l} late, {m}
-   missing, {f} need a fix."
-3. **Needs a fix**: one row per post: creator, the post (cover and link), the deliverable, and
-   each fix in plain words. Missing disclosure on a paid or ambassador post leads, marked
-   critical.
-4. **Late and missing**: creator, deliverable, due date, days past due, grace end, and the note
-   ("a possible post to confirm", "Atlas has no posts from @a since {date}", "confirm by hand").
-5. **Matches to confirm**: the open matches, each with the post, the row it might fill, and why
-   it is unsure. Under it: "Nothing counts until you confirm in chat."
-6. **Due this week**: a seven-day calendar from today, each day listing the creators and
-   deliverables due, and a line for anything due with no date set.
-7. **Owed vs posted, per creator**: one row per creator: type, owed so far, posted, on time,
-   late, missing, needs fix, waived, as a stacked bar. Ambassadors show the current month and
-   the term to date.
-8. **Disclosure rate**: matched posts with disclosure found over matched posts checked, by
-   type and by network, with missing and unclear counted apart. Under 5 posts checked shows the
-   counts and "too few to rate", never a percent. A rate from more posts than that, but at or
-   under the directional line (**Page standard**, `comparisons.md`), is marked "directional" with
-   its post count.
-9. **Expected from gifting**: gifted creators whose post is hoped for, not owed: posted, still
-   in the window, and "no post (not owed)". Never shown as late.
-10. **Posted**: each matched post with its creator, format, date, on time or days late, the
-    disclosure result, and the check lines.
-11. **Drafts waiting**: per creator, one block per channel with the subject and body, a copy
-    button, bracketed blanks highlighted, and a chip "In your {mailbox}" when a mailbox draft
-    exists. Leave out in an unattended run.
-12. **Footer**: "posts and numbers come from Atlas as of {timestamp}", the grace days used, that
-    a paid partnership label the brand's Meta partnership data does not show, or that Atlas could
-    not read, shows as unclear and is checked on the post itself, that
-    Stories show only when Atlas holds them, and that images are a snapshot. Then the footnote with
-    the team audience line (**Artifact standard**).
+- `title`: "Did every creator in {program} post what they agreed?". `answer`: the headline in
+  one sentence: "{p} of {o} posts owed so far are up ({rate} on time). {l} late, {m} missing, {f}
+  need a fix." `takeaway`: "Checked {date}", with the grace days used.
+- `scope`: the lens's reader, the brand, the term as `range`, `question` `I5` (or the launch
+  block's), the brand's handles, every creator with a card and every account on a post card, and
+  the matched posts per platform.
+- `figures`: posts up of posts owed so far, the on-time rate (of posts up), and posts needing a
+  fix, each against the last check when one exists.
+- `sections.kpis`: late; missing; due in the next 7 days; waived; the disclosure rate overall,
+  then by type and by network while the cap allows, with missing and unclear counted apart in the
+  comparison; and posts from gifting that were hoped for, as posted of expected, labelled "not
+  owed". Under 5 posts checked, a disclosure tile shows the counts and "too few to rate", never
+  a percent. A rate at or under the directional line (**Page standard**, `comparisons.md`) says
+  "directional" with its post count.
+- `insights`: up to three: who the late and missing posts sit with, which fix repeats, how
+  disclosure differs by type or network. The first may chart owed against posted: one bar per
+  program type, or per creator when six or fewer are owed posts, with the segments On time,
+  Posted late, Late, Missing, Needs a fix and Waived. Ambassadors count the term to date, and
+  the current month is in their card.
+- `actions`, ranked: each post that needs a fix, missing disclosure on a paid or ambassador
+  post first ("Ask @a to add the paid partnership label to her Nov 8 Reel"); then each late or
+  missing deliverable, most days past due first, with its due date, days past due and grace end
+  in the object and its note in the effect ("a possible post to confirm", "Atlas has no posts
+  from @a since {date}", "confirm by hand"). `job` `deliverable-tracker`. Past twelve, the
+  twelfth counts the rest. Nothing open: the next posting check, with its date.
+- `decisions`: the open matches and the T5 items (**Your call**), each one question: the post,
+  the row it might fill and why it is unsure, the team role as `approver`, and `then` "The
+  tracker counts it once you confirm in chat." Past six, the sixth counts the rest.
+- `sections.steps`: due this week, one step per day for the next seven days that has something
+  due, naming the creators and deliverables, then one step "No date set" for anything due
+  without one.
+- `sections.creators`: one card per creator with posts owed or expected.
+  - `group`: the program type. `verdict`: `yes` when everything owed so far is up with nothing to
+    fix, `maybe` when a post is late, needs a fix, or has an open match, `no` when a post is
+    missing.
+  - `reason`: the counts in words ("3 of 4 owed so far are up, 1 late since Nov 20").
+  - `settle`, on every Maybe: the open question ("Does the Nov 21 Reel fill her second post?",
+    "Will she add #ad to the Nov 8 Reel?").
+  - `stats`: Owed so far, Posted, On time, Late, Missing, Needs a fix, Waived. An ambassador
+    adds This month. A gifting creator whose post is hoped for shows "Expected, not owed" with
+    posted, still in the window, or "no post (not owed)", and is never late.
+- `sections.posts`: the matched posts, up to twenty, the ones needing a fix first, then the
+  newest. Each has its metrics (views, likes, comments; a missing one with its reason), its
+  views against the creator's usual, and in `why` the deliverable it fills, on time or days
+  late, the disclosure result, and each fix in plain words. A label Atlas could not read says
+  "label: check on the post".
+- `evidence`: matched posts past the twenty, counted in one line by status; the creators Atlas
+  holds no posts from since their due date; and Stories to confirm by hand.
+- `drafts`: one line per draft, or per template when there are more than five ("Chase notes to
+  @a and @b"), waiting on T3, on T4 ("In your {mailbox}" once made), or on sending. Past five lines, the fifth counts the rest
+  ("and 4 more drafts, in the chat summary"). Leave it empty in an unattended run.
+- `gaps`: what the check could not see (Stories Atlas does not hold, an account with no posts in
+  Atlas, a label the brand's Meta partnership data does not show), each with what would fill it.
+- `method.notes`: the grace days used; "Yes means everything owed so far is up, Maybe means a
+  post is late, needs a fix or waits on a match, No means a post is missing"; that a paid
+  partnership label the brand's Meta partnership data does not show, or that Atlas could not
+  read, shows as unclear and is checked on the post itself; and that Stories show only when
+  Atlas holds them.
+- `footer`: `updated` from the shell clock, the freshness entries, the images-are-a-snapshot
+  note, and the source line with the team audience line (**Artifact standard**).
 
-When the program has a `posts` goal, its target and progress go only in the Editor-only page
-data at path `team` (**Influencer program** **7**), written after the publish; load `artifact-capabilities`
-first. The page never shows the budget, a fee, a maximum, a target, a team note, an email
-address, or a street address. More than 12 creators: the headline and section 7 lead.
+**The posts goal.** When the program has a `posts` goal, its target and progress go only in the
+Editor-only page data, in the document `team/goals`: `posts.progress` ("62 of 120 posts"),
+`posts.pace` ("Behind: 70 expected by now"), and `posts.projected`. The page data then carries
+`live` with one tile, "Posts goal" (`team/goals`, `posts.progress`, comparison "against the
+program's target", `vsField` `posts.pace`), and the declaration; write the document right after
+the publish. With no `posts` goal the page data has no `live`, and the page is published with no
+capability. When the page was published with one before (its `page` finding exists), republish
+with the empty declaration `{}`, which clears the old one, and delete `team/goals`.
+
+In `propose`, a status the user has not approved starts "Proposed:" in the card's `reason` and
+the post's `why`. The page never shows the budget, a fee, a maximum, a target, a team note, an
+email address, a street address, or a draft's text. More than 12 creators: the answer and the
+chart lead, and the cards follow in the order No, Maybe, Yes.
 
 ## What the tracker never does
 
