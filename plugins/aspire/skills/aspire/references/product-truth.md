@@ -197,7 +197,9 @@ line that is only bold or italic, or a setext or HTML heading, counts as a headi
   or a heading. A start after a colon does not count, since the label can take the claim back
   ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list
   marker counts only after a blank line, another list item or heading, or a line that ended a
-  sentence, so a wrapped line starting with "-" is not a start. Cutting the start of a sentence can
+  sentence or a label (":"), so a wrapped line starting with "-" is not a start. After a label, an
+  item that starts in lowercase finishes the label's sentence ("We never use:" then "- parabens"),
+  so it is not a start either. Cutting the start of a sentence can
   reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save up to 50%" to
   "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a cure" to "a
   cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on the page at all.
@@ -374,7 +376,7 @@ LINK = re.compile(r"\[([^\]]*)\]" + URL)
 REF_LINK = re.compile(r"\[([^\]]+)\]\[[^\]]*\]")
 EMPHASIS = re.compile(r"(?<![\w*_])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*_])")
 HTML_HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1\s*>", re.I)
-STRUCK = re.compile(r"<(del|s|strike)\b[^>]*>.*?</\1\s*>", re.I)
+STRUCK = re.compile(r"<(del|s|strike)\b[^>]*>.*?</\1\s*>", re.I | re.S)
 TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>")
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
 
@@ -384,7 +386,6 @@ def plain_line(line):
     for mark, keep in ESCAPES.items():
         line = line.replace(mark, keep)
     line = HTML_HEADING.sub(lambda m: "#" * int(m.group(1)) + " " + m.group(2), line)
-    line = STRUCK.sub("", line)
     line = TAG.sub("", line)
     line = IMAGE.sub("", line)
     line = LINK.sub(r"\1", line)
@@ -403,7 +404,7 @@ def plain_line(line):
 
 
 def plain(text):
-    return "\n".join(plain_line(line) for line in text.splitlines())
+    return "\n".join(plain_line(line) for line in STRUCK.sub("", text).splitlines())
 
 
 def flat(text):
@@ -419,6 +420,7 @@ def words(text):
 
 
 def indent(line):
+    line = line.expandtabs(4)
     return len(line) - len(line.lstrip())
 
 
@@ -428,20 +430,22 @@ def tokens_of(text):
     tokens, starts, ends, under = [], set(), set(), []
     blank, after_break, after_heading = True, True, False
     headings, label, label_indent, paragraph, last_text = {}, "", None, [], None
+    item_indent, after_label = None, False
     for line in text.splitlines():
         parts = line.split()
         if not parts:
             if tokens:
                 ends.add(len(tokens) - 1)
-            blank = True
+            blank, item_indent = True, None
             continue
         if UNDERLINE.match(line) and last_text and not blank:
             level = 1 if line.strip()[0] == "=" else 2
             headings = {k: v for k, v in headings.items() if k < level}
             parent = " > ".join(headings[k] for k in sorted(headings))
-            under[len(under) - len(last_text.split()):] = [parent] * len(last_text.split())
-            headings[level] = last_text
-            label, label_indent, last_text = "", None, None
+            heading_words = paragraph or last_text.split()
+            under[len(under) - len(heading_words):] = [parent] * len(heading_words)
+            headings[level] = " ".join(heading_words)
+            label, label_indent, last_text, paragraph = "", None, None, []
             ends.add(len(tokens) - 1)
             under.extend([""] * len(parts))
             tokens.extend(parts)
@@ -451,11 +455,14 @@ def tokens_of(text):
         if marker:
             if tokens:
                 ends.add(len(tokens) - 1)
-            starts.add(len(tokens) + 1)
+            if not (after_label and len(parts) > 1 and lower_start(parts[1])):
+                starts.add(len(tokens) + 1)
+            item_indent = indent(line)
         elif blank or after_heading:
             if tokens:
                 ends.add(len(tokens) - 1)
             starts.add(len(tokens))
+            paragraph = []
             if blank:
                 paragraph, label, label_indent = [], "", None
         heading = bool(marker) and marker.group(1).startswith("#")
@@ -475,12 +482,13 @@ def tokens_of(text):
         ends_label = parts[-1].rstrip(CLOSERS).endswith(":")
         if not heading and ends_label:
             label = " ".join(paragraph)
-            label_indent = indent(line) if marker else None
+            label_indent = indent(line) if marker else item_indent
         last_text = None if (marker or heading) else " ".join(parts)
         tokens.extend(parts)
         if heading:
             ends.add(len(tokens) - 1)
-        blank, after_heading = False, heading
+            paragraph = []
+        blank, after_heading, after_label = False, heading, ends_label
         after_break = (bool(marker) or ends_label
                        or parts[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END)
     if tokens:
