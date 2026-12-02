@@ -9,7 +9,7 @@ description: >
   "onboard my brand", "first time with Atlas", "connect Atlas", "connect my Instagram",
   "schedule the weekly readout", "find creators for the campaign", "vet these creators",
   "review this post", "which creator posts can we run as partnership ads", "build a PPA
-  pitch", "start the CAS campaign for {brand}", "where is the {brand} campaign", "pull the
+  or CAS pitch", "start the CAS campaign for {brand}", "where is the {brand} campaign", "pull the
   client's decisions", "set up our influencer program", "where is the {program} program",
   "what do we owe creators", "what should we do next", or a vague ask ("find me people"),
   which the prompt coach tightens.
@@ -137,7 +137,7 @@ Other files, agents, and launch messages cite these sections as `SKILL.md` **{na
 | **Quarterly signal** | `references/quarterly-signal.md` |
 | **Camera screen** | `references/camera-screen.md` |
 | **CAS creative review** | `references/cas-creative-review.md` |
-| **CAS pitch** ("run the CAS pitch research for {brand}") | `references/cas-pitch.md` |
+| **CAS pitch** | `references/cas-pitch.md` |
 | **Theme** (Setup, Applying) | `references/theme.md` |
 | **Fee calculator** (Setup, Applying) | `references/fees.md` |
 | **Theme**, Offers; **Fee calculator**, Offers; **Quality review**, The offer; **Decision audit**, The offer | `references/offers.md` (when: **Offers** below) |
@@ -206,7 +206,8 @@ When the ask names no flow, route by the primary lens **Reading the ask** reads
 | `brand`, `performance` | What is in someone's post, how it did, and whether to sponsor, partner with, or reuse it (no brief) | **Post analysis** |
 | `brand`, `campaign` | Which creators on a list to approve, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
 | `performance`, `creative` | Hooks, ads, licensing, a cut list | **Ad reuse**; for one post, **Content review** with the ad reuse check |
-| `leadership`, `performance` | A pitch or casting deck for partnership ads, whitelisting, creators to license | **PPA pitch** |
+| `leadership`, `performance` | A partnership ads (PPA) pitch or casting deck, whitelisting, creators to license | **PPA pitch** |
+| `leadership` | A creator ad (CAS) pitch | **CAS pitch** |
 | `performance` | Which creator posts the brand can run as partnership ads now, permissions, an ad code | **Partnership content** |
 | Any | What to do next across everything, what needs me, where everything stands | **Orchestrator** |
 | `team` | Anything | The flow the ask names |

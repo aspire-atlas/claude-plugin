@@ -277,7 +277,7 @@ code.
 | P4 | Cast creators into a partnership ads plan. | `leadership` (the budget owner) | `atlas-ppa-pitch` | Ready |
 | P5 | What would 50K, 100K or 200K buy on YouTube? | `leadership` | None | Waiting on a connected Meta ad account |
 | P6 | The campaign softened. Is it the creative or the setup? | `growth` | None | Waiting on a connected Meta ad account |
-| P7 | Pitch a creator ad campaign for {brand} from one prompt. | `leadership` (the client's budget owner) | `atlas-cas-pitch` | Ready (plan pass; the deck comes later) |
+| P7 | Pitch a creator ad campaign for {brand} from one prompt. | `leadership` (the client's budget owner) | `atlas-cas-pitch` | Ready (plan pass) |
 | P8 | Build the creative packet for {brand}'s campaign. | `campaign` | None | Waiting on the creative packet |
 | P9 | Start a creator ad campaign for {brand}. | `team` | None | Waiting on the campaign intake and kickoff |
 | P10 | What does each cut test, and what needs fixing before spend? | `team` | `atlas-cas-creative-review` | Ready |

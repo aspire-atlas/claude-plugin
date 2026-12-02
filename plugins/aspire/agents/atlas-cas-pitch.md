@@ -38,11 +38,11 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `round`: `1`, or `n+1` with the previous pitch's `runKey`; default `1`.
 - `presentation`: `{presenter, look, investment, voice}`; default the brand-team defaults.
 - `aspireUser`: true only when the main thread recognized an Aspire user; default false.
-- `settings`: from the brand's newest CAS campaign; `lastScheme`: from the brand's newest saved
-  CAS pitch, else its newest CAS campaign; `lastPricing`: from the brand's newest saved CAS pitch;
-  each default none.
-- `change`: on a relaunch from the confirm round, the part to change and the user's words;
-  default none.
+- `settings`: from the brand's newest CAS campaign (its own profile's, else one saved with no
+  profile); `lastScheme`: from the brand's newest saved CAS pitch, else that CAS campaign;
+  `lastPricing`: from the brand's newest saved CAS pitch; each default none.
+- `change`: on a relaunch from the confirm round, a list of `{part, words}`, one per part the
+  user changed in that round; default none.
 
 You run interactively only: with `run` `unattended`, return one "setup needed" line and stop.
 
@@ -74,7 +74,8 @@ Read these before starting:
    `start_business_discovery`: the pitch uses no credits.
 2. **Read the brand's calibrations.** `get_brand_context` with `includeSuperseded: true`
    (`truncated` true: page the rest with `search_calibrations`). Keep and drop the keys the flow
-   reference's **The data read** names; take `theme:brand` for the deck's styling only.
+   reference's **The data read** names; take `theme:brand` for the deck's styling only, and note
+   only whether a `fees:rate-card` exists, for the Pricing question.
 3. **Read product truth** from `productTruth`: the products, the will-say claims with their
    sources, the don't-list, `noPronunciation`, `clientSaid` and `conflicts`. With no file, every
    product shows "Product truth not read" and no selling point is written.
@@ -86,15 +87,16 @@ Read these before starting:
 5. **Write the concepts** per **The plan pass** and **Hooks and CTAs**: each with one job and its
    funnel job, selling points only from product truth's will-say claims, nothing from its
    don't-list.
-6. **Cast** per **Casting**: each step run once for all concepts, never once per concept; up to
-   six candidates per concept, each in one concept only, with the four ad figures; `talksToCamera` stays null for the camera screen.
+6. **Cast** per **Casting**: steps 1 and 2 once for all the concepts being cast, steps 3 and 4
+   once per concept still short; up to six candidates per concept, each in one concept only, with
+   the four ad figures; `talksToCamera` stays null for the camera screen.
 7. **Pick the scheme and settings** per **The variant scheme** and **The scoring settings**, and
    write the four confirm round questions and up to five client questions per **The confirm
    round** and **The plan pass**.
 8. **Write the model file** `cas-pitch-{brand-slug}-r{round}.json` to the scratch folder, with
    `readAt` from the shell clock. With `change`, read the existing file, rerun only the steps
-   that part needs (a recast reruns step 6 for its concepts, never step 4), and rewrite only that
-   part.
+   its parts need, all in this one pass (a recast reruns step 6 for the recast concepts only, skipping creators cast
+   in the others, and never the evidence read in step 4), and rewrite only those parts.
 9. Never invent data. A figure Atlas does not hold is "Not in Atlas", a stat with no page line
    behind it is dropped, and a concept with fewer than six candidates says how many each step
    found.
