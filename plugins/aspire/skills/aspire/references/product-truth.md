@@ -176,27 +176,48 @@ the Python snippet in **The quote check snippet**:
    sits under on the page. Only a claim whose file has a line with `keep` `true` stays; every other
    claim is dropped, never repaired.
 
+The snippet is a first filter, not a full reader of every page. Where a shape is unclear it drops
+the claim rather than keep it: a real claim it drops is a known limit, and the claim can come back
+from another line or page; a false, negated or qualified line it keeps is a defect. Every kept claim
+is still judged in context on its page (the paragraph after this list) before it reaches the will-say
+list.
+
 What the snippet checks, in this order (`why` names the first that fails). First it drops Markdown
 and HTML marks from the page, the quote and the claim, since a fetch often returns Markdown: images
-go, links keep their words, and paired bold, italic and code marks go (a lone footnote "*" stays).
-HTML is read with Python's own HTML parser, laid out as a browser shows it: line breaks and spaces
-in the HTML source count as one space, a paragraph or other block is a new paragraph, a line break a
-new line, a list item a Markdown one, and a table cell a line of its own; struck-through, hidden,
-script and style text goes, and struck or hidden text whose tag is never closed ends at the next
-block (or, when the page closes that tag fewer times than it opens it, at the next blank line), while
-a tag such as `<S>` with no closing tag anywhere on the page is ignored. A block inside a cell or list item (`<td><p>…</p></td>`,
-`<li><p>…</p></li>`), or a line break at its start or end, never splits it. A definition list is
-read as a table (each term starts a row, its definition is the next cell), and so is a Markdown pipe
-table, and rows or cells with no `<table>` around them. Each cell ends the claim before it, and only
-a row's first cell can start one, so two items or cells never run together. Markdown outside HTML
-elements, or after a blank line inside a `<p>`, `<div>` or other container, is read as written. A
-line break inside a heading is a space, a line that starts with a decorative symbol bullet ("✅",
-"★", "–") is a list item, while a cross ("❌", "🚫") or a comparison or math sign ("<", "≤", "~")
-stays in the text, so a quote after it is not a sentence start, and an HTML paragraph that is all bold or italic is read as Markdown bold. A setext or HTML
-heading counts as a heading. So does a line that is one bold or italic span and ends no sentence or
-label, when it follows a blank line or a heading, or stands between a finished sentence and a blank
-line or a list item ("**Plan limits**", but not "**Myths:**", or a bold line inside a paragraph or a
-list item).
+go, except that one whose alt text is a cross or says no ("❌", "x", "not included") reads as "✗",
+links keep their words, paired bold, italic and code marks go (a lone footnote "*" stays), and
+Markdown strikethrough (`~~…~~`) goes with its text. HTML is read with Python's own HTML parser,
+laid out as a browser shows it: line breaks and spaces in the HTML source count as one space, a
+paragraph or other block is a new paragraph, a line break a new line, a list item a Markdown one,
+and a table cell a line of its own; struck-through, hidden (the `hidden` attribute, `display: none`,
+`visibility: hidden` or `collapse`, and classes that hide or strike text on every screen, such as
+`hidden`, `d-none` or `line-through`, but not `hidden md:block` or `d-none d-md-inline`, which show
+it on a wider screen, nor `sr-only`), script and style text goes, and an icon whose class names a
+cross (`icon-x`, `fa-times`) reads as "✗". Hidden text runs to its own end tag, counting the
+elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to the end of
+the block around it; an inline end tag never closes a block opened inside it. Struck text (`<s>`,
+`<strike>`, `<del>`), and hidden or struck formatting tags such as `<i>`, `<b>` or `<a>`, run to
+their own end tag, as a browser carries them on across blocks, and a stray `</p>` never ends a
+hidden block. When that end tag never comes, the rest of the page goes and the claims after it are
+dropped; that includes a literal "<S>" written as text ("Sizes <S>, <M> and <L>"). A block inside a
+cell or list item (`<td><p>…</p></td>`, `<li><p>…</p></li>`), or a line break at its start or end,
+never splits it. A definition list is read as a table (each term starts a row, its definition is the
+next cell), and so is a Markdown pipe table, and rows or cells with no `<table>` around them. Each
+cell ends the claim before it, and only a row's first cell can start one, so two items or cells
+never run together. Markdown outside HTML elements, or after a blank line inside a `<p>`, `<div>` or
+other container, is read as written. A line break inside a heading is a space. A line that starts
+with a bullet glyph from a fixed list (dots, dashes, ticks such as "✅" and "✔", filled stars and
+shapes, arrows such as "→", and a few positive emoji such as "🚚"; never an empty box, circle or star
+such as "□", "○" or "☆", which often means "not included") is a list item; any other sign stays in
+the text (a cross or "no" sign such as "❌", "🚫" or "🛑", or a comparison or math sign such as "<",
+"≤", "~" or "+"), so a quote after it is not a sentence start. A bullet glued to the word, with no
+space, counts only when it is not a dash, a lowercase word behind a glued bullet ("✅parabens") still
+starts in lowercase, and a dash before a number may be a minus sign, so it stays part of the number
+("-40°F" or "– 50%" is never "40°F" or "50%"). An HTML paragraph that is all bold or italic is read
+as Markdown bold. A setext or HTML heading counts as a heading. So does a line that is one bold or
+italic span and ends no sentence or label, when it follows a blank line or a heading, or stands
+between a finished sentence and a blank line or a list item ("**Plan limits**", but not
+"**Myths:**", or a bold line inside a paragraph or a list item).
 
 - **Blank quote**: an empty quote would match any page.
 - **Quote not on the page**: the quote is found in the page text, starting and ending on whole
@@ -218,25 +239,28 @@ list item).
   marker counts only after a blank line, another list item or heading, or a line that ended a
   sentence or a label (":"), so a wrapped line starting with "-" is not a start. Under a label whose
   own sentence negates ("We never use:", "Not included:", "Free from:", "Free-from:", "Excluding:",
-  "Except on Free:", "Ingredients we avoid:"), or under a heading, or a heading above it, that ends
-  in ":" and negates the same way, an item, paragraph or row that starts in lowercase finishes the
-  label's sentence (an item "parabens in any formula"), so it is not a start. "Except" and
-  "excluding" negate only as the label's first word ("Every plan, except Free, includes:" does not),
-  and "no matter", "not only" and "without exception" never do. Under any other label ("Every plan
-  includes:") items are starts, and the label comes back in `under`. An item, paragraph or row that
-  starts in lowercase right after a paragraph that left its sentence open (no ".", "!", "?" or ":"
-  at its end, or "..." there) is not a start either, and that paragraph's end ends no clause ("Safe
-  for children" over "over 12 only." is not a claim). So "We never use" over a list of "parabens in
-  soap" keeps nothing; after another item or row ("- Free returns", "- free shipping") it is. A
-  label stays with its list, blank lines between items included, until a paragraph or heading ends
-  it, or, on an HTML page, until its list or table closes, unless another list opens straight after
-  with no blank line. A list item that is a label ("- Not included:") with no items under it holds
-  for the items after it at its own level. A label in a table's first column holds for the rows
-  below when it is in the first row (a column heading) and otherwise for the rest of its own row.
-  Cutting the start of a sentence can reverse or strengthen it ("Not approved by the FDA" to
-  "Approved by the FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness",
-  "It is not, in our view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to
-  "toxic") is not on the page at all.
+  "Except on Free:", "Ingredients we avoid:", "Banned ingredients:"), or under a list item or a
+  heading, or a heading above it, that negates the same way and ends in ":" or leaves its sentence
+  open ("- We never use", "### Not included"), an item, paragraph or row that starts in lowercase,
+  with a number (fractions such as "⅓" included) or with a cross finishes the label's sentence (an
+  item "parabens in any formula"), so it is not a start. "Except" and "excluding" negate only as the
+  label's first word ("Every plan, except Free, includes:" does not), and "no matter", "not only"
+  and "without exception" never do. Under any other label ("Every plan includes:") items are starts,
+  and the label comes back in `under`. An item, paragraph or row that starts in lowercase or with a
+  number right after a paragraph that left its sentence open (no ".", "!", "?" or ":" at its end, or
+  "..." there), or with a number right after a heading left open ("Save up to" over "50% on all
+  plans"), is not a start either, and that paragraph's end ends no clause ("Safe for children" over
+  "over 12 only." is not a claim). So "We never use" over a list of "parabens in soap" keeps
+  nothing; after another item or row ("- Free returns", "- free shipping") it is. A label stays with
+  its list, blank lines between items included, until a paragraph or heading ends it, or, on an HTML
+  page, until its list or table closes, unless another list opens straight after with no blank line.
+  A list item that is a label ("- Not included:") with no items under it holds for the items after
+  it at its own level. A label in a table's first column holds for the rows below when it is in the
+  first row (a column heading) and otherwise for the rest of its own row. Cutting the start of a
+  sentence can reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save
+  up to 50%" to "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a
+  cure" to "a cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on the page
+  at all.
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
   or "!" after it, followed by a word that does not start in lowercase, and not "..." or an
   abbreviation such as "U.S.", "(e.g." or "hrs.", or the end of a paragraph, list item or heading. A
@@ -393,7 +417,6 @@ files.
 import json
 import re
 import sys
-import unicodedata
 from html.parser import HTMLParser
 
 ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
@@ -423,24 +446,57 @@ BLOCKS = {"p", "div", "section", "article", "header", "footer", "main", "nav", "
           "pre", "center", "caption", "thead", "tbody", "tfoot"}
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 STRUCTURE = BLOCKS | HEADINGS | {"ul", "ol", "menu", "li", "dl", "dt", "dd", "table", "tr", "td", "th"}
-IMPLIED = {"p": STRUCTURE, "li": {"li"}, "tr": {"tr"}, "td": {"td", "th", "tr"}, "th": {"td", "th", "tr"},
+IMPLIED = {"p": STRUCTURE - {"table"}, "li": {"li"}, "tr": {"tr"}, "td": {"td", "th", "tr"}, "th": {"td", "th", "tr"},
            "dt": {"dt", "dd"}, "dd": {"dt", "dd"}}
 EMPHASIZED = {"b", "strong", "i", "em"}
+# Tags a browser carries on into the next block when they are left open.
+FORMATTING = {"a", "b", "big", "code", "em", "font", "i", "nobr", "small", "strong", "tt", "u"}
+# Classes that hide or strike text on every screen; "hidden md:block" or "d-none d-md-inline" shows it.
+HIDING_CLASSES = {"hidden", "d-none", "invisible", "is-hidden", "hide", "line-through", "strikethrough",
+                  "text-decoration-line-through"}
+SHOWING_CLASS = re.compile(r":|^d-(?:sm|md|lg|xl|xxl)-")
+ICON_CROSS = re.compile(r"(?:^|[-_ ])(?:x|cross|close|times|ban|cancel|remove|minus|no)(?:$|[-_ ])", re.I)
+NUMBER_START = re.compile(r"[\W_]*[\d$\u00a3\u20ac\u00a5\u00bc-\u00be\u2150-\u215e]")
+CROSS_SIGNS = set("\u274c\u274e\u2717\u2718\u2715\u2716\u2298\U0001f6ab\u26d4\U0001f6d1")
+CROSS_WORDS = {"x", "cross", "crossmark", "cross mark", "red x"}
 CONTAINERS = {"p", "div", "aside", "details", "section", "article", "main", "header", "footer", "nav",
               "blockquote", "figure", "body"}
 SYMBOL_BULLET = re.compile(r"^(\s*)((?:[-*\u2022]\s+)?)(\S+)\s+(?=\S)")
-CROSSES = set("\u274c\u274e\u2717\u2718\u2715\u2716\u2298\U0001f6ab\u26d4\U0001f645\U0001f44e")
-DASHES = set("\u2022\u25e6\u2023\u2013\u2014\u00b7\u2043")
+# The only glyphs read as bullets: dots, dashes, ticks, stars, shapes, arrows and a few positive
+# emoji. Any other sign ("\u274c", "\U0001f6d1", "<", "\u2264", "~", "+") stays in the text.
+BULLETS = set("\u2022\u25e6\u2023\u2043\u2013\u2014\u00b7\u2705\u2714\u2611\u2713\u2605"
+              "\u2726\u2727\u2728\u2733\u2734\u2747\u272a\u2b50\u25aa\u25a0\u25cf"
+              "\u25c6\u25b6\u25ba\u25b8\u25b9\u25c9\u00bb\u203a\u2192\u21d2\u2794"
+              "\u279c\u279d\u279e\u27a1\u27a4\u2764"
+              "\U0001f449\U0001f539\U0001f538\U0001f537\U0001f536\U0001f535\U0001f31f\U0001f4ab"
+              "\U0001f69a\U0001f4e6\U0001f381\U0001f4af\U0001f525\U0001f7e2\U0001f7e9\U0001f33f"
+              "\U0001f331\U0001f49a\U0001f499\U0001f4a7\U0001f389\U0001f4cd\U0001f4cc\U0001f4a1")
+DASHES = set("\u2013\u2014\u2043\u00b7")
+JOINERS = set("\u200d\ufe0f\U0001f3fb\U0001f3fc\U0001f3fd\U0001f3fe\U0001f3ff")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
         "track", "wbr"}
-HIDING = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden|line-through", re.I)
+HIDING = re.compile(r"display\s*:\s*none|visibility\s*:\s*(hidden|collapse)|line-through", re.I)
 WHOLE_SPAN = re.compile("^(\\s*)" + BOLD + "+\\s*(\\S(?:.*\\S)?)\\s*" + BOLD + "+$")
 NEGATIONS = {"not", "never", "no", "none", "nor", "without", "cannot", "excluded", "excludes", "zero",
-             "avoid", "avoids", "unavailable", "unsuitable", "exclusions", "exceptions", "missing"}
+             "avoid", "avoids", "unavailable", "unsuitable", "exclusions", "exceptions", "missing",
+             "banned", "prohibited", "lacks", "lacking", "absent", "skip", "skips", "neither",
+             "blacklist", "blocklist", "nothing"}
 OPENING_NEGATIONS = {"except", "excluding"}
-NEGATING_PHRASES = ("free from", "free of", "say goodbye to")
+NEGATING_PHRASES = ("free from", "free of", "say goodbye to", "leave out", "leaves out", "left out")
 NOT_NEGATING = ("no matter", "not only", "without exception")
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
+
+
+def hides(classes):
+    """Whether an element's classes hide or strike it on every screen."""
+    names = (classes or "").lower().split()
+    return bool(HIDING_CLASSES & set(names)) and not any(SHOWING_CLASS.search(n) for n in names)
+
+
+def says_cross(alt):
+    """Whether an image's alt text is a cross or says no; such an image reads as "\u2717"."""
+    alt = alt.strip()
+    return bool(alt) and (alt.casefold() in CROSS_WORDS or bool(CROSS_SIGNS & set(alt)) or negating(alt))
 
 
 def plain_line(line, opens_block):
@@ -449,7 +505,7 @@ def plain_line(line, opens_block):
     for mark, keep in ESCAPES.items():
         line = line.replace(mark, keep)
     line = TAG.sub("", line)
-    line = IMAGE.sub("", line)
+    line = IMAGE.sub(lambda m: " \u2717 " if says_cross(m.group(0)[2:m.group(0).index("]")]) else "", line)
     line = LINK.sub(r"\1", line)
     line = REF_LINK.sub(r"\1", line)
     line = line.replace("`", "")
@@ -472,9 +528,8 @@ class PageText(HTMLParser):
     become paragraphs, list items Markdown items, table cells lines of their own, and struck,
     script and style text goes. Markdown outside HTML elements is kept as written."""
 
-    def __init__(self, closed=(), short=()):
+    def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.closed, self.short = set(closed), set(short)
         self.parts, self.newlines, self.pending, self.hold = [], 0, 0, False
         self.stack, self.skip, self.lists, self.cells = [], None, 0, []
 
@@ -514,17 +569,23 @@ class PageText(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if self.skip:
-            if tag in ("ul", "ol", "menu", "table", "dl") and tag != self.skip[0]:
-                self.skip[2] += 1
             if self.skip[2] or tag not in IMPLIED.get(self.skip[0], ()):
                 if tag == self.skip[0]:
                     self.skip[1] += 1
+                elif tag not in VOID:
+                    self.skip[2].append(tag)
                 return
             self.skip = None
-        hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) for k, v in attrs)
-        if ((tag in SKIPPED and (tag in ("script", "style") or tag in self.closed)) or hidden) \
-                and tag not in VOID:
-            self.skip = [tag, 1, 0]
+        hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) or (k == "class" and hides(v))
+                     for k, v in attrs)
+        if tag == "img" and not hidden:
+            self.image(attrs)
+        elif not hidden and any(k == "class" and ICON_CROSS.search(v or "")
+                                and re.search(r"icon|\b(?:fa|bi|mdi|ti|glyphicon)-", (v or "").lower())
+                                for k, v in attrs):
+            self.cross()
+        if (tag in SKIPPED or hidden) and tag not in VOID:
+            self.skip = [tag, 1, []]
             return
         if tag in EMPHASIZED:
             self.flush()
@@ -586,17 +647,40 @@ class PageText(HTMLParser):
             self.gap(2)
         self.stack.append(tag)
 
+    def cross(self):
+        """Write "\u2717" for a cross image or icon; at the start of a cell or item it never splits it."""
+        hold = self.hold
+        self.handle_data(" \u2717 ")
+        self.hold = hold
+
+    def image(self, attrs):
+        if says_cross(next((v or "" for k, v in attrs if k == "alt"), "")):
+            self.cross()
+
+    def handle_startendtag(self, tag, attrs):
+        skipping = self.skip
+        self.handle_starttag(tag, attrs)
+        if tag in VOID or not (skipping or self.skip):
+            self.handle_endtag(tag)
+
     def handle_endtag(self, tag):
         if self.skip:
-            if tag in ("ul", "ol", "menu", "table", "dl") and self.skip[2]:
-                self.skip[2] -= 1
+            if tag in self.skip[2]:
+                del self.skip[2][len(self.skip[2]) - 1 - self.skip[2][::-1].index(tag):]
                 return
             if tag == self.skip[0]:
+                # An inline end tag can't close the blocks still open inside it; a block's can.
+                if tag not in STRUCTURE and set(self.skip[2]) & STRUCTURE:
+                    return
                 self.skip[1] -= 1
+                self.skip[2] = []
                 if not self.skip[1]:
                     self.skip = None
                 return
-            if self.skip[2] or tag not in self.stack:
+            # Struck text and formatting tags run on until their own end tag, as a browser carries
+            # them on; a hidden block was opened after any open <p> closed, so </p> can't end it.
+            if (self.skip[2] or tag not in self.stack or self.skip[0] in SKIPPED | FORMATTING
+                    or tag in ("body", "html", "form") or (tag == "p" and self.skip[0] in STRUCTURE)):
                 return
             self.skip = None
         if tag in EMPHASIZED:
@@ -628,12 +712,7 @@ class PageText(HTMLParser):
 
     def handle_data(self, data):
         if self.skip:
-            # A hidden tag the page never closes as often as it opens ends at a blank line.
-            blank = re.search(r"\n[ \t]*\n", data)
-            if not blank or self.skip[0] not in self.short or self.skip[1] > 1 or self.skip[2]:
-                return
-            self.skip, data = None, data[blank.end():]
-            self.gap(2)
+            return
         if not self.stack and not data.strip() and (self.pending or self.newlines):
             return
         if self.stack and self.stack[-1] in CONTAINERS and re.search(r"\n[ \t]*\n\s*\S", data):
@@ -705,14 +784,14 @@ def plain(text, edges=False):
     each line through plain_line."""
     for mark in (BOLD, ROW, CELL, LIST_EDGE):
         text = text.replace(mark, "")
-    ends = [m.lower() for m in re.findall(r"</\s*([A-Za-z][\w-]*)", text)]
-    starts = [m.lower() for m in re.findall(r"<\s*([A-Za-z][\w-]*)", text)]
-    reader = PageText(ends, {t for t in set(starts) if starts.count(t) > ends.count(t)})
+    text = re.sub(r"~~(?=[^\s<])(?:[^~\n<>]|~(?!~)|\n(?![ \t]*\n))+?~~", "", text)
+    reader = PageText()
     reader.feed(text)
     reader.close()
     lines, previous, raw, in_item = [], "", pipe_tables(reader.text().split("\n")), False
-    raw = [SYMBOL_BULLET.sub(lambda m: m.group(1) + (m.group(2) or "- ") if decorative(m.group(3))
-                             else m.group(0), line) for line in raw]
+    raw = [SYMBOL_BULLET.sub(lambda m: m.group(1) + (m.group(2) or "- ") if decorative(m.group(3)) and not (
+        DASHES & set(m.group(3)) and NUMBER_START.match(m.string[m.end():]))
+        else m.group(0), line) for line in raw]
     for n, line in enumerate(raw):
         if line.strip() in ("", LIST_EDGE):
             in_item = False
@@ -737,22 +816,34 @@ def flat(text):
 
 
 def decorative(text):
-    """Whether text is only bullet or emoji glyphs that say nothing: never a cross or a "no" sign,
-    and never a comparison or math sign such as "<", "\u2264" or "~"."""
-    return bool(text) and any(unicodedata.category(c) in ("So", "Sk") or c in DASHES for c in text) and all(
-        c not in CROSSES and (unicodedata.category(c) in ("So", "Sk", "Mn") or c in DASHES
-                              or c in "\u200d\ufe0f") for c in text)
+    """Whether text is only glyphs from BULLETS (with emoji joiners): never a cross, a "no" sign, or a
+    comparison or math sign."""
+    return any(c in BULLETS for c in text) and all(c in BULLETS or c in JOINERS for c in text)
 
 
 def glyphs(token, end):
     """How many decorative glyphs stick to the start (end 0) or the end (end -1) of a token."""
     n = 0
-    while n < len(token) and decorative(token[-1 - n] if end else token[n]):
+    while n < len(token) and (token[-1 - n] if end else token[n]) in BULLETS | JOINERS:
         n += 1
     return n
 
 
 def norm(token):
+    lead = token
+    while True:
+        bare = lead.lstrip(OPENERS + "\u2026.")
+        n = 0
+        while n < len(bare) and bare[n] in (BULLETS | JOINERS) - DASHES:
+            n += 1
+        if bare[n:] == lead:
+            break
+        lead = bare[n:]
+    sign = re.match(r"[-\u2013\u2014\u2212]+", lead)
+    rest = lead[sign.end():] if sign else ""
+    rest = rest[glyphs(rest, 0):]
+    if sign and re.match(r"[\d.,$\u00a3\u20ac\u00a5\u00bc-\u00be\u2150-\u215e]", rest):
+        return ("-" + rest.rstrip(ENDS)).casefold()
     token = token.strip(ENDS)
     n = glyphs(token, 0)
     token = token[n:].lstrip(ENDS) if n else token
@@ -808,7 +899,7 @@ def tokens_of(text):
             heading_words = paragraph or last_text.split()
             under[len(under) - len(heading_words):] = [parent] * len(heading_words)
             headings[level] = " ".join(heading_words)
-            head_no = any(h.endswith(":") and negating(h) for h in headings.values())
+            head_no = any(negating(h) and h.rstrip(CLOSERS)[-1:] not in SENTENCE_END for h in headings.values())
             label, label_indent, last_text, paragraph = "", None, None, []
             ends.add(len(tokens) - 1)
             under.extend([""] * len(parts))
@@ -827,7 +918,7 @@ def tokens_of(text):
                 rows, row_label, row_head = rows + 1, False, ""
             content = parts[1:]
             carried = said_no(label_negates if label else head_no, content[0], tokens,
-                              kind == "para") if parts[0] == ROW and content else True
+                              carries_on(kind, content[0])) if parts[0] == ROW and content else True
             if carried is not True and carried is not False:
                 ends.discard(carried)
             if parts[0] == ROW and content and carried is False:
@@ -859,7 +950,7 @@ def tokens_of(text):
             if tokens:
                 ends.add(len(tokens) - 1)
             carried = False if heading or len(parts) < 2 else said_no(
-                label_negates if label else head_no, parts[1], tokens, kind == "para")
+                label_negates if label else head_no, parts[1], tokens, carries_on(kind, parts[1]))
             if carried is not True and carried is not False:
                 ends.discard(carried)
             if carried is False:
@@ -871,7 +962,8 @@ def tokens_of(text):
         elif blank or after_heading:
             if tokens:
                 ends.add(len(tokens) - 1)
-            carried = said_no(label_negates if label else head_no, parts[0], tokens, kind == "para")
+            carried = said_no(label_negates if label else head_no, parts[0], tokens,
+                              carries_on(kind, parts[0]))
             if carried is not True and carried is not False:
                 ends.discard(carried)
             if carried is False:
@@ -886,7 +978,7 @@ def tokens_of(text):
             level = len(marker.group(1))
             headings = {k: v for k, v in headings.items() if k < level}
             headings[level] = " ".join(parts[1:])
-            head_no = any(h.endswith(":") and negating(h) for h in headings.values())
+            head_no = any(negating(h) and h.rstrip(CLOSERS)[-1:] not in SENTENCE_END for h in headings.values())
         path = " > ".join(headings[k] for k in sorted(headings))
         under.extend([" | ".join(x for x in (path, label) if x)] * len(parts))
         content = parts
@@ -894,7 +986,9 @@ def tokens_of(text):
             paragraph = content[1:]
         else:
             paragraph = paragraph + content
-        ends_label = bool(content) and content[-1].rstrip(CLOSERS).endswith(":")
+        ends_label = bool(content) and (content[-1].rstrip(CLOSERS).endswith(":") or bool(
+            marker and not label and content[-1].rstrip(CLOSERS)[-1:] not in SENTENCE_END + ",;"
+            and negating(" ".join(paragraph))))
         if not heading and ends_label:
             label = " ".join(paragraph)
             label_negates, label_items = negating(label), 0
@@ -913,11 +1007,17 @@ def tokens_of(text):
     return tokens, starts, ends, under
 
 
+def carries_on(kind, first):
+    """Whether a line may carry on the sentence before it: after a paragraph, or after a heading
+    left open when the line starts with a number ("Save up to" then "50% on all plans")."""
+    return kind == "para" or (kind == "heading" and bool(NUMBER_START.match(first)))
+
+
 def said_no(no, first, tokens, after_paragraph):
     """Whether a lowercase item, paragraph or row only carries on what came before it: the list of
     a label or heading that says no (True), or a paragraph that left its sentence open (no . ! ? or
     :), when it gives the index of that paragraph's last word, which then ends no paragraph."""
-    if not lower_start(first):
+    if not (lower_start(first) or NUMBER_START.match(first) or set(first) <= CROSS_SIGNS | JOINERS):
         return False
     if no:
         return True
@@ -953,7 +1053,8 @@ def abbreviation(token):
 
 
 def lower_start(token):
-    return token.lstrip(ENDS)[:1].islower()
+    token = token.lstrip(ENDS)
+    return token[glyphs(token, 0):].lstrip(ENDS)[:1].islower()
 
 
 def starts_clause(tokens, starts, i):
@@ -961,7 +1062,9 @@ def starts_clause(tokens, starts, i):
     if i in starts or j < 0:
         return True
     if j in starts and decorative(tokens[j]):
-        return not lower_start(tokens[i])
+        # A dash before a number may be a minus sign, so the number is not a start.
+        return not lower_start(tokens[i]) and not (
+            DASHES & set(tokens[j]) and NUMBER_START.match(tokens[i]))
     if abbreviation(tokens[j]) or lower_start(tokens[i]):
         return False
     return tokens[j].rstrip(CLOSERS)[-1:] in SENTENCE_END
@@ -993,7 +1096,8 @@ def check(text, item):
     if not quote:
         return False, "blank quote", ""
     starts = [s for s in found(quote, page)
-              if all(c in OPENERS or decorative(c) for c in page[page.rfind(" ", 0, s) + 1:s])]
+              if all(c in OPENERS or (decorative(c) and c not in DASHES)
+                     for c in page[page.rfind(" ", 0, s) + 1:s])]
     if not starts:
         return False, "quote not on the page", ""
     claim = words(plain(str(item.get("claim") or "")))
