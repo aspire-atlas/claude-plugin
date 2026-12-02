@@ -182,14 +182,16 @@ go, links keep their words, and paired bold, italic and code marks go (a lone fo
 HTML is read with Python's own HTML parser, laid out as a browser shows it: line breaks and spaces
 in the HTML source count as one space, a paragraph or other block is a new paragraph, a line break a
 new line, a list item a Markdown one, and a table cell a line of its own; struck-through, hidden,
-script and style text goes. A block inside a cell or list item (`<td><p>…</p></td>`,
+script and style text goes, and struck or hidden text whose tag is never closed ends at the next
+block, while a tag such as `<S>` with no closing tag anywhere on the page is ignored. A block inside a cell or list item (`<td><p>…</p></td>`,
 `<li><p>…</p></li>`), or a line break at its start or end, never splits it. A definition list is
 read as a table (each term starts a row, its definition is the next cell), and so is a Markdown pipe
 table, and rows or cells with no `<table>` around them. Each cell ends the claim before it, and only
 a row's first cell can start one, so two items or cells never run together. Markdown outside HTML
 elements, or after a blank line inside a `<p>`, `<div>` or other container, is read as written. A
-line break inside a heading is a space, a line that starts with a symbol bullet ("✅", "–") is a list
-item, and an HTML paragraph that is all bold or italic is read as Markdown bold. A setext or HTML
+line break inside a heading is a space, a line that starts with a decorative symbol bullet ("✅",
+"★", "–") is a list item, while a cross ("❌", "🚫") or a comparison or math sign ("<", "≤", "~")
+stays in the text, so a quote after it is not a sentence start, and an HTML paragraph that is all bold or italic is read as Markdown bold. A setext or HTML
 heading counts as a heading. So does a line that is one bold or italic span and ends no sentence or
 label, when it follows a blank line or a heading, or stands between a finished sentence and a blank
 line or a list item ("**Plan limits**", but not "**Myths:**", or a bold line inside a paragraph or a
@@ -420,11 +422,14 @@ BLOCKS = {"p", "div", "section", "article", "header", "footer", "main", "nav", "
           "pre", "center", "caption", "thead", "tbody", "tfoot"}
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 STRUCTURE = BLOCKS | HEADINGS | {"ul", "ol", "menu", "li", "dl", "dt", "dd", "table", "tr", "td", "th"}
+IMPLIED = {"p": STRUCTURE, "li": {"li"}, "tr": {"tr"}, "td": {"td", "th", "tr"}, "th": {"td", "th", "tr"},
+           "dt": {"dt", "dd"}, "dd": {"dt", "dd"}}
 EMPHASIZED = {"b", "strong", "i", "em"}
 CONTAINERS = {"p", "div", "aside", "details", "section", "article", "main", "header", "footer", "nav",
               "blockquote", "figure", "body"}
-SYMBOL_BULLET = re.compile("^(\\s*)((?:[-*\u2022]\\s+)?)[^\\w\\s#>|*`.,;:!?\"'()\\[\\]{}\u201c\u201d\u2018\u2019\u00ab\u00bb"
-                           "\u2026\\-\u2061-\u2064]+\\s+(?=\\S)")
+SYMBOL_BULLET = re.compile(r"^(\s*)((?:[-*\u2022]\s+)?)(\S+)\s+(?=\S)")
+CROSSES = set("\u274c\u274e\u2717\u2718\u2715\u2716\u2298\U0001f6ab\u26d4\U0001f645\U0001f44e")
+DASHES = set("\u2022\u25e6\u2023\u2013\u2014\u00b7\u2043")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
         "track", "wbr"}
 HIDING = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden|line-through", re.I)
@@ -466,8 +471,9 @@ class PageText(HTMLParser):
     become paragraphs, list items Markdown items, table cells lines of their own, and struck,
     script and style text goes. Markdown outside HTML elements is kept as written."""
 
-    def __init__(self):
+    def __init__(self, closed=()):
         super().__init__(convert_charrefs=True)
+        self.closed = set(closed)
         self.parts, self.newlines, self.pending, self.hold = [], 0, 0, False
         self.stack, self.skip, self.lists, self.cells = [], None, 0, []
 
@@ -507,12 +513,17 @@ class PageText(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if self.skip:
-            if tag == self.skip[0]:
-                self.skip[1] += 1
-            return
+            if tag in ("ul", "ol", "menu", "table", "dl") and tag != self.skip[0]:
+                self.skip[2] += 1
+            if self.skip[2] or tag not in IMPLIED.get(self.skip[0], ()):
+                if tag == self.skip[0]:
+                    self.skip[1] += 1
+                return
+            self.skip = None
         hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) for k, v in attrs)
-        if (tag in SKIPPED or hidden) and tag not in VOID:
-            self.skip = [tag, 1]
+        if ((tag in SKIPPED and (tag in ("script", "style") or tag in self.closed)) or hidden) \
+                and tag not in VOID:
+            self.skip = [tag, 1, 0]
             return
         if tag in EMPHASIZED:
             self.flush()
@@ -576,11 +587,17 @@ class PageText(HTMLParser):
 
     def handle_endtag(self, tag):
         if self.skip:
+            if tag in ("ul", "ol", "menu", "table", "dl") and self.skip[2]:
+                self.skip[2] -= 1
+                return
             if tag == self.skip[0]:
                 self.skip[1] -= 1
                 if not self.skip[1]:
                     self.skip = None
-            return
+                return
+            if self.skip[2] or tag not in self.stack:
+                return
+            self.skip = None
         if tag in EMPHASIZED:
             self.write(BOLD)
             return
@@ -682,11 +699,12 @@ def plain(text, edges=False):
     each line through plain_line."""
     for mark in (BOLD, ROW, CELL, LIST_EDGE):
         text = text.replace(mark, "")
-    reader = PageText()
+    reader = PageText(m.lower() for m in re.findall(r"</\s*([A-Za-z][\w-]*)", text))
     reader.feed(text)
     reader.close()
     lines, previous, raw, in_item = [], "", pipe_tables(reader.text().split("\n")), False
-    raw = [SYMBOL_BULLET.sub(lambda m: m.group(1) + (m.group(2) or "- "), line) for line in raw]
+    raw = [SYMBOL_BULLET.sub(lambda m: m.group(1) + (m.group(2) or "- ") if decorative(m.group(3))
+                             else m.group(0), line) for line in raw]
     for n, line in enumerate(raw):
         if line.strip() in ("", LIST_EDGE):
             in_item = False
@@ -710,12 +728,28 @@ def flat(text):
     return " ".join(text.split())
 
 
+def decorative(text):
+    """Whether text is only bullet or emoji glyphs that say nothing: never a cross or a "no" sign,
+    and never a comparison or math sign such as "<", "\u2264" or "~"."""
+    return bool(text) and any(unicodedata.category(c) in ("So", "Sk") or c in DASHES for c in text) and all(
+        c not in CROSSES and (unicodedata.category(c) in ("So", "Sk", "Mn") or c in DASHES
+                              or c in "\u200d\ufe0f") for c in text)
+
+
+def glyphs(token, end):
+    """How many decorative glyphs stick to the start (end 0) or the end (end -1) of a token."""
+    n = 0
+    while n < len(token) and decorative(token[-1 - n] if end else token[n]):
+        n += 1
+    return n
+
+
 def norm(token):
     token = token.strip(ENDS)
-    while token and unicodedata.category(token[0]) in ("So", "Sk"):
-        token = token[1:].lstrip(ENDS)
-    while token and unicodedata.category(token[-1]) in ("So", "Sk"):
-        token = token[:-1].rstrip(ENDS)
+    n = glyphs(token, 0)
+    token = token[n:].lstrip(ENDS) if n else token
+    n = glyphs(token, -1)
+    token = token[:len(token) - n].rstrip(ENDS) if n else token
     return token.casefold()
 
 
@@ -918,7 +952,7 @@ def starts_clause(tokens, starts, i):
     j = i - 1
     if i in starts or j < 0:
         return True
-    if j in starts and all(unicodedata.category(c) in ("So", "Sk", "Mn", "Cf") for c in tokens[j]):
+    if j in starts and decorative(tokens[j]):
         return not lower_start(tokens[i])
     if abbreviation(tokens[j]) or lower_start(tokens[i]):
         return False
@@ -950,7 +984,8 @@ def check(text, item):
     quote = flat(plain(str(item.get("quote") or "")))
     if not quote:
         return False, "blank quote", ""
-    starts = found(quote, page)
+    starts = [s for s in found(quote, page)
+              if all(c in OPENERS or decorative(c) for c in page[page.rfind(" ", 0, s) + 1:s])]
     if not starts:
         return False, "quote not on the page", ""
     claim = words(plain(str(item.get("claim") or "")))
