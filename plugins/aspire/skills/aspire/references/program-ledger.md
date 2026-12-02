@@ -361,8 +361,8 @@ row per line, newest status:
 `lineId, creator, kind, amount, currency, status, dueAt, invoiceRef, paidAt`
 
 `creator` is `@handle`. Dates are `YYYY-MM-DD`. Product lines are included with their kind so
-finance can leave them out. Void lines are included. The page offers the same file for
-Editors (**The page**). `build` and `payments` write it on the record pass; `export` writes it
+finance can leave them out. Void lines are included. The page has no download: this file is the
+export, and its path goes in the chat summary. `build` and `payments` write it on the record pass; `export` writes it
 from the lines as recorded, never from proposed ones. The CSV carries no footnote (its columns are
 an import format): the date goes in the file name and the source in the hand-off message.
 
@@ -450,8 +450,7 @@ details; not saved") and never repeat what was removed. Never ask for them.
 5. Relay what was written and the new headline.
 
 **Export.** On "export the ledger" or "send finance the CSV", launch `mode: export`. It writes
-nothing to Atlas. Relay the CSV path and the page link, and say the page has "Download finance
-CSV" for Editors. Sharing the file is the user's step.
+nothing to Atlas. Relay the CSV path and the page link. Sharing the file is the user's step.
 
 **Who sees the page.** On first publish relay once the line in **The page** ("Share this page
 with your team as Editor to see amounts and the budget; Contributors see statuses only. Never
@@ -528,83 +527,106 @@ The agent never writes `roster`, `terms`, `fulfillment`, `deliverable`, `affilia
 ## The page
 
 One page per program, the ledger page, republished to the link in the `page` finding with key
-`ledger`. Title "{Brand} {Program}: Ledger". Load `artifact-design` and `artifact-capabilities`
-before building and `dataviz` for the chart; apply `theme:brand` per **Theme**, **Applying the
-theme**; draw creators with the creator card (**Creator card**, page profile);
-render for `recipient`.
+`ledger` (read that artifact with the Artifact tool first). Title "{Brand} {Program}: Ledger".
+The page is the Dashboard template, filled from data and rendered with the fill script, per
+**Influencer program**, **7**, **Pages on the Dashboard template**; the agent writes no HTML. Put
+a saved `theme:brand` in the data's `theme`.
 
-**Who sees what.** Every figure on this page is money, so every amount lives in page data under
-`team`, readable by Editors only (**Influencer program**, **7**). The page itself holds statuses, dates,
-references, and counts, never an amount, so a Contributor can chase an overdue invoice without
-seeing anyone's fee. Never put an amount in the page's own HTML. Declare on every publish (the
-whole object; restating replaces the set):
+### Who sees what
 
-```json
-{"db": {"rules": [
-  {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}, "downloads": true}
-```
+Every figure on this page is money, so every amount lives in page data under `team`, readable by
+Editors only (**Influencer program**, **7**), and shows through `live.team`. The fields everyone
+sees hold statuses, dates, references, and counts, never an amount, so a Contributor can chase an
+overdue invoice without seeing anyone's fee.
 
-| Path | What it holds |
-| ---- | ------------- |
-| `team/budget/{CUR}` | Every figure in **Budget** for that currency, and whether it counts toward the budget |
-| `team/months/{CUR}` | Per month: paid, owed, months to come, product, by kind |
-| `team/types/{CUR}` and `team/creators/{net}-{handle}` | The breakdowns |
-| `team/lines/{lineId}` | `amount`, `currency`, `basis`, `revisedFrom` |
-| `team/unmatched/{n}` | The unmatched rows (stripped) with reasons and candidates |
-| `data/users/{id}/done` | Each person's done marks on the overdue list |
+| Document | What it holds |
+| -------- | ------------- |
+| `team/budget` | One field per currency (`USD`, `EUR`), each holding every figure in **Budget** as words: `budget`, `paid`, `owed`, `committed`, `product`, `spent` (spent and committed), `remaining`, `offers`, `forecast` (to term end), `afterOffers`, and `counts` ("Counts toward your budget" or "Not counted toward your budget"). `summary` on each currency but the budget's: its committed and paid figures in one line |
+| `team/overdue` | `lines`, the overdue lines, oldest first: `creator`, `what`, `amount`, `due`, `days` (days overdue), `invoice` |
+| `team/ledger/lines/{lineId}` | One document per line: `creator`, `what`, `kind`, `status`, `due`, `amount`, `basis`, `invoice`, `paidAt`, `revisedFrom` |
+| `team/unmatched` | `rows`, the unmatched rows (stripped): `creator` as written, `date`, `reference`, `amount`, `reason`, `candidates`. In `propose`, a proposed match is a row too, its reason starting "Proposed:" |
+| `team/breakdown` | `rows`, each with its `group` (Month, Type or Creator), `name`, `paid`, `owed`, `toCome` (months to come and offers out), `product`. One row per currency where a group holds more than one |
 
-Write `team` right after each publish, one batch. On first publish say once: "Share this page
-with your team as Editor to see amounts and the budget; Contributors see statuses only. Never
-share it with creators."
+`live.team` reads them:
 
-Sections, in order:
+- `tiles`, for the budget's currency (`{CUR}` is its code): "Budget" (`team/budget`,
+  `{CUR}.budget`, comparison "your budget for the term"), "Committed" (`{CUR}.committed`, "owed,
+  plus agreed fees not yet a line"), "Paid" (`{CUR}.paid`, "of what is committed"), "Remaining"
+  (`{CUR}.remaining`, "of your budget, after product cost"), "Product cost" (`{CUR}.product`, "a
+  cost, not owed to creators"), and "Forecast to term end" (`{CUR}.forecast`, "spent and
+  committed, plus offers out"). With no budget set, leave out Budget and Remaining. Then one tile
+  per other currency, "{CUR}, not counted toward your budget" (`{CUR}.summary`, comparison "in its
+  own currency, apart from your budget"), up to twelve
+  tiles in all; a currency past the cap still has its rows in the breakdown.
+- `tables`: "Overdue" (`team/overdue`, `lines`: Creator, What, Amount, Due, Days overdue,
+  Invoice; `empty` "Nothing is overdue."), "Lines" (the collection `team/ledger/lines`: Creator,
+  What, Status, Due, Amount, Invoice), "Unmatched invoices and payments" (`team/unmatched`,
+  `rows`: Creator, Date, Reference, Amount, Reason, Candidates; `empty` "Every row matched a
+  line."), and "By month, type and creator" (`team/breakdown`, `rows`: Group, Name, Paid, Owed,
+  To come, Product).
 
-1. **Header**: the program and term, the "Prepared for" chip, and "Amounts: team view" for
-   viewers without the team data. The animated Aspire Atlas mark sits at the top right
-   (**Artifact standard**).
-2. **KPI row**: Budget, Committed, Paid, Remaining, in the budget's currency, from
-   `team/budget`. Product cost and Forecast to term end sit under Committed and Remaining in
-   small type. Other currencies get their own smaller row. Without the team data the row shows
-   counts instead: lines owed, invoiced and waiting, overdue, paid this month.
-3. **Overdue**: one row per overdue line, oldest first: the creator, what it is ("September
-   fee", "Rights, paid usage"), the status, the due date, days overdue, the invoice reference.
-   Amount in team view. Done marks per viewer.
-4. **Unmatched invoices and payments** (team view; others see the count): each row's creator as
-   written, date, reference, the reason, and the candidates. In `propose`, proposed matches
-   show here too.
-5. **Burn by month** (team view): one chart per currency. Stacked bars per month, paid and owed
-   by kind; months to come and offers out as outlined bars; product as its own series; a
-   cumulative line against the budget. Labelled as the user's budget.
-6. **Lines**: every line, with filters for status, kind, creator, month, and overdue only. Each
-   row: creator, what it is, kind (Fee, Product, Commission, Rights, UGC), status chip, due
-   date or "due on posting", invoice reference, paid date. Amount and basis in team view.
-   Product rows sit in their own group, "Product cost (not owed to creators)".
-7. **By type and by creator** (team view): the breakdowns as two small tables.
-8. **Finance export** (team view): "Download finance CSV", built in the browser from the lines
-   and `team/lines` (the `downloads` capability; hidden when it is not available or the viewer
-   is not an Editor).
-9. **Data notes**: timing defaults used, commission still to settle in the affiliate report,
-   lines dropped from a hand-off, currencies not counted toward the budget, and "{n} bank or tax
-   details were removed and not saved" when any were.
-10. **Footer**: "The ledger records; payments run in Aspire or your finance tool. Read from
-    Atlas as of {timestamp}." Then the footnote with the team audience line
-    (**Artifact standard**). Amounts stay in the Editor-only page data, so
-    the footnote carries no amount.
+Each run sets every line's document again and deletes a document whose line the run does not
+hold, such as a proposed line that was never saved. A void line is still a line: it keeps its
+document, with the status Void. On first publish say once: "Share this page with your team as Editor to see
+amounts and the budget; Contributors see statuses only. Never share it with creators."
 
-In `propose`, new lines and status changes show "Proposed". In `record`, the approved ones show
-their new status.
+**What the template does not carry on this page.** The Lines table has no filters and comes in
+the store's order, so the Overdue table and the steps below give the order that matters. The
+figures by month are rows: the team part draws no chart. The page has no finance CSV download:
+the file is the one each run writes (**The finance export**), and its path is in the chat summary.
+
+### The page data
+
+- `title`: "What do we owe creators in {program}, and what is paid?". `answer`: the counts in one
+  sentence, overdue first ("3 lines are overdue, 5 are invoiced and waiting, and 12 are paid"),
+  with the oldest overdue date as its comparison. `takeaway`: the months left in the term.
+- `scope`: the reader, the brand, the term as `range`, the brand's handles, and one `platforms`
+  entry for each of Instagram, TikTok and YouTube, with `posts` 0 and the note "The ledger reads no posts." The page cites no
+  posts, so it carries no question code unless the launch block gives one.
+- `figures`: lines overdue (against the last run, or "of {n} open lines"), invoiced and waiting,
+  and paid this month (against last month).
+- `sections.kpis`: lines owed and not yet invoiced, lines paid in the term, product lines,
+  unmatched rows, lines by kind (Fee, Product, Commission, Rights, UGC), and void lines, each a
+  count against the total it is part of.
+- `insights`: up to three, on counts and dates only: where the overdue lines sit (one creator,
+  one kind, one month), what the unmatched rows have in common, what comes due next month. The
+  first may chart lines by status (Paid, Invoiced, Owed, Overdue), one bar per month for the last six months with lines, as counts.
+- `actions`: one per overdue line, oldest first: "Chase @{handle}'s {what}: invoiced {date}, {n}
+  days overdue, reference {ref}", `job` `program-ledger`, the cost kind `team`. Then the
+  unmatched rows to settle as one action with their count, then commission still to settle in
+  the affiliate report (`job` `affiliate-manager`). Past twelve, the twelfth counts the rest.
+  Nothing open: the next payments update, with its date.
+- `decisions`: the G5 items the user has not answered (a near twin, a short or over payment, a
+  reversal, a move backward), each with the question, the approver, and what the ledger records
+  then. No amount in the text. Past six, the sixth counts the rest, and all of them go back in
+  the packet.
+- `sections.steps`: the open lines by due date, soonest first, one step per line: `when` is the
+  due date or "On posting", `what` is "@{handle}, {what}: {status}, reference {ref}", up to
+  twenty. Past twenty, the twentieth counts the rest. Product lines come last, as "Product cost
+  (not owed to creators)".
+- `evidence`: the data notes, one line each: timing defaults used, lines dropped from a
+  hand-off, currencies not counted toward the budget, and "{n} bank or tax details were removed
+  and not saved" when any were.
+- `gaps`: what the ledger could not read (no affiliate report for a closed month, no order
+  record for agreed product), each with the flow that fills it.
+- `method.notes`: "The ledger records; payments run in Aspire or your finance tool."; how each
+  status is set, in one line; "amounts are in the team view, in their own currency, never
+  converted".
+- `footer`: `updated` from the shell clock, the freshness entries for the brand's handles, and
+  the source line with the team audience line (**Artifact standard**). The source line carries
+  no amount.
+
+In `propose`, a new line or a status change starts "Proposed:" in its step and in its `status`
+words in the team documents. In `record`, the approved ones show their new status.
 
 ## Sample mode
 
 The holiday's sample brand per **Sample artifacts** (the agent brief), four creators: a paid creator whose
 invoice is overdue, an ambassador with two months paid and one accrued, an affiliate with a
 commission line, and a gifting creator with product cost only. One unmatched payment, four
-months on the burn chart, a budget in USD. Render the team figures in the page itself, marked
-"team view". Declare no page data capability and seed nothing.
+months in the breakdown, a budget in USD. The page data sets `example: true` and no `live`: the
+budget figures are `sections.kpis` tiles whose labels start "Team view:" (**Influencer
+program**, **7**). Declare no page data capability and seed nothing.
 
 ## What the ledger never does
 
@@ -616,5 +638,5 @@ months on the burn chart, a budget in USD. Render the team figures in the page i
 - Count product as cash owed, or fee calculator figures as spend.
 - Write `roster`, `terms`, `fulfillment`, `deliverable`, `affiliate`, `rights`, `draft`, or a
   calibration, or message a creator.
-- Put an amount in the page's own HTML, or the budget anywhere but the team view.
+- Put an amount in a field everyone sees, or the budget anywhere but the team view.
 - Run unattended, look a creator up, start discovery, or touch a creator ad campaign's records.
