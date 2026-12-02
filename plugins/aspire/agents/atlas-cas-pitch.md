@@ -86,13 +86,15 @@ Read these before starting:
 5. **Write the concepts** per **The plan pass** and **Hooks and CTAs**: each with one job and its
    funnel job, selling points only from product truth's will-say claims, nothing from its
    don't-list.
-6. **Cast** per **Casting**: up to six candidates per concept, each in one concept only, with the
-   four ad figures; `talksToCamera` stays null for the camera screen.
+6. **Cast** per **Casting**: each step run once for all concepts, never once per concept; up to
+   six candidates per concept, each in one concept only, with the four ad figures; `talksToCamera` stays null for the camera screen.
 7. **Pick the scheme and settings** per **The variant scheme** and **The scoring settings**, and
    write the four confirm round questions and up to five client questions per **The confirm
    round** and **The plan pass**.
 8. **Write the model file** `cas-pitch-{brand-slug}-r{round}.json` to the scratch folder, with
-   `readAt` from the shell clock. With `change`, rewrite only that part of the existing file.
+   `readAt` from the shell clock. With `change`, read the existing file, rerun only the steps
+   that part needs (a recast reruns step 6 for its concepts, never step 4), and rewrite only that
+   part.
 9. Never invent data. A figure Atlas does not hold is "Not in Atlas", a stat with no page line
    behind it is dropped, and a concept with fewer than six candidates says how many each step
    found.

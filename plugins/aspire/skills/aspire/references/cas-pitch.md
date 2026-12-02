@@ -51,14 +51,15 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    material and the linked channel's website. Keep the result file's path.
 3. **Research.** Launch `atlas-cas-pitch` with `pass` `plan` and the inputs below.
 4. **Talks to camera.** Launch `atlas-camera-screen` with `job` `pitch`, every candidate's
-   handle and network, `question` I13, and `settings.match.talksToCamera` as its `match` (none
-   when unset). Write each read onto its candidate's `talksToCamera` in the model file.
+   handle and network, `question` I13, and `settings.match.talksToCamera` as its `match` (the
+   `{weights, minPosts, maxPosts}` object; none when unset), at most 20 handles per launch. Write each read onto its candidate's `talksToCamera` in the model file.
 5. **The confirm round.** One `AskUserQuestion` with the packet's four questions (**The confirm
    round**). It is the run's setup reply and its storyline (**Orchestration contract**, section
    2): nothing is asked before it, and there is no Credits question, since the pitch uses no
    credits. "Change something" and "Change them" take the free text and relaunch the `plan` pass
    for that part only (`change`), step 4 runs again for every candidate whose `talksToCamera` is
-   still null, then the round is asked again. The main thread writes the other
+   still null (for every candidate when the Scoring answer changed `settings.match.talksToCamera`,
+   since the old scores used the old settings), then the round is asked again. The main thread writes the other
    answers into the model file itself: Variants' typed slots change only those slots; the other
    scheme takes its default slots, with a `reason` naming the switch; Pricing sets `pricing`.
    Until the build pass is available, the run ends there with the model file's path.
@@ -174,14 +175,22 @@ is the scheme the evidence picked, kept when the user changes a slot. `pricing` 
   or rights.
 
 On a relaunch with `change`, change only that part, keep every other part of the model as it was,
-and rebuild the confirm round.
+and rebuild the confirm round. Read again only what that part needs: a recast reruns **Casting**
+for its concepts, never the top posts, paid results or market figures.
+
+Keep the pass within its 40 calls: at most six web calls for the market figures (search, fetch and
+the original's search and fetch together), then keep the stats that qualified.
 
 ## Casting
 
 Per concept, from what Atlas holds, with no credits. `casting.band` is the ask's size band, else
 2,000 to 100,000 followers. `personaWords` are up to four words from the concept's persona that
 such a creator would put in a bio ("teacher", "student", "mom"). `keywords` are up to four phrases
-specific to the concept, never a common phrase on its own ("worth it", "my students").
+specific to the concept, never a common phrase on its own ("worth it", "my students"). Run each
+step below once for all concepts, never once per concept: step 3 searches every concept's persona
+words together and step 4 every concept's keywords together. Give each creator to the first
+concept whose persona words its bio matches (step 4: whose keyword its post matched); a creator who
+worked with the brand and matches none goes to the concept with the fewest.
 
 Every candidate has an Instagram account Atlas holds and followers inside the band. Every
 candidate but those who worked with the brand also has a bio (`instagram.biography`) matching one
@@ -212,14 +221,18 @@ Two schemes, each five slots with a code, name, use, length and funnel job:
 | Five frameworks | PAS, hero, 0:60, conversion | BAB, 0:45, consideration | 4Ps, 0:30, consideration | HSO, 0:15, reach | SSS, 0:15, reach |
 | Format recipe | Hero, 0:60, conversion | 15s cutdown, 0:15, reach | Hook swap, 0:30, reach | Screen first, 0:30, consideration | Direct response push with end card, 0:20, conversion |
 
-- **The brand's own first:** `lastScheme`, as it was saved, when there is one.
+- **The brand's own first:** `lastScheme`, as it was saved, when there is one. When it comes from
+  a CAS campaign's `frameworks` (only a slot, code, name and use each), take each slot's length and
+  funnel job from the default slot with the same code, else 0:30 and `consideration`, and name it
+  "{campaign}'s scheme".
 - **Otherwise by product type:** the format recipe when the product is used on a screen (an app,
   software or a website), the five frameworks otherwise.
 - `reason`: one sentence the deck shows, naming the evidence: the brand's last scheme or the
   product type, and, when `search_ads` holds paid results in the last 90 days, the lengths of the
   brand's top ads by cost per result. Paid results are cited, never a reason to switch.
 - The user changes any slot (its format or framework, name, length and funnel job) or switches
-  scheme in the confirm round. The tables are defaults, never fixed.
+  scheme in the confirm round. "The other scheme" is the default table the pick did not use; when
+  the pick is the brand's own, it is the product type's default. The tables are defaults, never fixed.
 - Fewer variants per creator than five (the ask's package): keep V1 to V{n}.
 
 ## The scoring settings
@@ -244,14 +257,17 @@ The packet's `questions` hold exactly four, in this order, for one `AskUserQuest
    text).
 3. **Scoring**, header "Scoring": `settings.line`. Options: "Use these (Recommended)", "Change
    them".
-4. **Pricing**, header "Pricing". For an Aspire user: "Pricing slide: {lastPricing as one line}?"
+4. **Pricing**, header "Pricing". When the prompt gave prices, for anyone: "Pricing slide: {the
+   prompt's packages as one line}?" Options: "Use these (Recommended)", "Type the packages",
+   "Creator fees only". Otherwise, for an Aspire user: "Pricing slide: {lastPricing as one line}?"
    Options: "Use these (Recommended)" when `lastPricing` exists, "Type the packages" (name, monthly
    fee, creators × variants, one per line in the free text; Recommended when none is saved),
    "Creator fees only". For anyone else: "Pricing slide: creator fees from {brand}'s rates?"
    Options: "Creator fees (Recommended)", "No pricing slide".
 
 The answers set `scheme`, `settings` and `pricing` in the model; a typed slot changes that slot
-only. Package prices are typed every pitch and never written into a file of this plugin.
+only. Package prices come from the prompt, the user's typing or the last saved pitch
+(`lastPricing`), and are never written into a file of this plugin.
 Storyboard frames are offered later, at Review.
 
 ## The storyline

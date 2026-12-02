@@ -28,7 +28,8 @@ default `team`), `run` (`interactive` or `unattended`; default `interactive`), a
 
 - `job`: `cas-screen` only when row 4 of a CAS campaign launches you, `pitch` only when the CAS
   pitch's step 4 does; default `screen`.
-- `match`: with `job` `pitch`, the `match.talksToCamera` settings the pitch passes; default none.
+- `match`: with `job` `pitch`, the `{weights, minPosts, maxPosts}` object the pitch passes (its
+  `settings.match.talksToCamera`); default none.
 - `handles`: each with its network; default Instagram.
 - `campaign_slug` and `lane`: with both, read that lane's pool only; with `campaign_slug` alone,
   read a discovery campaign's shortlist, undecided and accepted. Either way, `handles` may be absent.
