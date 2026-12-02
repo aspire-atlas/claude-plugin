@@ -209,12 +209,12 @@ paragraph or list item).
   own sentence negates ("We never use:", "Not included:", "Free from:", "Excluding:"), an item or
   paragraph that starts in lowercase finishes the label's sentence ("- parabens in any formula"), so
   it is not a start. Under any other label ("Every plan includes:") items are starts, and the label
-  comes back in `under`. A label stays with its list until a blank line ends a list whose items
-  followed it directly; a list set apart from the label by a blank line keeps it through blank
-  lines. Cutting the start of a sentence can reverse or strengthen it ("Not approved by the FDA" to
-  "Approved by the FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness",
-  "It is not, in our view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to
-  "toxic") is not on the page at all.
+  comes back in `under`. A label stays with its list, blank lines between items included, until a
+  paragraph or heading ends it, or, on an HTML page, until its list closes or a new list opens after
+  items were read under it. Cutting the start of a sentence can reverse or strengthen it ("Not
+  approved by the FDA" to "Approved by the FDA", "Save up to 50%" to "50%", "This may reduce
+  redness" to "reduce redness", "It is not, in our view, a cure" to "a cure"). A quote that starts
+  inside a word ("non-toxic" to "toxic") is not on the page at all.
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
   or "!" after it, followed by a word that does not start in lowercase, and not "..." or an
   abbreviation such as "U.S.", "(e.g." or "hrs.", or the end of a paragraph, list item or heading. A
@@ -393,6 +393,7 @@ LIST_TAG = re.compile(r"</?(ul|ol|li)\b[^<>]*>", re.I)
 LINE_TAG = re.compile(r"\s*<(br|dt|dd)\b[^<>]*>\s*", re.I)
 CELL_TAG = re.compile(r"\s*<(td|th)\b[^<>]*>\s*", re.I)
 CELL = "\u2063"
+LIST_EDGE = "\u2064"
 BLOCK_TAG = re.compile(r"</?(p|div|tr|table|thead|tbody|section|article|header|footer|main|nav"
                        r"|aside|blockquote|dl|hr|figure|figcaption)\b[^<>]*>", re.I)
 TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>")
@@ -433,20 +434,21 @@ def item_marker():
     def mark(m):
         tag, closing = m.group(1).lower(), m.group(0)[1] == "/"
         if tag in ("ul", "ol"):
+            top = depth[0] == (1 if closing else 0)
             depth[0] = max(depth[0] + (-1 if closing else 1), 0)
-            return "\n"
+            return "\n" + LIST_EDGE + "\n" if top else "\n"
         return "\n" if closing else "\n" + "  " * max(depth[0] - 1, 0) + "- "
     return mark
 
 
-def plain(text):
+def plain(text, edges=False):
     """The page without Markdown or HTML marks. Block tags become line breaks, so the words of
     two list items or paragraphs never run together."""
     text = STRUCK.sub("", text)
+    text = CELL_TAG.sub("\n" + CELL + " ", text)
     text = HTML_HEADING.sub(lambda m: "\n\n" + "#" * int(m.group(1)) + " " + m.group(2) + "\n\n", text)
     text = LIST_TAG.sub(item_marker(), text)
     text = LINE_TAG.sub("\n", text)
-    text = CELL_TAG.sub("\n" + CELL + " ", text)
     text = BLOCK_TAG.sub("\n\n", text)
     lines, previous, raw = [], "", text.splitlines()
     for n, line in enumerate(raw):
@@ -458,7 +460,8 @@ def plain(text):
         line = plain_line(line, opens)
         lines.append(line)
         previous = line
-    return "\n".join(lines)
+    joined = "\n".join(lines)
+    return joined if edges else joined.replace(LIST_EDGE, "")
 
 
 def flat(text):
@@ -484,8 +487,15 @@ def tokens_of(text):
     tokens, starts, ends, under = [], set(), set(), []
     blank, after_break, after_heading = True, True, False
     headings, label, label_indent, paragraph, last_text = {}, "", None, [], None
-    item_indent, label_negates, label_items, label_tight = None, False, 0, False
+    item_indent, label_negates, label_items = None, False, 0
     for line in text.splitlines():
+        if line.strip() == LIST_EDGE:
+            if label and label_indent is None and label_items:
+                label = ""
+            if tokens:
+                ends.add(len(tokens) - 1)
+            blank = True
+            continue
         parts = line.split()
         if not parts:
             if tokens:
@@ -510,9 +520,7 @@ def tokens_of(text):
             ends.add(len(tokens) - 1)
         marker = MARKER.match(line) if (blank or after_break) and not cell else None
         heading = bool(marker) and marker.group(1).startswith("#")
-        if (heading or (marker and label_indent is not None and indent(line) <= label_indent)
-                or (marker and blank and label and label_indent is None and label_items
-                    and label_tight)):
+        if heading or (marker and label_indent is not None and indent(line) <= label_indent):
             label, label_indent = "", None
         if marker:
             if tokens:
@@ -521,7 +529,6 @@ def tokens_of(text):
                 starts.add(len(tokens) + 1)
             item_indent = indent(line)
             if label and not heading:
-                label_tight = label_tight if label_items else not blank
                 label_items += 1
         elif blank or after_heading:
             if tokens:
@@ -548,7 +555,7 @@ def tokens_of(text):
         ends_label = bool(content) and content[-1].rstrip(CLOSERS).endswith(":")
         if not heading and ends_label:
             label = " ".join(paragraph)
-            label_negates, label_items, label_tight = negating(label), 0, False
+            label_negates, label_items = negating(label), 0
             label_indent = indent(line) if marker else item_indent
         last_text = None if (marker or heading) else " ".join(parts)
         tokens.extend(parts)
@@ -613,8 +620,8 @@ def found(needle, page):
 def check(text, item):
     if not isinstance(item, dict):
         return False, "not a claim object", ""
-    text = plain(text)
-    page = flat(text)
+    text = plain(text, edges=True)
+    page = flat(text.replace(LIST_EDGE, " "))
     quote = flat(plain(str(item.get("quote") or "")))
     if not quote:
         return False, "blank quote", ""
