@@ -191,12 +191,18 @@ laid out as a browser shows it: line breaks and spaces in the HTML source count 
 paragraph or other block is a new paragraph, a line break a new line, a list item a Markdown one,
 and a table cell a line of its own; struck-through, hidden (the `hidden` attribute, `display: none`,
 `visibility: hidden` or `collapse`, and classes that hide or strike text on every screen, such as
-`hidden`, `d-none` or `line-through`, unless a breakpoint class undoes the same hiding on a wider
+`hidden`, `d-none` or `line-through`, with or without Tailwind's `!` (`!hidden`, `hidden!`; an important hide gives way only to an important show again such as `md:!block`), unless a breakpoint class undoes the same hiding on a wider
 or narrower screen: `hidden md:block`, `hidden max-md:block`, `d-none d-md-inline`, `invisible
 lg:visible` or `line-through md:no-underline`, but never `dark:`, `hover:`, `print:` or another
-variant, nor `sr-only`), script and style text goes, and an icon whose own class name is an icon
-set's prefix or the word "icon" with a cross among its parts (`icon-x`, `fa-times`, `bi-x-lg`,
-`icon--close`, `mdi-window-close`; never a utility class such as `no-wrap`) reads as "✗". Hidden text runs to its own end tag, counting the
+variant, nor `sr-only`), script and style text goes, and a cross icon reads as "✗": an icon class
+(an icon set's prefix or the word "icon", Iconify's `icon-[mdi--close]` and UnoCSS's `i-mdi-close`
+included) with a cross or a "no" word among its own parts (`icon-x`, `fa-times`, `bi-x-lg`,
+`icon--close`, `mdi-window-close`, `icon-negative`), or beside a class that is a cross or a "no"
+word, whole or as its last part (`icon x`, `feature-icon cross`, `icon is-cancel`, `icon
+unavailable`), but never a utility class such as `no-wrap`, a class such as `cancel-anytime`, a
+`close` or `remove` button beside an icon, a class behind a variant such as `hover:`, or a brand logo
+such as `fa-x-twitter`. A quantity stepper's `icon minus` beside a claim also reads as "✗". An inline SVG with
+no named class, or a sprite named only in `<use href>`, is not read (a known limit). Hidden text runs to its own end tag, counting the
 elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
 browser closes it: the end of the block around it, or the start tag that closes it without an end
 tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
@@ -492,6 +498,16 @@ SHOWN_AGAIN = {"display": re.compile("^(?:" + BREAKPOINTS + DISPLAYS + "|d-(?:sm
 ICON_SETS = {"fa", "fas", "far", "fal", "fad", "bi", "mdi", "ti", "ri", "ion", "ionicons", "las", "lar",
              "glyphicon", "lucide", "ph", "octicon", "feather", "uil", "bx", "bxs", "icon", "icons"}
 CROSS_PARTS = {"x", "xmark", "cross", "close", "times", "ban", "cancel", "remove", "minus", "no"}
+# A class beside an icon class that makes it a cross: one of these words as the whole class ("icon x",
+# "feature-icon cross"), or one of CROSS_MARKS as its last part ("icon is-cross"). "close" and
+# "remove" there name a button, and "icon no-wrap", "cancel-anytime" or "opening-times" are no cross.
+CROSS_CLASSES = {"x", "xmark", "cross", "times", "ban", "cancel", "no", "minus", "unavailable", "excluded",
+                 "negative", "not-included", "unchecked"}
+CROSS_MARKS = {"xmark", "cross", "ban", "cancel", "unavailable", "excluded", "negative"}
+# Brand logos whose icon class holds a cross word ("fa-x-twitter", "bi-twitter-x", "icon-x-logo").
+LOGO_PARTS = {"twitter", "brands", "logo"}
+ICONIFY_SETS = {"heroicons", "tabler", "carbon", "material", "lucide", "mdi", "ph", "ri", "bi", "fa6",
+                "fluent", "solar", "octicon", "radix", "akar", "iconoir", "uil", "bx"}
 NUMBER_START = re.compile(r"[\W_]*[\d$\u00a3\u20ac\u00a5\u00bc-\u00be\u2150-\u215e]")
 CROSS_SIGNS = set("\u274c\u274e\u2717\u2718\u2715\u2716\u2298\U0001f6ab\u26d4\U0001f6d1")
 CROSS_WORDS = {"x", "cross", "crossmark", "cross mark", "red x"}
@@ -534,18 +550,35 @@ def hides(classes):
     breakpoint class of the same kind undoes."""
     names = (classes or "").lower().split()
     for name in names:
-        if name in HIDING_CLASSES:
-            again = SHOWN_AGAIN.get(HIDING_CLASSES[name])
-            if not (again and any(again.match(n) for n in names)):
+        if name.strip("!") in HIDING_CLASSES and name.count("!") <= 1:
+            again = SHOWN_AGAIN.get(HIDING_CLASSES[name.strip("!")])
+            # An important hide ("!hidden", "hidden!") gives way only to an important show again.
+            shows = [n.replace("!", "") for n in names if "!" in n or "!" not in name]
+            if not (again and any(again.match(n) for n in shows)):
                 return True
     return False
 
 
-def icon_cross(name):
-    """Whether one class name is a cross icon's."""
-    parts = [x for x in re.split(r"[-_]+", name) if x]
-    return (bool(parts) and (parts[0] in ICON_SETS or "icon" in parts)
-            and any(x in CROSS_PARTS for x in parts if x not in ICON_SETS))
+def icon_cross(classes):
+    """Whether an element's classes make it a cross icon: one icon class whose own name is a cross
+    ("fa-times", "bi-x-lg"), or an icon class beside a class that is a cross word ("icon x",
+    "feature-icon cross"). A brand logo ("fa-x-twitter") is no cross."""
+    # A variant class ("hover:icon-x", "dark:cross") applies only sometimes, so it never counts.
+    whole = [n for n in (classes or "").lower().split() if ":" not in re.sub(r"\[[^\]]*\]", "", n)]
+    # Iconify and UnoCSS names count too: "icon-[mdi--close]", "i-mdi-close".
+    names = [[x for x in re.split(r"[-_\[\]]+", n) if x] for n in whole]
+    names = [["icon"] + n[1:] if n[0] == "i" and len(n) > 2 and n[1] in ICON_SETS | ICONIFY_SETS else n
+             for n in names]
+    names = [n for n in names if n]
+    icons = [i for i, n in enumerate(names) if (n[0] in ICON_SETS or "icon" in n or "icons" in n)
+             and not any(x in LOGO_PARTS for x in n)]
+    for i in icons:
+        if any(x in CROSS_PARTS or x in CROSS_MARKS for x in names[i] if x not in ICON_SETS):
+            return True
+        for j, n in enumerate(names):
+            if j != i and j not in icons and ("-".join(n) in CROSS_CLASSES or n[-1] in CROSS_MARKS):
+                return True
+    return False
 
 
 def says_cross(alt):
@@ -666,8 +699,7 @@ class PageText(HTMLParser):
                      for k, v in attrs)
         if tag == "img" and not hidden:
             self.image(attrs)
-        elif not hidden and any(k == "class" and any(icon_cross(n) for n in (v or "").lower().split())
-                                for k, v in attrs):
+        elif not hidden and any(k == "class" and icon_cross(v) for k, v in attrs):
             self.cross()
         if (tag in SKIPPED or hidden) and tag not in VOID:
             if tag in STRUCTURE:
