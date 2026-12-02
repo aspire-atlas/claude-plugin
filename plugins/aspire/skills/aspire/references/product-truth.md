@@ -178,14 +178,22 @@ the Python snippet in **The quote check snippet**:
 
 What the snippet checks, in this order (`why` names the first that fails). First it drops Markdown
 and HTML marks from the page, the quote and the claim, since a fetch often returns Markdown: images
-go, links keep their words, paired bold, italic and code marks go (a lone footnote "*" stays), HTML
-tags go (struck-through text with them; an HTML list item becomes a Markdown one, a paragraph or
-other block a new paragraph, and a line break a new line; each table cell ends the claim before
-it, and only a row's first cell can start one, so two items or cells never run together), and a
-setext or HTML heading counts as a heading. So does a line that is one bold or italic span and
-ends no sentence or label, when it follows a blank line or a heading, or stands alone between a
-finished sentence and a blank line ("**Plan limits**", but not "**Myths:**" or a bold line inside a
-paragraph or list item).
+go, links keep their words, and paired bold, italic and code marks go (a lone footnote "*" stays).
+HTML is read with Python's own HTML parser, laid out as a browser shows it: line breaks and spaces
+in the HTML source count as one space, a paragraph or other block is a new paragraph, a line break a
+new line, a list item a Markdown one, and a table cell a line of its own; struck-through, hidden,
+script and style text goes. A block inside a cell or list item (`<td><p>…</p></td>`,
+`<li><p>…</p></li>`), or a line break at its start or end, never splits it. A definition list is
+read as a table (each term starts a row, its definition is the next cell), and so is a Markdown pipe
+table, and rows or cells with no `<table>` around them. Each cell ends the claim before it, and only
+a row's first cell can start one, so two items or cells never run together. Markdown outside HTML
+elements, or after a blank line inside a `<p>`, `<div>` or other container, is read as written. A
+line break inside a heading is a space, a line that starts with a symbol bullet ("✅", "–") is a list
+item, and an HTML paragraph that is all bold or italic is read as Markdown bold. A setext or HTML
+heading counts as a heading. So does a line that is one bold or italic span and ends no sentence or
+label, when it follows a blank line or a heading, or stands between a finished sentence and a blank
+line or a list item ("**Plan limits**", but not "**Myths:**", or a bold line inside a paragraph or a
+list item).
 
 - **Blank quote**: an empty quote would match any page.
 - **Quote not on the page**: the quote is found in the page text, starting and ending on whole
@@ -195,9 +203,9 @@ paragraph or list item).
   a plain one. Nothing else is evened out: case, punctuation and quote marks stay as the page has
   them.
 - **Claim not cut from the quote**: the claim's words are one unbroken stretch of the quote's words,
-  compared without case and without the punctuation at either end of a word. A claim that drops
-  words from the middle ("Save up to 50%" to "Save 50%") or rewords the quote fails here, even with a
-  real quote attached.
+  compared without case and without the punctuation, or a symbol such as an emoji, at either end of
+  a word (a footnote mark such as "*" or "†" stays). A claim that drops words from the middle ("Save
+  up to 50%" to "Save 50%") or rewords the quote fails here, even with a real quote attached.
 - **Claim runs across two paragraphs or items**: the claim stops at the end of the paragraph, list
   item or heading it starts in ("Free gifts" and "Gentle on lips." are two items, never one claim).
 - **Claim does not start a sentence**: on the page, the claim's first word starts a sentence (after
@@ -206,15 +214,26 @@ paragraph or list item).
   ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list
   marker counts only after a blank line, another list item or heading, or a line that ended a
   sentence or a label (":"), so a wrapped line starting with "-" is not a start. Under a label whose
-  own sentence negates ("We never use:", "Not included:", "Free from:", "Excluding:"), an item or
-  paragraph that starts in lowercase finishes the label's sentence ("- parabens in any formula"), so
-  it is not a start. Under any other label ("Every plan includes:") items are starts, and the label
-  comes back in `under`. A label stays with its list, blank lines between items included, until a
-  paragraph or heading ends it, or, on an HTML page, until its list closes or a new list opens after
-  items were read under it. Cutting the start of a sentence can reverse or strengthen it ("Not
-  approved by the FDA" to "Approved by the FDA", "Save up to 50%" to "50%", "This may reduce
-  redness" to "reduce redness", "It is not, in our view, a cure" to "a cure"). A quote that starts
-  inside a word ("non-toxic" to "toxic") is not on the page at all.
+  own sentence negates ("We never use:", "Not included:", "Free from:", "Free-from:", "Excluding:",
+  "Except on Free:", "Ingredients we avoid:"), or under a heading, or a heading above it, that ends
+  in ":" and negates the same way, an item, paragraph or row that starts in lowercase finishes the
+  label's sentence (an item "parabens in any formula"), so it is not a start. "Except" and
+  "excluding" negate only as the label's first word ("Every plan, except Free, includes:" does not),
+  and "no matter", "not only" and "without exception" never do. Under any other label ("Every plan
+  includes:") items are starts, and the label comes back in `under`. An item, paragraph or row that
+  starts in lowercase right after a paragraph that left its sentence open (no ".", "!", "?" or ":"
+  at its end, or "..." there) is not a start either, and that paragraph's end ends no clause ("Safe
+  for children" over "over 12 only." is not a claim). So "We never use" over a list of "parabens in
+  soap" keeps nothing; after another item or row ("- Free returns", "- free shipping") it is. A
+  label stays with its list, blank lines between items included, until a paragraph or heading ends
+  it, or, on an HTML page, until its list or table closes, unless another list opens straight after
+  with no blank line. A list item that is a label ("- Not included:") with no items under it holds
+  for the items after it at its own level. A label in a table's first column holds for the rows
+  below when it is in the first row (a column heading) and otherwise for the rest of its own row.
+  Cutting the start of a sentence can reverse or strengthen it ("Not approved by the FDA" to
+  "Approved by the FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness",
+  "It is not, in our view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to
+  "toxic") is not on the page at all.
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
   or "!" after it, followed by a word that does not start in lowercase, and not "..." or an
   abbreviation such as "U.S.", "(e.g." or "hrs.", or the end of a paragraph, list item or heading. A
@@ -371,6 +390,8 @@ files.
 import json
 import re
 import sys
+import unicodedata
+from html.parser import HTMLParser
 
 ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
 SENTENCE_END = ".!?"
@@ -388,19 +409,31 @@ IMAGE = re.compile(r"!\[[^\]]*\]" + URL)
 LINK = re.compile(r"\[([^\]]*)\]" + URL)
 REF_LINK = re.compile(r"\[([^\]]+)\]\[[^\]]*\]")
 EMPHASIS = re.compile(r"(?<![\w*_])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*_])")
-HTML_HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1\s*>", re.I)
-STRUCK = re.compile(r"<(del|s|strike)\b[^>]*>.*?</\1\s*>", re.I | re.S)
-LIST_TAG = re.compile(r"</?(ul|ol|li)\b[^<>]*>", re.I)
-LINE_TAG = re.compile(r"\s*<(br|dt|dd)\b[^<>]*>\s*", re.I)
-CELL_TAG = re.compile(r"\s*<(td|th)\b[^<>]*>\s*", re.I)
+TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>")
+BOLD = "\u2061"
+ROW = "\u2062"
 CELL = "\u2063"
 LIST_EDGE = "\u2064"
-BLOCK_TAG = re.compile(r"</?(p|div|tr|table|thead|tbody|section|article|header|footer|main|nav"
-                       r"|aside|blockquote|dl|hr|figure|figcaption)\b[^<>]*>", re.I)
-TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>")
-NEGATIONS = {"not", "never", "no", "none", "nor", "without", "cannot", "excluded", "excludes",
-             "excluding", "except", "zero"}
+SKIPPED = {"del", "s", "strike", "script", "style", "title", "noscript", "template"}
+BLOCKS = {"p", "div", "section", "article", "header", "footer", "main", "nav", "aside", "blockquote",
+          "figure", "figcaption", "address", "details", "summary", "form", "fieldset", "html", "body",
+          "pre", "center", "caption", "thead", "tbody", "tfoot"}
+HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+STRUCTURE = BLOCKS | HEADINGS | {"ul", "ol", "menu", "li", "dl", "dt", "dd", "table", "tr", "td", "th"}
+EMPHASIZED = {"b", "strong", "i", "em"}
+CONTAINERS = {"p", "div", "aside", "details", "section", "article", "main", "header", "footer", "nav",
+              "blockquote", "figure", "body"}
+SYMBOL_BULLET = re.compile("^(\\s*)((?:[-*\u2022]\\s+)?)[^\\w\\s#>|*`.,;:!?\"'()\\[\\]{}\u201c\u201d\u2018\u2019\u00ab\u00bb"
+                           "\u2026\\-\u2061-\u2064]+\\s+(?=\\S)")
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
+        "track", "wbr"}
+HIDING = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden|line-through", re.I)
+WHOLE_SPAN = re.compile("^(\\s*)" + BOLD + "+\\s*(\\S(?:.*\\S)?)\\s*" + BOLD + "+$")
+NEGATIONS = {"not", "never", "no", "none", "nor", "without", "cannot", "excluded", "excludes", "zero",
+             "avoid", "avoids", "unavailable", "unsuitable", "exclusions", "exceptions", "missing"}
+OPENING_NEGATIONS = {"except", "excluding"}
 NEGATING_PHRASES = ("free from", "free of", "say goodbye to")
+NOT_NEGATING = ("no matter", "not only", "without exception")
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
 
 
@@ -428,37 +461,244 @@ def plain_line(line, opens_block):
     return line
 
 
-def item_marker():
-    """An HTML list item becomes a Markdown one, indented by how deep its list sits."""
-    depth = [0]
+class PageText(HTMLParser):
+    """HTML read the way a browser lays it out: whitespace inside HTML elements collapses, blocks
+    become paragraphs, list items Markdown items, table cells lines of their own, and struck,
+    script and style text goes. Markdown outside HTML elements is kept as written."""
 
-    def mark(m):
-        tag, closing = m.group(1).lower(), m.group(0)[1] == "/"
-        if tag in ("ul", "ol"):
-            top = depth[0] == (1 if closing else 0)
-            depth[0] = max(depth[0] + (-1 if closing else 1), 0)
-            return "\n" + LIST_EDGE + "\n" if top else "\n"
-        return "\n" if closing else "\n" + "  " * max(depth[0] - 1, 0) + "- "
-    return mark
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts, self.newlines, self.pending, self.hold = [], 0, 0, False
+        self.stack, self.skip, self.lists, self.cells = [], None, 0, []
+
+    def gap(self, level):
+        self.pending = max(self.pending, min(level, 1) if self.cells else level)
+
+    def flush(self):
+        if self.pending and not self.hold and self.parts and self.pending > self.newlines:
+            self.write("\n" * (self.pending - self.newlines))
+        self.pending = 0
+
+    def write(self, text):
+        self.parts.append(text)
+        body = text.rstrip("\n")
+        self.newlines = len(text) - len(body) + (0 if body else self.newlines)
+
+    def new_line(self, text):
+        self.hold = False
+        self.gap(1)
+        self.flush()
+        self.write(text)
+
+    def edge(self):
+        self.new_line(LIST_EDGE + "\n")
+
+    def close(self):
+        super().close()
+        self.flush()
+
+    def unwind(self, names, stops):
+        for n in range(len(self.stack) - 1, -1, -1):
+            if self.stack[n] in stops:
+                return
+            if self.stack[n] in names:
+                self.end(self.stack[n], n)
+                return
+
+    def handle_starttag(self, tag, attrs):
+        if self.skip:
+            if tag == self.skip[0]:
+                self.skip[1] += 1
+            return
+        hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) for k, v in attrs)
+        if (tag in SKIPPED or hidden) and tag not in VOID:
+            self.skip = [tag, 1]
+            return
+        if tag in EMPHASIZED:
+            self.flush()
+            self.write(BOLD)
+            return
+        if tag == "br":
+            if HEADINGS & set(self.stack):
+                self.handle_data(" ")
+            else:
+                self.gap(1)
+            return
+        if tag == "hr":
+            self.gap(2)
+            return
+        if tag not in STRUCTURE:
+            return
+        if tag in ("dt", "dd") and not self.stack[-1:] == ["dl"] and "dl" not in self.stack:
+            self.handle_starttag("dl", attrs)
+        if tag in ("td", "th", "tr") and not self.cells:
+            self.handle_starttag("table", attrs)
+            self.stack[-1] = "row-table"
+        if tag not in ("li", "td", "th", "tr", "dt", "dd"):
+            self.unwind({"p"}, STRUCTURE - {"p"})
+        if tag == "li":
+            self.unwind({"li"}, {"ul", "ol", "menu", "table", "row-table"})
+            self.new_line("  " * max(self.lists - 1, 0) + "- ")
+            self.hold = True
+        elif tag in ("td", "th"):
+            self.unwind({"td", "th"}, {"tr", "table", "row-table"})
+            if self.cells:
+                self.new_line((CELL if self.cells[-1] else ROW) + " ")
+                self.cells[-1] += 1
+                self.hold = True
+        elif tag == "tr":
+            self.unwind({"tr"}, {"table", "row-table"})
+            self.gap(1)
+            if self.cells:
+                self.cells[-1] = 0
+        elif tag in ("dt", "dd"):
+            self.unwind({"dt", "dd"}, {"dl", "table", "row-table"})
+            if tag == "dt" or not self.cells[-1]:
+                self.cells[-1] = 0
+            self.new_line((CELL if self.cells[-1] else ROW) + " ")
+            self.cells[-1] += 1
+            self.hold = True
+        elif tag in ("ul", "ol", "menu", "table", "dl"):
+            if not self.lists and not self.cells:
+                self.edge()
+            else:
+                self.gap(1)
+            if tag in ("table", "dl"):
+                self.cells.append(0)
+            else:
+                self.lists += 1
+        elif tag in HEADINGS:
+            self.gap(2)
+            self.new_line("#" * int(tag[1]) + " ")
+        else:
+            self.gap(2)
+        self.stack.append(tag)
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if tag == self.skip[0]:
+                self.skip[1] -= 1
+                if not self.skip[1]:
+                    self.skip = None
+            return
+        if tag in EMPHASIZED:
+            self.write(BOLD)
+            return
+        if tag not in self.stack:
+            return
+        self.end(tag, len(self.stack) - 1 - self.stack[::-1].index(tag))
+        if tag in ("tr", "td", "th") and self.stack[-1:] == ["row-table"]:
+            self.end("row-table", len(self.stack) - 1)
+
+    def end(self, tag, n):
+        closed = self.stack[n:]
+        del self.stack[n:]
+        for name in reversed(closed):
+            if name in ("ul", "ol", "menu", "table", "row-table", "dl"):
+                if name in ("table", "row-table", "dl"):
+                    self.cells.pop()
+                else:
+                    self.lists -= 1
+                if not self.lists and not self.cells:
+                    self.edge()
+                else:
+                    self.gap(1)
+            elif name in ("li", "tr", "td", "th", "dt", "dd"):
+                self.gap(1)
+            else:
+                self.gap(2)
+
+    def handle_data(self, data):
+        if self.skip:
+            return
+        if not self.stack and not data.strip() and (self.pending or self.newlines):
+            return
+        if self.stack and self.stack[-1] in CONTAINERS and re.search(r"\n[ \t]*\n\s*\S", data):
+            self.flush()
+            self.hold = False
+            self.write(data)
+            return
+        if not self.stack:
+            self.flush()
+            if data.strip():
+                self.hold = False
+            self.write(data)
+            return
+        text = " ".join(data.split())
+        if not text:
+            if data and not self.pending and self.parts and self.parts[-1][-1:] not in ("\n", " "):
+                self.write(" ")
+            return
+        self.flush()
+        self.hold = False
+        if data[:1].isspace() and self.parts and self.parts[-1][-1:] not in ("\n", " "):
+            text = " " + text
+        if data[-1:].isspace():
+            text += " "
+        self.write(text)
+
+    def text(self):
+        """The laid-out text. A line that is all one bold or italic span is written as Markdown
+        bold, so the bold line rule reads it; every other emphasis mark goes."""
+        lines = []
+        for line in "".join(self.parts).split("\n"):
+            whole = WHOLE_SPAN.match(line.rstrip())
+            line = whole.group(1) + "**" + whole.group(2) + "**" if whole else line
+            lines.append(line.replace(BOLD, "").rstrip())
+        return "\n".join(lines)
+
+
+PIPE_RULE = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+
+
+def pipe_tables(raw):
+    """A Markdown pipe table (a row of "|" cells over a "---" rule) becomes the row and cell lines
+    an HTML table gives."""
+    out, n = [], 0
+    while n < len(raw):
+        if ("|" in raw[n] and n + 1 < len(raw) and "|" in raw[n + 1] + raw[n]
+                and PIPE_RULE.match(raw[n + 1]) and "-" in raw[n + 1]):
+            out.append(LIST_EDGE)
+            rows = [raw[n]]
+            n += 2
+            while n < len(raw) and raw[n].strip() and "|" in raw[n]:
+                rows.append(raw[n])
+                n += 1
+            for row in rows:
+                cells = row.strip()
+                cells = cells[1:] if cells.startswith("|") else cells
+                cells = cells[:-1] if cells.endswith("|") and not cells.endswith("\\|") else cells
+                for k, cell in enumerate(re.split(r"(?<!\\)\|", cells)):
+                    out.append((CELL if k else ROW) + " " + cell.strip())
+            out.append(LIST_EDGE)
+            continue
+        out.append(raw[n])
+        n += 1
+    return out
 
 
 def plain(text, edges=False):
-    """The page without Markdown or HTML marks. Block tags become line breaks, so the words of
-    two list items or paragraphs never run together."""
-    text = text.replace(CELL, "").replace(LIST_EDGE, "")
-    text = STRUCK.sub("", text)
-    text = CELL_TAG.sub("\n" + CELL + " ", text)
-    text = HTML_HEADING.sub(lambda m: "\n\n" + "#" * int(m.group(1)) + " " + m.group(2) + "\n\n", text)
-    text = LIST_TAG.sub(item_marker(), text)
-    text = LINE_TAG.sub("\n", text)
-    text = BLOCK_TAG.sub("\n\n", text)
-    lines, previous, raw = [], "", text.splitlines()
+    """The page without Markdown or HTML marks, laid out in lines: HTML through PageText, then
+    each line through plain_line."""
+    for mark in (BOLD, ROW, CELL, LIST_EDGE):
+        text = text.replace(mark, "")
+    reader = PageText()
+    reader.feed(text)
+    reader.close()
+    lines, previous, raw, in_item = [], "", pipe_tables(reader.text().split("\n")), False
+    raw = [SYMBOL_BULLET.sub(lambda m: m.group(1) + (m.group(2) or "- "), line) for line in raw]
     for n, line in enumerate(raw):
+        if line.strip() in ("", LIST_EDGE):
+            in_item = False
         last = previous.rstrip().rstrip(CLOSERS)[-1:]
         head = MARKER.match(previous)
-        ends_block = n + 1 >= len(raw) or not raw[n + 1].strip()
-        opens = (not previous.strip() or bool(head and head.group(1).startswith("#"))
-                 or (ends_block and last in SENTENCE_END + ":"))
+        following = raw[n + 1] if n + 1 < len(raw) else ""
+        ends_block = following.strip() in ("", LIST_EDGE) or bool(MARKER.match(following))
+        opens = (previous.strip() in ("", LIST_EDGE) or bool(head and head.group(1).startswith("#"))
+                 or (ends_block and not in_item and last in SENTENCE_END + ":"))
+        mark = MARKER.match(line)
+        if mark:
+            in_item = not mark.group(1).startswith(("#", ">"))
         line = plain_line(line, opens)
         lines.append(line)
         previous = line
@@ -471,7 +711,12 @@ def flat(text):
 
 
 def norm(token):
-    return token.strip(ENDS).casefold()
+    token = token.strip(ENDS)
+    while token and unicodedata.category(token[0]) in ("So", "Sk"):
+        token = token[1:].lstrip(ENDS)
+    while token and unicodedata.category(token[-1]) in ("So", "Sk"):
+        token = token[:-1].rstrip(ENDS)
+    return token.casefold()
 
 
 def words(text):
@@ -489,11 +734,18 @@ def tokens_of(text):
     tokens, starts, ends, under = [], set(), set(), []
     blank, after_break, after_heading = True, True, False
     headings, label, label_indent, paragraph, last_text = {}, "", None, [], None
-    item_indent, label_negates, label_items = None, False, 0
+    item_indent, label_negates, label_items, table_label = None, False, 0, False
+    kind, label_siblings, saved, after_edge = "", False, None, False
+    rows, row_label, row_head, table_head, head_no = 0, False, "", "", False
     for line in text.splitlines():
         if line.strip() == LIST_EDGE:
-            if label and label_indent is None and label_items:
-                label = ""
+            if after_edge and saved and not label:
+                label, label_negates, label_indent = saved
+                label_items, saved = 0, None
+            elif table_label or (label and label_indent is None and label_items):
+                saved = None if table_label else (label, label_negates, label_indent)
+                label, table_label = "", False
+            after_edge, rows, row_label, row_head, table_head = True, 0, False, "", ""
             if tokens:
                 ends.add(len(tokens) - 1)
             blank = True
@@ -502,8 +754,11 @@ def tokens_of(text):
         if not parts:
             if tokens:
                 ends.add(len(tokens) - 1)
-            blank = True
+            blank, after_edge = True, False
             continue
+        if not after_edge:
+            saved = None
+        after_edge = False
         if UNDERLINE.match(line) and last_text and not blank:
             level = 1 if line.strip()[0] == "=" else 2
             headings = {k: v for k, v in headings.items() if k < level}
@@ -511,33 +766,75 @@ def tokens_of(text):
             heading_words = paragraph or last_text.split()
             under[len(under) - len(heading_words):] = [parent] * len(heading_words)
             headings[level] = " ".join(heading_words)
+            head_no = any(h.endswith(":") and negating(h) for h in headings.values())
             label, label_indent, last_text, paragraph = "", None, None, []
             ends.add(len(tokens) - 1)
             under.extend([""] * len(parts))
             tokens.extend(parts)
-            after_break, after_heading = True, True
+            after_break, after_heading, kind = True, True, "heading"
             continue
-        cell = parts[0] == CELL
-        if cell and not blank and tokens:
-            ends.add(len(tokens) - 1)
-        marker = MARKER.match(line) if (blank or after_break) and not cell else None
+        if parts[0] in (ROW, CELL):
+            if tokens:
+                ends.add(len(tokens) - 1)
+            if parts[0] == ROW:
+                if rows == 1 and row_head:
+                    table_head = row_head
+                if row_label:
+                    label, table_label, label_items = table_head, bool(table_head), 0
+                    label_negates = negating(label)
+                rows, row_label, row_head = rows + 1, False, ""
+            content = parts[1:]
+            carried = said_no(label_negates if label else head_no, content[0], tokens,
+                              kind == "para") if parts[0] == ROW and content else True
+            if carried is not True and carried is not False:
+                ends.discard(carried)
+            if parts[0] == ROW and content and carried is False:
+                starts.add(len(tokens) + 1)
+                if label:
+                    label_items += 1
+            path = " > ".join(headings[k] for k in sorted(headings))
+            under.extend([" | ".join(x for x in (path, label) if x)] * len(parts))
+            paragraph, last_text = content, None
+            ends_label = bool(content) and content[-1].rstrip(CLOSERS).endswith(":")
+            if ends_label:
+                label, label_indent, table_label, row_label = " ".join(content), None, True, True
+                label_negates, label_items = negating(label), 0
+                row_head = label if parts[0] == ROW else row_head
+            tokens.extend(parts)
+            blank, after_heading, kind = False, False, "cell"
+            after_break = (not content or ends_label
+                           or content[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END)
+            continue
+        marker = MARKER.match(line) if (blank or after_break) else None
         heading = bool(marker) and marker.group(1).startswith("#")
-        if heading or (marker and label_indent is not None and indent(line) <= label_indent):
+        sibling = (bool(marker) and not heading and label_indent is not None
+                   and indent(line) == label_indent and (label_siblings or not label_items))
+        if heading or (marker and label_indent is not None and indent(line) <= label_indent
+                       and not sibling):
             label, label_indent = "", None
+        label_siblings = sibling or (label_siblings and not marker)
         if marker:
             if tokens:
                 ends.add(len(tokens) - 1)
-            if not (label and label_negates and len(parts) > 1 and lower_start(parts[1])):
+            carried = False if heading or len(parts) < 2 else said_no(
+                label_negates if label else head_no, parts[1], tokens, kind == "para")
+            if carried is not True and carried is not False:
+                ends.discard(carried)
+            if carried is False:
                 starts.add(len(tokens) + 1)
+            kind = "heading" if heading else "item"
             item_indent = indent(line)
             if label and not heading:
                 label_items += 1
         elif blank or after_heading:
             if tokens:
                 ends.add(len(tokens) - 1)
-            first = parts[1] if cell and len(parts) > 1 else parts[0]
-            if not (blank and label and label_negates and lower_start(first)):
-                starts.add(len(tokens) + (1 if cell else 0))
+            carried = said_no(label_negates if label else head_no, parts[0], tokens, kind == "para")
+            if carried is not True and carried is not False:
+                ends.discard(carried)
+            if carried is False:
+                starts.add(len(tokens))
+            kind = "para"
             paragraph = []
             if blank:
                 paragraph, label, label_indent = [], "", None
@@ -547,9 +844,10 @@ def tokens_of(text):
             level = len(marker.group(1))
             headings = {k: v for k, v in headings.items() if k < level}
             headings[level] = " ".join(parts[1:])
+            head_no = any(h.endswith(":") and negating(h) for h in headings.values())
         path = " > ".join(headings[k] for k in sorted(headings))
         under.extend([" | ".join(x for x in (path, label) if x)] * len(parts))
-        content = [part for part in parts if part != CELL]
+        content = parts
         if marker and not heading:
             paragraph = content[1:]
         else:
@@ -559,6 +857,7 @@ def tokens_of(text):
             label = " ".join(paragraph)
             label_negates, label_items = negating(label), 0
             label_indent = indent(line) if marker else item_indent
+            label_siblings = False
         last_text = None if (marker or heading) else " ".join(parts)
         tokens.extend(parts)
         if heading:
@@ -572,6 +871,24 @@ def tokens_of(text):
     return tokens, starts, ends, under
 
 
+def said_no(no, first, tokens, after_paragraph):
+    """Whether a lowercase item, paragraph or row only carries on what came before it: the list of
+    a label or heading that says no (True), or a paragraph that left its sentence open (no . ! ? or
+    :), when it gives the index of that paragraph's last word, which then ends no paragraph."""
+    if not lower_start(first):
+        return False
+    if no:
+        return True
+    k = len(tokens) - 1
+    while k >= 0 and tokens[k] in (ROW, CELL):
+        k -= 1
+    end = tokens[k].rstrip(CLOSERS) if k >= 0 else ""
+    if (k >= 0 and after_paragraph
+            and (end[-1:] not in SENTENCE_END + ":" or end.endswith("..") or end.endswith("\u2026"))):
+        return k
+    return False
+
+
 def negating(label):
     """Whether a label's own sentence (its words after the last sentence end) says no."""
     parts = label.split()
@@ -580,8 +897,12 @@ def negating(label):
         if token.rstrip(CLOSERS)[-1:] in SENTENCE_END and not abbreviation(token):
             cut = n + 1
     said = words(" ".join(parts[cut:]))
-    joined = " " + " ".join(said) + " "
-    return (any(w in NEGATIONS or w.endswith("n't") or w.endswith("n\u2019t") for w in said)
+    joined = " " + " ".join(said).replace("-", " ") + " "
+    for phrase in NOT_NEGATING:
+        joined = joined.replace(" " + phrase + " ", " ")
+    plain_words = joined.split()
+    return (bool(said) and said[0] in OPENING_NEGATIONS
+            or any(w in NEGATIONS or w.endswith("n't") or w.endswith("n\u2019t") for w in plain_words)
             or any(" " + phrase + " " in joined for phrase in NEGATING_PHRASES))
 
 
@@ -597,6 +918,8 @@ def starts_clause(tokens, starts, i):
     j = i - 1
     if i in starts or j < 0:
         return True
+    if j in starts and all(unicodedata.category(c) in ("So", "Sk", "Mn", "Cf") for c in tokens[j]):
+        return not lower_start(tokens[i])
     if abbreviation(tokens[j]) or lower_start(tokens[i]):
         return False
     return tokens[j].rstrip(CLOSERS)[-1:] in SENTENCE_END
@@ -608,7 +931,7 @@ def ends_clause(tokens, ends, k):
     if last.endswith("..") or last.endswith("\u2026") or following in (".", "\u2026"):
         return False
     if k in ends:
-        return True
+        return last[-1:] not in ",;:?"
     if last[-1:] not in CLAIM_END or abbreviation(last):
         return False
     return k + 1 >= len(tokens) or not lower_start(tokens[k + 1])
@@ -627,7 +950,7 @@ def check(text, item):
     quote = flat(plain(str(item.get("quote") or "")))
     if not quote:
         return False, "blank quote", ""
-    starts = [s for s in found(quote, page) if s == 0 or page[s - 1] == " "]
+    starts = found(quote, page)
     if not starts:
         return False, "quote not on the page", ""
     claim = words(plain(str(item.get("claim") or "")))
