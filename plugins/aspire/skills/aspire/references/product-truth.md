@@ -200,13 +200,18 @@ set's prefix or the word "icon" with a cross among its parts (`icon-x`, `fa-time
 elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
 browser closes it: the end of the block around it, or the start tag that closes it without an end
 tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
-`<span>` in a paragraph). An inline end tag never closes a block opened inside it. `<del>` closes
-with the block it sits in. `<s>` and `<strike>`, and hidden or struck formatting tags such as `<i>`,
-`<b>` or `<a>`, run to their own end tag, as a browser carries them on across blocks (also out of a
-hidden item or row), and a stray `</p>` never ends a hidden block. When that end tag never comes,
-the rest of the page goes and the claims after it are dropped. An `<s>`, `<strike>` or `<del>` with
-no attributes, never closed later on the page and followed by a comma, a stop and a space, a
-bracket, a slash or a short tag that is no HTML tag, is text ("Sizes <S>, <M> and <L>."). A block inside a
+`<span>` in a paragraph). As in a browser, an end tag never reaches past a table or cell opened
+since its element (a `</div>` inside a cell ends nothing), and an inline end tag never closes a
+block opened inside it. `<del>` closes with the block it sits in. `<s>` and `<strike>`, and hidden or
+struck formatting tags such as `<i>`, `<b>` or `<a>`, run to their own end tag, as a browser carries
+them on across blocks, and a stray `</p>` never ends a hidden block. Any formatting tag left open
+inside hidden or struck text also keeps the text after it hidden until its own end tag, even out of
+a hidden item or row; a browser shows a plain one again, so this can drop real claims. When that
+end tag never comes, the rest of the page goes and the claims after it are dropped. An `<s>`,
+`<strike>` or `<del>` with no attributes, never closed later on the page and listed next to a size
+in brackets written in the same case ("Sizes <S>, <M> and <L>.", "<XS>-<S>", "<S> to <XL>"), or
+written in capitals before a stop, comma or colon ("Available in size <S>."), is text; any other
+one, such as "Use the <s> key", is a tag. A block inside a
 cell or list item (`<td><p>…</p></td>`, `<li><p>…</p></li>`), or a line break at its start or end,
 never splits it. An empty list item, or one with only an image or struck text, is still an item. A definition list is read as a table (each term starts a row, its definition is the
 next cell), and so is a Markdown pipe table, and rows or cells with no `<table>` around them. Each
@@ -256,10 +261,12 @@ between a finished sentence and a blank line or a list item ("**Plan limits**", 
   and the label comes back in `under`. An item, paragraph or row that starts in lowercase or with a
   number right after a paragraph that left its sentence open (no ".", "!", "?" or ":" at its end, or
   "..." there, or ":" after an open word), or right after a heading (setext ones included) that
-  ends on an open word such as "to", "from", "over" or "extra", or on a dash ("Save up to" or "Save
-  up to:" over "50% on all plans"), is not a start either (after "## Battery", "30 hours of
-  playback" is), and that paragraph's end ends no clause ("Safe for children" over
-  "over 12 only." is not a claim). So "We never use" over a list of "parabens in soap" keeps
+  ends on an open word such as "to", "from", "over", "extra" or "approximately", or on a dash
+  ("Save up to" or "Save up to:" over "50% on all plans"), is not a start either (after "## Battery",
+  "30 hours of playback" is), and that paragraph's end ends no clause ("Safe for children" over
+  "over 12 only." is not a claim). A number right after "..." carries the phrase on. A heading
+  saved as a plain line with no "#" can't be told from a lead-in such as "Was" over "$80." or
+  "Competitor" over "10-hour battery.", so the number line after it is dropped (a known limit). So "We never use" over a list of "parabens in soap" keeps
   nothing; after another item or row ("- Free returns", "- free shipping") it is. A label stays with
   its list, blank lines between items included, until a paragraph or heading ends it, or, on an HTML
   page, until its list or table closes, unless another list opens straight after with no blank line.
@@ -476,9 +483,10 @@ HIDING_CLASSES = {"hidden": "display", "d-none": "display", "invisible": "visibi
 BREAKPOINT = r"(?:@?(?:sm|md|lg|xl|2xl|3xl)|max-(?:sm|md|lg|xl|2xl)|(?:min|max)-\[[^\]]+\]|@\[[^\]]+\])"
 DISPLAYS = (r"!?(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|table|inline-table|table-row|table-cell|"
             r"table-row-group|table-header-group|table-footer-group|table-caption|contents|flow-root|list-item)")
-SHOWN_AGAIN = {"display": re.compile("^(?:" + BREAKPOINT + ":" + DISPLAYS + "|d-(?:sm|md|lg|xl|xxl)-" + DISPLAYS + ")$"),
-               "visibility": re.compile("^" + BREAKPOINT + ":!?visible$"),
-               "decoration": re.compile("^" + BREAKPOINT + ":!?no-underline$")}
+BREAKPOINTS = BREAKPOINT + ":"
+SHOWN_AGAIN = {"display": re.compile("^(?:" + BREAKPOINTS + DISPLAYS + "|d-(?:sm|md|lg|xl|xxl)-" + DISPLAYS + ")$"),
+               "visibility": re.compile("^" + BREAKPOINTS + "!?visible$"),
+               "decoration": re.compile("^" + BREAKPOINTS + "!?no-underline$")}
 # An icon class whose own name is a cross or a "no" sign: an icon set's prefix or the word "icon",
 # and a cross word among its parts ("fa-times", "bi-x-lg", "icon--close", "mdi-window-close").
 ICON_SETS = {"fa", "fas", "far", "fal", "fad", "bi", "mdi", "ti", "ri", "ion", "ionicons", "las", "lar",
@@ -514,7 +522,8 @@ OPENING_NEGATIONS = {"except", "excluding"}
 OPEN_ENDS = {"to", "from", "over", "under", "of", "for", "with", "by", "at", "than", "as", "and", "or",
              "plus", "only", "just", "about", "around", "nearly", "almost", "a", "an", "the", "is", "are",
              "save", "saves", "into", "in", "per", "least", "off", "starting", "starts", "until", "within",
-             "below", "above", "extra", "enjoy", "enjoys", "take", "takes", "now"}
+             "below", "above", "extra", "enjoy", "enjoys", "take", "takes", "now", "approximately",
+             "roughly", "typically", "usually", "generally", "approx", "approx.", "around", "nearly"}
 NEGATING_PHRASES = ("free from", "free of", "say goodbye to", "leave out", "leaves out", "left out")
 NOT_NEGATING = ("no matter", "not only", "without exception")
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
@@ -567,6 +576,21 @@ def plain_line(line, opens_block):
     for mark, keep in ESCAPES.items():
         line = line.replace(keep, mark[1])
     return line
+
+
+def reaches(tag, opened):
+    """Whether an end tag reaches back past the tags opened after its element: a browser ignores it
+    when a table or cell opened since (a list too, for </li>), so "</div>" inside a cell ends nothing."""
+    tables = {"table", "row-table"}
+    if tag in ("table", "tr", "td", "th", "tbody", "thead", "tfoot", "caption"):
+        return not set(opened) & tables
+    # A cell or caption is a wall only inside a table opened since; a stray one is ignored.
+    in_table = False
+    for name in opened:
+        in_table = in_table or name in tables
+        if name in tables or (in_table and name in ("td", "th", "caption")) or (tag == "li" and name in ("ul", "ol", "menu")):
+            return False
+    return True
 
 
 class PageText(HTMLParser):
@@ -745,17 +769,18 @@ class PageText(HTMLParser):
             # An inline end tag can't close the blocks still open inside it; a block's can.
             if tag in inner:
                 n = len(inner) - 1 - inner[::-1].index(tag)
-                if tag in STRUCTURE or not set(inner[n + 1:]) & STRUCTURE:
+                if reaches(tag, inner[n + 1:]) and (tag in STRUCTURE or not set(inner[n + 1:]) & STRUCTURE):
                     del inner[n:]
                 return
             if tag == self.skip[0]:
-                if tag in STRUCTURE or not set(inner) & STRUCTURE:
+                if reaches(tag, inner) and (tag in STRUCTURE or not set(inner) & STRUCTURE):
                     self.skip = None
                 return
             # An end tag of a block the skipped element sits in closes it with everything inside,
             # unless struck or formatting text is open (a browser carries that on); a hidden block
             # was opened after any open <p> closed, so </p> can't end it.
             if (tag not in self.stack or self.skip[0] in CARRIED | FORMATTING
+                    or not reaches(tag, self.stack[len(self.stack) - self.stack[::-1].index(tag):] + [self.skip[0]] + inner)
                     or set(inner) & (CARRIED | FORMATTING) or (inner and tag not in STRUCTURE)
                     or tag in ("body", "html", "form") or (tag == "p" and self.skip[0] in STRUCTURE)):
                 return
@@ -889,19 +914,31 @@ def plain(text, edges=False):
     return joined if edges else joined.replace(LIST_EDGE, "")
 
 
-SHORT_TAGS = {"a", "b", "i", "u", "s", "p", "q", "em", "br", "hr", "li", "ul", "ol", "td", "tr", "th", "dl", "dt",
-              "dd", "del", "ins", "sub", "sup", "bdi", "bdo", "big", "col", "dfn", "kbd", "map", "nav", "pre",
-              "rp", "rt", "rb", "var", "wbr", "img", "svg", "tt", "div", "abbr"}
+# HTML tag names of up to four letters; any other short bracket token ("<M>", "<XL>") is text.
+SHORT_TAGS = {"a", "abbr", "area", "b", "base", "bdi", "bdo", "big", "body", "br", "cite", "code", "col",
+              "data", "dd", "del", "dfn", "dir", "div", "dl", "dt", "em", "font", "form", "h1", "h2", "h3",
+              "h4", "h5", "h6", "head", "hr", "html", "i", "img", "ins", "kbd", "li", "link", "main", "map",
+              "mark", "menu", "meta", "nav", "nobr", "ol", "p", "pre", "q", "rb", "rp", "rt", "rtc", "ruby",
+              "s", "samp", "slot", "span", "sub", "sup", "svg", "td", "th", "time", "tr", "tt", "u", "ul",
+              "var", "wbr"}
+LIST_GAP = r"\s*(?:[,/|&\u2013\u2014-]|\band\b|\bor\b|\bto\b|\bthrough\b)?\s*"
+SIZE = r"<((?:[2-6]?X{0,3}[SML]|XX?L|\d{1,2})|(?:[2-6]?x{0,3}[sml]|xx?l))>"
 
 
 def literal_tags(text):
-    """An <s>, <strike> or <del> with no attributes, followed by a comma, stop, bracket, slash or
-    an unknown short tag ("<M>") and never closed later on the page, is text ("Sizes <S>, <M> and <L>.")."""
+    """An <s>, <strike> or <del> with no attributes, never closed later on the page, and listed next
+    to a size in brackets written in the same case ("Sizes <S>, <M> and <L>.", "<XS>-<S>"), or written
+    in capitals before a stop, comma or colon ("Available in size <S>."), is text."""
     out, last = [], 0
-    for m in re.finditer(r"<(s|strike|del)>(?=\s*(?:[,;)/|]|[.:](?:\s|$)|<([A-Za-z]{1,3})>))", text, re.I):
-        if (m.group(2) or "").lower() in SHORT_TAGS:
-            continue
-        if not re.search(r"</" + m.group(1) + r"\s*>", text[m.end():], re.I):
+    for m in re.finditer(r"<(s|strike|del)>", text, re.I):
+        after = re.match(LIST_GAP + SIZE, text[m.end():])
+        before = re.search(SIZE + LIST_GAP + r"$", text[max(0, m.start() - 40):m.start()])
+        upper = m.group(1).isupper()
+        listed = any(x and x.group(1).isupper() == upper and x.group(1).lower() not in SHORT_TAGS
+                     for x in (after, before))
+        # An uppercase "<S>" before a stop, comma or colon reads as a size too ("Available in size <S>.").
+        listed = listed or (upper and bool(re.match(r"[.,;:](?:\s|$)", text[m.end():])))
+        if listed and not re.search(r"</" + m.group(1) + r"\s*>", text[m.end():], re.I):
             out.append(text[last:m.start()] + "&lt;" + m.group(1) + "&gt;")
             last = m.end()
     return "".join(out) + text[last:]
@@ -1125,7 +1162,7 @@ def said_no(no, first, tokens, after_paragraph):
     if no:
         return True
     k = len(tokens) - 1
-    while k >= 0 and tokens[k] in (ROW, CELL):
+    while k >= 0 and (tokens[k] in (ROW, CELL) or UNDERLINE.match(tokens[k])):
         k -= 1
     end = tokens[k].rstrip(CLOSERS) if k >= 0 else ""
     if (k >= 0 and after_paragraph
@@ -1170,6 +1207,9 @@ def starts_clause(tokens, starts, i):
         return not lower_start(tokens[i]) and not (
             DASHES & set(tokens[j]) and NUMBER_START.match(tokens[i]))
     if abbreviation(tokens[j]) or lower_start(tokens[i]):
+        return False
+    # "Save up to..." over "50% on all plans": a number after an ellipsis carries the phrase on.
+    if tokens[j].rstrip(CLOSERS).endswith(("..", "\u2026")) and NUMBER_START.match(tokens[i]):
         return False
     return tokens[j].rstrip(CLOSERS)[-1:] in SENTENCE_END
 
