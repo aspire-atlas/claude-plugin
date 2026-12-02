@@ -191,17 +191,24 @@ laid out as a browser shows it: line breaks and spaces in the HTML source count 
 paragraph or other block is a new paragraph, a line break a new line, a list item a Markdown one,
 and a table cell a line of its own; struck-through, hidden (the `hidden` attribute, `display: none`,
 `visibility: hidden` or `collapse`, and classes that hide or strike text on every screen, such as
-`hidden`, `d-none` or `line-through`, but not `hidden md:block` or `d-none d-md-inline`, which show
-it on a wider screen, nor `sr-only`), script and style text goes, and an icon whose class names a
-cross (`icon-x`, `fa-times`) reads as "✗". Hidden text runs to its own end tag, counting the
-elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to the end of
-the block around it; an inline end tag never closes a block opened inside it. Struck text (`<s>`,
-`<strike>`, `<del>`), and hidden or struck formatting tags such as `<i>`, `<b>` or `<a>`, run to
-their own end tag, as a browser carries them on across blocks, and a stray `</p>` never ends a
-hidden block. When that end tag never comes, the rest of the page goes and the claims after it are
-dropped; that includes a literal "<S>" written as text ("Sizes <S>, <M> and <L>"). A block inside a
+`hidden`, `d-none` or `line-through`, unless a breakpoint class undoes the same hiding on a wider
+or narrower screen: `hidden md:block`, `hidden max-md:block`, `d-none d-md-inline`, `invisible
+lg:visible` or `line-through md:no-underline`, but never `dark:`, `hover:`, `print:` or another
+variant, nor `sr-only`), script and style text goes, and an icon whose own class name is an icon
+set's prefix or the word "icon" with a cross among its parts (`icon-x`, `fa-times`, `bi-x-lg`,
+`icon--close`, `mdi-window-close`; never a utility class such as `no-wrap`) reads as "✗". Hidden text runs to its own end tag, counting the
+elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
+browser closes it: the end of the block around it, or the start tag that closes it without an end
+tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
+`<span>` in a paragraph). An inline end tag never closes a block opened inside it. `<del>` closes
+with the block it sits in. `<s>` and `<strike>`, and hidden or struck formatting tags such as `<i>`,
+`<b>` or `<a>`, run to their own end tag, as a browser carries them on across blocks (also out of a
+hidden item or row), and a stray `</p>` never ends a hidden block. When that end tag never comes,
+the rest of the page goes and the claims after it are dropped. An `<s>`, `<strike>` or `<del>` with
+no attributes, never closed later on the page and followed by a comma, a stop and a space, a
+bracket, a slash or a short tag that is no HTML tag, is text ("Sizes <S>, <M> and <L>."). A block inside a
 cell or list item (`<td><p>…</p></td>`, `<li><p>…</p></li>`), or a line break at its start or end,
-never splits it. A definition list is read as a table (each term starts a row, its definition is the
+never splits it. An empty list item, or one with only an image or struck text, is still an item. A definition list is read as a table (each term starts a row, its definition is the
 next cell), and so is a Markdown pipe table, and rows or cells with no `<table>` around them. Each
 cell ends the claim before it, and only a row's first cell can start one, so two items or cells
 never run together. Markdown outside HTML elements, or after a blank line inside a `<p>`, `<div>` or
@@ -248,8 +255,10 @@ between a finished sentence and a blank line or a list item ("**Plan limits**", 
   and "without exception" never do. Under any other label ("Every plan includes:") items are starts,
   and the label comes back in `under`. An item, paragraph or row that starts in lowercase or with a
   number right after a paragraph that left its sentence open (no ".", "!", "?" or ":" at its end, or
-  "..." there), or with a number right after a heading left open ("Save up to" over "50% on all
-  plans"), is not a start either, and that paragraph's end ends no clause ("Safe for children" over
+  "..." there, or ":" after an open word), or right after a heading (setext ones included) that
+  ends on an open word such as "to", "from", "over" or "extra", or on a dash ("Save up to" or "Save
+  up to:" over "50% on all plans"), is not a start either (after "## Battery", "30 hours of
+  playback" is), and that paragraph's end ends no clause ("Safe for children" over
   "over 12 only." is not a claim). So "We never use" over a list of "parabens in soap" keeps
   nothing; after another item or row ("- Free returns", "- free shipping") it is. A label stays with
   its list, blank lines between items included, until a paragraph or heading ends it, or, on an HTML
@@ -427,7 +436,7 @@ OPENERS = "\"'([{\u201c\u2018\u00ab"
 ABBREVIATIONS = {"e.g.", "i.e.", "dr.", "mr.", "mrs.", "ms.", "st.", "vs.", "approx.", "u.s.",
                  "u.k.", "fig.", "inc.", "co.", "ltd.", "etc.", "hrs.", "hr.", "mins.", "min.",
                  "oz.", "lbs.", "lb.", "a.m.", "p.m."}
-MARKER = re.compile(r"^\s*(#+|>|[-*\u2022]|\d+[.)])\s")
+MARKER = re.compile(r"^\s*(#+|>|[-*\u2022]|\d+[.)])(?:\s|$)")
 UNDERLINE = re.compile(r"^\s*(=+|-+)\s*$")
 WORD = r"[\w'\u2019-]"
 URL = r"\((?:[^()]|\([^)]*\))*\)"
@@ -448,14 +457,33 @@ HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 STRUCTURE = BLOCKS | HEADINGS | {"ul", "ol", "menu", "li", "dl", "dt", "dd", "table", "tr", "td", "th"}
 IMPLIED = {"p": STRUCTURE - {"table"}, "li": {"li"}, "tr": {"tr"}, "td": {"td", "th", "tr"}, "th": {"td", "th", "tr"},
            "dt": {"dt", "dd"}, "dd": {"dt", "dd"}}
+# Struck and skipped tags a browser carries on into the next block (or reads as raw text), so only
+# their own end tag ends them; <del> closes with the block it sits in.
+CARRIED = {"s", "strike", "script", "style", "title", "noscript", "template"}
+# Where a start tag stops looking for the element it closes ("<li>" closes an open li unless a list
+# or table opened inside it; "<td>" a cell unless a table did; a block start an open p).
+STOPS = {"li": STRUCTURE - {"div", "p", "address", "li"}, "dt": STRUCTURE - {"div", "p", "address", "dt", "dd"},
+         "dd": STRUCTURE - {"div", "p", "address", "dt", "dd"}, "td": {"table", "row-table"},
+         "th": {"table", "row-table"}, "tr": {"table", "row-table"}}
 EMPHASIZED = {"b", "strong", "i", "em"}
 # Tags a browser carries on into the next block when they are left open.
 FORMATTING = {"a", "b", "big", "code", "em", "font", "i", "nobr", "small", "strong", "tt", "u"}
-# Classes that hide or strike text on every screen; "hidden md:block" or "d-none d-md-inline" shows it.
-HIDING_CLASSES = {"hidden", "d-none", "invisible", "is-hidden", "hide", "line-through", "strikethrough",
-                  "text-decoration-line-through"}
-SHOWING_CLASS = re.compile(r":|^d-(?:sm|md|lg|xl|xxl)-")
-ICON_CROSS = re.compile(r"(?:^|[-_ ])(?:x|cross|close|times|ban|cancel|remove|minus|no)(?:$|[-_ ])", re.I)
+# Classes that hide or strike text, each with the kind of hiding it does. Only a breakpoint class that
+# undoes the same kind shows the text again ("hidden md:block", "d-none d-md-inline", "invisible
+# lg:visible", "line-through md:no-underline"); "dark:", "hover:" and other variants never do.
+HIDING_CLASSES = {"hidden": "display", "d-none": "display", "invisible": "visibility", "is-hidden": "",
+                  "hide": "", "line-through": "decoration", "strikethrough": "", "text-decoration-line-through": ""}
+BREAKPOINT = r"(?:@?(?:sm|md|lg|xl|2xl|3xl)|max-(?:sm|md|lg|xl|2xl)|(?:min|max)-\[[^\]]+\]|@\[[^\]]+\])"
+DISPLAYS = (r"!?(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|table|inline-table|table-row|table-cell|"
+            r"table-row-group|table-header-group|table-footer-group|table-caption|contents|flow-root|list-item)")
+SHOWN_AGAIN = {"display": re.compile("^(?:" + BREAKPOINT + ":" + DISPLAYS + "|d-(?:sm|md|lg|xl|xxl)-" + DISPLAYS + ")$"),
+               "visibility": re.compile("^" + BREAKPOINT + ":!?visible$"),
+               "decoration": re.compile("^" + BREAKPOINT + ":!?no-underline$")}
+# An icon class whose own name is a cross or a "no" sign: an icon set's prefix or the word "icon",
+# and a cross word among its parts ("fa-times", "bi-x-lg", "icon--close", "mdi-window-close").
+ICON_SETS = {"fa", "fas", "far", "fal", "fad", "bi", "mdi", "ti", "ri", "ion", "ionicons", "las", "lar",
+             "glyphicon", "lucide", "ph", "octicon", "feather", "uil", "bx", "bxs", "icon", "icons"}
+CROSS_PARTS = {"x", "xmark", "cross", "close", "times", "ban", "cancel", "remove", "minus", "no"}
 NUMBER_START = re.compile(r"[\W_]*[\d$\u00a3\u20ac\u00a5\u00bc-\u00be\u2150-\u215e]")
 CROSS_SIGNS = set("\u274c\u274e\u2717\u2718\u2715\u2716\u2298\U0001f6ab\u26d4\U0001f6d1")
 CROSS_WORDS = {"x", "cross", "crossmark", "cross mark", "red x"}
@@ -482,15 +510,33 @@ NEGATIONS = {"not", "never", "no", "none", "nor", "without", "cannot", "excluded
              "banned", "prohibited", "lacks", "lacking", "absent", "skip", "skips", "neither",
              "blacklist", "blocklist", "nothing"}
 OPENING_NEGATIONS = {"except", "excluding"}
+# Words a heading can end on and leave its phrase open for the next line.
+OPEN_ENDS = {"to", "from", "over", "under", "of", "for", "with", "by", "at", "than", "as", "and", "or",
+             "plus", "only", "just", "about", "around", "nearly", "almost", "a", "an", "the", "is", "are",
+             "save", "saves", "into", "in", "per", "least", "off", "starting", "starts", "until", "within",
+             "below", "above", "extra", "enjoy", "enjoys", "take", "takes", "now"}
 NEGATING_PHRASES = ("free from", "free of", "say goodbye to", "leave out", "leaves out", "left out")
 NOT_NEGATING = ("no matter", "not only", "without exception")
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
 
 
 def hides(classes):
-    """Whether an element's classes hide or strike it on every screen."""
+    """Whether an element's classes hide or strike it on every screen: a hiding class that no
+    breakpoint class of the same kind undoes."""
     names = (classes or "").lower().split()
-    return bool(HIDING_CLASSES & set(names)) and not any(SHOWING_CLASS.search(n) for n in names)
+    for name in names:
+        if name in HIDING_CLASSES:
+            again = SHOWN_AGAIN.get(HIDING_CLASSES[name])
+            if not (again and any(again.match(n) for n in names)):
+                return True
+    return False
+
+
+def icon_cross(name):
+    """Whether one class name is a cross icon's."""
+    parts = [x for x in re.split(r"[-_]+", name) if x]
+    return (bool(parts) and (parts[0] in ICON_SETS or "icon" in parts)
+            and any(x in CROSS_PARTS for x in parts if x not in ICON_SETS))
 
 
 def says_cross(alt):
@@ -567,25 +613,42 @@ class PageText(HTMLParser):
                 self.end(self.stack[n], n)
                 return
 
+    def closes(self, tag):
+        """Where a start tag inside skipped text closes: an index into the open blocks, the skipped
+        element and the tags opened inside it (in that order), or None."""
+        # Struck or formatting text opened inside is carried on into the next block, maybe hidden.
+        if self.skip[0] in CARRIED | FORMATTING or set(self.skip[1]) & (CARRIED | FORMATTING):
+            return None
+        names = self.stack + [self.skip[0]] + self.skip[1]
+        found, stops = None, STOPS.get(tag, {"table", "row-table", "td", "th", "caption"})
+        for n in range(len(names) - 1, -1, -1):
+            if tag in IMPLIED.get(names[n], ()):
+                found = n
+            elif names[n] in stops:
+                break
+        return found
+
     def handle_starttag(self, tag, attrs):
         if self.skip:
-            if self.skip[2] or tag not in IMPLIED.get(self.skip[0], ()):
-                if tag == self.skip[0]:
-                    self.skip[1] += 1
-                elif tag not in VOID:
-                    self.skip[2].append(tag)
+            n = self.closes(tag)
+            if n is None or n > len(self.stack):
+                if n is not None:
+                    del self.skip[1][n - len(self.stack) - 1:]
+                if tag not in VOID:
+                    self.skip[1].append(tag)
                 return
             self.skip = None
         hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) or (k == "class" and hides(v))
                      for k, v in attrs)
         if tag == "img" and not hidden:
             self.image(attrs)
-        elif not hidden and any(k == "class" and ICON_CROSS.search(v or "")
-                                and re.search(r"icon|\b(?:fa|bi|mdi|ti|glyphicon)-", (v or "").lower())
+        elif not hidden and any(k == "class" and any(icon_cross(n) for n in (v or "").lower().split())
                                 for k, v in attrs):
             self.cross()
         if (tag in SKIPPED or hidden) and tag not in VOID:
-            self.skip = [tag, 1, []]
+            if tag in STRUCTURE:
+                self.close_implied(tag)
+            self.skip = [tag, []]
             return
         if tag in EMPHASIZED:
             self.flush()
@@ -647,6 +710,19 @@ class PageText(HTMLParser):
             self.gap(2)
         self.stack.append(tag)
 
+    def close_implied(self, tag):
+        """Close what a block start closes before it opens: an open p, item, row or cell."""
+        if tag not in ("li", "td", "th", "tr", "dt", "dd"):
+            self.unwind({"p"}, STRUCTURE - {"p"})
+        elif tag == "li":
+            self.unwind({"li"}, {"ul", "ol", "menu", "table", "row-table"})
+        elif tag in ("td", "th"):
+            self.unwind({"td", "th"}, {"tr", "table", "row-table"})
+        elif tag == "tr":
+            self.unwind({"tr"}, {"table", "row-table"})
+        else:
+            self.unwind({"dt", "dd"}, {"dl", "table", "row-table"})
+
     def cross(self):
         """Write "\u2717" for a cross image or icon; at the start of a cell or item it never splits it."""
         hold = self.hold
@@ -665,21 +741,22 @@ class PageText(HTMLParser):
 
     def handle_endtag(self, tag):
         if self.skip:
-            if tag in self.skip[2]:
-                del self.skip[2][len(self.skip[2]) - 1 - self.skip[2][::-1].index(tag):]
+            inner = self.skip[1]
+            # An inline end tag can't close the blocks still open inside it; a block's can.
+            if tag in inner:
+                n = len(inner) - 1 - inner[::-1].index(tag)
+                if tag in STRUCTURE or not set(inner[n + 1:]) & STRUCTURE:
+                    del inner[n:]
                 return
             if tag == self.skip[0]:
-                # An inline end tag can't close the blocks still open inside it; a block's can.
-                if tag not in STRUCTURE and set(self.skip[2]) & STRUCTURE:
-                    return
-                self.skip[1] -= 1
-                self.skip[2] = []
-                if not self.skip[1]:
+                if tag in STRUCTURE or not set(inner) & STRUCTURE:
                     self.skip = None
                 return
-            # Struck text and formatting tags run on until their own end tag, as a browser carries
-            # them on; a hidden block was opened after any open <p> closed, so </p> can't end it.
-            if (self.skip[2] or tag not in self.stack or self.skip[0] in SKIPPED | FORMATTING
+            # An end tag of a block the skipped element sits in closes it with everything inside,
+            # unless struck or formatting text is open (a browser carries that on); a hidden block
+            # was opened after any open <p> closed, so </p> can't end it.
+            if (tag not in self.stack or self.skip[0] in CARRIED | FORMATTING
+                    or set(inner) & (CARRIED | FORMATTING) or (inner and tag not in STRUCTURE)
                     or tag in ("body", "html", "form") or (tag == "p" and self.skip[0] in STRUCTURE)):
                 return
             self.skip = None
@@ -785,6 +862,7 @@ def plain(text, edges=False):
     for mark in (BOLD, ROW, CELL, LIST_EDGE):
         text = text.replace(mark, "")
     text = re.sub(r"~~(?=[^\s<])(?:[^~\n<>]|~(?!~)|\n(?![ \t]*\n))+?~~", "", text)
+    text = literal_tags(text)
     reader = PageText()
     reader.feed(text)
     reader.close()
@@ -809,6 +887,24 @@ def plain(text, edges=False):
         previous = line
     joined = "\n".join(lines)
     return joined if edges else joined.replace(LIST_EDGE, "")
+
+
+SHORT_TAGS = {"a", "b", "i", "u", "s", "p", "q", "em", "br", "hr", "li", "ul", "ol", "td", "tr", "th", "dl", "dt",
+              "dd", "del", "ins", "sub", "sup", "bdi", "bdo", "big", "col", "dfn", "kbd", "map", "nav", "pre",
+              "rp", "rt", "rb", "var", "wbr", "img", "svg", "tt", "div", "abbr"}
+
+
+def literal_tags(text):
+    """An <s>, <strike> or <del> with no attributes, followed by a comma, stop, bracket, slash or
+    an unknown short tag ("<M>") and never closed later on the page, is text ("Sizes <S>, <M> and <L>.")."""
+    out, last = [], 0
+    for m in re.finditer(r"<(s|strike|del)>(?=\s*(?:[,;)/|]|[.:](?:\s|$)|<([A-Za-z]{1,3})>))", text, re.I):
+        if (m.group(2) or "").lower() in SHORT_TAGS:
+            continue
+        if not re.search(r"</" + m.group(1) + r"\s*>", text[m.end():], re.I):
+            out.append(text[last:m.start()] + "&lt;" + m.group(1) + "&gt;")
+            last = m.end()
+    return "".join(out) + text[last:]
 
 
 def flat(text):
@@ -918,7 +1014,7 @@ def tokens_of(text):
                 rows, row_label, row_head = rows + 1, False, ""
             content = parts[1:]
             carried = said_no(label_negates if label else head_no, content[0], tokens,
-                              carries_on(kind, content[0])) if parts[0] == ROW and content else True
+                              carries_on(kind, tokens)) if parts[0] == ROW and content else True
             if carried is not True and carried is not False:
                 ends.discard(carried)
             if parts[0] == ROW and content and carried is False:
@@ -950,7 +1046,7 @@ def tokens_of(text):
             if tokens:
                 ends.add(len(tokens) - 1)
             carried = False if heading or len(parts) < 2 else said_no(
-                label_negates if label else head_no, parts[1], tokens, carries_on(kind, parts[1]))
+                label_negates if label else head_no, parts[1], tokens, carries_on(kind, tokens))
             if carried is not True and carried is not False:
                 ends.discard(carried)
             if carried is False:
@@ -963,7 +1059,7 @@ def tokens_of(text):
             if tokens:
                 ends.add(len(tokens) - 1)
             carried = said_no(label_negates if label else head_no, parts[0], tokens,
-                              carries_on(kind, parts[0]))
+                              carries_on(kind, tokens))
             if carried is not True and carried is not False:
                 ends.discard(carried)
             if carried is False:
@@ -1007,10 +1103,17 @@ def tokens_of(text):
     return tokens, starts, ends, under
 
 
-def carries_on(kind, first):
-    """Whether a line may carry on the sentence before it: after a paragraph, or after a heading
-    left open when the line starts with a number ("Save up to" then "50% on all plans")."""
-    return kind == "para" or (kind == "heading" and bool(NUMBER_START.match(first)))
+def carries_on(kind, tokens):
+    """Whether a lowercase or number line may carry on the sentence before it: after a paragraph, or
+    after a heading that ends on an open word ("Save up to" then "50% on all plans"; "Battery" then
+    "30 hours of playback" starts its own)."""
+    if kind == "para":
+        return True
+    k = len(tokens) - 1
+    while k >= 0 and (tokens[k] in (ROW, CELL) or UNDERLINE.match(tokens[k])):
+        k -= 1
+    return kind == "heading" and k >= 0 and (norm(tokens[k]) in OPEN_ENDS or tokens[k][-1] in "-\u2013\u2014\u2026"
+                                             or tokens[k].endswith(".."))
 
 
 def said_no(no, first, tokens, after_paragraph):
@@ -1026,7 +1129,8 @@ def said_no(no, first, tokens, after_paragraph):
         k -= 1
     end = tokens[k].rstrip(CLOSERS) if k >= 0 else ""
     if (k >= 0 and after_paragraph
-            and (end[-1:] not in SENTENCE_END + ":" or end.endswith("..") or end.endswith("\u2026"))):
+            and (end[-1:] not in SENTENCE_END + ":" or end.endswith("..") or end.endswith("\u2026")
+                 or (end[-1:] == ":" and norm(end) in OPEN_ENDS))):
         return k
     return False
 
