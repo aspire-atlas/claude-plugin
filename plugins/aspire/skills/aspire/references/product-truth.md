@@ -180,10 +180,12 @@ What the snippet checks, in this order (`why` names the first that fails). First
 and HTML marks from the page, the quote and the claim, since a fetch often returns Markdown: images
 go, links keep their words, paired bold, italic and code marks go (a lone footnote "*" stays), HTML
 tags go (struck-through text with them; an HTML list item becomes a Markdown one, a paragraph or
-other block a new paragraph, and a table cell or line break a new line, so two items never run
-together), and a setext or HTML heading counts as a heading. So
-does a line that is one bold or italic span, starts a block and ends no sentence or label
-("**Plan limits**", but not "**Myths:**" or a bold line inside a paragraph).
+other block a new paragraph, and a line break a new line; each table cell ends the claim before
+it, and only a row's first cell can start one, so two items or cells never run together), and a
+setext or HTML heading counts as a heading. So does a line that is one bold or italic span and
+ends no sentence or label, when it follows a blank line or a heading, or stands alone between a
+finished sentence and a blank line ("**Plan limits**", but not "**Myths:**" or a bold line inside a
+paragraph or list item).
 
 - **Blank quote**: an empty quote would match any page.
 - **Quote not on the page**: the quote is found in the page text, starting and ending on whole
@@ -203,13 +205,16 @@ does a line that is one bold or italic span, starts a block and ends no sentence
   or a heading. A start after a colon does not count, since the label can take the claim back
   ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list
   marker counts only after a blank line, another list item or heading, or a line that ended a
-  sentence or a label (":"), so a wrapped line starting with "-" is not a start. Under a label that
-  negates ("We never use:", "Not included:"), an item or paragraph that starts in lowercase finishes
-  the label's sentence ("- parabens in any formula"), so it is not a start. Under any other label
-  ("Every plan includes:") items are starts, and the label comes back in `under`. Cutting the start
-  of a sentence can reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save up to 50%" to
-  "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a cure" to "a
-  cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on the page at all.
+  sentence or a label (":"), so a wrapped line starting with "-" is not a start. Under a label whose
+  own sentence negates ("We never use:", "Not included:", "Free from:", "Excluding:"), an item or
+  paragraph that starts in lowercase finishes the label's sentence ("- parabens in any formula"), so
+  it is not a start. Under any other label ("Every plan includes:") items are starts, and the label
+  comes back in `under`. A label stays with its list until a blank line ends a list whose items
+  followed it directly; a list set apart from the label by a blank line keeps it through blank
+  lines. Cutting the start of a sentence can reverse or strengthen it ("Not approved by the FDA" to
+  "Approved by the FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness",
+  "It is not, in our view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to
+  "toxic") is not on the page at all.
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
   or "!" after it, followed by a word that does not start in lowercase, and not "..." or an
   abbreviation such as "U.S.", "(e.g." or "hrs.", or the end of a paragraph, list item or heading. A
@@ -385,11 +390,15 @@ EMPHASIS = re.compile(r"(?<![\w*_])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*_])"
 HTML_HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1\s*>", re.I)
 STRUCK = re.compile(r"<(del|s|strike)\b[^>]*>.*?</\1\s*>", re.I | re.S)
 LIST_TAG = re.compile(r"</?(ul|ol|li)\b[^<>]*>", re.I)
-LINE_TAG = re.compile(r"<(br|td|th|dt|dd)\b[^<>]*>", re.I)
+LINE_TAG = re.compile(r"\s*<(br|dt|dd)\b[^<>]*>\s*", re.I)
+CELL_TAG = re.compile(r"\s*<(td|th)\b[^<>]*>\s*", re.I)
+CELL = "\u2063"
 BLOCK_TAG = re.compile(r"</?(p|div|tr|table|thead|tbody|section|article|header|footer|main|nav"
                        r"|aside|blockquote|dl|hr|figure|figcaption)\b[^<>]*>", re.I)
 TAG = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>")
-NEGATIONS = {"not", "never", "no", "none", "nor", "without", "cannot", "excluded", "excludes"}
+NEGATIONS = {"not", "never", "no", "none", "nor", "without", "cannot", "excluded", "excludes",
+             "excluding", "except", "zero"}
+NEGATING_PHRASES = ("free from", "free of", "say goodbye to")
 ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
 
 
@@ -437,12 +446,15 @@ def plain(text):
     text = HTML_HEADING.sub(lambda m: "\n\n" + "#" * int(m.group(1)) + " " + m.group(2) + "\n\n", text)
     text = LIST_TAG.sub(item_marker(), text)
     text = LINE_TAG.sub("\n", text)
+    text = CELL_TAG.sub("\n" + CELL + " ", text)
     text = BLOCK_TAG.sub("\n\n", text)
-    lines, previous = [], ""
-    for line in text.splitlines():
+    lines, previous, raw = [], "", text.splitlines()
+    for n, line in enumerate(raw):
         last = previous.rstrip().rstrip(CLOSERS)[-1:]
-        opens = (not previous.strip() or bool(MARKER.match(previous))
-                 or last in SENTENCE_END + ":")
+        head = MARKER.match(previous)
+        ends_block = n + 1 >= len(raw) or not raw[n + 1].strip()
+        opens = (not previous.strip() or bool(head and head.group(1).startswith("#"))
+                 or (ends_block and last in SENTENCE_END + ":"))
         line = plain_line(line, opens)
         lines.append(line)
         previous = line
@@ -472,7 +484,7 @@ def tokens_of(text):
     tokens, starts, ends, under = [], set(), set(), []
     blank, after_break, after_heading = True, True, False
     headings, label, label_indent, paragraph, last_text = {}, "", None, [], None
-    item_indent, label_negates = None, False
+    item_indent, label_negates, label_items, label_tight = None, False, 0, False
     for line in text.splitlines():
         parts = line.split()
         if not parts:
@@ -493,9 +505,14 @@ def tokens_of(text):
             tokens.extend(parts)
             after_break, after_heading = True, True
             continue
-        marker = MARKER.match(line) if (blank or after_break) else None
+        cell = parts[0] == CELL
+        if cell and not blank and tokens:
+            ends.add(len(tokens) - 1)
+        marker = MARKER.match(line) if (blank or after_break) and not cell else None
         heading = bool(marker) and marker.group(1).startswith("#")
-        if heading or (marker and label_indent is not None and indent(line) <= label_indent):
+        if (heading or (marker and label_indent is not None and indent(line) <= label_indent)
+                or (marker and blank and label and label_indent is None and label_items
+                    and label_tight)):
             label, label_indent = "", None
         if marker:
             if tokens:
@@ -503,11 +520,15 @@ def tokens_of(text):
             if not (label and label_negates and len(parts) > 1 and lower_start(parts[1])):
                 starts.add(len(tokens) + 1)
             item_indent = indent(line)
+            if label and not heading:
+                label_tight = label_tight if label_items else not blank
+                label_items += 1
         elif blank or after_heading:
             if tokens:
                 ends.add(len(tokens) - 1)
-            if not (blank and label and label_negates and lower_start(parts[0])):
-                starts.add(len(tokens))
+            first = parts[1] if cell and len(parts) > 1 else parts[0]
+            if not (blank and label and label_negates and lower_start(first)):
+                starts.add(len(tokens) + (1 if cell else 0))
             paragraph = []
             if blank:
                 paragraph, label, label_indent = [], "", None
@@ -519,15 +540,15 @@ def tokens_of(text):
             headings[level] = " ".join(parts[1:])
         path = " > ".join(headings[k] for k in sorted(headings))
         under.extend([" | ".join(x for x in (path, label) if x)] * len(parts))
+        content = [part for part in parts if part != CELL]
         if marker and not heading:
-            paragraph = parts[1:]
+            paragraph = content[1:]
         else:
-            paragraph = paragraph + parts
-        ends_label = parts[-1].rstrip(CLOSERS).endswith(":")
+            paragraph = paragraph + content
+        ends_label = bool(content) and content[-1].rstrip(CLOSERS).endswith(":")
         if not heading and ends_label:
             label = " ".join(paragraph)
-            label_negates = any(w in NEGATIONS or w.endswith("n't") or w.endswith("n\u2019t")
-                                for w in words(label))
+            label_negates, label_items, label_tight = negating(label), 0, False
             label_indent = indent(line) if marker else item_indent
         last_text = None if (marker or heading) else " ".join(parts)
         tokens.extend(parts)
@@ -536,10 +557,23 @@ def tokens_of(text):
             paragraph = []
         blank, after_heading = False, heading
         after_break = (bool(marker) or ends_label
-                       or parts[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END)
+                       or (bool(content) and content[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END))
     if tokens:
         ends.add(len(tokens) - 1)
     return tokens, starts, ends, under
+
+
+def negating(label):
+    """Whether a label's own sentence (its words after the last sentence end) says no."""
+    parts = label.split()
+    cut = 0
+    for n, token in enumerate(parts[:-1]):
+        if token.rstrip(CLOSERS)[-1:] in SENTENCE_END and not abbreviation(token):
+            cut = n + 1
+    said = words(" ".join(parts[cut:]))
+    joined = " " + " ".join(said) + " "
+    return (any(w in NEGATIONS or w.endswith("n't") or w.endswith("n\u2019t") for w in said)
+            or any(" " + phrase + " " in joined for phrase in NEGATING_PHRASES))
 
 
 def abbreviation(token):
