@@ -183,7 +183,8 @@ HTML is read with Python's own HTML parser, laid out as a browser shows it: line
 in the HTML source count as one space, a paragraph or other block is a new paragraph, a line break a
 new line, a list item a Markdown one, and a table cell a line of its own; struck-through, hidden,
 script and style text goes, and struck or hidden text whose tag is never closed ends at the next
-block, while a tag such as `<S>` with no closing tag anywhere on the page is ignored. A block inside a cell or list item (`<td><p>…</p></td>`,
+block (or, when the page closes that tag fewer times than it opens it, at the next blank line), while
+a tag such as `<S>` with no closing tag anywhere on the page is ignored. A block inside a cell or list item (`<td><p>…</p></td>`,
 `<li><p>…</p></li>`), or a line break at its start or end, never splits it. A definition list is
 read as a table (each term starts a row, its definition is the next cell), and so is a Markdown pipe
 table, and rows or cells with no `<table>` around them. Each cell ends the claim before it, and only
@@ -471,9 +472,9 @@ class PageText(HTMLParser):
     become paragraphs, list items Markdown items, table cells lines of their own, and struck,
     script and style text goes. Markdown outside HTML elements is kept as written."""
 
-    def __init__(self, closed=()):
+    def __init__(self, closed=(), short=()):
         super().__init__(convert_charrefs=True)
-        self.closed = set(closed)
+        self.closed, self.short = set(closed), set(short)
         self.parts, self.newlines, self.pending, self.hold = [], 0, 0, False
         self.stack, self.skip, self.lists, self.cells = [], None, 0, []
 
@@ -627,7 +628,12 @@ class PageText(HTMLParser):
 
     def handle_data(self, data):
         if self.skip:
-            return
+            # A hidden tag the page never closes as often as it opens ends at a blank line.
+            blank = re.search(r"\n[ \t]*\n", data)
+            if not blank or self.skip[0] not in self.short or self.skip[1] > 1 or self.skip[2]:
+                return
+            self.skip, data = None, data[blank.end():]
+            self.gap(2)
         if not self.stack and not data.strip() and (self.pending or self.newlines):
             return
         if self.stack and self.stack[-1] in CONTAINERS and re.search(r"\n[ \t]*\n\s*\S", data):
@@ -699,7 +705,9 @@ def plain(text, edges=False):
     each line through plain_line."""
     for mark in (BOLD, ROW, CELL, LIST_EDGE):
         text = text.replace(mark, "")
-    reader = PageText(m.lower() for m in re.findall(r"</\s*([A-Za-z][\w-]*)", text))
+    ends = [m.lower() for m in re.findall(r"</\s*([A-Za-z][\w-]*)", text)]
+    starts = [m.lower() for m in re.findall(r"<\s*([A-Za-z][\w-]*)", text)]
+    reader = PageText(ends, {t for t in set(starts) if starts.count(t) > ends.count(t)})
     reader.feed(text)
     reader.close()
     lines, previous, raw, in_item = [], "", pipe_tables(reader.text().split("\n")), False
