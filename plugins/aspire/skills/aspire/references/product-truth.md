@@ -417,7 +417,7 @@ def plain_line(line, opens_block):
     return line
 
 
-def list_mark():
+def item_marker():
     """An HTML list item becomes a Markdown one, indented by how deep its list sits."""
     depth = [0]
 
@@ -435,7 +435,7 @@ def plain(text):
     two list items or paragraphs never run together."""
     text = STRUCK.sub("", text)
     text = HTML_HEADING.sub(lambda m: "\n\n" + "#" * int(m.group(1)) + " " + m.group(2) + "\n\n", text)
-    text = LIST_TAG.sub(list_mark(), text)
+    text = LIST_TAG.sub(item_marker(), text)
     text = LINE_TAG.sub("\n", text)
     text = BLOCK_TAG.sub("\n\n", text)
     lines, previous = [], ""
