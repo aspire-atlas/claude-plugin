@@ -196,21 +196,24 @@ show again, `md:!block` or `md:block!`, never `!md:block`), unless a breakpoint 
 or narrower screen: `hidden md:block`, `hidden max-md:block`, `d-none d-md-inline`, `invisible
 lg:visible` or `line-through md:no-underline`, but never `dark:`, `hover:`, `print:` or another
 variant, nor `sr-only`), script and style text goes. An icon right before a claim makes the claim
-unsure, so it reads as "✗" and the claim drops, unless the icon names a tick. An icon is any element
-with an icon class (a class with "icon" among its parts, an icon set's prefix such as `fa-` or `bi-`,
-Iconify's `icon-[mdi--close]`, UnoCSS's `i-mdi:close`; a class behind a variant such as `hover:` never
-counts), an image with one, an `<svg>` that draws something, or an element marked `role="img"`, when it
-holds no text. An element that holds text reads as "✗" in front of it only when its own icon class
-names a cross (`<li class="fa fa-times">`, `<a class="icon-x">`); wrappers such as `icon-list`,
-`btn-icon` or `fa-3x` don't count. An icon alone in its block goes in front of the next text inside
-the same cell, list item or definition, or in the next one (a feature grid's cross in one cell and the
-feature in the next); an icon alone in any other block (a nav bar, a logo) ends with it. A tick is an
-icon whose classes name a check or tick and nothing that undoes it (a cross, `empty`, `muted`,
-`disabled`, `opacity-25`, or an inline `opacity` below 1): `fa-check`, `icon-check-circle`,
-`i-mdi:check`. A tick
-around a named cross is a cross; a tick around an unnamed SVG is a tick. So a truck icon before "Free
-shipping" drops the claim, an unnamed inline SVG tick does too, and so does a brand logo: these are
-known limits, chosen because icon names are too varied to tell a cross from a decoration safely. Hidden text runs to its own end tag, counting the
+unsure, so it reads as "✗" and the claim drops, unless the icon is a tick. An icon is an element with
+an icon class (`fa-`, `bi-`, a class with "icon" among its parts, `icon-[mdi--close]`, `i-mdi:close`;
+never one behind a variant such as `hover:`), an image with one, an `<svg>` that draws something (not
+one of zero size, nor its `<defs>` or `<symbol>`), `role="img"`, or an empty `<i>` or `<span>` whose
+class is a tick or cross word (`check`, `x`, `no`) or that paints a background image, when it holds no
+text. A sprite's `<use href="#icon-close">` names its SVG, and an image with no alt text whose file is
+named only as a cross (`cross.png`, `icon-x.svg`, not `close-up.jpg`) is a cross. Text reads as "✗" in
+front of it when its own element has a cross icon class (`<li class="fa fa-times">`) or is an item or
+cell whose class says it is left out (`feature--excluded`). A tick is an icon whose classes name a check
+or tick and nothing that undoes it (a cross, `muted`, `disabled`, `excluded`, `unavailable`, `not`, an
+`opacity-25` or `text-opacity-25`, an inline `opacity` below 0.6); a tick something undoes is a cross,
+and so is a tick around a named cross. An icon alone goes on to the next text in its own cell, item or
+definition or the next one (feature grids); a cross also goes on into the next block that opens, or
+from its own wrapper into the wrapper's next sibling (div grids). Any other lone icon, and any icon on
+a `<button>`, ends at the next block edge (hero images, sprite sheets, logos, menu and close buttons).
+Known limits: a truck icon or an unnamed SVG tick before a claim drops it; an unnamed SVG right before
+a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded wrapper, an
+empty `<svg/>`, and a cross class on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
 elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
 browser closes it: the end of the block around it, or the start tag that closes it without an end
 tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
@@ -505,19 +508,34 @@ SHOWN_AGAIN = {"display": re.compile("^(?:" + BREAKPOINTS + "(!?)" + DISPLAYS + 
                                      + DISPLAYS + "()()" + ")$"),
                "visibility": re.compile("^" + BREAKPOINTS + "(!?)visible(!?)$"),
                "decoration": re.compile("^" + BREAKPOINTS + "(!?)no-underline(!?)$")}
-# Icons. An element that holds no text is an icon when it is an <i>, an <svg>, a <span> with attributes,
-# or any inline element with an icon class: a class with "icon" or "icons" among its parts, an icon
-# set's prefix ("fa-truck", "bi-x"), or an Iconify or UnoCSS name ("icon-[mdi--check]", "i-mdi:close").
-# An icon right before a claim makes it unsure unless its class names a tick ("fa-check",
-# "icon-check-circle", "i-mdi:check") and no cross.
+# Icons (see the rule above the snippet): icon set prefixes, and the words that make a tick or undo one.
 ICON_SETS = {"fa", "fas", "far", "fal", "fad", "fab", "bi", "mdi", "ti", "ri", "ion", "ionicons", "las",
              "lar", "glyphicon", "lucide", "ph", "octicon", "feather", "uil", "bx", "bxs", "icon", "icons"}
-ICON_TAGS = {"i", "svg", "span"}
 TICK_PARTS = {"check", "checked", "checkmark", "tick", "done", "ok", "success", "yes"}
 CROSS_PARTS = {"x", "xmark", "cross", "close", "times", "ban", "cancel", "remove", "minus", "no", "unchecked",
-               "empty", "blank", "muted", "disabled", "inactive", "faded", "off"}
+               "empty", "blank", "muted", "disabled", "inactive", "faded", "off", "excluded", "exclude",
+               "unavailable", "negative", "not", "missing"}
+# Tailwind utilities that start with "not" without meaning it.
+NOT_UTILITIES = {"not-italic", "not-sr-only", "not-prose"}
 # The cross words an icon's own class name can carry ("fa-times", "icon-x", "bi-x-lg").
 GLYPH_CROSS = {"x", "xmark", "cross", "close", "times", "ban", "cancel", "remove", "minus"}
+# The words that name an empty <i> or <span> as an icon without an icon class.
+BARE_WORDS = TICK_PARTS | GLYPH_CROSS | {"no"}
+# A list item, cell or definition whose class says this: what it holds is not included.
+STATE_CROSS = {"excluded", "exclude", "unavailable", "unchecked", "negative", "not", "missing", "crossed",
+               "disabled", "inactive"}
+# An image file named only as a cross ("cross.png", "icon-x.svg", "x-red@2x.png").
+CROSS_FILE = re.compile(r"(?:icons?[-_]?)?(?:x|xmark|cross|times|close)(?:[-_](?:icon|mark|red|circle|sign|small|"
+                        r"grey|gray|solid|outline|thin|bold))*")
+# Tags that end an SVG in a browser, so whatever it left open stops there.
+SVG_BREAKOUT = {"b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl", "dt", "em", "embed",
+                "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "li", "listing", "menu", "nobr", "ol", "p",
+                "pre", "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table", "tt", "u", "ul",
+                "var"}
+CELLS = {"td", "th", "li", "dt", "dd"}
+# SVG parts that only define things to draw elsewhere.
+UNDRAWN = {"defs", "symbol", "clippath", "mask", "pattern", "filter", "lineargradient", "radialgradient",
+           "desc", "metadata"}
 NUMBER_START = re.compile(r"[\W_]*[\d$\u00a3\u20ac\u00a5\u00bc-\u00be\u2150-\u215e]")
 CROSS_SIGNS = set("\u274c\u274e\u2717\u2718\u2715\u2716\u2298\U0001f6ab\u26d4\U0001f6d1")
 CROSS_WORDS = {"x", "cross", "crossmark", "cross mark", "red x"}
@@ -570,6 +588,21 @@ def hides(classes):
     return False
 
 
+def faded(number, percent):
+    """Whether an opacity ("0.4", "40" with percent) greys a tick out: below 0.6."""
+    try:
+        return float(number) / (100 if percent else 1) < 0.6
+    except ValueError:
+        return False
+
+
+def class_words(classes):
+    """The words in an element's classes, split at dashes and underscores, leaving out variant classes
+    ("not-last:border-b") and Tailwind's "not-italic" and the like."""
+    return {x for n in (classes or "").lower().split() if ":" not in n and n.strip("!") not in NOT_UTILITIES
+            for x in re.split(r"[-_]+", n) if x}
+
+
 def icon_kind(classes):
     """(whether the classes make an icon, whether they name a tick and nothing that undoes it, whether
     an icon class's own name is a cross)."""
@@ -577,6 +610,13 @@ def icon_kind(classes):
     for n in (classes or "").lower().split():
         # A variant class ("peer-checked:block") applies only sometimes; UnoCSS's "i-mdi:close" is a name.
         if n.startswith("i-amphtml") or (":" in re.sub(r"\[[^\]]*\]", "", n) and not re.match(r"i-[a-z0-9-]+:", n)):
+            continue
+        if n.strip("!") in NOT_UTILITIES:
+            continue
+        # A greyed-out tick ("opacity-25", "opacity-[.4]") means "not included"; "opacity-100" doesn't.
+        fade = re.fullmatch(r"!?(?:text-|bg-|fill-|stroke-)?opacity-(?:(\d+)|\[(\d*\.?\d+)(%?)\])!?", n)
+        if fade:
+            cross = cross or (faded(fade.group(1), True) if fade.group(1) else faded(fade.group(2), fade.group(3)))
             continue
         parts = [x for x in re.split(r"[-_:\[\]!/.]+", n) if x]
         if not parts:
@@ -586,8 +626,8 @@ def icon_kind(classes):
             icon = True
             crossed = crossed or any(x in GLYPH_CROSS for x in parts if x not in ICON_SETS)
         tick = tick or any(x in TICK_PARTS for x in parts)
-        # A greyed-out tick ("text-muted", "opacity-25") means "not included".
-        cross = cross or any(x in CROSS_PARTS or x == "opacity" for x in parts)
+        # A greyed-out or excluded tick ("text-muted", "is-excluded") means "not included".
+        cross = cross or any(x in CROSS_PARTS for x in parts)
     return icon, tick and not cross, crossed
 
 
@@ -651,6 +691,10 @@ class PageText(HTMLParser):
         # Open elements that may be icons, the icons closed since the last text ("tick", "unknown"
         # or "other", the worst of them), and whether text came since the last block edge.
         self.icons, self.icon, self.in_text, self.crossing = [], None, False, False
+        # The pending icon's cell or item, the depth a block takes it on at, ids for the open blocks.
+        self.home, self.wrap, self.wrapped, self.ids, self.serial, self.undrawn = None, None, False, [], 0, []
+        # Buttons open now, and whether the pending icon sat in one (a menu, close or search button).
+        self.buttons, self.control = 0, False
 
     def gap(self, level):
         self.pending = max(self.pending, min(level, 1) if self.cells else level)
@@ -722,23 +766,55 @@ class PageText(HTMLParser):
                 self.close_implied(tag)
             self.skip = [tag, []]
             return
+        classes = next((v or "" for k, v in attrs if k == "class"), "")
+        style = next((v or "" for k, v in attrs if k == "style"), "")
+        # An SVG of zero size (a sprite sheet) or its <defs> and <symbol> parts draw nothing here.
+        blank = tag == "svg" and (any(k in ("width", "height") and (v or "").strip() in ("0", "0px") for k, v in attrs)
+                                  or re.search(r"(?:^|;)\s*(?:width|height)\s*:\s*0(?:px)?\s*(?:;|$)", style))
+        if tag in UNDRAWN or blank:
+            if tag not in VOID:
+                self.undrawn.append(tag)
+            return
+        if self.undrawn:
+            # An HTML block or phrase tag inside an SVG ends it in a browser.
+            if tag not in STRUCTURE | SVG_BREAKOUT:
+                return
+            self.undrawn = []
+        if tag == "button":
+            self.buttons += 1
         for icon in self.icons:
             icon["drawn"] = True
-        named, tick, crossed = icon_kind(next((v for k, v in attrs if k == "class"), ""))
-        # A tick faded with an inline style ("opacity: .2") means "not included".
-        tick = tick and not re.search(r"opacity\s*:\s*(?:0?\.\d|0\s*(?:;|$))",
-                                      next((v or "" for k, v in attrs if k == "style"), ""))
+        svg = next((icon for icon in reversed(self.icons) if icon["tag"] == "svg"), None)
+        if tag == "use" and svg and not svg["glyph"]:
+            # A sprite's id names the icon ("#icon-close", "#check").
+            ref = class_words(next((v or "" for k, v in attrs if k in ("href", "xlink:href")), "").rsplit("#", 1)[-1])
+            if ref & GLYPH_CROSS:
+                svg.update(named=True, tick=False, glyph=True)
+            elif ref & TICK_PARTS and not svg["named"]:
+                svg.update(named=True, tick=not ref & CROSS_PARTS)
+        named, tick, crossed = icon_kind(classes)
+        words = class_words(classes)
+        bare = tag in ("i", "span") and not named and bool(words & BARE_WORDS)
+        # A tick faded with an inline style ("opacity: .2", "opacity: 40%") means "not included".
+        opacity = re.search(r"(?:^|;)\s*opacity\s*:\s*(\d*\.?\d+)\s*(%?)", style, re.I)
+        tick = tick and not (opacity and faded(opacity.group(1), opacity.group(2)))
+        # A tick that something undoes (greyed out, excluded) is a cross, not just unsure.
+        undone = bool(words & TICK_PARTS) and not tick
         marked = any(k == "role" and (v or "").lower() == "img" for k, v in attrs)
-        candidate = {"tag": tag, "named": named, "tick": tick, "crossed": crossed, "drawn": tag != "svg",
-                     "held": False, "inner": None, "depth": len(self.stack) + (tag in STRUCTURE)}
-        if tag not in STRUCTURE and tag not in VOID and (named or marked or tag == "svg"):
+        painted = tag in ("i", "span") and re.search(r"(?:background|mask)(?:-image)?\s*:[^;]*url\(", style, re.I)
+        state = tag in CELLS and bool(words & STATE_CROSS)
+        candidate = {"tag": tag, "named": named or bare or state, "tick": tick and not state,
+                     "crossed": crossed or state, "glyph": crossed or state or undone or bool(words & GLYPH_CROSS and bare),
+                     "drawn": tag != "svg", "held": False, "inner": None,
+                     "depth": len(self.stack) + (tag in STRUCTURE)}
+        if tag not in STRUCTURE and tag not in VOID and (named or bare or marked or painted or tag == "svg"):
             self.icons.append(candidate)
         if tag in EMPHASIZED:
             self.flush()
             self.write(BOLD)
             return
         if tag in ("br", "hr") or tag in STRUCTURE:
-            self.edge_icons("hr" if tag == "hr" else None)
+            self.edge_icons("hr" if tag == "hr" else None, tag in STRUCTURE)
         if tag == "br":
             if HEADINGS & set(self.stack):
                 self.handle_data(" ")
@@ -794,8 +870,11 @@ class PageText(HTMLParser):
         else:
             self.gap(2)
         self.stack.append(tag)
-        # A block with an icon class draws its icon (a CSS ::before) in front of its text.
-        if named:
+        self.serial += 1
+        self.ids.append(self.serial)
+        # A block with an icon class draws its icon (a CSS ::before) in front of its text, and a cross
+        # class on an item or cell ("feature--excluded") marks it as not included.
+        if named or state:
             self.icons.append(candidate)
 
     def close_implied(self, tag):
@@ -813,15 +892,20 @@ class PageText(HTMLParser):
 
     @staticmethod
     def worst(a, b):
-        """The worse of two icon readings: "other" over "unknown" over "tick"."""
-        order = [None, "tick", "unknown", "other"]
+        """The worse of two icon readings: "cross" over "other" over "unknown" over "tick"."""
+        order = [None, "tick", "unknown", "other", "cross"]
         return max(a, b, key=order.index)
 
     def said(self, icon):
         """What a closed, empty icon says, with the icons inside it: its own class decides, but a
         named cross inside a tick still counts; a bare one takes what is inside it."""
         if icon["named"]:
-            return "other" if not icon["tick"] or icon["inner"] == "other" else "tick"
+            if icon["tick"] and icon["inner"] not in ("other", "cross"):
+                return "tick"
+            if icon["glyph"]:
+                return "cross"
+            # A wrapper named only as an icon ("icon-wrap") with an icon inside shows that one.
+            return icon["inner"] or "other"
         return icon["inner"] or ("unknown" if icon["drawn"] else None)
 
     def close_icons(self, k):
@@ -832,28 +916,59 @@ class PageText(HTMLParser):
             if self.icons:
                 self.icons[-1]["inner"] = self.worst(self.icons[-1]["inner"], said)
             else:
-                self.icon = self.worst(self.icon, said)
+                self.pend(said)
+
+    def reading(self):
+        """What the icons since the last text say, the worst of them."""
+        said = self.icon
+        for icon in self.icons:
+            said = self.worst(said, icon["inner"])
+        return said
+
+    def pend(self, said):
+        """An icon closed with no text since: note where it sat when it is the first."""
+        if said is None:
+            return
+        if self.reading() is None:
+            self.home = next((self.ids[k] for k in range(len(self.stack) - 1, -1, -1) if self.stack[k] in CELLS), None)
+            self.wrap, self.wrapped, self.control = None, False, self.buttons > 0
+        self.icon = self.worst(self.icon, said)
+
+    def clear_icons(self):
+        self.icon, self.home, self.wrap, self.wrapped, self.control = None, None, None, False, False
+        for icon in self.icons:
+            icon["inner"] = None
 
     def icon_out(self):
         """Write the icons closed since the last text: "\u2717" unless every one was a tick."""
-        said = self.icon
-        for icon in self.icons:
-            said, icon["inner"] = self.worst(said, icon["inner"]), None
-        self.icon = None
+        said = self.reading()
+        self.clear_icons()
         if said not in (None, "tick"):
             self.cross()
 
-    def edge_icons(self, closing):
-        """At a block edge: icons after text in the block end it. An icon alone goes on in front of the
-        next text when a block opens inside its own, or when a block ends inside a cell, item or
-        definition or ends one (a feature grid's cross in one cell, the feature in the next); any
-        other block that ends with only an icon in it (a nav bar, a logo) ends the icon too."""
+    def edge_icons(self, closing=None, opening=False):
+        """At a block edge: icons after text end it; a lone icon goes on only as the rule says."""
+        said = self.reading()
         if self.in_text:
             self.icon_out()
-        elif closing and not ({closing} | set(self.stack)) & {"td", "th", "li", "dt", "dd"}:
-            self.icon = None
-            for icon in self.icons:
-                icon["inner"] = None
+        elif said is None:
+            pass
+        elif self.control and self.home not in self.ids:
+            # An icon on a button is a control, not a mark on a feature: it ends at the next edge.
+            if closing or opening:
+                self.clear_icons()
+        elif opening:
+            if not (said == "cross" or self.home in self.ids or (self.wrap is not None and self.wrap == len(self.stack))):
+                self.clear_icons()
+        elif closing == "hr":
+            self.clear_icons()
+        elif closing in CELLS:
+            self.wrap, self.wrapped = len(self.stack), True
+        elif closing and self.home not in self.ids:
+            if said == "cross" and not self.wrapped:
+                self.wrap, self.wrapped = len(self.stack), True
+            else:
+                self.clear_icons()
         self.in_text = False
 
     def cross(self):
@@ -866,10 +981,17 @@ class PageText(HTMLParser):
         if says_cross(next((v or "" for k, v in attrs if k == "alt"), "")):
             self.cross()
             return
-        # An image with an icon class is an icon like any other.
-        named, tick, _ = icon_kind(next((v for k, v in attrs if k == "class"), ""))
+        # An image with an icon class is an icon like any other; one with no alt text is a cross when
+        # its file is named as one ("cross.png", "icon-x.svg").
+        named, tick, crossed = icon_kind(next((v for k, v in attrs if k == "class"), ""))
+        name = next((v or "" for k, v in attrs if k == "src"), "").split("?")[0].split("#")[0].rsplit("/", 1)[-1]
+        # The file's stem without a size suffix ("@2x", "_1200x").
+        stem = re.sub(r"(?:@\d+(?:\.\d+)?x|_\d+x\d*)$", "", name.lower().rsplit(".", 1)[0])
+        named_cross = not next((v or "" for k, v in attrs if k == "alt"), "").strip() and CROSS_FILE.fullmatch(stem)
         if named:
-            self.icon = self.worst(self.icon, "tick" if tick else "other")
+            self.pend("tick" if tick else "cross" if crossed or named_cross else "other")
+        elif named_cross:
+            self.pend("cross")
 
     def handle_startendtag(self, tag, attrs):
         skipping = self.skip
@@ -878,6 +1000,18 @@ class PageText(HTMLParser):
             self.handle_endtag(tag)
 
     def handle_endtag(self, tag):
+        if self.undrawn and not self.skip:
+            # An SVG's end tag, or a block's, closes whatever it left undrawn.
+            if tag == "svg" or tag in STRUCTURE:
+                done = "svg" in self.undrawn
+                self.undrawn = []
+                if done and tag == "svg":
+                    return
+            elif tag in self.undrawn:
+                del self.undrawn[len(self.undrawn) - 1 - self.undrawn[::-1].index(tag):]
+                return
+        if tag == "button" and not self.skip:
+            self.buttons = max(self.buttons - 1, 0)
         if self.skip:
             inner = self.skip[1]
             # An inline end tag can't close the blocks still open inside it; a block's can.
@@ -920,6 +1054,7 @@ class PageText(HTMLParser):
     def end(self, tag, n):
         closed = self.stack[n:]
         del self.stack[n:]
+        del self.ids[n:]
         self.close_icons(next((k for k, icon in enumerate(self.icons) if icon["depth"] > n), len(self.icons)))
         self.edge_icons(closed[0] if closed else None)
         for name in reversed(closed):
@@ -944,7 +1079,7 @@ class PageText(HTMLParser):
             for icon in self.icons:
                 # Text inside an icon class: the icon is a CSS glyph drawn in front of it.
                 if not icon["held"] and icon["crossed"]:
-                    self.icon = self.worst(self.icon, "other")
+                    self.icon = self.worst(self.icon, "cross")
                 icon["held"] = True
             self.icon_out()
             self.in_text = True
