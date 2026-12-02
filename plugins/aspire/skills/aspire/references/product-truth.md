@@ -241,7 +241,8 @@ nothing.
 **When the snippet fails.** It prints an `error` line and exits non-zero when it gets no claim file
 or cannot read the page. With an error, no output, no shell or no `python3`, compare that page's
 claims with its returned text yourself by the same checks, and say in the audit trail that the check
-was made by reading.
+was made by reading. A claim whose `why` starts "check failed" is not kept;
+check it by reading the same way and say so.
 
 Rules:
 
@@ -444,6 +445,7 @@ def item_marker():
 def plain(text, edges=False):
     """The page without Markdown or HTML marks. Block tags become line breaks, so the words of
     two list items or paragraphs never run together."""
+    text = text.replace(CELL, "").replace(LIST_EDGE, "")
     text = STRUCK.sub("", text)
     text = CELL_TAG.sub("\n" + CELL + " ", text)
     text = HTML_HEADING.sub(lambda m: "\n\n" + "#" * int(m.group(1)) + " " + m.group(2) + "\n\n", text)
@@ -676,6 +678,8 @@ def main():
                 keep, why, under = check(text, json.load(f))
         except (OSError, UnicodeDecodeError, ValueError) as e:
             keep, why, under = False, "claim file unreadable: " + type(e).__name__, ""
+        except Exception as e:
+            keep, why, under = False, "check failed: " + type(e).__name__, ""
         name = path.replace("\\", "/").rsplit("/", 1)[-1]
         print(json.dumps({"file": name, "keep": keep, "why": why, "under": under},
                          ensure_ascii=False))
