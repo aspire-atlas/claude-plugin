@@ -92,11 +92,10 @@ item, or that no connector in the session can reach goes under **Not read** with
 
 **The brand's domain.** The website in `brand:business-context`, else `website`. The domain and its
 subdomains count (`help.{domain}` and `www.{domain}` are the brand's own); any other domain does
-not, a lookalike included. The host the brand's product pages load their images from counts too,
-for images only. With no website from either, no page is read: every product's link goes under
-`notRead` with "No brand website on record" (a product with no link is listed by its name in `url`), and the
-material, the brand records and the don't-list
-are still read and built.
+not, a lookalike included. The host the brand's product pages load their images from counts too, for
+images only. With no website from either, no page is read: every product's link goes under `notRead`
+with "No brand website on record" (a product with no link is listed by its name in `url`), and the
+material, the brand records and the don't-list are still read and built.
 
 **Product pages, per product.** Its own page, then the pages linked from it: the FAQ, "how it
 works", plans or pricing, and claims or legal pages. At most 8 pages per product. With no page link
@@ -176,7 +175,9 @@ the Python snippet in **The quote check snippet**:
    `{"file", "keep", "why"}`. Only a claim whose file has a line with `keep` `true` stays; every other
    claim is dropped, never repaired.
 
-What the snippet checks, in this order (`why` names the first that fails):
+What the snippet checks, in this order (`why` names the first that fails). First it drops Markdown
+from the page, the quote and the claim: images and links keep their words, and bold, italic and code
+marks go, since a fetch often returns Markdown.
 
 - **Blank quote**: an empty quote would match any page.
 - **Quote not on the page**: the quote is found in the page text, starting and ending on whole
@@ -190,29 +191,34 @@ What the snippet checks, in this order (`why` names the first that fails):
   words from the middle ("Save up to 50%" to "Save 50%") or rewords the quote fails here, even with a
   real quote attached.
 - **Claim does not start a sentence**: on the page, the claim's first word starts a sentence (after
-  ".", "!" or "?", but not after an abbreviation such as "e.g." or "U.S."), a paragraph, a list
-  item or a heading. A start after a colon does not count, since the label can take the claim back
-  ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list marker counts only after a blank line, another list item or heading,
-  or a line that ended a sentence, so a wrapped line starting with "-" is not a start. Cutting the
-  start of a sentence can reverse or strengthen it ("Not approved by the FDA" to "Approved by the
-  FDA", "Save up to 50%" to "50%", "This may reduce redness" to "reduce redness", "It is not, in our
-  view, a cure" to "a cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on
-  the page at all.
-- **Claim does not end a clause**: the claim's last word ends a sentence on the page (a full stop
-  or "!" after it, followed by a word that does not start in lowercase, and not an abbreviation
-  such as "U.S." or "hrs.", or the end of a paragraph, list item or heading). A sentence start is
-  read the same way: after a full stop, the claim's first word does not start in lowercase. Never a comma, colon, semicolon, "..." or question mark: cutting there drops the
+  ".", "!" or "?", but not after an abbreviation such as "e.g." or "U.S."), a paragraph, a list item
+  or a heading. A start after a colon does not count, since the label can take the claim back
+  ("Myth: Cures acne overnight", "Not included: Lifetime warranty"). A line that starts with a list
+  marker counts only after a blank line, another list item or heading, or a line that ended a
+  sentence, so a wrapped line starting with "-" is not a start. Cutting the start of a sentence can
+  reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save up to 50%" to
+  "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a cure" to "a
+  cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on the page at all.
+- **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
+  or "!" after it, followed by a word that does not start in lowercase, and not "..." or an
+  abbreviation such as "U.S.", "(e.g." or "hrs.", or the end of a paragraph, list item or heading. A
+  sentence start is read the same way: after a full stop, the claim's first word does not start in
+  lowercase. Never a comma, colon, semicolon, "..." or question mark: cutting there drops the
   qualifier or the answer ("Safe for children over 12" to "Safe for children", "Safe for children,
   when used as directed" to "Safe for children", "Made in the U.S. from imported materials" to "Made
   in the U.S.", "Clinically proven to reduce wrinkles; results vary" to "Clinically proven to reduce
   wrinkles", "Clinically proven? Not yet." to "Clinically proven").
-
-The snippet checks the cut, not the meaning. Read the sentence after each kept claim too: when it
-takes the claim back or limits it ("Works on every skin type. Except sensitive skin."), the claim
-is dropped or that limit goes on the don't-list with its quote.
+- **Claim sits under a heading or label that limits it**: the heading above the claim, or the label
+  line ending in ":" that introduces its list, has a negation or a limit word ("## Myths", "## What
+  it does not do", "Not included:", "Warnings:"). Such a claim is dropped; when the heading says the
+  product does not do it, the line goes on the don't-list with its quote instead.
 - **Disclaimer not on the page**: a disclaimer is at least three words and found on the page on
   whole words, flattened the same way. An empty disclaimer means none, as `null` does. The
   disclaimer is the page's qualifier for this claim; the snippet can't judge that, so you do.
+
+The snippet checks the cut, not the meaning. Read the heading or label above each kept claim, and
+the sentence after it: when either takes the claim back or limits it ("Works on every skin type.
+Except sensitive skin."), the claim is dropped or that limit goes on the don't-list with its quote.
 
 **When the snippet fails.** It prints an `error` line and exits non-zero when it gets no claim file
 or cannot read the page. With an error, no output, no shell or no `python3`, compare that page's
@@ -285,7 +291,7 @@ material. Each is `{term, say, source}`. When no source gives one, the term goes
 
 ## The result file
 
-Write `product-truth-{brand-slug}.json` to the session's scratch folder:
+Write `product-truth-{brand-slug}-{runId}.json` to the session's scratch folder:
 
 ```json
 {"brand": "{brand name}", "readAt": "{UTC time from the shell clock}",
@@ -351,10 +357,22 @@ ENDS = ".,;:!?\"'()[]{}\u201c\u201d\u2018\u2019\u00ab\u00bb\u2026\u2014\u2013-"
 SENTENCE_END = ".!?"
 CLAIM_END = ".!"
 CLOSERS = "\"')]}\u201d\u2019\u00bb"
+OPENERS = "\"'([{\u201c\u2018\u00ab"
 ABBREVIATIONS = {"e.g.", "i.e.", "dr.", "mr.", "mrs.", "ms.", "st.", "vs.", "approx.", "u.s.",
-                 "u.k.", "fig.", "inc.", "co."}
+                 "u.k.", "fig.", "inc.", "co.", "ltd.", "etc.", "hrs.", "hr.", "mins.", "min.",
+                 "oz.", "lbs.", "lb.", "a.m.", "p.m.", "no."}
+LIMITING = {"not", "no", "never", "without", "none", "nor", "neither", "cannot", "myth", "myths",
+            "false", "excluded", "exclusions", "excludes", "limitations", "warning", "warnings",
+            "caution", "avoid", "don't", "doesn't", "won't", "isn't", "aren't", "can't"}
 MARKER = re.compile(r"^\s*(#+|>|[-*\u2022]|\d+[.)])\s")
 WORD = r"[\w'\u2019-]"
+
+
+def plain(text):
+    """Drop Markdown images, links, bold, italic and code marks, keeping the words."""
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\*\*|__|`", "", text)
+    return re.sub(r"(?<![\w*])[*_](?=\w)|(?<=\w)[*_](?![\w*])", "", text)
 
 
 def flat(text):
@@ -369,10 +387,16 @@ def words(text):
     return [w for w in (norm(t) for t in text.split()) if w]
 
 
+def limiting(text):
+    return any(w in LIMITING or w.endswith("n't") or w.endswith("n\u2019t") for w in words(text))
+
+
 def tokens_of(text):
-    """Every page token; where a paragraph, list item or heading starts; where one ends."""
-    tokens, starts, ends = [], set(), set()
+    """Every page token; where a paragraph, list item or heading starts; where one ends; and the
+    heading and list label each token sits under."""
+    tokens, starts, ends, under = [], set(), set(), []
     blank, after_break = True, True
+    heading, label = "", ""
     for line in text.splitlines():
         parts = line.split()
         if not parts:
@@ -387,12 +411,23 @@ def tokens_of(text):
             starts.add(len(tokens) + 1)
         elif blank:
             starts.add(len(tokens))
+            label = ""
+        is_heading = bool(marker) and marker.group(1).startswith("#")
+        if is_heading:
+            heading, label = " ".join(parts[1:]), ""
+        under.extend([heading + " " + label] * len(parts))
+        if not marker and parts[-1].rstrip(CLOSERS).endswith(":"):
+            label = " ".join(parts)
         tokens.extend(parts)
         blank = False
         after_break = bool(marker) or parts[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END
     if tokens:
         ends.add(len(tokens) - 1)
-    return tokens, starts, ends
+    return tokens, starts, ends, under
+
+
+def abbreviation(token):
+    return token.rstrip(CLOSERS).lstrip(OPENERS).casefold() in ABBREVIATIONS
 
 
 def lower_start(token):
@@ -403,17 +438,16 @@ def starts_clause(tokens, starts, i):
     j = i - 1
     if i in starts or j < 0:
         return True
-    before = tokens[j].rstrip(CLOSERS)
-    if before.casefold() in ABBREVIATIONS or lower_start(tokens[i]):
+    if abbreviation(tokens[j]) or lower_start(tokens[i]):
         return False
-    return before[-1:] in SENTENCE_END
+    return tokens[j].rstrip(CLOSERS)[-1:] in SENTENCE_END
 
 
 def ends_clause(tokens, ends, k):
     if k in ends:
         return True
     last = tokens[k].rstrip(CLOSERS)
-    if last[-1:] not in CLAIM_END or last.casefold() in ABBREVIATIONS:
+    if last[-1:] not in CLAIM_END or last.endswith("..") or abbreviation(last):
         return False
     return k + 1 >= len(tokens) or not lower_start(tokens[k + 1])
 
@@ -426,17 +460,18 @@ def found(needle, page):
 def check(text, item):
     if not isinstance(item, dict):
         return False, "not a claim object"
+    text = plain(text)
     page = flat(text)
-    quote = flat(str(item.get("quote") or ""))
+    quote = flat(plain(str(item.get("quote") or "")))
     if not quote:
         return False, "blank quote"
     starts = [s for s in found(quote, page) if s == 0 or page[s - 1] == " "]
     if not starts:
         return False, "quote not on the page"
-    claim = words(str(item.get("claim") or ""))
+    claim = words(plain(str(item.get("claim") or "")))
     if not claim:
         return False, "blank claim"
-    tokens, starts_at, ends_at = tokens_of(text)
+    tokens, starts_at, ends_at, under = tokens_of(text)
     width = len(quote.split(" "))
     why = "claim not cut from the quote"
     for start in starts:
@@ -450,13 +485,15 @@ def check(text, item):
                 why = "claim does not start a sentence"
             elif not ends_clause(tokens, ends_at, spots[i + len(claim) - 1]):
                 why = "claim does not end a clause"
+            elif limiting(under[spots[i]]):
+                why = "claim sits under a heading or label that limits it"
             else:
                 return disclaimer_check(page, item)
     return False, why
 
 
 def disclaimer_check(page, item):
-    disclaimer = flat(str(item.get("disclaimer") or ""))
+    disclaimer = flat(plain(str(item.get("disclaimer") or "")))
     if disclaimer and (len(words(disclaimer)) < 3 or not found(disclaimer, page)):
         return False, "disclaimer not on the page"
     return True, "kept"
