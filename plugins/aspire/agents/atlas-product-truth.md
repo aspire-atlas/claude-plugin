@@ -82,8 +82,9 @@ Read this before starting:
 6. **Sort every line** per **Will say**, **Where the pages disagree**, **Won't say or show** and
    **Pronunciation**. Run the flow reference's quote check (its Python snippet) on every will-say
    line, from files and never with page text on a command line, and drop every claim it does not
-   keep. Read the heading or label above each kept claim and the sentence after it, and drop a claim
-   either takes back or limits.
+   keep. For each kept claim, read its `under` (the heading path and list label), the page text
+   above it and the sentence after it: drop a claim any of them takes back or limits, and put the
+   line on the don't-list with its quote when it says the product does not do it.
 7. **Add the don't-list's fixed lines**: every competitor, the red lines and guidelines that limit
    what an ad says or shows, and the two fixed rules with source "Atlas creative rule".
 8. **Write the result file** `product-truth-{brand-slug}-{runId}.json` to the scratch folder per **The

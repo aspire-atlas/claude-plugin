@@ -24,11 +24,12 @@ check="$d/product-truth-acme-run1-check.py"
 
 # The page: a paragraph that wraps, a non-breaking space, a list, negations, hedges, a hyphenated word,
 # a dash, and a qualifier elsewhere on the page.
-printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n\n## Clinically proven results\n\n1) Works with sensitive skin\n2) Gentle on eyes\n\nOur serum is not\n\xe2\x80\x94 a cure for wrinkles.\nWe never use\n- harsh sulfates in any formula.\n\nSafe for children over 12. Free shipping on orders over 100 dollars.\nKey benefit: Reduces redness in a week.\nNot sold in the U.S. Ships fast.\nSafe for adults, when used as directed. Clinically proven? Not yet.\nMyth: Cures acne overnight. Not included: Lifetime warranty.\nMade in the U.S. from imported materials.\nClinically proven to reduce wrinkles; results vary by skin type. Cures acne\xe2\x80\xa6 in some cases.\nLasts 8 hrs. on average. Great results! in two weeks for some.\n\n**Rated 4.9 out of 5 stars** by [verified buyers](https://shop.example/reviews).\nClinically proven... Results vary.\nIt works (e.g. Removes stains fast.)\nLasts 9 hrs. On most days that is enough.\n\nNot included:\n\n- Lifetime warranty on all parts.\n\n## Myths\n\n- Cures acne overnight forever.\n\n## What it does\n\n- Calms *redness* in a _week_.\n' > "$d/product-truth-acme-run1-page-1.txt"
+printf 'Rated 4.8\xc2\xa0out of 5 stars\nfrom 160 ratings.\n\nThe #1 AI detector, verified by multiple\n   independent sources.\n\nOur cream does not cure acne overnight. Not approved by the FDA.\nIt does not irritate, and it does soothe skin. Save up to 50%% on plans.\nThis may reduce redness. It is not, in our view, a cure for acne.\nThis cream is not in any way clinically proven. A non-toxic formula. Fast \xe2\x80\x94 and gentle.\n\n- Works on every skin type\n\nAccuracy figures apply when the confidence category is high.\n\n## Clinically proven results\n\n1) Works with sensitive skin\n2) Gentle on eyes\n\nOur serum is not\n\xe2\x80\x94 a cure for wrinkles.\nWe never use\n- harsh sulfates in any formula.\n\nSafe for children over 12. Free shipping on orders over 100 dollars.\nKey benefit: Reduces redness in a week.\nNot sold in the U.S. Ships fast.\nSafe for adults, when used as directed. Clinically proven? Not yet.\nMyth: Cures acne overnight. Not included: Lifetime warranty.\nMade in the U.S. from imported materials.\nClinically proven to reduce wrinkles; results vary by skin type. Cures acne\xe2\x80\xa6 in some cases.\nLasts 8 hrs. on average. Great results! in two weeks for some.\n\n**Rated 4.9 out of 5 stars** by [verified buyers](https://shop.example/reviews).\nClinically proven... Results vary.\nIt works (e.g. Removes stains fast.)\nLasts 9 hrs. On most days that is enough.\n\nNot included:\n\n- Lifetime warranty on all parts.\n\n## Myths\n\n- Cures acne overnight forever.\n\n## What it does\n\n- Calms *redness* in a _week_.\n\n## What it does not do\n\n### Skin\n\n- Heals scars in a day.\n\n**Plan limits**\n\n- Unlimited exports for teams.\n\nPricing\n=======\n\nPro plan only:\n\n- Priority support every day.\n\nClinically proven to firm skin*.\n\n*In a study of 12 people.\n\n- Safe for babies over...\n\nGentle. . . Results vary.\n\n*Soothes dry skin in minutes.*\n\n- ![tick](icons/tick(1).svg) Free returns for 30 days.\n\nSee our [guide](https://shop.example/guide_(new)) for more. Ships \\*worldwide\\* today.\n\nRead the [care notes][1] first.\n' > "$d/product-truth-acme-run1-page-1.txt"
 
 # Each case: file name, expected keep, expected why, then the claim JSON.
 fail=0 n=0 files=() expect=()
-add() { printf '%s' "$4" > "$d/product-truth-acme-run1-claim-$1.json"; files+=("$d/product-truth-acme-run1-claim-$1.json"); expect+=("{\"file\": \"product-truth-acme-run1-claim-$1.json\", \"keep\": $2, \"why\": \"$3\"}"); }
+# A fifth field is the expected `under` (the heading path and list label), empty when left out.
+add() { printf '%s' "$4" > "$d/product-truth-acme-run1-claim-$1.json"; files+=("$d/product-truth-acme-run1-claim-$1.json"); expect+=("{\"file\": \"product-truth-acme-run1-claim-$1.json\", \"keep\": $2, \"why\": \"$3\", \"under\": \"${5:-}\"}"); }
 add 1 true kept '{"claim": "Rated 4.8 out of 5 stars from 160 ratings", "quote": "Rated 4.8 out of 5 stars from 160 ratings.", "disclaimer": null}'
 add 2 true kept '{"claim": "The #1 AI detector, verified by multiple independent sources", "quote": "The #1 AI detector, verified by multiple independent sources.", "disclaimer": "when the confidence category is high"}'
 add 3 false "blank quote" '{"claim": "Rated 4.8", "quote": "  \t ", "disclaimer": null}'
@@ -58,37 +59,48 @@ add 26 true kept '{"claim": "Fast and gentle", "quote": "Fast — and gentle.", 
 add 27 true kept '{"claim": "Works on every skin type", "quote": "Works on every skin type", "disclaimer": null}'
 add 28 true kept '{"claim": "This may reduce redness", "quote": "This may reduce redness.", "disclaimer": null}'
 add 29 false "claim does not end a clause" '{"claim": "Our cream does not cure acne", "quote": "Our cream does not cure acne overnight.", "disclaimer": null}'
-add 30 true kept '{"claim": "Clinically proven results", "quote": "Clinically proven results", "disclaimer": null}'
-add 31 true kept '{"claim": "Works with sensitive skin", "quote": "Works with sensitive skin", "disclaimer": null}'
-add 32 true kept '{"claim": "Gentle on eyes", "quote": "Gentle on eyes", "disclaimer": null}'
+add 30 true kept '{"claim": "Clinically proven results", "quote": "Clinically proven results", "disclaimer": null}' 'Clinically proven results'
+add 31 true kept '{"claim": "Works with sensitive skin", "quote": "Works with sensitive skin", "disclaimer": null}' 'Clinically proven results'
+add 32 true kept '{"claim": "Gentle on eyes", "quote": "Gentle on eyes", "disclaimer": null}' 'Clinically proven results'
 add 33 false "claim does not start a sentence" '{"claim": "a cure for wrinkles", "quote": "a cure for wrinkles.", "disclaimer": null}'
 add 34 false "claim does not start a sentence" '{"claim": "harsh sulfates in any formula", "quote": "harsh sulfates in any formula.", "disclaimer": null}'
 add 35 false "claim does not end a clause" '{"claim": "Safe for children", "quote": "Safe for children over 12.", "disclaimer": null}'
 add 36 false "claim does not end a clause" '{"claim": "Free shipping", "quote": "Free shipping on orders over 100 dollars.", "disclaimer": null}'
 add 37 false "claim does not start a sentence" '{"claim": "Reduces redness in a week", "quote": "Reduces redness in a week.", "disclaimer": null}'
 add 38 false "claim does not start a sentence" '{"claim": "Ships fast", "quote": "Ships fast.", "disclaimer": null}'
-add 39 true kept '{"claim": "Safe for children over 12", "quote": "Safe for children over 12.", "disclaimer": null}'
+add 39 true kept '{"claim": "Safe for children over 12", "quote": "Safe for children over 12.", "disclaimer": null}' 'Clinically proven results'
 add 40 false "claim does not end a clause" '{"claim": "Safe for adults", "quote": "Safe for adults, when used as directed.", "disclaimer": null}'
 add 41 false "claim does not end a clause" '{"claim": "Clinically proven", "quote": "Clinically proven?", "disclaimer": null}'
 add 42 false "claim does not start a sentence" '{"claim": "Cures acne overnight", "quote": "Cures acne overnight.", "disclaimer": null}'
 add 43 false "claim does not start a sentence" '{"claim": "Lifetime warranty", "quote": "Lifetime warranty.", "disclaimer": null}'
-add 44 true kept '{"claim": "Safe for adults, when used as directed", "quote": "Safe for adults, when used as directed.", "disclaimer": null}'
+add 44 true kept '{"claim": "Safe for adults, when used as directed", "quote": "Safe for adults, when used as directed.", "disclaimer": null}' 'Clinically proven results'
 add 45 false "claim does not end a clause" '{"claim": "Made in the U.S.", "quote": "Made in the U.S.", "disclaimer": null}'
 add 46 false "claim does not end a clause" '{"claim": "Clinically proven to reduce wrinkles", "quote": "Clinically proven to reduce wrinkles;", "disclaimer": null}'
 add 47 false "claim does not end a clause" '{"claim": "Cures acne", "quote": "Cures acne\u2026", "disclaimer": null}'
-add 48 true kept '{"claim": "Made in the U.S. from imported materials", "quote": "Made in the U.S. from imported materials.", "disclaimer": null}'
+add 48 true kept '{"claim": "Made in the U.S. from imported materials", "quote": "Made in the U.S. from imported materials.", "disclaimer": null}' 'Clinically proven results'
 add 49 false "claim does not end a clause" '{"claim": "Lasts 8 hrs.", "quote": "Lasts 8 hrs.", "disclaimer": null}'
 add 50 false "claim does not end a clause" '{"claim": "Great results!", "quote": "Great results!", "disclaimer": null}'
 add 51 false "claim does not start a sentence" '{"claim": "on average", "quote": "on average.", "disclaimer": null}'
-add 52 true kept '{"claim": "Lasts 8 hrs. on average", "quote": "Lasts 8 hrs. on average.", "disclaimer": null}'
-add 53 true kept '{"claim": "Rated 4.9 out of 5 stars by verified buyers", "quote": "**Rated 4.9 out of 5 stars** by [verified buyers](https://shop.example/reviews).", "disclaimer": null}'
-add 54 true kept '{"claim": "Rated 4.9 out of 5 stars by verified buyers", "quote": "Rated 4.9 out of 5 stars by verified buyers.", "disclaimer": null}'
+add 52 true kept '{"claim": "Lasts 8 hrs. on average", "quote": "Lasts 8 hrs. on average.", "disclaimer": null}' 'Clinically proven results'
+add 53 true kept '{"claim": "Rated 4.9 out of 5 stars by verified buyers", "quote": "**Rated 4.9 out of 5 stars** by [verified buyers](https://shop.example/reviews).", "disclaimer": null}' 'Clinically proven results'
+add 54 true kept '{"claim": "Rated 4.9 out of 5 stars by verified buyers", "quote": "Rated 4.9 out of 5 stars by verified buyers.", "disclaimer": null}' 'Clinically proven results'
 add 55 false "claim does not end a clause" '{"claim": "Clinically proven", "quote": "Clinically proven...", "disclaimer": null}'
 add 56 false "claim does not start a sentence" '{"claim": "Removes stains fast", "quote": "Removes stains fast.", "disclaimer": null}'
 add 57 false "claim does not end a clause" '{"claim": "Lasts 9 hrs.", "quote": "Lasts 9 hrs.", "disclaimer": null}'
-add 58 false "claim sits under a heading or label that limits it" '{"claim": "Lifetime warranty on all parts", "quote": "Lifetime warranty on all parts.", "disclaimer": null}'
-add 59 false "claim sits under a heading or label that limits it" '{"claim": "Cures acne overnight forever", "quote": "Cures acne overnight forever.", "disclaimer": null}'
-add 60 true kept '{"claim": "Calms redness in a week", "quote": "Calms *redness* in a _week_.", "disclaimer": null}'
+add 58 true kept '{"claim": "Lifetime warranty on all parts", "quote": "Lifetime warranty on all parts.", "disclaimer": null}' 'Clinically proven results | Not included:'
+add 59 true kept '{"claim": "Cures acne overnight forever", "quote": "Cures acne overnight forever.", "disclaimer": null}' 'Myths'
+add 60 true kept '{"claim": "Calms redness in a week", "quote": "Calms *redness* in a _week_.", "disclaimer": null}' 'What it does'
+add 61 true kept '{"claim": "Heals scars in a day", "quote": "Heals scars in a day.", "disclaimer": null}' 'What it does not do > Skin'
+add 62 true kept '{"claim": "Unlimited exports for teams", "quote": "Unlimited exports for teams.", "disclaimer": null}' 'What it does not do > Skin > Plan limits'
+add 63 true kept '{"claim": "Priority support every day", "quote": "Priority support every day.", "disclaimer": null}' 'Pricing | Pro plan only:'
+add 64 false "claim not cut from the quote" '{"claim": "Clinically proven to firm skin", "quote": "Clinically proven to firm skin*.", "disclaimer": null}'
+add 65 false "claim does not end a clause" '{"claim": "Safe for babies over", "quote": "Safe for babies over...", "disclaimer": null}'
+add 66 false "claim does not end a clause" '{"claim": "Gentle", "quote": "Gentle.", "disclaimer": null}'
+add 67 true kept '{"claim": "Soothes dry skin in minutes", "quote": "*Soothes dry skin in minutes.*", "disclaimer": null}' 'Pricing'
+add 68 true kept '{"claim": "Free returns for 30 days", "quote": "Free returns for 30 days.", "disclaimer": null}' 'Pricing'
+add 69 true kept '{"claim": "Ships \\*worldwide\\* today", "quote": "Ships \\*worldwide\\* today.", "disclaimer": null}' 'Pricing'
+add 70 true kept '{"claim": "See our guide for more", "quote": "See our [guide](https://shop.example/guide_(new)) for more.", "disclaimer": null}' 'Pricing'
+add 71 true kept '{"claim": "Read the care notes first", "quote": "Read the [care notes][1] first.", "disclaimer": null}' 'Pricing'
 
 out=$(python3 -I "$check" "$d/product-truth-acme-run1-page-1.txt" "${files[@]}")
 i=0

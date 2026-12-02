@@ -172,12 +172,14 @@ the Python snippet in **The quote check snippet**:
    `product-truth-{brand-slug}-{runId}-claim-{n}.json`.
 3. Per page, run the snippet once on the page file and every claim file taken from it:
    `python3 -I {check file} {page file} {claim file} ...`. It prints one line per claim file:
-   `{"file", "keep", "why"}`. Only a claim whose file has a line with `keep` `true` stays; every other
+   `{"file", "keep", "why", "under"}`, where `under` is the heading path and list label the claim
+   sits under on the page. Only a claim whose file has a line with `keep` `true` stays; every other
    claim is dropped, never repaired.
 
 What the snippet checks, in this order (`why` names the first that fails). First it drops Markdown
-from the page, the quote and the claim: images and links keep their words, and bold, italic and code
-marks go, since a fetch often returns Markdown.
+and HTML marks from the page, the quote and the claim, since a fetch often returns Markdown: images
+go, links keep their words, paired bold, italic and code marks go (a lone footnote "*" stays), and a
+line that is only bold or italic, or a setext or HTML heading, counts as a heading.
 
 - **Blank quote**: an empty quote would match any page.
 - **Quote not on the page**: the quote is found in the page text, starting and ending on whole
@@ -202,23 +204,25 @@ marks go, since a fetch often returns Markdown.
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
   or "!" after it, followed by a word that does not start in lowercase, and not "..." or an
   abbreviation such as "U.S.", "(e.g." or "hrs.", or the end of a paragraph, list item or heading. A
+  claim that ends in "...", "…" or ". . ." never passes, even at the end of an item. A
   sentence start is read the same way: after a full stop, the claim's first word does not start in
   lowercase. Never a comma, colon, semicolon, "..." or question mark: cutting there drops the
   qualifier or the answer ("Safe for children over 12" to "Safe for children", "Safe for children,
   when used as directed" to "Safe for children", "Made in the U.S. from imported materials" to "Made
   in the U.S.", "Clinically proven to reduce wrinkles; results vary" to "Clinically proven to reduce
   wrinkles", "Clinically proven? Not yet." to "Clinically proven").
-- **Claim sits under a heading or label that limits it**: the heading above the claim, or the label
-  line ending in ":" that introduces its list, has a negation or a limit word ("## Myths", "## What
-  it does not do", "Not included:", "Warnings:"). Such a claim is dropped; when the heading says the
-  product does not do it, the line goes on the don't-list with its quote instead.
 - **Disclaimer not on the page**: a disclaimer is at least three words and found on the page on
   whole words, flattened the same way. An empty disclaimer means none, as `null` does. The
   disclaimer is the page's qualifier for this claim; the snippet can't judge that, so you do.
 
-The snippet checks the cut, not the meaning. Read the heading or label above each kept claim, and
-the sentence after it: when either takes the claim back or limits it ("Works on every skin type.
-Except sensitive skin."), the claim is dropped or that limit goes on the don't-list with its quote.
+The snippet checks the cut, not the meaning, and you judge the meaning. For each kept claim, read
+its `under` and the page text above it (a heading the snippet didn't recognise counts too), and the
+sentence after it. When the heading or the list label takes the claim back or limits it ("Myths",
+"What it does not do", "Not included:", "Pro plan only:", "Coming soon"), or the next sentence does
+("Works on every skin type. Except sensitive skin."), drop the claim. When it says the product does
+not do it, the line goes on the don't-list with its quote instead. A heading that only uses a
+negative word in a selling line ("No more breakouts", "Don't take our word for it") limits
+nothing.
 
 **When the snippet fails.** It prints an `error` line and exits non-zero when it gets no claim file
 or cannot read the page. With an error, no output, no shell or no `python3`, compare that page's
@@ -360,19 +364,44 @@ CLOSERS = "\"')]}\u201d\u2019\u00bb"
 OPENERS = "\"'([{\u201c\u2018\u00ab"
 ABBREVIATIONS = {"e.g.", "i.e.", "dr.", "mr.", "mrs.", "ms.", "st.", "vs.", "approx.", "u.s.",
                  "u.k.", "fig.", "inc.", "co.", "ltd.", "etc.", "hrs.", "hr.", "mins.", "min.",
-                 "oz.", "lbs.", "lb.", "a.m.", "p.m.", "no."}
-LIMITING = {"not", "no", "never", "without", "none", "nor", "neither", "cannot", "myth", "myths",
-            "false", "excluded", "exclusions", "excludes", "limitations", "warning", "warnings",
-            "caution", "avoid", "don't", "doesn't", "won't", "isn't", "aren't", "can't"}
+                 "oz.", "lbs.", "lb.", "a.m.", "p.m."}
 MARKER = re.compile(r"^\s*(#+|>|[-*\u2022]|\d+[.)])\s")
+UNDERLINE = re.compile(r"^\s*(=+|-+)\s*$")
 WORD = r"[\w'\u2019-]"
+URL = r"\((?:[^()]|\([^)]*\))*\)"
+IMAGE = re.compile(r"!\[[^\]]*\]" + URL)
+LINK = re.compile(r"\[([^\]]*)\]" + URL)
+REF_LINK = re.compile(r"\[([^\]]+)\]\[[^\]]*\]")
+EMPHASIS = re.compile(r"(?<![\w*_])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*_])")
+HTML_HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1\s*>", re.I)
+TAG = re.compile(r"<[^>]+>")
+ESCAPES = {"\\*": "\ue001", "\\_": "\ue002", "\\[": "\ue003", "\\]": "\ue004", "\\`": "\ue005"}
+
+
+def plain_line(line):
+    """One page line without Markdown or HTML marks, keeping its words."""
+    for mark, keep in ESCAPES.items():
+        line = line.replace(mark, keep)
+    line = HTML_HEADING.sub(lambda m: "#" * int(m.group(1)) + " " + m.group(2), line)
+    line = TAG.sub("", line)
+    line = IMAGE.sub("", line)
+    line = LINK.sub(r"\1", line)
+    line = REF_LINK.sub(r"\1", line)
+    line = line.replace("`", "")
+    stripped = line.strip()
+    whole = re.fullmatch(r"(\*\*|__|\*|_)(\S.*?\S|\S)\1", stripped)
+    if whole and whole.group(2).rstrip(CLOSERS)[-1:] not in SENTENCE_END + ":":
+        line = "###### " + whole.group(2)
+    previous = None
+    while previous != line:
+        previous, line = line, EMPHASIS.sub(r"\2", line)
+    for mark, keep in ESCAPES.items():
+        line = line.replace(keep, mark[1])
+    return line
 
 
 def plain(text):
-    """Drop Markdown images, links, bold, italic and code marks, keeping the words."""
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"\*\*|__|`", "", text)
-    return re.sub(r"(?<![\w*])[*_](?=\w)|(?<=\w)[*_](?![\w*])", "", text)
+    return "\n".join(plain_line(line) for line in text.splitlines())
 
 
 def flat(text):
@@ -387,22 +416,27 @@ def words(text):
     return [w for w in (norm(t) for t in text.split()) if w]
 
 
-def limiting(text):
-    return any(w in LIMITING or w.endswith("n't") or w.endswith("n\u2019t") for w in words(text))
-
-
 def tokens_of(text):
     """Every page token; where a paragraph, list item or heading starts; where one ends; and the
-    heading and list label each token sits under."""
+    headings and list label each token sits under."""
     tokens, starts, ends, under = [], set(), set(), []
     blank, after_break = True, True
-    heading, label = "", ""
+    headings, label, paragraph, last_text = {}, "", [], None
     for line in text.splitlines():
         parts = line.split()
         if not parts:
             if tokens:
                 ends.add(len(tokens) - 1)
             blank = True
+            continue
+        if UNDERLINE.match(line) and last_text and not blank:
+            level = 1 if line.strip()[0] == "=" else 2
+            headings = {k: v for k, v in headings.items() if k < level}
+            headings[level] = last_text
+            label, last_text = "", None
+            under.extend([""] * len(parts))
+            tokens.extend(parts)
+            after_break = True
             continue
         marker = MARKER.match(line) if (blank or after_break) else None
         if marker:
@@ -411,13 +445,22 @@ def tokens_of(text):
             starts.add(len(tokens) + 1)
         elif blank:
             starts.add(len(tokens))
+            paragraph, label = [], ""
+        heading = bool(marker) and marker.group(1).startswith("#")
+        if heading:
+            level = len(marker.group(1))
+            headings = {k: v for k, v in headings.items() if k < level}
+            headings[level] = " ".join(parts[1:])
             label = ""
-        is_heading = bool(marker) and marker.group(1).startswith("#")
-        if is_heading:
-            heading, label = " ".join(parts[1:]), ""
-        under.extend([heading + " " + label] * len(parts))
-        if not marker and parts[-1].rstrip(CLOSERS).endswith(":"):
-            label = " ".join(parts)
+        path = " > ".join(headings[k] for k in sorted(headings))
+        under.extend([path + (" | " + label if label else "")] * len(parts))
+        if marker and not heading:
+            paragraph = parts[1:]
+        else:
+            paragraph = paragraph + parts
+        if not heading and parts[-1].rstrip(CLOSERS).endswith(":"):
+            label = " ".join(paragraph)
+        last_text = None if (marker or heading) else " ".join(parts)
         tokens.extend(parts)
         blank = False
         after_break = bool(marker) or parts[-1].rstrip(CLOSERS)[-1:] in SENTENCE_END
@@ -444,10 +487,13 @@ def starts_clause(tokens, starts, i):
 
 
 def ends_clause(tokens, ends, k):
+    last = tokens[k].rstrip(CLOSERS)
+    following = tokens[k + 1].rstrip(CLOSERS) if k + 1 < len(tokens) else ""
+    if last.endswith("..") or last.endswith("\u2026") or following in (".", "\u2026"):
+        return False
     if k in ends:
         return True
-    last = tokens[k].rstrip(CLOSERS)
-    if last[-1:] not in CLAIM_END or last.endswith("..") or abbreviation(last):
+    if last[-1:] not in CLAIM_END or abbreviation(last):
         return False
     return k + 1 >= len(tokens) or not lower_start(tokens[k + 1])
 
@@ -459,18 +505,18 @@ def found(needle, page):
 
 def check(text, item):
     if not isinstance(item, dict):
-        return False, "not a claim object"
+        return False, "not a claim object", ""
     text = plain(text)
     page = flat(text)
     quote = flat(plain(str(item.get("quote") or "")))
     if not quote:
-        return False, "blank quote"
+        return False, "blank quote", ""
     starts = [s for s in found(quote, page) if s == 0 or page[s - 1] == " "]
     if not starts:
-        return False, "quote not on the page"
+        return False, "quote not on the page", ""
     claim = words(plain(str(item.get("claim") or "")))
     if not claim:
-        return False, "blank claim"
+        return False, "blank claim", ""
     tokens, starts_at, ends_at, under = tokens_of(text)
     width = len(quote.split(" "))
     why = "claim not cut from the quote"
@@ -485,11 +531,10 @@ def check(text, item):
                 why = "claim does not start a sentence"
             elif not ends_clause(tokens, ends_at, spots[i + len(claim) - 1]):
                 why = "claim does not end a clause"
-            elif limiting(under[spots[i]]):
-                why = "claim sits under a heading or label that limits it"
             else:
-                return disclaimer_check(page, item)
-    return False, why
+                keep, why = disclaimer_check(page, item)
+                return keep, why, under[spots[i]]
+    return False, why, ""
 
 
 def disclaimer_check(page, item):
@@ -512,11 +557,12 @@ def main():
     for path in sys.argv[2:]:
         try:
             with open(path, encoding="utf-8") as f:
-                keep, why = check(text, json.load(f))
+                keep, why, under = check(text, json.load(f))
         except (OSError, UnicodeDecodeError, ValueError) as e:
-            keep, why = False, "claim file unreadable: " + type(e).__name__
+            keep, why, under = False, "claim file unreadable: " + type(e).__name__, ""
         name = path.replace("\\", "/").rsplit("/", 1)[-1]
-        print(json.dumps({"file": name, "keep": keep, "why": why}, ensure_ascii=False))
+        print(json.dumps({"file": name, "keep": keep, "why": why, "under": under},
+                         ensure_ascii=False))
 
 
 main()
