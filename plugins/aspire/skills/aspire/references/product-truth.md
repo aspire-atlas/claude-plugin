@@ -436,7 +436,7 @@ def tokens_of(text):
         if not parts:
             if tokens:
                 ends.add(len(tokens) - 1)
-            blank, item_indent = True, None
+            blank = True
             continue
         if UNDERLINE.match(line) and last_text and not blank:
             level = 1 if line.strip()[0] == "=" else 2
@@ -465,6 +465,8 @@ def tokens_of(text):
             paragraph = []
             if blank:
                 paragraph, label, label_indent = [], "", None
+                if item_indent is not None and indent(line) <= item_indent:
+                    item_indent = None
         heading = bool(marker) and marker.group(1).startswith("#")
         if heading:
             level = len(marker.group(1))
