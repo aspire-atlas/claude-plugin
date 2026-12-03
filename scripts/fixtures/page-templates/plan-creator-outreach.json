@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "template": "plan",
+  "example": true,
+  "title": "Where does outreach for the Holiday Builders program stand, and what goes out next?",
+  "answer": "4 of 6 creators contacted have replied (67%). 2 drafts are waiting and 1 follow-up is due on Nov 25.",
+  "scope": {
+    "reader": "the influencer manager",
+    "brand": "Brightside Toys",
+    "range": "Nov 9 to Nov 23, 2026",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "tiktok:dadbuildsit",
+      "instagram:tinytinkerers",
+      "instagram:makerjune"
+    ],
+    "platforms": [
+      {
+        "network": "instagram",
+        "posts": 214
+      },
+      {
+        "network": "tiktok",
+        "posts": 131
+      },
+      {
+        "network": "youtube",
+        "posts": 0,
+        "note": "Connecting it would add long-form reviews."
+      }
+    ],
+    "tools": [
+      "Gmail"
+    ]
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {
+        "account": "instagram:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:makerjune",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      }
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas. Not for any decision. Internal use only. Not for public publishing.",
+    "notes": [
+      "This page is for your team, never for creators.",
+      "Images are a snapshot from when the page was made."
+    ]
+  },
+  "takeaway": "The reply rate is 67%, against 40% for the program's first round in October.",
+  "figures": [
+    {
+      "label": "Replied",
+      "value": "4 of 6",
+      "comparison": "67%, against 40% in the October round",
+      "status": "ok",
+      "source": "Atlas"
+    },
+    {
+      "label": "Drafts waiting",
+      "value": 2,
+      "comparison": "the 2 approved creators not yet contacted",
+      "status": "warn",
+      "source": "Atlas"
+    },
+    {
+      "label": "Follow-ups due",
+      "value": 1,
+      "comparison": "the 2 creators who have not replied",
+      "status": "flat",
+      "source": "Atlas"
+    }
+  ],
+  "insights": [
+    {
+      "text": "Most of the roster is past first contact.",
+      "evidence": "Of 8 approved creators, 6 were contacted and 4 replied.",
+      "comparison": "3 of 8 at the same point in the October round",
+      "so": "Send the 2 waiting drafts this week to reach all 8.",
+      "source": "Atlas",
+      "chart": {
+        "title": "Creators by stage",
+        "bars": [
+          {
+            "label": "Holiday Builders",
+            "segments": [
+              {
+                "label": "Approved",
+                "value": 2
+              },
+              {
+                "label": "Contacted",
+                "value": 2
+              },
+              {
+                "label": "Replied",
+                "value": 2
+              },
+              {
+                "label": "Negotiating",
+                "value": 1
+              },
+              {
+                "label": "In the deal",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "Email gets more replies than Instagram DM.",
+      "evidence": "3 of 4 creators messaged by email replied.",
+      "comparison": "1 of 2 by Instagram DM, too few to rate",
+      "so": "Use email where a creator lists one. The gap may close with more messages.",
+      "source": "Atlas"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Record",
+      "object": "the 2 new replies, from @buildwithmaya and @dadbuildsit",
+      "owner": "Influencer manager",
+      "due": "2026-11-24",
+      "effect": "Both move to Replied and one to negotiation",
+      "job": "creator-outreach",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Atlas",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Send",
+      "object": "the first messages to @tinytinkerers and @makerjune",
+      "owner": "Influencer manager",
+      "due": "2026-11-24",
+      "effect": "All 8 approved creators contacted",
+      "job": "creator-outreach",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Our read"
+    },
+    {
+      "rank": 3,
+      "verb": "Answer",
+      "object": "the counter from @dadbuildsit",
+      "owner": "Influencer manager",
+      "due": "2026-11-25",
+      "effect": "An agreed fee before the Dec 3 post",
+      "job": "creator-negotiation",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Atlas"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Approve the 2 drafts below",
+      "approver": "the influencer manager",
+      "by": "2026-11-24",
+      "then": "They are saved to Atlas and ready to copy or to place in your mailbox.",
+      "cost": {
+        "kind": "none",
+        "line": "Cost: no spend. A draft commits nothing."
+      }
+    },
+    {
+      "text": "Record the 2 replies as shown on each creator's card",
+      "approver": "the influencer manager",
+      "by": "2026-11-24",
+      "then": "Nothing is recorded until you confirm in chat.",
+      "cost": {
+        "kind": "none",
+        "line": "Cost: no spend."
+      }
+    }
+  ],
+  "sections": {
+    "kpis": [
+      {
+        "label": "Reply rate, email",
+        "value": "3 of 4",
+        "comparison": "1 of 2 by Instagram DM, too few to rate",
+        "status": "flat",
+        "source": "Atlas"
+      },
+      {
+        "label": "Reply rate, micro tier",
+        "value": "2 of 3",
+        "comparison": "2 of 3 in the mid tier, too few to rate",
+        "status": "flat",
+        "source": "Atlas"
+      }
+    ],
+    "steps": [
+      {
+        "group": "Follow-ups due",
+        "when": "Nov 25",
+        "what": "Follow-up 1 to the 2 creators with no reply, 5 days after the first message.",
+        "who": "Influencer manager",
+        "details": [
+          {
+            "label": "Channels",
+            "value": "Email"
+          },
+          {
+            "label": "Days overdue",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "group": "Follow-ups due",
+        "when": "Dec 2",
+        "what": "Close-out note to anyone still silent, then they move to No reply.",
+        "who": "Influencer manager"
+      },
+      {
+        "group": "What happens next",
+        "when": "Nov 24",
+        "what": "The 2 waiting drafts go out once approved.",
+        "who": "Influencer manager"
+      },
+      {
+        "group": "What happens next",
+        "when": "Nov 25",
+        "what": "The counter from @dadbuildsit is answered."
+      }
+    ],
+    "creators": [
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "verdict": "yes",
+        "reason": "Replied Nov 22: interested, and asks when the product ships.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "48,200",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "52,100",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of buildwithmaya",
+        "details": [
+          {
+            "label": "Type",
+            "value": "Paid post",
+            "source": "Atlas"
+          },
+          {
+            "label": "Stage",
+            "value": "Replied",
+            "source": "Atlas"
+          },
+          {
+            "label": "Last contact",
+            "value": "First message by email, Nov 20",
+            "source": "Atlas"
+          },
+          {
+            "label": "Proposed record",
+            "value": "Interested. Next: collect her shipping details.",
+            "source": "Our read"
+          }
+        ],
+        "group": "Replied"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "href": "https://www.tiktok.com/@dadbuildsit",
+        "verdict": "yes",
+        "reason": "Replied Nov 23: counters the fee and asks about usage.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "91,000",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "38,400",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of dadbuildsit",
+        "details": [
+          {
+            "label": "Type",
+            "value": "Paid post",
+            "source": "Atlas"
+          },
+          {
+            "label": "Stage",
+            "value": "Replied",
+            "source": "Atlas"
+          },
+          {
+            "label": "Last contact",
+            "value": "First message by email, Nov 20",
+            "source": "Atlas"
+          },
+          {
+            "label": "Proposed record",
+            "value": "Counter. Next: negotiation answers it.",
+            "source": "Our read"
+          },
+          {
+            "label": "Your call needed",
+            "value": "Whether usage past 90 days is on offer.",
+            "source": "Our read"
+          }
+        ],
+        "group": "Replied"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "href": "https://www.instagram.com/tinytinkerers/",
+        "verdict": "maybe",
+        "reason": "Approved Nov 19 and not yet contacted. Her draft is below.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "22,700",
+            "source": "Atlas"
+          },
+          {
+            "label": "Engagement rate",
+            "value": "7.9%",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of tinytinkerers",
+        "details": [
+          {
+            "label": "Type",
+            "value": "Gifting",
+            "source": "Atlas"
+          },
+          {
+            "label": "Stage",
+            "value": "Approved",
+            "source": "Atlas"
+          },
+          {
+            "label": "Channels",
+            "value": "Instagram DM. No email on file.",
+            "source": "Atlas"
+          },
+          {
+            "label": "First touch cites",
+            "value": "Her Nov 14 carousel of 3 rebuilt models.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Approved",
+        "settle": "Her reply to the first message."
+      },
+      {
+        "account": "instagram:makerjune",
+        "href": "https://www.instagram.com/makerjune/",
+        "verdict": "maybe",
+        "reason": "Approved Nov 19 and not yet contacted. Her draft is below.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "35,900",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "19,800",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of makerjune",
+        "details": [
+          {
+            "label": "Type",
+            "value": "Gifting",
+            "source": "Atlas"
+          },
+          {
+            "label": "Stage",
+            "value": "Approved",
+            "source": "Atlas"
+          },
+          {
+            "label": "Channels",
+            "value": "Email",
+            "source": "Atlas"
+          },
+          {
+            "label": "First touch cites",
+            "value": "Her Nov 10 Reel of a cardboard marble run.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Approved",
+        "settle": "Her reply to the first message."
+      }
+    ],
+    "messages": [
+      {
+        "account": "instagram:tinytinkerers",
+        "label": "First message",
+        "channel": "Instagram DM",
+        "body": "Hi Priya, your carousel of three models from one set is the kind of build we make our sets for.\nWe are Brightside Toys. We would like to send you the new Castle playset to keep, with no post required.\nIf you would like one, reply here and we will ask where to send it.\n[your first name], Brightside Toys",
+        "note": "Waiting on your approval."
+      },
+      {
+        "account": "instagram:makerjune",
+        "label": "First message",
+        "channel": "Email",
+        "subject": "A Castle playset for your next build",
+        "body": "Hi June,\nYour cardboard marble run on Nov 10 made our whole team want to build one.\nWe are Brightside Toys, and we would like to send you our new Castle playset to keep. There is no post required. If you do share it, we ask for the gifted label.\nIf you would like one, reply to this email and we will ask where to send it.\nThanks,\n[your first name]\nBrightside Toys",
+        "note": "In your Gmail drafts."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "text": "No reply yet: 2 creators messaged on Nov 20. Their window closes Dec 2.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Auto-replies are never counted as replies. 1 arrived on Nov 21.",
+      "source": "Atlas"
+    }
+  ],
+  "gaps": [
+    "Mailbox replies: connecting your mailbox would let Atlas find replies without you pasting them."
+  ],
+  "confidence": {
+    "level": "medium",
+    "why": "Rates rest on 6 creators contacted, so one reply moves them by 17 points."
+  },
+  "sources": [
+    "The Holiday Builders program's saved roster, drafts, and replies in Atlas",
+    "Posts Atlas holds for the 4 creators, Aug 24 to Nov 22, 2026",
+    "The 2 replies you pasted in this session"
+  ],
+  "drafts": [
+    {
+      "draft": "Follow-up 1 for the 2 creators with no reply",
+      "waitsOn": "Nov 25"
+    },
+    {
+      "draft": "The answer to the counter from @dadbuildsit",
+      "waitsOn": "When you ask"
+    }
+  ]
+}

@@ -603,58 +603,109 @@ Load `artifact-design`; apply `theme:brand` per **Theme**.
 
 ## The page
 
-One page per program, the negotiation page, republished to the same link
-(its `page` finding, key `negotiation`). Title "{Brand} {Program}: Negotiation". Load
-`artifact-design` and `artifact-capabilities` before building and `dataviz` for the spend chart;
-apply `theme:brand` per **Theme**; draw creators with the creator card (**Creator card**, page
-profile); render for `recipient`.
+One page per program, the negotiation page, republished to the same link (its `page` finding,
+key `negotiation`). Its file name is "{Brand} {Program}: Negotiation".
+
+The page uses the **Plan** template with one live part, `team`. Return its page data and fill
+it per `skills/page-standard/templates.md`, sections 1, 7 and 8; write no HTML and no script.
+The template sets the order, the blocks, the mark and the footer with the team audience line
+(**Artifact standard**). It renders for `recipient`.
 
 **Who sees what.** The page is for the brand's team and is never shared with a creator or a
 manager. The page itself holds everything except the money that only the team should see,
-which lives in its page data under `team`, readable by Editors only, the way the CAS page keeps
-`agency` (**CAS campaign** **1e**). Declare on every publish:
+which lives in its page data under `team`, readable by Editors only. `live.capabilities` is
+this declaration, and the page is published with it on every publish (the fill script prints
+it back with `--capabilities`):
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}}
+  {"path": "team", "read": "admin", "write": "admin"}
+ ]}}
 ```
 
 | Path | What it holds |
 | ---- | ------------- |
-| `team/creator-{net}-{handle}` | Target, max, room, and the read behind it |
-| `team/spend` | Budget, committed, offers out, remaining, by type, with the currency |
-| `data/users/{id}/done` | Each person's done marks on the your-call list |
+| `team/spend` | `budget`, `committed`, `offersOut`, `remaining`, and `byType`, a list of `{type, committed, offersOut}` |
+| `team/negotiation/creators/{net}-{handle}` | `creator` (the handle), `target`, `max`, `room`, and `read`, the reason behind the room in one line |
 
-Write `team` with the page data writes right after each publish, one batch per publish. The page
-renders the team parts only when the viewer is an Editor and those reads return. On first
-publish say once: "Share this page with your team as Editor to see budget and maximums. Never
+Every amount is stored as the words the page shows, with its currency ("USD 2,400"), a zero
+included ("USD 0"). `byType`'s `type` is the deal type as the program names it. A program
+with more than one currency keeps no `team/spend`: it keeps one `team/spend-{currency}` document
+per currency, never converted, and the tiles and the by-type table below are repeated per
+currency, each reading its own document with the currency in its label or title ("Committed,
+EUR"). `live.team` holds at most twelve tiles and four tables, so the page shows the tiles of
+the four currencies with the most committed and the by-type tables of the top three, and chat
+lists the rest. Every currency's document is still written. Write `team` with the page data writes right after each publish, one
+batch per publish, and delete the document of a creator who left negotiation. On first publish
+say once in chat: "Share this page with your team as Editor to see budget and maximums. Never
 share it with creators; their terms summary is the page to share."
 
-Sections, in order:
+`live.team` holds:
 
-1. **Header**: the program, "Prepared for" chip, counts by status (Offer to send, Waiting on
-   creator, Your call needed, Agreed, Declined), the fee rate label. The animated Aspire Atlas mark
-   sits at the top right (**Artifact standard**).
-2. **Your call needed**: one card per open item: the creator, the question, the answers with the
-   recommendation first, and why. Done marks per viewer.
-3. **Creators in negotiation**: one card per creator, grouped by type. In `{DETAILS}`: our offer,
-   their counter, the recommended move and number, the levers, the status, the two reasons, the
-   math in plain words, and the performance read. Team view adds target, max and room.
-4. **Agreed**: one line per creator (the deal line) and the terms summary link.
-5. **Spend** (team view only): committed against the budget as one bar, offers out beside it,
-   remaining, by type. Labelled as the user's budget.
-6. **Drafts waiting**: one copy-ready block per creator: channel, subject, body, and "in your
-   {mailbox}" when a mailbox draft exists.
-7. **Footer**: the fee rate label, "fees are estimates from public view counts, not quotes", and
-   "numbers read from Atlas at {timestamp}". Then the footnote with the team audience line
-   (**Artifact standard**).
+- `tiles`, each reading the spend document: Committed (`field` `committed`, `comparison` "against
+  your program budget", `vsField` `budget`), Offers out (`offersOut`), and Remaining
+  (`remaining`). Labelled as the user's budget. No label or comparison carries an amount.
+- `tables`: "Target, maximum and room", from the collection `team/negotiation/creators`, with
+  the columns Creator, Target, Maximum, Room, and Why; and "Spend by deal type", from
+  the spend document's `byType`.
 
-In `propose`, every move shows "Proposed". In `record`, the approved ones show their new status
-and the rest stay proposed.
+What goes in each other field:
+
+- **`title`** and **`answer`**: the `title` is the reader's question ("What should {brand}
+  offer each {program} creator, and what needs your call?"); the `answer` counts the moves by
+  kind and the calls waiting. `scope.accounts` holds the brand's accounts and every creator on
+  a card or a draft.
+- **`figures`**: counts, never the budget: moves inside the program's terms out of all moves,
+  your calls needed, and creators agreed out of the roster. Each against the count it is part
+  of.
+- **`insights`**: three at most: the moves that most change the spend or the roster, each with
+  the creator's number against the rate card or their own performance read.
+- **`actions`**: one per move, ranked by its deadline: the verb is the move (Accept, Counter,
+  Send, Decline, Renew), `job` `creator-negotiation`, and the cost line is the fee at the
+  proposed number, never the maximum. Past twelve, the twelfth counts the rest.
+- **`decisions`**, six at most: first the decision to approve the proposed moves, whenever a
+  move is proposed, then one per open your-call item: the question as `text` with the
+  recommended answer named, and why in `then`. When they come to more than six, the sixth
+  counts the your-call items left over, which the chat reply lists; the approval decision is
+  never the one folded. The page keeps no done marks: the
+  template has no per-viewer state, so an item leaves the list when its answer is recorded.
+- **`sections.steps`**: "What happens next": each dated move after this run (offers and
+  counters going out, follow-ups on offers with no reply, renewals coming due). The template
+  needs at least one step. With no move left, as when every creator has agreed or declined,
+  the one step is the next date on record: the earliest renewal notice or term end, else the
+  program's end ("Feb 28: the program's term ends"), else `when` "Next review" with "Run
+  negotiation again when a creator replies or a deal changes."
+- **`sections.creators`**, one card per creator in negotiation (**Creator card**, **Data: what
+  fills each section**):
+  - `verdict` is `yes` when the recommended move is to accept or the deal is agreed, `maybe`
+    while it is open (an offer or counter out, or a call waiting; `settle` is what it waits
+    on), and `no` for walk away or declined. `group` is the deal type.
+  - `reason` is the recommended move and number with its first reason.
+  - `details` hold the type, our offer, their counter, the move ("Proposed: counter at USD
+    850" in `propose`; the new status in `record` once approved), the levers, the second
+    reason, the math, and the performance read. On the card the math is the median views and
+    the rate per 1,000 views at our offer and at their counter, beside the rate card's range
+    for those views, which every viewer may see. Never the target, the maximum, or the room,
+    and so never the "max per creator" sentence of **Show the math**: those are in the team
+    table, and the full math goes in that creator's `read`. The proposed number itself shows to every viewer,
+    as the offer and the counter do, with nothing on the card saying how close it sits to them.
+  - `score` is the fit score when one is on record. `image` and `thumbs` per **Creator card**,
+    **Images**, page profile, thumbnails as `thumb@80x80`.
+- **`sections.messages`**: the drafts waiting, one per creator: `label` is the move ("Offer",
+  "Counter", "Accept", "Decline", "Renewal", "Change"), with the `channel`, the `subject`, the
+  `body` as plain text, and `note` "In your {mailbox} drafts" when a mailbox draft exists, else
+  what it waits on.
+- **`evidence`**, ten lines at most: one line per agreed creator, with the deal line and the
+  terms summary as its link (past eight, the ninth counts the rest), and one line for the
+  creators declined or skipped, with the count, up to five handles, and the reasons.
+- **`method`**: how a price is built (the rate card, the creator's median views, the
+  performance read) and that a move above the maximum or outside the standard terms is never
+  proposed.
+- **`footer`**: `notes` holds the fee rate label with "fees are estimates from public view
+  counts, not quotes", "Every move is proposed until you approve it in chat." in `propose`,
+  and that images are a snapshot.
+- **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
 The first publish's link is saved as the `page` finding with the first approved write
 (**Records written**). Later runs read the page with the Artifact tool before republishing to

@@ -1,0 +1,523 @@
+{
+  "version": 1,
+  "template": "plan",
+  "example": true,
+  "title": "What should Brightside Toys offer each Holiday Builders creator, and what needs your call?",
+  "answer": "Accept 1 counter, counter 1, and send 1 opening offer. 1 creator needs your call on usage.",
+  "scope": {
+    "reader": "the influencer manager",
+    "brand": "Brightside Toys",
+    "range": "Aug 24 to Nov 22, 2026",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "tiktok:dadbuildsit",
+      "instagram:tinytinkerers",
+      "instagram:makerjune"
+    ],
+    "platforms": [
+      {
+        "network": "instagram",
+        "posts": 214
+      },
+      {
+        "network": "tiktok",
+        "posts": 131
+      },
+      {
+        "network": "youtube",
+        "posts": 0,
+        "note": "Connecting it would add long-form reviews."
+      }
+    ]
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {
+        "account": "instagram:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:makerjune",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      }
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas. Not for any decision. Internal use only. Not for public publishing.",
+    "notes": [
+      "Fees use your saved rate card. They are estimates from public view counts, not quotes.",
+      "Every move is proposed until you approve it in chat.",
+      "Images are a snapshot from when the page was made."
+    ]
+  },
+  "takeaway": "2 of the 3 moves sit inside your standard terms, so only the usage question waits on you.",
+  "figures": [
+    {
+      "label": "Moves inside your terms",
+      "value": "2 of 3",
+      "comparison": "the 3 creators in negotiation",
+      "status": "ok",
+      "source": "Our read"
+    },
+    {
+      "label": "Your call needed",
+      "value": 1,
+      "comparison": "1 of 3 creators, on usage past 90 days",
+      "status": "warn",
+      "source": "Our read"
+    },
+    {
+      "label": "Agreed so far",
+      "value": "1 of 8",
+      "comparison": "the 8 creators on the roster",
+      "status": "flat",
+      "source": "Atlas"
+    }
+  ],
+  "insights": [
+    {
+      "text": "@buildwithmaya's counter is fair for what she delivers.",
+      "evidence": "She asks USD 950 for one Reel, and her median is 52,100 views.",
+      "comparison": "your rate card gives USD 700 to 1,050 for those views",
+      "so": "Accept it. A lower counter may cost the Dec 1 slot.",
+      "source": "Our read"
+    },
+    {
+      "text": "@dadbuildsit asks for more than his views support.",
+      "evidence": "He asks USD 1,400 for one TikTok, with a median of 38,400 views.",
+      "comparison": "your rate card gives USD 600 to 900 for those views",
+      "so": "Counter at USD 850 and offer a second post in January as the lever.",
+      "source": "Our read"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Accept",
+      "object": "@buildwithmaya's counter of USD 950",
+      "owner": "Influencer manager",
+      "due": "2026-11-24",
+      "effect": "An agreed deal 7 days before her post",
+      "job": "creator-negotiation",
+      "cost": {
+        "kind": "money",
+        "line": "USD 950, one Reel (her counter, inside your rate card)"
+      },
+      "source": "Our read",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Counter",
+      "object": "@dadbuildsit at USD 850 with a second post in January",
+      "owner": "Influencer manager",
+      "due": "2026-11-25",
+      "effect": "A fee inside your rate card",
+      "job": "creator-negotiation",
+      "cost": {
+        "kind": "money",
+        "line": "About USD 850, one TikTok (estimate, from your rate card and his median views)"
+      },
+      "source": "Our read"
+    },
+    {
+      "rank": 3,
+      "verb": "Send",
+      "object": "the opening offer to @tinytinkerers",
+      "owner": "Influencer manager",
+      "due": "2026-11-25",
+      "effect": "A reply before the Dec 4 slot",
+      "job": "creator-negotiation",
+      "cost": {
+        "kind": "money",
+        "line": "About USD 400, one carousel (estimate, from her engagement)"
+      },
+      "source": "Our read"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Whether @dadbuildsit may have usage past 90 days. Recommended: keep 90 days",
+      "approver": "the influencer manager",
+      "by": "2026-11-25",
+      "then": "His counter goes out with the usage you chose. Longer usage is outside your standard terms.",
+      "cost": {
+        "kind": "unpriced",
+        "line": "Cannot be priced yet: the usage fee for a longer term is missing, and your influencer manager has it",
+        "missing": "the usage fee for a longer term",
+        "holder": "your influencer manager"
+      }
+    },
+    {
+      "text": "Approve the 3 moves as proposed",
+      "approver": "the influencer manager",
+      "by": "2026-11-24",
+      "then": "Each draft below is saved. A deal is recorded only when you approve it in chat.",
+      "cost": {
+        "kind": "money",
+        "line": "About USD 2,200 across the 3 creators (estimate, at the proposed numbers)"
+      }
+    }
+  ],
+  "sections": {
+    "steps": [
+      {
+        "group": "What happens next",
+        "when": "Nov 24",
+        "what": "The acceptance goes to @buildwithmaya, and her terms summary is written.",
+        "who": "Influencer manager"
+      },
+      {
+        "group": "What happens next",
+        "when": "Nov 25",
+        "what": "The counter goes to @dadbuildsit and the opening offer to @tinytinkerers.",
+        "who": "Influencer manager"
+      },
+      {
+        "group": "What happens next",
+        "when": "Nov 28",
+        "what": "Follow up on any offer with no reply."
+      },
+      {
+        "group": "What happens next",
+        "when": "Dec 15",
+        "what": "The 2 ambassador renewals come due.",
+        "details": [
+          {
+            "label": "Notice",
+            "value": "30 days before each term ends, from your program's terms.",
+            "source": "Brand memory"
+          }
+        ]
+      }
+    ],
+    "creators": [
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "verdict": "yes",
+        "reason": "Accept her counter of USD 950. It sits inside your rate card for her views.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "48,200",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "52,100",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of buildwithmaya",
+        "details": [
+          {
+            "label": "Type",
+            "value": "Paid post",
+            "source": "Atlas"
+          },
+          {
+            "label": "Our offer",
+            "value": "USD 800 for one Reel, sent Nov 20",
+            "source": "Atlas"
+          },
+          {
+            "label": "Their counter",
+            "value": "USD 950, Nov 22",
+            "source": "Atlas"
+          },
+          {
+            "label": "Move",
+            "value": "Proposed: accept at USD 950",
+            "source": "Our read"
+          },
+          {
+            "label": "The math",
+            "value": "USD 16 per 1,000 median views at her counter. Your rate card runs USD 13 to 20.",
+            "source": "Our read"
+          },
+          {
+            "label": "Performance",
+            "value": "Views 2.8 times creators her size. 2 paid posts in 180 days, both labelled.",
+            "source": "Atlas"
+          }
+        ],
+        "score": {
+          "label": "Fit",
+          "value": 86
+        },
+        "group": "Paid post"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "href": "https://www.tiktok.com/@dadbuildsit",
+        "verdict": "maybe",
+        "reason": "Counter at USD 850. His ask of USD 1,400 is above your rate card for his views.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "91,000",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "38,400",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of dadbuildsit",
+        "details": [
+          {
+            "label": "Type",
+            "value": "Paid post",
+            "source": "Atlas"
+          },
+          {
+            "label": "Our offer",
+            "value": "USD 700 for one TikTok, sent Nov 20",
+            "source": "Atlas"
+          },
+          {
+            "label": "Their counter",
+            "value": "USD 1,400 and usage for a year, Nov 23",
+            "source": "Atlas"
+          },
+          {
+            "label": "Move",
+            "value": "Proposed: counter at USD 850",
+            "source": "Our read"
+          },
+          {
+            "label": "Levers",
+            "value": "A second post in January. Product for his giveaway.",
+            "source": "Our read"
+          },
+          {
+            "label": "The math",
+            "value": "USD 36 per 1,000 median views at his ask. Your rate card runs USD 16 to 23.",
+            "source": "Our read"
+          }
+        ],
+        "score": {
+          "label": "Fit",
+          "value": 78
+        },
+        "group": "Paid post",
+        "settle": "Your call on usage past 90 days."
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "href": "https://www.instagram.com/tinytinkerers/",
+        "verdict": "maybe",
+        "reason": "Send the opening offer of USD 400 for one carousel.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "22,700",
+            "source": "Atlas"
+          },
+          {
+            "label": "Engagement rate",
+            "value": "7.9%",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of tinytinkerers",
+        "details": [
+          {
+            "label": "Type",
+            "value": "Paid post",
+            "source": "Atlas"
+          },
+          {
+            "label": "Our offer",
+            "value": "USD 400 for one carousel, not yet sent",
+            "source": "Our read"
+          },
+          {
+            "label": "Move",
+            "value": "Proposed: send the opening offer",
+            "source": "Our read"
+          },
+          {
+            "label": "The math",
+            "value": "Estimated from engagement, since carousels show no views.",
+            "source": "Our read"
+          }
+        ],
+        "group": "Paid post",
+        "settle": "Her reply to the opening offer."
+      }
+    ],
+    "messages": [
+      {
+        "account": "instagram:buildwithmaya",
+        "label": "Accept",
+        "channel": "Email",
+        "subject": "Re: A Reel for the Castle playset",
+        "body": "Hi Maya,\nUSD 950 for one Reel works for us. The post day is Dec 1, with the paid partnership label and our approval 48 hours before.\nI will send a one-page summary of the terms today.\nThanks,\n[your first name]",
+        "note": "Waiting on your approval."
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "label": "Counter",
+        "channel": "Email",
+        "subject": "Re: A timed build for Brightside",
+        "body": "Hi Marcus,\nThanks for coming back to us. For one TikTok on Dec 3 we can offer USD 850, and we would like to book a second post in January at the same fee.\nOn usage, [the usage you approve].\nDoes that work?\n[your first name]",
+        "note": "Waiting on your call on usage."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "text": "Agreed Nov 18: @makerjune, gifting, one Castle playset, no post required. Her terms summary.",
+      "href": "https://claude.ai/artifact/EXAMPLE",
+      "source": "Atlas"
+    },
+    {
+      "text": "Declined: nobody so far.",
+      "source": "Atlas"
+    }
+  ],
+  "method": {
+    "notes": [
+      "Each price starts from your saved rate card and the creator's median views over their last 10 posts, then moves for their paid track record and audience fit. A move above your maximum or outside your standard terms is never proposed: it comes back as your call."
+    ]
+  },
+  "gaps": [
+    "Sales by creator: connecting the store would show which creators earn a higher fee."
+  ],
+  "confidence": {
+    "level": "medium",
+    "why": "Each price rests on 10 posts per creator, and one has no view counts."
+  },
+  "sources": [
+    "The Holiday Builders program's saved terms, roster, and replies in Atlas",
+    "Posts Atlas holds for the 3 creators, Aug 24 to Nov 22, 2026",
+    "Your saved rate card"
+  ],
+  "drafts": [
+    {
+      "draft": "The terms summary for @buildwithmaya",
+      "waitsOn": "Your approval of the deal"
+    }
+  ],
+  "live": {
+    "capabilities": {
+      "db": {
+        "rules": [
+          {
+            "path": "",
+            "read": "interact",
+            "write": "admin"
+          },
+          {
+            "path": "team",
+            "read": "admin",
+            "write": "admin"
+          }
+        ]
+      }
+    },
+    "team": {
+      "tiles": [
+        {
+          "label": "Committed",
+          "doc": "team/spend",
+          "field": "committed",
+          "comparison": "against your program budget",
+          "vsField": "budget",
+          "source": "Our read"
+        },
+        {
+          "label": "Offers out",
+          "doc": "team/spend",
+          "field": "offersOut",
+          "comparison": "not yet agreed, beside what is committed",
+          "source": "Our read"
+        },
+        {
+          "label": "Remaining",
+          "doc": "team/spend",
+          "field": "remaining",
+          "comparison": "of your program budget, after committed and offers out",
+          "source": "Our read"
+        }
+      ],
+      "tables": [
+        {
+          "title": "Target, maximum and room",
+          "collection": "team/negotiation/creators",
+          "columns": [
+            {
+              "label": "Creator",
+              "field": "creator"
+            },
+            {
+              "label": "Target",
+              "field": "target"
+            },
+            {
+              "label": "Maximum",
+              "field": "max"
+            },
+            {
+              "label": "Room",
+              "field": "room"
+            },
+            {
+              "label": "Why",
+              "field": "read"
+            }
+          ],
+          "empty": "No creator is in negotiation."
+        },
+        {
+          "title": "Spend by deal type",
+          "doc": "team/spend",
+          "field": "byType",
+          "columns": [
+            {
+              "label": "Type",
+              "field": "type"
+            },
+            {
+              "label": "Committed",
+              "field": "committed"
+            },
+            {
+              "label": "Offers out",
+              "field": "offersOut"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
