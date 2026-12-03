@@ -56,9 +56,10 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    yet, unless step 5 names others. Launch `atlas-camera-screen` with `job` `pitch`, their handles
    and networks, `question` I13, and `settings.match.talksToCamera` as its `match` (the `{weights,
    minPosts, maxPosts}` object; none when unset), at most 20 handles per launch, one launch per
-   batch until each batch has been sent once. Write each read, as the camera screen returns it
-   (**Camera screen**, **The output**), onto its candidate's `talksToCamera` in the model file,
-   replacing any read it had. A handle whose launch fails, stops partial or returns no read for it
+   batch until each batch has been sent once. Write each read in the file the packet's `page`
+   names (**Camera screen**, **In a CAS pitch**), as it is, onto its candidate's `talksToCamera`
+   in the model file, replacing any read it had. A handle whose launch fails, stops partial or
+   whose file holds no read for it
    gets `{score: null, gap: "<why, in a few words>"}` instead, which counts as its read: it is
    never sent again, re-read or re-scored in this run.
 5. **The confirm round.** One `AskUserQuestion` with the packet's four questions (**The confirm
@@ -187,8 +188,9 @@ is the scheme the evidence picked, kept when the user changes a slot. `pricing` 
 - **Platforms:** Meta partnership ads; TikTok Spark Ads only when the brand has TikTok linked or
   the ask names it; each with its job.
 - **Shoot:** one shoot per creator, 3 hooks, 1 body, 2 CTAs and 15 b-roll shots.
-- **Concepts:** as many as the ask names, else one per product and persona the evidence supports,
-  four to six. Each names exactly one job, with its funnel job: stop the scroll (`reach`),
+- **Concepts:** as many as the ask names, six at most (the Pitch question's what's missing says
+  "{n} concepts asked; the plan has six"), else one per product and persona the evidence
+  supports, four to six. Each names exactly one job, with its funnel job: stop the scroll (`reach`),
   convert (`conversion`), build trust (`consideration`) or explain (`consideration`). Each
   concept's creative follows **Hooks and CTAs**: three hooks, each with a bridge into the body; one
   body paragraph; two CTAs, each with a bridge out; fifteen numbered b-roll shots; one proof point,
@@ -245,7 +247,8 @@ of the concept's `personaWords`. Take them in order until the concept has six:
 
 1. creators who worked with the brand: `partner` records, and creators whose
    `instagram.pastBrandPartnershipPartners` names the brand;
-2. creators who posted about the brand (**Creator discovery**, sourcing tier 2);
+2. creators who posted about the brand (**Creator discovery**, sourcing tier 2), as one
+   `search_posts` read: a `bool` `should` of that tier's clauses, newest first;
 3. creators whose bio matches the persona words and who have a Reels hook rate, highest hook
    rate first (`search_creators`, `match_phrase` on `instagram.biography`, the band on
    `followersCount`);
@@ -284,7 +287,9 @@ Two schemes, each five slots with a code, name, use, length and funnel job:
   scheme in the confirm round. "The other scheme" is the default table the pick did not use; when
   the pick is the brand's own, it is the product type's default, unless the brand's slots equal
   that table, then the other table. The tables are defaults, never fixed.
-- Fewer variants per creator than five (the ask's package): keep V1 to V{n}.
+- Fewer variants per creator than five (the ask's package): keep V1 to V{n}. More than five:
+  V6 on take the other scheme's slots in order, skipping a code or name already used, up to ten;
+  past ten, the Variants question says "{n} variants asked; the scheme has ten".
 
 ## The scoring settings
 

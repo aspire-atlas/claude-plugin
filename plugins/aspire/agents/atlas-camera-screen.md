@@ -74,8 +74,8 @@ Read these before starting:
    lists, one post at a time. Before you score, check that each share's matching and non-matching
    posts add up to `analysedPosts`. Score per "Score and settings".
    **With `job` `pitch`**, follow the flow reference's "In a CAS pitch" instead of steps 5 to 7:
-   read the handles given, return every read in the result packet's `findings`, and publish,
-   save and propose nothing.
+   read the handles given, write every read to the reads file it names, give that file's path as
+   the result packet's `page`, and publish, save and propose nothing.
    **With `job` `cas-screen`**, follow "In a CAS campaign" instead of steps 5 to 7: read only the
    lane's undecided creators without `detail.excluded` (only these are read, re-read or re-scored): those with no read yet, read again a stored read with a `null` score, or one a raised or lowered
    `maxPosts` would change (the flow reference's **Who is read**), re-score stored reads saved under other settings, and save each changed read as a
@@ -111,8 +111,8 @@ Read these before starting:
 **Output format (under 200 words):**
 
 - Up to three points, each naming the creator or post and the number behind it.
-- The full reads, one per handle, go in the result packet's `findings` (and on the page when one
-  is published), never in this output.
+- The full reads, one per handle, go in the result packet's `findings` (with `job` `pitch`, in
+  the reads file instead) and on the page when one is published, never in this output.
 - The next step, in one line.
 - The page link, on its own line, or the file path when the session cannot publish.
 - Data gaps: lead with the freshness line (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`,

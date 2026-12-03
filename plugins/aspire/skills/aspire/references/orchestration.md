@@ -413,7 +413,8 @@ below, never from what an agent's prompt says it may do.
 | Send | Reaches someone outside the brand: a message sent to a creator, an order, a discount code in a store, a listing, a payment | Every recipient, order, or payment, one by one: one question per item, never a batch. |
 | Spend | Uses credits beyond the ordinary search: fetching handles or posts Atlas does not hold, or starting discovery work for new candidates | The Credits question (**2**), before the run: the work in fetches or candidates, with its cap. |
 
-**Every agent's highest level**, the most it can propose.
+**Every agent's highest level**, the most it can propose. Spend is asked before the launch
+(Credits, **2**); every other level is confirmed from the packet.
 
 | Agent | Level | What reaches it |
 | ----- | ----- | --------------- |
