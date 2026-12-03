@@ -90,7 +90,7 @@ Other files, agents, and launch messages cite these sections as `SKILL.md` **{na
 | **Shortcuts** (`vet`, `payments`, `reports`, and the rest) | `references/shortcuts.md` |
 | **Quick mode** (run limits, credits, personas) | `references/quick-mode.md` |
 | **Repeat run** (the same question asked again: follow up, not setup) | `references/repeat-run.md` |
-| **The storyline** (confirming a new page's argument before it is built), **Remembering answers** (the "Remember" question), **Cards after a search reply** | `references/storyline-confirm.md`; `references/remember-answers.md`; `references/cards.md` (each read only when **Orchestration contract** says it is due) |
+| **The storyline** (confirming a new page's argument before it is built), **Remembering answers** (the "Remember" question), **Cards after a search reply**, **Several questions at once** | `references/storyline-confirm.md`; `references/remember-answers.md`; `references/cards.md`; `references/several-questions.md` (each read only when **Orchestration contract** says it is due) |
 | **Recipient lens** (who the reader is: the lens catalog and cues) | `references/recipient-lens.md` |
 | **List agents**, **Agents menu hand-off**, **Older agent names** | `references/agents-menu.md` |
 | **Running agents**, **Checkpoints**, **Reading the ask**, **Examples library**, **Decision audit** | `references/running-agents.md` (the decision audit brief a subagent is handed: `references/agents/decision-audit.md`) |
@@ -137,6 +137,7 @@ Other files, agents, and launch messages cite these sections as `SKILL.md` **{na
 | **Quarterly signal** | `references/quarterly-signal.md` |
 | **Camera screen** | `references/camera-screen.md` |
 | **CAS creative review** | `references/cas-creative-review.md` |
+| **Product truth** | `references/product-truth.md` |
 | **Theme** (Setup, Applying) | `references/theme.md` |
 | **Fee calculator** (Setup, Applying) | `references/fees.md` |
 | **Theme**, Offers; **Fee calculator**, Offers; **Quality review**, The offer; **Decision audit**, The offer | `references/offers.md` (when: **Offers** below) |
@@ -183,6 +184,7 @@ Basic work (reading what Atlas holds, publishing a page, drafting a message) run
 | `atlas-shops` | sonnet | A plan from held data; platform rules hedged and never stated without a source |
 | `atlas-camera-screen` | sonnet | Counts labels post by post and scores; judges nothing |
 | `atlas-cas-creative-review` | inherit | Judges cuts from video frames |
+| `atlas-product-truth` | sonnet | Sorts quoted lines by rule |
 
 Record the model in the decision log's launch line (**Decision audit**) as one clause ("on
 sonnet", "on the session model", "on opus by request").

@@ -65,6 +65,7 @@
     }
   },
   "notTemplated": {
-    "ppa-pitch": "Its page is a deck with a fixed set of eleven slides (ppa-pitch.md), not a page."
+    "ppa-pitch": "Its page is a deck with a fixed set of eleven slides (ppa-pitch.md), not a page.",
+    "product-truth": "It publishes no page: it returns a result file that the CAS pitch saves and shows on its claims slide."
   }
 }
