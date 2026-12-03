@@ -243,6 +243,7 @@ agent.
 | `atlas-post-analysis` | organic, paid, influencer | yes |
 | `atlas-ppa-pitch` | paid | yes |
 | `atlas-product-fulfillment` | influencer | no |
+| `atlas-product-truth` | paid | no |
 | `atlas-profile-analyst` | organic | yes |
 | `atlas-program-dashboard` | influencer | no |
 | `atlas-program-ledger` | influencer | no |

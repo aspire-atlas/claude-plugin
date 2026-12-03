@@ -572,6 +572,17 @@
           "examples": [
             "A study app's creator ad pitch deck: the deck ended on the casting slide, with no questions for the client before filming."
           ]
+        },
+        {
+          "id": "A12",
+          "name": "Pages it could not read are named",
+          "ticket": "ASP-5935",
+          "landed": false,
+          "passesWhen": "Every product page the claims could not be checked against, in full or in part, is listed with its reason (a login, blocked, not found, off the brand's site, or read only in part and how far), and no claim on the deck comes from such a page or from the part of a page that was not read.",
+          "failsWhen": "A claim's source page could not be read, in full or in part, and the claim still shows, or a page that was not read goes unmentioned.",
+          "examples": [
+            "A study app's creator ad pitch deck: a claim from a page that needed a login showed as a will-say line."
+          ]
         }
       ]
     },
@@ -800,6 +811,12 @@
         "P11"
       ],
       "approved": "ASP-6102"
+    },
+    "atlas-product-truth": {
+      "codes": [
+        "P7"
+      ],
+      "approved": null
     },
     "atlas-cas-pitch": {
       "codes": [
