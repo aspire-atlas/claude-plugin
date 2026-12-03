@@ -209,7 +209,7 @@ When the ask names no flow, route by the primary lens **Reading the ask** reads
 | `brand`, `campaign` | Which creators on a list to approve, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
 | `performance`, `creative` | Hooks, ads, licensing, a cut list | **Ad reuse**; for one post, **Content review** with the ad reuse check |
 | `leadership`, `performance` | A partnership ads (PPA) pitch or casting deck, whitelisting, creators to license | **PPA pitch** |
-| `leadership` | A creator ad (CAS) pitch | **CAS pitch** |
+| `leadership`, `performance` | A creator ad (CAS) pitch | **CAS pitch** |
 | `performance` | Which creator posts the brand can run as partnership ads now, permissions, an ad code | **Partnership content** |
 | Any | What to do next across everything, what needs me, where everything stands | **Orchestrator** |
 | `team` | Anything | The flow the ask names |

@@ -40,7 +40,7 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `aspireUser`: true only when the main thread recognized an Aspire user; default false.
 - `settings`: from the brand's newest CAS campaign (its own profile's, else one saved with no
   profile); `lastScheme`: from the brand's newest saved CAS pitch, else that CAS campaign;
-  `lastPricing`: from the brand's newest saved CAS pitch; each default none.
+  `lastPricing`: from the brand's newest saved CAS pitch, with its `typedBy`; each default none.
 - `change`: on a relaunch from the confirm round, a list of `{part, words}`, one per part the
   user changed in that round; default none.
 
@@ -87,16 +87,18 @@ Read these before starting:
 5. **Write the concepts** per **The plan pass** and **Hooks and CTAs**: each with one job and its
    funnel job, selling points only from product truth's will-say claims, nothing from its
    don't-list.
-6. **Cast** per **Casting**: steps 1 and 2 once for all the concepts being cast, steps 3 and 4
-   once per concept still short; up to six candidates per concept, each in one concept only, with
+6. **Cast** per **Casting**: steps 1 and 2 one read each for all the concepts being cast; step 3
+   one read per concept still short; step 4 one posts read per concept still short and one creator
+   read for all of them together; up to six candidates per concept, each in one concept only, with
    the four ad figures; `talksToCamera` stays null for the camera screen.
 7. **Pick the scheme and settings** per **The variant scheme** and **The scoring settings**, and
    write the four confirm round questions and up to five client questions per **The confirm
    round** and **The plan pass**.
 8. **Write the model file** `cas-pitch-{brand-slug}-r{round}.json` to the scratch folder, with
    `readAt` from the shell clock. With `change`, read the existing file, rerun only the steps
-   its parts need, all in this one pass (a recast reruns step 6 for the recast concepts only, skipping creators cast
-   in the others, and never the evidence read in step 4), and rewrite only those parts.
+   its parts need, all in this one pass (step 6 for each concept **Casting** names as being
+   cast, skipping creators cast in the others, and never the evidence read in step 4), and
+   rewrite only those parts.
 9. Never invent data. A figure Atlas does not hold is "Not in Atlas", a stat with no page line
    behind it is dropped, and a concept with fewer than six candidates says how many each step
    found.
@@ -111,7 +113,7 @@ after the confirm round's Pitch answer approves it: that save is a `proposals` i
 - The scheme and its reason, in one line.
 - The model file's path, on its own line.
 - Data gaps: the market figures dropped, steps that found no candidate, and product truth's pages
-  not read.
+  not read (`notRead`) or read only in part (`notReadInFull`).
 - The confirm round's four questions go in the result packet's `questions`, worded for one picker.
 
 ## Sample mode
