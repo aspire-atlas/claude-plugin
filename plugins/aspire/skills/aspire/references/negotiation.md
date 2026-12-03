@@ -634,8 +634,9 @@ included ("USD 0"). `byType`'s `type` is the deal type as the program names it. 
 with more than one currency keeps no `team/spend`: it keeps one `team/spend-{currency}` document
 per currency, never converted, and the tiles and the by-type table below are repeated per
 currency, each reading its own document with the currency in its label or title ("Committed,
-EUR"). `live.team` holds at most twelve tiles and four tables, so past three currencies the
-by-type tables give way to the three with the most committed and chat lists the rest. Write `team` with the page data writes right after each publish, one
+EUR"). `live.team` holds at most twelve tiles and four tables, so the page shows the tiles of
+the four currencies with the most committed and the by-type tables of the top three, and chat
+lists the rest. Every currency's document is still written. Write `team` with the page data writes right after each publish, one
 batch per publish, and delete the document of a creator who left negotiation. On first publish
 say once in chat: "Share this page with your team as Editor to see budget and maximums. Never
 share it with creators; their terms summary is the page to share."
@@ -663,12 +664,18 @@ What goes in each other field:
 - **`actions`**: one per move, ranked by its deadline: the verb is the move (Accept, Counter,
   Send, Decline, Renew), `job` `creator-negotiation`, and the cost line is the fee at the
   proposed number, never the maximum. Past twelve, the twelfth counts the rest.
-- **`decisions`**: one per open your-call item: the question as `text` with the recommended
-  answer named, and why in `then`. Then one decision for approving the proposed moves. Past
-  six, the sixth counts the rest, which the chat reply lists. The page keeps no done marks: the
+- **`decisions`**, six at most: first the decision to approve the proposed moves, whenever a
+  move is proposed, then one per open your-call item: the question as `text` with the
+  recommended answer named, and why in `then`. When they come to more than six, the sixth
+  counts the your-call items left over, which the chat reply lists; the approval decision is
+  never the one folded. The page keeps no done marks: the
   template has no per-viewer state, so an item leaves the list when its answer is recorded.
 - **`sections.steps`**: "What happens next": each dated move after this run (offers and
-  counters going out, follow-ups on offers with no reply, renewals coming due).
+  counters going out, follow-ups on offers with no reply, renewals coming due). The template
+  needs at least one step. With no move left, as when every creator has agreed or declined,
+  the one step is the next date on record: the earliest renewal notice or term end, else the
+  program's end ("Feb 28: the program's term ends"), else `when` "Next review" with "Run
+  negotiation again when a creator replies or a deal changes."
 - **`sections.creators`**, one card per creator in negotiation (**Creator card**, **Data: what
   fills each section**):
   - `verdict` is `yes` when the recommended move is to accept or the deal is agreed, `maybe`

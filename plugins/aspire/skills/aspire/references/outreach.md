@@ -577,11 +577,15 @@ parts. It renders for the primary `recipient` lens (**Recipient lens**). What go
   Auto-replies never count. A channel or tier with nothing to set it against gets no tile, and
   with no tile the section is left out.
 - **`sections.steps`**, in two groups: "Follow-ups due" (`when` the due date, `what` the step
-  due and how many creators it covers with up to five handles, `details` the channels and the
-  days overdue), and "What happens next" (the dated moves after this run). A contacted creator
-  with no follow-up date saved goes in "What happens next" with `when` "No date saved", all such
-  creators in one step with the count and up to five handles. Past 40 steps, merge the
-  follow-ups due on one date into one step.
+  due and how many creators it covers, `details` the creators as up to five handles with the
+  rest counted, the channels, and the days overdue), and "What happens next" (the dated moves
+  after this run). A contacted creator with no follow-up date saved goes in "What happens next"
+  with `when` "No date saved", all such creators in one step with the count in `what` and the
+  handles in a Creators detail. Handles never go in `what`, which holds 200 characters. Past 40
+  steps, merge the follow-ups due on one date into one step. The template needs at least one
+  step: with no follow-up due and no dated move left, the one step is the daily reply check's
+  next run when one is scheduled, else `when` "Next review" with "Run outreach again when new
+  creators are approved or a reply arrives."
 - **`sections.creators`**, one card per creator (**Creator card**, **Data: what fills each
   section**), in stage order:
   - `verdict` is `yes` for a creator who replied or is in the deal, `maybe` for one approved or

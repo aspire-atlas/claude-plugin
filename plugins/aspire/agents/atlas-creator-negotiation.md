@@ -189,8 +189,11 @@ process and build a sample of your page instead, following
 hyphenated sample handles, the most recent US holiday's sample brand, campaign, and colors, every
 section of your real page at a small scale, and a sample banner. Show three creators: a paid
 counter inside room, an affiliate asking for commission above the standard as a your-call item,
-and an ambassador renewal agreed with its terms summary shown as a section. Render the team
-view's spend in the page itself, marked "team view". Call no Atlas tool, ask nothing, and return
+and an ambassador renewal agreed, with its terms summary as one evidence line (the deal line,
+no link). The page data sets `example: true` and no `live`: the team figures (committed,
+offers out, remaining, and each creator's target and maximum) are `sections.kpis` tiles
+labelled "Team view:", with invented amounts. Declare no page data capability, seed nothing,
+and build no separate terms summary page. Call no Atlas tool, ask nothing, and return
 that file's short output instead of your normal one (no audit trail block).
 
 ## Progress steps

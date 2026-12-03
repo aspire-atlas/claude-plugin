@@ -509,14 +509,19 @@ mark and the footer (**Artifact standard**). The page has no live parts. What go
   role with "Check eligibility in Seller Center" on every TikTok affiliate role, the rights
   line, and where the creator came from. No fee and no commission on a card.
 - **`evidence`**, ten lines at most, in this order until they are used up: what changed since
-  the last plan (later runs only, one line); the lead products with their listing gaps (one
+  the last plan (later runs only, one line); whether platform rules were checked, with the
+  pages and their dates, or "Platform rules were not checked in this run", a line that is never
+  cut; the lead products with their listing gaps (one
   line, or two when the gaps need it); the posts to tag first, one line each with its link, up
   to three, the rest counted; one video idea per lead product named after the real post it
-  follows, up to two; the LIVE idea; the risks and watch-outs, the two most likely as lines and
-  the rest counted; and whether platform rules were checked, with the pages and their dates.
+  follows, up to two; the LIVE idea; and the risks and watch-outs, the two most likely as lines and
+  the rest counted. When the list would pass ten, cut from the end: fewer risk lines, then
+  fewer video ideas, then fewer posts to tag, each counted in the line kept.
 - **`method`**: the five readiness statuses in one note, where the creators come from in
   another, and the platform pages read in this run with their dates.
-- **`gaps`**: shop sales, ratings, and approval status, which stay in the platforms.
+- **`gaps`**: shop sales, ratings, and approval status, which stay in the platforms. When
+  platform rules were not checked, that is the first gap ("Platform rules: reading Commerce
+  Manager's and Seller Center's current pages would confirm the requirements for your market").
 - **`footer`**: `notes` holds, in order, the plan's state ("Draft plan. Nothing is saved to
   Atlas until you approve it in chat." in `propose`; "Saved to Atlas" or "Page only, not saved"
   in `record`), then "Requirements change. Commerce Manager and Seller Center show the current

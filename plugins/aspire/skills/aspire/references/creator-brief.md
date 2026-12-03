@@ -69,7 +69,8 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
 - **`title`** and **`answer`**: "<Brand> Creator Brief" is the page's file name; the `title` is
   the reader's question ("What should {brand} post next week, and who should make it?"), and the
   `answer`, written last, names the strategy in one line: what gets made, when, and by whom.
-  `takeaway` is the one number behind it, against its comparison. `scope.reader` comes from
+  `takeaway` is the one number behind it, against its comparison, unless one of the two
+  cases under **The takeaway** applies. `scope.reader` comes from
   `recipient` (**Recipient lens**), `scope.range` is the lookback, and `scope.question` is the
   launch block's `question`, or `I4` when it gives none.
 - **`figures`**: the posts planned against the brand's usual cadence, the creators to ask first
@@ -88,7 +89,7 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
   date from the timeline.
 - **`decisions`**: approving the brief, the budget scenario, and every guideline that conflicts
   with what the data recommends, each as its own decision with the guideline in `then`. A red
-  line that makes the brief strategy only is the first `footer.notes` line and the `takeaway`.
+  line that makes the brief strategy only is the first `footer.notes` line (**The takeaway**).
 - **`sections.steps`**, in two groups:
   - "What gets made": one step per deliverable. `when` is the day and date, `what` the format
     and length, the title, and a one-sentence lede, `who` the creator asked first. Its `details`
@@ -125,6 +126,14 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
   not quotes", and that images are a snapshot.
 - **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
+**The takeaway.** The page has one `takeaway`, and the first of these that applies takes it:
+a red line that makes the brief strategy only ("Strategy only: your rules bar AI-written copy,
+so this brief gives angles and targets, no captions"); in campaign mode, a compressed timeline
+("The first post is 12 days out, so outreach, confirmations and drafts share 9 days"); else
+the one number behind the answer. What loses its place is not dropped: the red line is always
+the first `footer.notes` line, a compressed timeline that is not the takeaway is the first
+`gaps` line with the risk it carries, and the number is the first figure.
+
 The page never says "first picks" or "pulse": the page check refuses both as report labels. Say
 "the creators to ask first" and "the daily check on how the launch is landing".
 
@@ -158,7 +167,8 @@ phases instead of one week of three posts.
   the recap, and the daily launch check's measures go in each During step's Success detail.
   `drafts` offers content review for each draft and a daily check on how the launch is landing.
   With more than 40 steps, keep every deliverable and merge the timeline steps of one phase
-  into one. A compressed timeline is the `takeaway`. The page's file name is "<Brand> Campaign
+  into one. A compressed timeline is the `takeaway` unless a red line takes it (**Page
+  structure**, **The takeaway**). The page's file name is "<Brand> Campaign
   Brief: <Campaign>", republished to the same path for that campaign.
 
 ## Campaign plan (a launch that spans several agents)
