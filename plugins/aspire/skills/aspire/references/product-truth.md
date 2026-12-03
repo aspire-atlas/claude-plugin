@@ -50,10 +50,10 @@ they can check it in one click and sign it off. The creators see the lists later
 ## Required metrics
 
 The pitch's page carries the page standard's required-metrics row for P7
-(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8). This flow builds no page, so it
-adds nothing to the row and drops nothing from it. Its lists feed the pitch's claims slide. It reads
-no post, creator or account from Atlas, so page-standard's Data freshness rule (section 9) has no
-account to apply to here; the pitch applies it to the figures it shows. Every page this flow reads
+(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8). This flow builds no page and
+changes nothing in the row. Its lists feed the pitch's claims slide. It reads
+no post, creator or account from Atlas, so page-standard's Data freshness rule (section 9) applies
+only to the figures the pitch shows. Every page this flow reads
 carries its own read time instead (`readAt`, **The result file**).
 
 ## Inputs
@@ -212,27 +212,28 @@ undoes is a cross, and so is a tick around a named cross or inside a wrapper who
 definition or the next one (feature grids); a cross also goes on into the next block that opens, or
 from its own wrapper into the wrapper's next sibling (div grids). Any other lone icon, and any icon on
 a `<button>` or a close link (`<a class="close">`, `aria-label="Dismiss"`) ends at the next block edge
-(hero images, sprite sheets, logos, menu and close buttons).
+(hero images, logos, close buttons).
 Known limits: a truck icon or an unnamed SVG tick before a claim drops it; an unnamed SVG right before
 a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded
-wrapper without an icon class (`<span class="text-muted">`), an empty `<svg/>`, and a cross class on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
+wrapper without an icon class (`<span class="text-muted">`), an empty `<svg/>`, and a cross class
+on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
 elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
 browser closes it: the end of the block around it, or the start tag that closes it without an end
 tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
 `<span>` in a paragraph). As in a browser, an end tag never reaches past a table or cell, an
 `<object>`, `<marquee>`, `<applet>` or SVG `<foreignObject>` opened since its element (a `</div>`
 inside a cell ends nothing; a `</p>` never reaches past a `<button>` either), and an inline end tag never closes a
-block opened inside it. `<del>` closes with the block it sits in. An `<s>` or `<strike>` still open when a hidden element ends
-strikes what follows, as a browser carries it on. `<s>` and `<strike>`, and hidden or
+block opened inside it. `<del>` closes with its block. An `<s>` or `<strike>` still open when a hidden element ends
+strikes what follows. `<s>` and `<strike>`, and hidden or
 struck formatting tags such as `<i>`, `<b>` or `<a>`, run to their own end tag, as a browser carries
 them on across blocks, and a stray `</p>` never ends a hidden block. Any formatting tag left open
 inside hidden or struck text also keeps the text after it hidden until its own end tag, even out of
 a hidden item or row; a browser shows a plain one again, so this can drop real claims. When that
-end tag never comes, the rest of the page goes and the claims after it are dropped. An `<s>`,
+end tag never comes, every claim after it drops. An `<s>`,
 `<strike>` or `<del>` with no attributes, never closed later on the page and listed next to a
 lettered size in brackets, both in capitals ("Sizes <S>, <M> and <L>.", "<XS>-<S>", "<S> to <XL>"),
-is text; any other one, such as "Available in size <S>." (a number such as `<12>` never
-counts as a size) or "Use the <s> key", is a tag, and the text after it drops. A block inside a
+is text; any other one, such as "Available in size <S>." (`<12>` is never
+a size) or "Use the <s> key", is a tag, and the text after it drops. A block inside a
 cell or list item (`<td><p>…</p></td>`, `<li><p>…</p></li>`), or a line break at its start or end,
 never splits it. An empty list item, or one with only an image or struck text, is still an item. A definition list is read as a table (each term starts a row, its definition is the
 next cell), and so is a Markdown pipe table, and rows or cells with no `<table>` around them. Each
@@ -757,8 +758,8 @@ class PageText(HTMLParser):
                     del self.skip[1][n - len(self.stack) - 1:]
                 if tag not in VOID:
                     self.skip[1].append(tag)
-                if tag == "a" and "template" not in [self.skip[0]] + self.skip[1]:
-                    self.end_control("a")
+                if tag in ("a", "button") and not {"template", "noscript"} & {self.skip[0], *self.skip[1]}:
+                    self.new_control(tag, [self.skip[0]] + self.skip[1])
                 return
             self.skip = None
         hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) or (k == "class" and hides(v))
@@ -768,8 +769,8 @@ class PageText(HTMLParser):
         if (tag in SKIPPED or hidden) and tag not in VOID:
             if tag in STRUCTURE:
                 self.close_implied(tag)
-            if tag == "a":
-                self.end_control("a")
+            if tag in ("a", "button"):
+                self.new_control(tag, [])
             self.skip = [tag, []]
             return
         classes = next((v or "" for k, v in attrs if k == "class"), "")
@@ -787,14 +788,13 @@ class PageText(HTMLParser):
                 return
             self.undrawn = []
         if tag in ("button", "a"):
-            # A button, or a link that closes or dismisses something, is a control. A new <a> ends an
-            # open one, as in a browser.
-            if tag == "a":
-                self.end_control("a")
-            # "Close-fitting" is no close label.
-            label = " ".join(v or "" for k, v in attrs if k in ("aria-label", "title")).lower()
-            words = class_words(classes) | set(re.split(r"[^a-z0-9-]+", label))
-            self.buttons.append((tag, tag == "button" or bool(words & {"close", "dismiss"}), len(self.stack)))
+            # A button, or a link that closes or dismisses something, is a control.
+            self.new_control(tag, [])
+            # "close-modal" counts; "close-up" does not.
+            label = re.findall(r"[a-z0-9-]+", " ".join(v or "" for k, v in attrs if k in ("aria-label", "title")).lower())
+            close = any(re.fullmatch(r"(?:close|dismiss)(?:-(?:modal|banner|dialog|popup|btn|button|overlay|icon))?", w)
+                        for w in label) or bool(class_words(classes) & {"close", "dismiss"})
+            self.buttons.append((tag, tag == "button" or close, len(self.stack)))
         for icon in self.icons:
             icon["drawn"] = True
         svg = next((icon for icon in reversed(self.icons) if icon["tag"] == "svg"), None)
@@ -1068,6 +1068,14 @@ class PageText(HTMLParser):
         self.end(tag, len(self.stack) - 1 - self.stack[::-1].index(tag))
         if tag in ("tr", "td", "th") and self.stack[-1:] == ["row-table"]:
             self.end("row-table", len(self.stack) - 1)
+
+    def new_control(self, tag, opened):
+        """A new <a> or <button> ends an open one, unless a table opened since."""
+        for k in range(len(self.buttons) - 1, -1, -1):
+            if self.buttons[k][0] == tag:
+                if not {"table", "row-table"} & set((self.stack + opened)[self.buttons[k][2]:]):
+                    del self.buttons[k:]
+                return
 
     def end_control(self, tag):
         for k in range(len(self.buttons) - 1, -1, -1):
