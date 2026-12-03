@@ -214,8 +214,8 @@ from its own wrapper into the wrapper's next sibling (div grids). Any other lone
 a `<button>` or a close link (`<a class="close">`, `aria-label="Dismiss"`) ends at the next block edge
 (hero images, sprite sheets, logos, menu and close buttons).
 Known limits: a truck icon or an unnamed SVG tick before a claim drops it; an unnamed SVG right before
-a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded wrapper, an
-empty `<svg/>`, and a cross class on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
+a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded
+wrapper without an icon class (`<span class="text-muted">`), an empty `<svg/>`, and a cross class on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
 elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
 browser closes it: the end of the block around it, or the start tag that closes it without an end
 tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
@@ -485,7 +485,7 @@ HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 STRUCTURE = BLOCKS | HEADINGS | {"ul", "ol", "menu", "li", "dl", "dt", "dd", "table", "tr", "td", "th"}
 IMPLIED = {"p": STRUCTURE - {"table"}, "li": {"li"}, "tr": {"tr"}, "td": {"td", "th", "tr"}, "th": {"td", "th", "tr"},
            "dt": {"dt", "dd"}, "dd": {"dt", "dd"}}
-# Struck and skipped tags only their own end tag ends; <del> closes with its block.
+# Struck and skipped tags end only at their own end tag; <del> closes with its block.
 CARRIED = {"s", "strike", "script", "style", "title", "noscript", "template"}
 # Where a start tag stops looking for the element it closes ("<li>" an li, unless a list opened since).
 STOPS = {"li": STRUCTURE - {"div", "p", "address", "li"}, "dt": STRUCTURE - {"div", "p", "address", "dt", "dd"},
@@ -668,7 +668,8 @@ def plain_line(line, opens_block):
 
 
 def reaches(tag, opened):
-    """Whether an end tag reaches back past the tags opened after its element, as in a browser."""
+    """Whether an end tag reaches back past the tags opened after its element, as in a browser: a table or
+    cell opened since stops it."""
     tables = {"table", "row-table"}
     if tag in ("table", "tr", "td", "th", "tbody", "thead", "tfoot", "caption"):
         return not set(opened) & tables
@@ -756,6 +757,8 @@ class PageText(HTMLParser):
                     del self.skip[1][n - len(self.stack) - 1:]
                 if tag not in VOID:
                     self.skip[1].append(tag)
+                if tag == "a" and "template" not in [self.skip[0]] + self.skip[1]:
+                    self.end_control("a")
                 return
             self.skip = None
         hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) or (k == "class" and hides(v))
@@ -765,6 +768,8 @@ class PageText(HTMLParser):
         if (tag in SKIPPED or hidden) and tag not in VOID:
             if tag in STRUCTURE:
                 self.close_implied(tag)
+            if tag == "a":
+                self.end_control("a")
             self.skip = [tag, []]
             return
         classes = next((v or "" for k, v in attrs if k == "class"), "")
@@ -786,9 +791,10 @@ class PageText(HTMLParser):
             # open one, as in a browser.
             if tag == "a":
                 self.end_control("a")
-            label = " ".join(v or "" for k, v in attrs if k in ("aria-label", "title"))
-            self.buttons.append((tag, tag == "button" or bool(class_words(classes + " " + label.lower())
-                                                               & {"close", "dismiss"}), len(self.stack)))
+            # "Close-fitting" is no close label.
+            label = " ".join(v or "" for k, v in attrs if k in ("aria-label", "title")).lower()
+            words = class_words(classes) | set(re.split(r"[^a-z0-9-]+", label))
+            self.buttons.append((tag, tag == "button" or bool(words & {"close", "dismiss"}), len(self.stack)))
         for icon in self.icons:
             icon["drawn"] = True
         svg = next((icon for icon in reversed(self.icons) if icon["tag"] == "svg"), None)
@@ -905,7 +911,8 @@ class PageText(HTMLParser):
         return max(a, b, key=order.index)
 
     def said(self, icon):
-        """What a closed, empty icon says, with the icons inside it."""
+        """What a closed, empty icon says, with the icons inside it: its own class decides, but a named
+        cross inside a tick counts."""
         if icon["named"]:
             if icon["tick"] and icon["inner"] not in ("other", "cross"):
                 return "tick"
@@ -1019,7 +1026,8 @@ class PageText(HTMLParser):
             elif tag in self.undrawn:
                 del self.undrawn[len(self.undrawn) - 1 - self.undrawn[::-1].index(tag):]
                 return
-        if tag in ("button", "a") and self.skip:
+        # A hidden control's end tag pops nothing.
+        if tag in ("button", "a") and self.skip and tag != self.skip[0] and tag not in self.skip[1]:
             self.end_control(tag)
         if self.skip:
             inner = self.skip[1]
