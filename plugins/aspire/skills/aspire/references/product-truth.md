@@ -206,11 +206,13 @@ named only as a cross (`cross.png`, `icon-x.svg`, not `close-up.jpg`) is a cross
 front of it when its own element has a cross icon class (`<li class="fa fa-times">`) or is an item or
 cell whose class says it is left out (`feature--excluded`). A tick is an icon whose classes name a check
 or tick and nothing that undoes it (a cross, `muted`, `disabled`, `excluded`, `unavailable`, `not`, an
-`opacity-25` or `text-opacity-25`, an inline `opacity` below 0.6); a tick something undoes is a cross,
-and so is a tick around a named cross. An icon alone goes on to the next text in its own cell, item or
+`opacity-25`, `opacity-low` or `text-opacity-25`, an inline `opacity` below 0.6); a tick something
+undoes is a cross, and so is a tick around a named cross or inside a wrapper whose class greys or leaves it out
+(`<span class="icon is-excluded">`, `opacity-low`). An icon alone goes on to the next text in its own cell, item or
 definition or the next one (feature grids); a cross also goes on into the next block that opens, or
 from its own wrapper into the wrapper's next sibling (div grids). Any other lone icon, and any icon on
-a `<button>`, ends at the next block edge (hero images, sprite sheets, logos, menu and close buttons).
+a `<button>` or a close link (`<a class="close">`, `aria-label="Dismiss"`) ends at the next block edge
+(hero images, sprite sheets, logos, menu and close buttons).
 Known limits: a truck icon or an unnamed SVG tick before a claim drops it; an unnamed SVG right before
 a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded wrapper, an
 empty `<svg/>`, and a cross class on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
@@ -483,20 +485,16 @@ HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 STRUCTURE = BLOCKS | HEADINGS | {"ul", "ol", "menu", "li", "dl", "dt", "dd", "table", "tr", "td", "th"}
 IMPLIED = {"p": STRUCTURE - {"table"}, "li": {"li"}, "tr": {"tr"}, "td": {"td", "th", "tr"}, "th": {"td", "th", "tr"},
            "dt": {"dt", "dd"}, "dd": {"dt", "dd"}}
-# Struck and skipped tags a browser carries on into the next block (or reads as raw text), so only
-# their own end tag ends them; <del> closes with the block it sits in.
+# Struck and skipped tags only their own end tag ends; <del> closes with its block.
 CARRIED = {"s", "strike", "script", "style", "title", "noscript", "template"}
-# Where a start tag stops looking for the element it closes ("<li>" closes an open li unless a list
-# or table opened inside it; "<td>" a cell unless a table did; a block start an open p).
+# Where a start tag stops looking for the element it closes ("<li>" an li, unless a list opened since).
 STOPS = {"li": STRUCTURE - {"div", "p", "address", "li"}, "dt": STRUCTURE - {"div", "p", "address", "dt", "dd"},
          "dd": STRUCTURE - {"div", "p", "address", "dt", "dd"}, "td": {"table", "row-table"},
          "th": {"table", "row-table"}, "tr": {"table", "row-table"}}
 EMPHASIZED = {"b", "strong", "i", "em"}
 # Tags a browser carries on into the next block when they are left open.
 FORMATTING = {"a", "b", "big", "code", "em", "font", "i", "nobr", "small", "strong", "tt", "u"}
-# Classes that hide or strike text, each with the kind of hiding it does. Only a breakpoint class that
-# undoes the same kind shows the text again ("hidden md:block", "d-none d-md-inline", "invisible
-# lg:visible", "line-through md:no-underline"); "dark:", "hover:" and other variants never do.
+# Classes that hide or strike text, each with its kind; only a breakpoint class undoing that kind shows it.
 HIDING_CLASSES = {"hidden": "display", "d-none": "display", "invisible": "visibility", "is-hidden": "",
                   "hide": "", "line-through": "decoration", "strikethrough": "", "text-decoration-line-through": ""}
 BREAKPOINT = r"(?:@?(?:sm|md|lg|xl|2xl|3xl)|max-(?:sm|md|lg|xl|2xl)|(?:min|max)-\[[^\]]+\]|@\[[^\]]+\])"
@@ -533,6 +531,10 @@ SVG_BREAKOUT = {"b", "big", "blockquote", "body", "br", "center", "code", "dd", 
                 "pre", "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table", "tt", "u", "ul",
                 "var"}
 CELLS = {"td", "th", "li", "dt", "dd"}
+# What a wrapper's class says to grey out or leave out the tick inside it ("icon is-excluded").
+WRAP_VETO = {"excluded", "exclude", "unavailable", "negative", "missing", "disabled", "inactive", "muted",
+             "faded", "unchecked"}
+FADE_WORDS = "low|muted|faded|fade|dim|dimmed|disabled|faint|subtle|light|lighter|half|quarter"
 # SVG parts that only define things to draw elsewhere.
 UNDRAWN = {"defs", "symbol", "clippath", "mask", "pattern", "filter", "lineargradient", "radialgradient",
            "desc", "metadata"}
@@ -542,8 +544,7 @@ CROSS_WORDS = {"x", "cross", "crossmark", "cross mark", "red x"}
 CONTAINERS = {"p", "div", "aside", "details", "section", "article", "main", "header", "footer", "nav",
               "blockquote", "figure", "body"}
 SYMBOL_BULLET = re.compile(r"^(\s*)((?:[-*\u2022]\s+)?)(\S+)\s+(?=\S)")
-# The only glyphs read as bullets: dots, dashes, ticks, stars, shapes, arrows and a few positive
-# emoji. Any other sign ("\u274c", "\U0001f6d1", "<", "\u2264", "~", "+") stays in the text.
+# The only glyphs read as bullets; any other sign ("\u274c", "<", "~", "+") stays in the text.
 BULLETS = set("\u2022\u25e6\u2023\u2043\u2013\u2014\u00b7\u2705\u2714\u2611\u2713\u2605"
               "\u2726\u2727\u2728\u2733\u2734\u2747\u272a\u2b50\u25aa\u25a0\u25cf"
               "\u25c6\u25b6\u25ba\u25b8\u25b9\u25c9\u00bb\u203a\u2192\u21d2\u2794"
@@ -604,9 +605,8 @@ def class_words(classes):
 
 
 def icon_kind(classes):
-    """(whether the classes make an icon, whether they name a tick and nothing that undoes it, whether
-    an icon class's own name is a cross)."""
-    icon = tick = cross = crossed = False
+    """(icon, tick and nothing undoing it, the icon's own name is a cross, a class greys out what it wraps)."""
+    icon = tick = cross = crossed = veto = False
     for n in (classes or "").lower().split():
         # A variant class ("peer-checked:block") applies only sometimes; UnoCSS's "i-mdi:close" is a name.
         if n.startswith("i-amphtml") or (":" in re.sub(r"\[[^\]]*\]", "", n) and not re.match(r"i-[a-z0-9-]+:", n)):
@@ -616,7 +616,12 @@ def icon_kind(classes):
         # A greyed-out tick ("opacity-25", "opacity-[.4]") means "not included"; "opacity-100" doesn't.
         fade = re.fullmatch(r"!?(?:text-|bg-|fill-|stroke-)?opacity-(?:(\d+)|\[(\d*\.?\d+)(%?)\])!?", n)
         if fade:
-            cross = cross or (faded(fade.group(1), True) if fade.group(1) else faded(fade.group(2), fade.group(3)))
+            low = faded(fade.group(1), True) if fade.group(1) else faded(fade.group(2), fade.group(3))
+            cross, veto = cross or low, veto or low
+            continue
+        # A named fade ("opacity-low", "text-opacity-muted") greys it out too.
+        if re.fullmatch(r"!?(?:text-|bg-|fill-|stroke-)?opacity-(?:" + FADE_WORDS + ")!?", n):
+            cross = veto = True
             continue
         parts = [x for x in re.split(r"[-_:\[\]!/.]+", n) if x]
         if not parts:
@@ -628,7 +633,8 @@ def icon_kind(classes):
         tick = tick or any(x in TICK_PARTS for x in parts)
         # A greyed-out or excluded tick ("text-muted", "is-excluded") means "not included".
         cross = cross or any(x in CROSS_PARTS for x in parts)
-    return icon, tick and not cross, crossed
+        veto = veto or any(x in WRAP_VETO for x in parts) or bool(re.search(r"not-(?:included|available)", n))
+    return icon, tick and not cross, crossed, veto
 
 
 def says_cross(alt):
@@ -662,9 +668,7 @@ def plain_line(line, opens_block):
 
 
 def reaches(tag, opened):
-    """Whether an end tag reaches back past the tags opened after its element: a browser ignores it
-    when a table or cell opened since (a list too, for </li>; a button too, for </p>), or an object,
-    marquee, applet or SVG foreignObject, so "</div>" inside a cell ends nothing."""
+    """Whether an end tag reaches back past the tags opened after its element, as in a browser."""
     tables = {"table", "row-table"}
     if tag in ("table", "tr", "td", "th", "tbody", "thead", "tfoot", "caption"):
         return not set(opened) & tables
@@ -680,21 +684,18 @@ def reaches(tag, opened):
 
 
 class PageText(HTMLParser):
-    """HTML read the way a browser lays it out: whitespace inside HTML elements collapses, blocks
-    become paragraphs, list items Markdown items, table cells lines of their own, and struck,
-    script and style text goes. Markdown outside HTML elements is kept as written."""
+    """HTML read the way a browser lays it out (see the rules above the snippet)."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts, self.newlines, self.pending, self.hold = [], 0, 0, False
         self.stack, self.skip, self.lists, self.cells = [], None, 0, []
-        # Open elements that may be icons, the icons closed since the last text ("tick", "unknown"
-        # or "other", the worst of them), and whether text came since the last block edge.
+        # Open possible icons, the worst reading of icons closed since the last text, text since an edge.
         self.icons, self.icon, self.in_text, self.crossing = [], None, False, False
         # The pending icon's cell or item, the depth a block takes it on at, ids for the open blocks.
         self.home, self.wrap, self.wrapped, self.ids, self.serial, self.undrawn = None, None, False, [], 0, []
         # Buttons open now, and whether the pending icon sat in one (a menu, close or search button).
-        self.buttons, self.control = 0, False
+        self.buttons, self.control = [], False
 
     def gap(self, level):
         self.pending = max(self.pending, min(level, 1) if self.cells else level)
@@ -780,8 +781,14 @@ class PageText(HTMLParser):
             if tag not in STRUCTURE | SVG_BREAKOUT:
                 return
             self.undrawn = []
-        if tag == "button":
-            self.buttons += 1
+        if tag in ("button", "a"):
+            # A button, or a link that closes or dismisses something, is a control. A new <a> ends an
+            # open one, as in a browser.
+            if tag == "a":
+                self.end_control("a")
+            label = " ".join(v or "" for k, v in attrs if k in ("aria-label", "title"))
+            self.buttons.append((tag, tag == "button" or bool(class_words(classes + " " + label.lower())
+                                                               & {"close", "dismiss"}), len(self.stack)))
         for icon in self.icons:
             icon["drawn"] = True
         svg = next((icon for icon in reversed(self.icons) if icon["tag"] == "svg"), None)
@@ -792,19 +799,21 @@ class PageText(HTMLParser):
                 svg.update(named=True, tick=False, glyph=True)
             elif ref & TICK_PARTS and not svg["named"]:
                 svg.update(named=True, tick=not ref & CROSS_PARTS)
-        named, tick, crossed = icon_kind(classes)
+        named, tick, crossed, vetoed = icon_kind(classes)
         words = class_words(classes)
-        bare = tag in ("i", "span") and not named and bool(words & BARE_WORDS)
+        bare = tag in ("i", "span", "svg") and not named and bool(words & BARE_WORDS)
         # A tick faded with an inline style ("opacity: .2", "opacity: 40%") means "not included".
         opacity = re.search(r"(?:^|;)\s*opacity\s*:\s*(\d*\.?\d+)\s*(%?)", style, re.I)
         tick = tick and not (opacity and faded(opacity.group(1), opacity.group(2)))
         # A tick that something undoes (greyed out, excluded) is a cross, not just unsure.
         undone = bool(words & TICK_PARTS) and not tick
+        # A wrapper whose class says left out or greyed out ("icon is-excluded") crosses what it holds.
+        vetoed = vetoed or bool(opacity and faded(opacity.group(1), opacity.group(2)))
         marked = any(k == "role" and (v or "").lower() == "img" for k, v in attrs)
         painted = tag in ("i", "span") and re.search(r"(?:background|mask)(?:-image)?\s*:[^;]*url\(", style, re.I)
         state = tag in CELLS and bool(words & STATE_CROSS)
         candidate = {"tag": tag, "named": named or bare or state, "tick": tick and not state,
-                     "crossed": crossed or state, "glyph": crossed or state or undone or bool(words & GLYPH_CROSS and bare),
+                     "crossed": crossed or state, "glyph": crossed or state or undone or bool(words & GLYPH_CROSS and bare), "vetoed": vetoed,
                      "drawn": tag != "svg", "held": False, "inner": None,
                      "depth": len(self.stack) + (tag in STRUCTURE)}
         if tag not in STRUCTURE and tag not in VOID and (named or bare or marked or painted or tag == "svg"):
@@ -872,8 +881,7 @@ class PageText(HTMLParser):
         self.stack.append(tag)
         self.serial += 1
         self.ids.append(self.serial)
-        # A block with an icon class draws its icon (a CSS ::before) in front of its text, and a cross
-        # class on an item or cell ("feature--excluded") marks it as not included.
+        # A block's icon class draws a CSS glyph before its text; "feature--excluded" marks it.
         if named or state:
             self.icons.append(candidate)
 
@@ -897,12 +905,13 @@ class PageText(HTMLParser):
         return max(a, b, key=order.index)
 
     def said(self, icon):
-        """What a closed, empty icon says, with the icons inside it: its own class decides, but a
-        named cross inside a tick still counts; a bare one takes what is inside it."""
+        """What a closed, empty icon says, with the icons inside it."""
         if icon["named"]:
             if icon["tick"] and icon["inner"] not in ("other", "cross"):
                 return "tick"
             if icon["glyph"]:
+                return "cross"
+            if icon["vetoed"] and icon["inner"] == "tick":
                 return "cross"
             # A wrapper named only as an icon ("icon-wrap") with an icon inside shows that one.
             return icon["inner"] or "other"
@@ -931,7 +940,7 @@ class PageText(HTMLParser):
             return
         if self.reading() is None:
             self.home = next((self.ids[k] for k in range(len(self.stack) - 1, -1, -1) if self.stack[k] in CELLS), None)
-            self.wrap, self.wrapped, self.control = None, False, self.buttons > 0
+            self.wrap, self.wrapped, self.control = None, False, any(c for _, c, _ in self.buttons)
         self.icon = self.worst(self.icon, said)
 
     def clear_icons(self):
@@ -983,7 +992,7 @@ class PageText(HTMLParser):
             return
         # An image with an icon class is an icon like any other; one with no alt text is a cross when
         # its file is named as one ("cross.png", "icon-x.svg").
-        named, tick, crossed = icon_kind(next((v for k, v in attrs if k == "class"), ""))
+        named, tick, crossed, _ = icon_kind(next((v for k, v in attrs if k == "class"), ""))
         name = next((v or "" for k, v in attrs if k == "src"), "").split("?")[0].split("#")[0].rsplit("/", 1)[-1]
         # The file's stem without a size suffix ("@2x", "_1200x").
         stem = re.sub(r"(?:@\d+(?:\.\d+)?x|_\d+x\d*)$", "", name.lower().rsplit(".", 1)[0])
@@ -1010,8 +1019,8 @@ class PageText(HTMLParser):
             elif tag in self.undrawn:
                 del self.undrawn[len(self.undrawn) - 1 - self.undrawn[::-1].index(tag):]
                 return
-        if tag == "button" and not self.skip:
-            self.buttons = max(self.buttons - 1, 0)
+        if tag in ("button", "a") and self.skip:
+            self.end_control(tag)
         if self.skip:
             inner = self.skip[1]
             # An inline end tag can't close the blocks still open inside it; a block's can.
@@ -1026,9 +1035,7 @@ class PageText(HTMLParser):
                     carried = [t for t in inner if t in CARRIED]
                     self.skip = [carried[-1], []] if carried else None
                 return
-            # An end tag of a block the skipped element sits in closes it with everything inside,
-            # unless struck or formatting text is open (a browser carries that on); a hidden block
-            # was opened after any open <p> closed, so </p> can't end it.
+            # An end tag of a block around it closes it, unless struck or formatting text is open.
             if (tag not in self.stack or self.skip[0] in CARRIED | FORMATTING
                     or not reaches(tag, self.stack[len(self.stack) - self.stack[::-1].index(tag):] + [self.skip[0]] + inner)
                     or set(inner) & (CARRIED | FORMATTING) or (inner and tag not in STRUCTURE)
@@ -1040,6 +1047,9 @@ class PageText(HTMLParser):
                 if self.icons[n]["tag"] == tag:
                     self.close_icons(n)
                     break
+        # After the icons: an icon class on the control itself is still the control's.
+        if tag in ("button", "a"):
+            self.end_control(tag)
         if tag in EMPHASIZED:
             self.write(BOLD)
             return
@@ -1051,9 +1061,17 @@ class PageText(HTMLParser):
         if tag in ("tr", "td", "th") and self.stack[-1:] == ["row-table"]:
             self.end("row-table", len(self.stack) - 1)
 
+    def end_control(self, tag):
+        for k in range(len(self.buttons) - 1, -1, -1):
+            if self.buttons[k][0] == tag:
+                del self.buttons[k:]
+                return
+
     def end(self, tag, n):
         closed = self.stack[n:]
         del self.stack[n:]
+        # A block's end closes the buttons and links opened inside it.
+        self.buttons = [b for b in self.buttons if b[2] <= n]
         del self.ids[n:]
         self.close_icons(next((k for k, icon in enumerate(self.icons) if icon["depth"] > n), len(self.icons)))
         self.edge_icons(closed[0] if closed else None)
@@ -1407,9 +1425,7 @@ def tokens_of(text):
 
 
 def carries_on(kind, tokens):
-    """Whether a lowercase or number line may carry on the sentence before it: after a paragraph, or
-    after a heading that ends on an open word ("Save up to" then "50% on all plans"; "Battery" then
-    "30 hours of playback" starts its own)."""
+    """Whether a lowercase or number line may carry on the paragraph or open heading before it."""
     if kind == "para":
         return True
     k = len(tokens) - 1
@@ -1420,9 +1436,8 @@ def carries_on(kind, tokens):
 
 
 def said_no(no, first, tokens, after_paragraph):
-    """Whether a lowercase item, paragraph or row only carries on what came before it: the list of
-    a label or heading that says no (True), or a paragraph that left its sentence open (no . ! ? or
-    :), when it gives the index of that paragraph's last word, which then ends no paragraph."""
+    """Whether a lowercase item, paragraph or row only carries on a "no" label (True) or an open
+    sentence (the index of that paragraph's last word)."""
     if not (lower_start(first) or NUMBER_START.match(first) or set(first) <= CROSS_SIGNS | JOINERS):
         return False
     if no:
