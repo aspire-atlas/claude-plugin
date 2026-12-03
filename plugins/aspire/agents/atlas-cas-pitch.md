@@ -40,7 +40,7 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `aspireUser`: true only when the main thread recognized an Aspire user; default false.
 - `settings`: from the brand's newest CAS campaign (its own profile's, else one saved with no
   profile); `lastScheme`: from the brand's newest saved CAS pitch, else that CAS campaign;
-  `lastPricing`: from the brand's newest saved CAS pitch, with its `typedBy`; each default none.
+  `lastPricing`: from the brand's newest saved CAS pitch, with its `typedBy` (`aspire` when it has none); each default none.
 - `change`: on a relaunch from the confirm round, a list of `{part, words}`, one per part the
   user changed in that round; default none.
 

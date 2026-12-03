@@ -288,8 +288,9 @@ Two schemes, each five slots with a code, name, use, length and funnel job:
   the pick is the brand's own, it is the product type's default, unless the brand's slots equal
   that table, then the other table. The tables are defaults, never fixed.
 - Fewer variants per creator than five (the ask's package): keep V1 to V{n}. More than five:
-  V6 on take the other scheme's slots in order, skipping a code or name already used, up to ten;
-  past ten, the Variants question says "{n} variants asked; the scheme has ten".
+  V6 on take the other scheme's slots in order, skipping a code or name already used, up to ten.
+  When that leaves fewer slots than the package asks, the Variants question says "{n} variants
+  asked; the scheme has {slots}".
 
 ## The scoring settings
 
@@ -345,8 +346,9 @@ The plan pass publishes nothing. The deck, its title and its slides come with th
 ## Saved answers
 
 Nothing is saved by the plan pass. The confirm round's Pitch answer is the save confirmation the
-build pass acts on; the saved pitch carries its scheme and packages, which the next pitch reads as
-`lastScheme` and `lastPricing`. It keeps no `user_fact` key.
+build pass acts on; the saved pitch carries its scheme and its packages with their
+`pricing.typedBy`, which the next pitch reads as `lastScheme` and `lastPricing`. A saved pitch
+with no `typedBy` counts as `aspire`, so its packages are offered only to an Aspire user. It keeps no `user_fact` key.
 
 ## Scheduled path
 
