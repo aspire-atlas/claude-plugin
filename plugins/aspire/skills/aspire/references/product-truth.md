@@ -44,16 +44,15 @@ one line: "Runs inside the CAS pitch: ask for the CAS pitch for {brand}."
 ## The reader
 
 The reader is the pitch's reader: the client's budget owner, and the client team that signs off on
-both lists before anything is filmed. Every line they see must trace to the brand's own page, so
-they can check it in one click and sign it off. The creators see the lists later, in the CAS brief.
+both lists before anything is filmed. Every line they see traces to the brand's own page, so
+they can check it in one click.
 
 ## Required metrics
 
 The pitch's page carries the page standard's required-metrics row for P7
-(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8). This flow builds no page, so it
-adds nothing to the row and drops nothing from it. Its lists feed the pitch's claims slide. It reads
-no post, creator or account from Atlas, so page-standard's Data freshness rule (section 9) has no
-account to apply to here; the pitch applies it to the figures it shows. Every page this flow reads
+(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8). This flow builds no page and
+changes nothing in the row. It reads no post, creator or account from Atlas, so page-standard's Data
+freshness rule (section 9) applies only to the figures the pitch shows. Every page this flow reads
 carries its own read time instead (`readAt`, **The result file**).
 
 ## Inputs
@@ -68,14 +67,14 @@ carries its own read time instead (`readAt`, **The result file**).
   ("Client email, 12 Nov") and a kind:
   - `pasted`: text pasted into the prompt; `file`: an attached file;
   - `link`: a link the session can already read, on any domain. A Google Doc counts only when a
-    Google Drive connector is already in the session. A material link is read as material only: it
-    is never a will-say source, and the brand-domain rule in **What it reads** covers product pages,
+    Google Drive connector is already in the session. A material link is material only, never a
+    will-say source, and the brand-domain rule in **What it reads** covers product pages,
     not material;
   - `email` or `meeting`: one email thread or one meeting the prompt names ("the 12 Nov email from
-    the client", "the kickoff call"). It is read only when a mail or meeting connector is already in
-    the session, and only that one thread or meeting.
-- **`website`**: the website of the brand's linked channel, which the pitch passes from the
-  profile's status. It is used only when `brand:business-context` gives no website.
+    the client", "the kickoff call"). It is read only through a mail or meeting connector already in
+    the session, and only that one item.
+- **`website`**: the brand's linked channel's website, passed by the pitch from the profile's
+  status, used only when `brand:business-context` gives none.
 
 The agent never searches a mailbox, a calendar or meeting notes beyond the one item the prompt
 names, and never asks for a connector or offers to connect one. To find the named item, it runs one
@@ -136,7 +135,7 @@ it or guessed for it:
 | Not found | 404, or the link leads nowhere |
 | Off the brand's domain | The link is not on the brand's domain or its subdomains |
 | Over the 8-page limit | The product already has 8 pages read |
-| No brand website on record | Neither `brand:business-context` nor `website` gives the brand's website, so no page is read |
+| No brand website on record | Neither `brand:business-context` nor `website` gives one |
 
 **A page read only in part.** When the fetch returns the page cut off, or word for word up to some
 point and summarised after it, only the text returned word for word counts. The page goes under
@@ -150,8 +149,8 @@ point and summarised after it, only the text returned word for word counts. The 
 ## Will say
 
 A claim is a sentence a creator could say about the product, in the page's own words. It is never
-shortened inside a sentence and never reworded: the claim is a whole sentence, list item, heading or
-paragraph of the page, word for word, so it keeps every qualifier the sentence carries.
+shortened or reworded: the claim is a whole sentence, list item, heading or paragraph of the page,
+word for word, so it keeps every qualifier.
 
 Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOff, endsOn}`.
 
@@ -176,11 +175,10 @@ the Python snippet in **The quote check snippet**:
    sits under on the page. Only a claim whose file has a line with `keep` `true` stays; every other
    claim is dropped, never repaired.
 
-The snippet is a first filter, not a full reader of every page. Where a shape is unclear it drops
+The snippet is a first filter. Where a shape is unclear it drops
 the claim rather than keep it: a real claim it drops is a known limit, and the claim can come back
 from another line or page; a false, negated or qualified line it keeps is a defect. Every kept claim
-is still judged in context on its page (the paragraph after this list) before it reaches the will-say
-list.
+is still judged in context (the paragraph after this list).
 
 What the snippet checks, in this order (`why` names the first that fails). First it drops Markdown
 and HTML marks from the page, the quote and the claim, since a fetch often returns Markdown: images
@@ -212,27 +210,28 @@ undoes is a cross, and so is a tick around a named cross or inside a wrapper who
 definition or the next one (feature grids); a cross also goes on into the next block that opens, or
 from its own wrapper into the wrapper's next sibling (div grids). Any other lone icon, and any icon on
 a `<button>` or a close link (`<a class="close">`, `aria-label="Dismiss"`) ends at the next block edge
-(hero images, sprite sheets, logos, menu and close buttons).
+(hero images, logos, close buttons).
 Known limits: a truck icon or an unnamed SVG tick before a claim drops it; an unnamed SVG right before
-a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded wrapper, an
-empty `<svg/>`, and a cross class on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
+a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded
+wrapper without an icon class (`<span class="text-muted">`), an empty `<svg/>`, and a cross class
+on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
 elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
 browser closes it: the end of the block around it, or the start tag that closes it without an end
 tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
 `<span>` in a paragraph). As in a browser, an end tag never reaches past a table or cell, an
 `<object>`, `<marquee>`, `<applet>` or SVG `<foreignObject>` opened since its element (a `</div>`
 inside a cell ends nothing; a `</p>` never reaches past a `<button>` either), and an inline end tag never closes a
-block opened inside it. `<del>` closes with the block it sits in. An `<s>` or `<strike>` still open when a hidden element ends
-strikes what follows, as a browser carries it on. `<s>` and `<strike>`, and hidden or
+block opened inside it. `<del>` closes with its block. An `<s>` or `<strike>` still open when a hidden element ends
+strikes what follows. `<s>` and `<strike>`, and hidden or
 struck formatting tags such as `<i>`, `<b>` or `<a>`, run to their own end tag, as a browser carries
 them on across blocks, and a stray `</p>` never ends a hidden block. Any formatting tag left open
 inside hidden or struck text also keeps the text after it hidden until its own end tag, even out of
 a hidden item or row; a browser shows a plain one again, so this can drop real claims. When that
-end tag never comes, the rest of the page goes and the claims after it are dropped. An `<s>`,
+end tag never comes, every claim after it drops. An `<s>`,
 `<strike>` or `<del>` with no attributes, never closed later on the page and listed next to a
 lettered size in brackets, both in capitals ("Sizes <S>, <M> and <L>.", "<XS>-<S>", "<S> to <XL>"),
-is text; any other one, such as "Available in size <S>." (a number such as `<12>` never
-counts as a size) or "Use the <s> key", is a tag, and the text after it drops. A block inside a
+is text; any other one, such as "Available in size <S>." (`<12>` is never
+a size) or "Use the <s> key", is a tag, and the text after it drops. A block inside a
 cell or list item (`<td><p>…</p></td>`, `<li><p>…</p></li>`), or a line break at its start or end,
 never splits it. An empty list item, or one with only an image or struck text, is still an item. A definition list is read as a table (each term starts a row, its definition is the
 next cell), and so is a Markdown pipe table, and rows or cells with no `<table>` around them. Each
@@ -256,9 +255,8 @@ between a finished sentence and a blank line or a list item ("**Plan limits**", 
 - **Quote not on the page**: the quote is found in the page text, starting and ending on whole
   words. Both texts are flattened the same way first: every run of spaces, tabs, line breaks and
   non-breaking spaces becomes one plain space, and the ends are trimmed, so a line that wraps on the
-  page still matches and "4.8 out of 5" written with a non-breaking space matches a quote typed with
-  a plain one. Nothing else is evened out: case, punctuation and quote marks stay as the page has
-  them.
+  page, or "4.8 out of 5" with a non-breaking space, still matches. Nothing else is evened out:
+  case, punctuation and quote marks stay as the page has them.
 - **Claim not cut from the quote**: the claim's words are one unbroken stretch of the quote's words,
   compared without case and without the punctuation, or a symbol such as an emoji, at either end of
   a word (a footnote mark such as "*" or "†" stays). A claim that drops words from the middle ("Save
@@ -296,8 +294,7 @@ between a finished sentence and a blank line or a list item ("**Plan limits**", 
   first row (a column heading) and otherwise for the rest of its own row. Cutting the start of a
   sentence can reverse or strengthen it ("Not approved by the FDA" to "Approved by the FDA", "Save
   up to 50%" to "50%", "This may reduce redness" to "reduce redness", "It is not, in our view, a
-  cure" to "a cure"). A quote that starts inside a word ("non-toxic" to "toxic") is not on the page
-  at all.
+  cure" to "a cure").
 - **Claim does not end a clause**: the claim's last word ends a sentence on the page: a full stop
   or "!" after it, followed by a word that does not start in lowercase, and not "..." or an
   abbreviation such as "U.S.", "(e.g." or "hrs.", or the end of a paragraph, list item or heading. A
@@ -336,16 +333,16 @@ Rules:
     "needsSignOff": true}`, with the quote "Rated 4.8 out of 5 stars from 160 ratings".
   - Good: an accuracy figure kept with the page's qualifier "when the confidence category is high"
     as its `disclaimer`, and `needsSignOff` `false`.
-  - Bad: "Over 20 million users" with `needsSignOff` `false`, when the page gives no source for it.
+  - Bad: "Over 20 million users" with `needsSignOff` `false`, when the page gives no source.
 - **An absolute claim the brand's own pages contradict** (a guarantee against the brand's own
   disclaimer) is never will-say. It goes on the don't-list with both quotes.
   - Good: won't-say "Never be falsely accused of cheating", with the students page's quote beside
     the FAQ's "no detector is perfect" and "should not be used to punish students".
   - Bad: "Never be falsely accused of cheating" as a will-say line because the students page says it.
 - **Testimonials and reviews** (a named customer's or a publication's words) are never will-say: a
-  creator can't speak them as their own. They are left out of every list.
-- **Price and offer claims** carry their `kind`, so the pitch keeps them apart: prices and offers
-  change, and a creator says them only in an asset marked promo. An offer that ended before the date
+  creator can't speak them as their own, so no list holds them.
+- **Price and offer claims** carry their `kind`, so the pitch keeps them apart: they change, and a
+  creator says them only in an asset marked promo. An offer that ended before the date
   of its page's `readAt` is dropped; one that ends on that date is kept with its `endsOn`.
 - **A line only in the material** (the client said it, no page says it) is never will-say. It goes
   in `clientSaid` as `{line, source}`, with the material's label as the source, for the pitch's
@@ -360,8 +357,7 @@ what a tier includes) make a conflict: `{topic, quotes: [{url, quote}]}`, with e
 it. Neither line is will-say. The pitch puts each conflict to the client as a question.
 
 - Good: `{"topic": "Free plan limits", "quotes": [...]}` with the students page, the FAQ and the
-  plans article each giving their own words a month and files per batch, and no will-say line about
-  the free plan.
+  plans article each giving their own limits, and no will-say line about the free plan.
 - Bad: "Free to start, 10,000 words a month" as will-say, taken from one of the three pages.
 
 ## Won't say or show
@@ -423,13 +419,12 @@ Write `product-truth-{brand-slug}-{runId}.json` to the session's scratch folder:
 where {k} counts `notRead` and `notReadInFull` together. `proposals`, `questions` and `openItems` are
 empty, `storyline` is `null`, and `next` names no agent: the pitch carries on.
 
-**The chat reply** to the pitch is the findings lines and the file's path. The pitch, not this
-agent, shows the lists to the person.
+**The chat reply** to the pitch is the findings lines and the file's path; the pitch shows the
+lists to the person.
 
 ## Saved answers
 
-None. The agent saves nothing and keeps no `lastrun:` record; the pitch saves the result file's
-lists with the rest of the pitch.
+None: no record and no `lastrun:`; the pitch saves the lists with the rest of the pitch.
 
 ## Scheduled path
 
@@ -485,7 +480,7 @@ HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 STRUCTURE = BLOCKS | HEADINGS | {"ul", "ol", "menu", "li", "dl", "dt", "dd", "table", "tr", "td", "th"}
 IMPLIED = {"p": STRUCTURE - {"table"}, "li": {"li"}, "tr": {"tr"}, "td": {"td", "th", "tr"}, "th": {"td", "th", "tr"},
            "dt": {"dt", "dd"}, "dd": {"dt", "dd"}}
-# Struck and skipped tags only their own end tag ends; <del> closes with its block.
+# Struck and skipped tags end only at their own end tag; <del> closes with its block.
 CARRIED = {"s", "strike", "script", "style", "title", "noscript", "template"}
 # Where a start tag stops looking for the element it closes ("<li>" an li, unless a list opened since).
 STOPS = {"li": STRUCTURE - {"div", "p", "address", "li"}, "dt": STRUCTURE - {"div", "p", "address", "dt", "dd"},
@@ -506,7 +501,7 @@ SHOWN_AGAIN = {"display": re.compile("^(?:" + BREAKPOINTS + "(!?)" + DISPLAYS + 
                                      + DISPLAYS + "()()" + ")$"),
                "visibility": re.compile("^" + BREAKPOINTS + "(!?)visible(!?)$"),
                "decoration": re.compile("^" + BREAKPOINTS + "(!?)no-underline(!?)$")}
-# Icons (see the rule above the snippet): icon set prefixes, and the words that make a tick or undo one.
+# Icon set prefixes, and the words that make a tick or undo one.
 ICON_SETS = {"fa", "fas", "far", "fal", "fad", "fab", "bi", "mdi", "ti", "ri", "ion", "ionicons", "las",
              "lar", "glyphicon", "lucide", "ph", "octicon", "feather", "uil", "bx", "bxs", "icon", "icons"}
 TICK_PARTS = {"check", "checked", "checkmark", "tick", "done", "ok", "success", "yes"}
@@ -515,6 +510,8 @@ CROSS_PARTS = {"x", "xmark", "cross", "close", "times", "ban", "cancel", "remove
                "unavailable", "negative", "not", "missing"}
 # Tailwind utilities that start with "not" without meaning it.
 NOT_UTILITIES = {"not-italic", "not-sr-only", "not-prose"}
+CLOSE_NEXT = {"x", "btn", "button", "icon", "link", "modal", "dialog", "popup", "overlay", "banner", "cart", "menu"}
+NOT_CLOSE = {"up", "fit", "fitting", "knit", "cut", "by", "out"}
 # The cross words an icon's own class name can carry ("fa-times", "icon-x", "bi-x-lg").
 GLYPH_CROSS = {"x", "xmark", "cross", "close", "times", "ban", "cancel", "remove", "minus"}
 # The words that name an empty <i> or <span> as an icon without an icon class.
@@ -544,7 +541,7 @@ CROSS_WORDS = {"x", "cross", "crossmark", "cross mark", "red x"}
 CONTAINERS = {"p", "div", "aside", "details", "section", "article", "main", "header", "footer", "nav",
               "blockquote", "figure", "body"}
 SYMBOL_BULLET = re.compile(r"^(\s*)((?:[-*\u2022]\s+)?)(\S+)\s+(?=\S)")
-# The only glyphs read as bullets; any other sign ("\u274c", "<", "~", "+") stays in the text.
+# The only glyphs read as bullets; any other sign stays in the text.
 BULLETS = set("\u2022\u25e6\u2023\u2043\u2013\u2014\u00b7\u2705\u2714\u2611\u2713\u2605"
               "\u2726\u2727\u2728\u2733\u2734\u2747\u272a\u2b50\u25aa\u25a0\u25cf"
               "\u25c6\u25b6\u25ba\u25b8\u25b9\u25c9\u00bb\u203a\u2192\u21d2\u2794"
@@ -595,6 +592,13 @@ def faded(number, percent):
         return float(number) / (100 if percent else 1) < 0.6
     except ValueError:
         return False
+
+
+def says_close(words, label):
+    """A label's "close" or "dismiss" last or before a UI word ("modal-close"); a class's not before "up"."""
+    return any(p in ("close", "dismiss") and ((parts[k + 1:] or ["x"])[0] in CLOSE_NEXT if label
+                                              else (parts[k + 1:] or ["x"])[0] not in NOT_CLOSE)
+               for w in words for parts in [re.split(r"[-_]+", w)] for k, p in enumerate(parts))
 
 
 def class_words(classes):
@@ -668,7 +672,8 @@ def plain_line(line, opens_block):
 
 
 def reaches(tag, opened):
-    """Whether an end tag reaches back past the tags opened after its element, as in a browser."""
+    """Whether an end tag reaches back past the tags opened after its element, as in a browser: a table or
+    cell opened since stops it."""
     tables = {"table", "row-table"}
     if tag in ("table", "tr", "td", "th", "tbody", "thead", "tfoot", "caption"):
         return not set(opened) & tables
@@ -694,7 +699,7 @@ class PageText(HTMLParser):
         self.icons, self.icon, self.in_text, self.crossing = [], None, False, False
         # The pending icon's cell or item, the depth a block takes it on at, ids for the open blocks.
         self.home, self.wrap, self.wrapped, self.ids, self.serial, self.undrawn = None, None, False, [], 0, []
-        # Buttons open now, and whether the pending icon sat in one (a menu, close or search button).
+        # Controls open now, and whether the pending icon sat in one.
         self.buttons, self.control = [], False
 
     def gap(self, level):
@@ -756,6 +761,8 @@ class PageText(HTMLParser):
                     del self.skip[1][n - len(self.stack) - 1:]
                 if tag not in VOID:
                     self.skip[1].append(tag)
+                if tag in ("a", "button") and not {"template", "noscript"} & {self.skip[0], *self.skip[1]}:
+                    self.new_control(tag, [self.skip[0]] + self.skip[1])
                 return
             self.skip = None
         hidden = any(k == "hidden" or (k == "style" and HIDING.search(v or "")) or (k == "class" and hides(v))
@@ -765,11 +772,13 @@ class PageText(HTMLParser):
         if (tag in SKIPPED or hidden) and tag not in VOID:
             if tag in STRUCTURE:
                 self.close_implied(tag)
+            if tag in ("a", "button"):
+                self.new_control(tag, [])
             self.skip = [tag, []]
             return
         classes = next((v or "" for k, v in attrs if k == "class"), "")
         style = next((v or "" for k, v in attrs if k == "style"), "")
-        # An SVG of zero size (a sprite sheet) or its <defs> and <symbol> parts draw nothing here.
+        # A zero-size SVG (a sprite sheet), <defs> or <symbol> draws nothing.
         blank = tag == "svg" and (any(k in ("width", "height") and (v or "").strip() in ("0", "0px") for k, v in attrs)
                                   or re.search(r"(?:^|;)\s*(?:width|height)\s*:\s*0(?:px)?\s*(?:;|$)", style))
         if tag in UNDRAWN or blank:
@@ -781,17 +790,19 @@ class PageText(HTMLParser):
             if tag not in STRUCTURE | SVG_BREAKOUT:
                 return
             self.undrawn = []
-        if tag in ("button", "a"):
-            # A button, or a link that closes or dismisses something, is a control. A new <a> ends an
-            # open one, as in a browser.
-            if tag == "a":
-                self.end_control("a")
-            label = " ".join(v or "" for k, v in attrs if k in ("aria-label", "title"))
-            self.buttons.append((tag, tag == "button" or bool(class_words(classes + " " + label.lower())
-                                                               & {"close", "dismiss"}), len(self.stack)))
+        owner = next((icon for icon in reversed(self.icons) if icon["tag"] == "svg"), None)
+        if tag == "a" and owner:
+            # An SVG's own link ends no HTML link.
+            owner["links"] = owner.get("links", 0) + 1
+        elif tag in ("button", "a"):
+            # A button, or a link that closes or dismisses something, is a control.
+            self.new_control(tag, [])
+            label = re.findall(r"[a-z0-9-]+", " ".join(v or "" for k, v in attrs if k in ("aria-label", "title")).lower())
+            close = says_close(label, True) or says_close([n.strip("!") for n in classes.lower().split() if ":" not in n], False)
+            self.buttons.append((tag, tag == "button" or close, len(self.stack)))
         for icon in self.icons:
             icon["drawn"] = True
-        svg = next((icon for icon in reversed(self.icons) if icon["tag"] == "svg"), None)
+        svg = owner
         if tag == "use" and svg and not svg["glyph"]:
             # A sprite's id names the icon ("#icon-close", "#check").
             ref = class_words(next((v or "" for k, v in attrs if k in ("href", "xlink:href")), "").rsplit("#", 1)[-1])
@@ -905,7 +916,8 @@ class PageText(HTMLParser):
         return max(a, b, key=order.index)
 
     def said(self, icon):
-        """What a closed, empty icon says, with the icons inside it."""
+        """What a closed, empty icon says, with the icons inside it: its own class decides, but a named
+        cross inside a tick counts."""
         if icon["named"]:
             if icon["tick"] and icon["inner"] not in ("other", "cross"):
                 return "tick"
@@ -963,7 +975,7 @@ class PageText(HTMLParser):
         elif said is None:
             pass
         elif self.control and self.home not in self.ids:
-            # An icon on a button is a control, not a mark on a feature: it ends at the next edge.
+            # An icon on a button or close link ends at the next edge.
             if closing or opening:
                 self.clear_icons()
         elif opening:
@@ -990,7 +1002,7 @@ class PageText(HTMLParser):
         if says_cross(next((v or "" for k, v in attrs if k == "alt"), "")):
             self.cross()
             return
-        # An image with an icon class is an icon like any other; one with no alt text is a cross when
+        # An image with an icon class is an icon; one with no alt text is a cross when
         # its file is named as one ("cross.png", "icon-x.svg").
         named, tick, crossed, _ = icon_kind(next((v for k, v in attrs if k == "class"), ""))
         name = next((v or "" for k, v in attrs if k == "src"), "").split("?")[0].split("#")[0].rsplit("/", 1)[-1]
@@ -1019,7 +1031,8 @@ class PageText(HTMLParser):
             elif tag in self.undrawn:
                 del self.undrawn[len(self.undrawn) - 1 - self.undrawn[::-1].index(tag):]
                 return
-        if tag in ("button", "a") and self.skip:
+        # A hidden control's end tag pops nothing.
+        if tag in ("button", "a") and self.skip and tag != self.skip[0] and tag not in self.skip[1]:
             self.end_control(tag)
         if self.skip:
             inner = self.skip[1]
@@ -1048,7 +1061,10 @@ class PageText(HTMLParser):
                     self.close_icons(n)
                     break
         # After the icons: an icon class on the control itself is still the control's.
-        if tag in ("button", "a"):
+        owner = next((icon for icon in reversed(self.icons) if icon["tag"] == "svg" and icon.get("links")), None)
+        if tag == "a" and owner:
+            owner["links"] -= 1
+        elif tag in ("button", "a"):
             self.end_control(tag)
         if tag in EMPHASIZED:
             self.write(BOLD)
@@ -1060,6 +1076,16 @@ class PageText(HTMLParser):
         self.end(tag, len(self.stack) - 1 - self.stack[::-1].index(tag))
         if tag in ("tr", "td", "th") and self.stack[-1:] == ["row-table"]:
             self.end("row-table", len(self.stack) - 1)
+
+    def new_control(self, tag, opened):
+        """A new <a> or <button> ends an open one, unless a table opened since or it is an SVG's."""
+        if tag == "a" and ("svg" in opened or any(icon["tag"] == "svg" for icon in self.icons)):
+            return
+        for k in range(len(self.buttons) - 1, -1, -1):
+            if self.buttons[k][0] == tag:
+                if not {"table", "row-table"} & set((self.stack + opened)[self.buttons[k][2]:]):
+                    del self.buttons[k:]
+                return
 
     def end_control(self, tag):
         for k in range(len(self.buttons) - 1, -1, -1):
