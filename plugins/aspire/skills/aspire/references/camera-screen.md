@@ -22,6 +22,7 @@ touching the agent. Every page it publishes follows the **Artifact standard** an
 | [Score and settings](#score-and-settings) | The score, the minimum, and where the settings come from |
 | [The output](#the-output) | What each read returns |
 | [In a CAS campaign](#in-a-cas-campaign) | Which creators are read, and the finding each read is saved on |
+| [In a CAS pitch](#in-a-cas-pitch) | The pitch's candidates, read and returned, nothing saved |
 | [The storyline](#the-storyline) | The three bullets confirmed before the page is built |
 | [The page](#the-page) | The page's parts, in order |
 | [Saved answers](#saved-answers) | What is kept on the flow's record between runs |
@@ -215,6 +216,17 @@ Launched from row 4 with `job` `cas-screen`, the campaign slug, the lane and `sa
   in the launch block's `approved` and as `save: true`; without both, the agent returns the saves
   as `proposals` and writes nothing.
 - **No page.** The result packet carries the reads.
+
+## In a CAS pitch
+
+Launched from the **CAS pitch**'s step 4 with `job` `pitch` and the candidates' handles. It reads
+each handle given per **One read per handle**, scores it per **Score and settings** (with the `match` the launch
+passes, the `{weights, minPosts, maxPosts}` object, else the defaults), and writes every read, one
+per handle as **The output** gives it, as a JSON list to `camera-screen-{brand-slug}-{runId}.json`
+in the session's scratch folder. The result packet's `file` is that file's path, `page` is
+`null`, and `findings`
+holds up to five lines on the top scores and the reads with no score. It publishes no page, saves
+nothing and proposes nothing; the pitch writes each read onto its candidate.
 
 ## The storyline
 

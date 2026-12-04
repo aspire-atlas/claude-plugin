@@ -227,6 +227,7 @@ agent.
 | `atlas-camera-screen` | paid, influencer | no |
 | `atlas-campaign-orchestrator` | influencer, paid | no |
 | `atlas-cas-creative-review` | paid | no |
+| `atlas-cas-pitch` | paid | no |
 | `atlas-content-library` | influencer, paid | yes |
 | `atlas-content-review` | influencer, organic | yes |
 | `atlas-content-sourcing` | influencer, paid | no |

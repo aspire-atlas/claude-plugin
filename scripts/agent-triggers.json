@@ -10,6 +10,7 @@
     {"request": "wave {n} artifact", "agent": "atlas-cas-wave-review", "why": "The wave readout for the team and the client", "waitsFor": "ASP-6100"},
     {"request": "wave {n} review", "agent": "atlas-cas-wave-review", "why": "The wave readout for the team and the client", "waitsFor": "ASP-6100"},
     {"request": "weekly insights report", "agent": "atlas-weekly-insights-report", "why": "The organic weekly report keeps its own trigger"},
-    {"request": "review this post", "agent": "atlas-content-review", "why": "A published post against a brief stays with content review, not the CAS draft feedback"}
+    {"request": "review this post", "agent": "atlas-content-review", "why": "A published post against a brief stays with content review, not the CAS draft feedback"},
+    {"request": "run the CAS pitch research for {brand}", "agent": "atlas-cas-pitch", "why": "The CAS pitch's plan pass, not the PPA pitch's casting deck"}
   ]
 }

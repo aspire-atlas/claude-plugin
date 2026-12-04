@@ -47,6 +47,7 @@ export const ROSTER: readonly RosterEntry[] = [
   { type: 'aspire:atlas-quality-review', name: 'Quality review', blurb: 'Checks a page or deck before you share it', group: 'create' },
   { type: 'aspire:atlas-cas-creative-review', name: 'CAS creative review', blurb: 'A creative baseline and draft fixes before spend', group: 'create' },
   { type: 'aspire:atlas-product-truth', name: 'Product truth', blurb: 'Claims creators may make, each with its source line', group: 'create' },
+  { type: 'aspire:atlas-cas-pitch', name: 'CAS pitch', blurb: 'A creator ad pitch: concepts, casting and variants', group: 'create' },
 
   { type: 'aspire:atlas-creator-outreach', name: 'Creator outreach', blurb: 'First messages, follow-ups and replies', group: 'program' },
   { type: 'aspire:atlas-creator-negotiation', name: 'Creator negotiation', blurb: 'Offers, counters and renewals', group: 'program' },

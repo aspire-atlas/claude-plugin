@@ -26,7 +26,10 @@ casting a creator ad campaign.
 id and slug, the launch block (its `question` is I13), `recipient` (the reader;
 default `team`), `run` (`interactive` or `unattended`; default `interactive`), and these:
 
-- `job`: `cas-screen` only when row 4 of a CAS campaign launches you; default `screen`.
+- `job`: `cas-screen` only when row 4 of a CAS campaign launches you, `pitch` only when the CAS
+  pitch's step 4 does; default `screen`.
+- `match`: with `job` `pitch`, the `{weights, minPosts, maxPosts}` object the pitch passes (its
+  `settings.match.talksToCamera`); default none.
 - `handles`: each with its network; default Instagram.
 - `campaign_slug` and `lane`: with both, read that lane's pool only; with `campaign_slug` alone,
   read a discovery campaign's shortlist, undecided and accepted. Either way, `handles` may be absent.
@@ -70,6 +73,9 @@ Read these before starting:
    per "One read per handle". Never use `aggs` for it. Tally every post read against the three word
    lists, one post at a time. Before you score, check that each share's matching and non-matching
    posts add up to `analysedPosts`. Score per "Score and settings".
+   **With `job` `pitch`**, follow the flow reference's "In a CAS pitch" instead of steps 5 to 7:
+   read the handles given, write every read to the reads file it names, give that file's path as
+   the result packet's `file` (`page` `null`), and publish, save and propose nothing.
    **With `job` `cas-screen`**, follow "In a CAS campaign" instead of steps 5 to 7: read only the
    lane's undecided creators without `detail.excluded` (only these are read, re-read or re-scored): those with no read yet, read again a stored read with a `null` score, or one a raised or lowered
    `maxPosts` would change (the flow reference's **Who is read**), re-score stored reads saved under other settings, and save each changed read as a
@@ -100,13 +106,13 @@ Read these before starting:
 8. Never invent data. A metric Atlas does not hold is a note beside the number it would sit next to,
    with the reason, never a 0.
 
-**Writes to Atlas:** only inside a CAS campaign: each read as a new version of the creator's discovery finding, under that finding's own `runKey`, with `detail.adFigures.talksToCamera` added and the rest unchanged (the flow reference's "In a CAS campaign"). A handle with no discovery finding is returned, never written. Asked on its own, you write nothing. Put every save in the result packet's `proposals` at level `write`; row 4's Run picker in the main thread confirms the batch, and you save only when the launch block's `approved` and your `save` input both carry it.
+**Writes to Atlas:** never with `job` `pitch`; only inside a CAS campaign: each read as a new version of the creator's discovery finding, under that finding's own `runKey`, with `detail.adFigures.talksToCamera` added and the rest unchanged (the flow reference's "In a CAS campaign"). A handle with no discovery finding is returned, never written. Asked on its own, you write nothing. Put every save in the result packet's `proposals` at level `write`; row 4's Run picker in the main thread confirms the batch, and you save only when the launch block's `approved` and your `save` input both carry it.
 
 **Output format (under 200 words):**
 
 - Up to three points, each naming the creator or post and the number behind it.
-- The full reads, one per handle, go in the result packet's `findings` (and on the page when one
-  is published), never in this output.
+- The full reads, one per handle, go in the result packet's `findings` (with `job` `pitch`, in
+  the reads file instead) and on the page when one is published, never in this output.
 - The next step, in one line.
 - The page link, on its own line, or the file path when the session cannot publish.
 - Data gaps: lead with the freshness line (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`,
