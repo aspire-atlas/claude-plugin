@@ -223,7 +223,8 @@ Launched from the **CAS pitch**'s step 4 with `job` `pitch` and the candidates' 
 each handle given per **One read per handle**, scores it per **Score and settings** (with the `match` the launch
 passes, the `{weights, minPosts, maxPosts}` object, else the defaults), and writes every read, one
 per handle as **The output** gives it, as a JSON list to `camera-screen-{brand-slug}-{runId}.json`
-in the session's scratch folder. The result packet's `page` is that file's path, and `findings`
+in the session's scratch folder. The result packet's `file` is that file's path, `page` is
+`null`, and `findings`
 holds up to five lines on the top scores and the reads with no score. It publishes no page, saves
 nothing and proposes nothing; the pitch writes each read onto its candidate.
 

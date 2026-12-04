@@ -75,7 +75,7 @@ Read these before starting:
    posts add up to `analysedPosts`. Score per "Score and settings".
    **With `job` `pitch`**, follow the flow reference's "In a CAS pitch" instead of steps 5 to 7:
    read the handles given, write every read to the reads file it names, give that file's path as
-   the result packet's `page`, and publish, save and propose nothing.
+   the result packet's `file` (`page` `null`), and publish, save and propose nothing.
    **With `job` `cas-screen`**, follow "In a CAS campaign" instead of steps 5 to 7: read only the
    lane's undecided creators without `detail.excluded` (only these are read, re-read or re-scored): those with no read yet, read again a stored read with a `null` score, or one a raised or lowered
    `maxPosts` would change (the flow reference's **Who is read**), re-score stored reads saved under other settings, and save each changed read as a

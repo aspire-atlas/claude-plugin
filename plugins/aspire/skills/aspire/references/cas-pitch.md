@@ -56,7 +56,7 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    yet, unless step 5 names others. Launch `atlas-camera-screen` with `job` `pitch`, their handles
    and networks, `question` I13, and `settings.match.talksToCamera` as its `match` (the `{weights,
    minPosts, maxPosts}` object; none when unset), at most 20 handles per launch, one launch per
-   batch until each batch has been sent once. Write each read in the file the packet's `page`
+   batch until each batch has been sent once. Write each read in the file the packet's `file`
    names (**Camera screen**, **In a CAS pitch**), as it is, onto its candidate's `talksToCamera`
    in the model file, replacing any read it had. A handle whose launch fails, stops partial or
    whose file holds no read for it
@@ -78,8 +78,9 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    is. Before each ask, the main thread adds to the Pitch question's what's missing one line for
    the reads with a `gap` ("No talks to camera read for @a, @b: {gap}"); the plan pass leaves
    that line out. The main thread writes the other answers into the model file
-   itself: Variants' typed slots change only those slots; the other scheme takes its default
-   slots, with a `reason` naming the switch; Pricing sets `pricing`.
+   itself: Variants' typed slots change only those slots; the other scheme rebuilds the slots by
+   **The variant scheme**'s package rule from that scheme, with a `reason` naming the switch;
+   Pricing sets `pricing`.
    Until the build pass is available, the run ends there with the model file's path.
 
 The plan pass's inputs: the tool prefix, the brand profile id and slug, `pass` `plan`,
@@ -89,8 +90,8 @@ The plan pass's inputs: the tool prefix, the brand profile id and slug, `pass` `
 presents it**; the brand-team defaults unless **Aspire users** applies), `aspireUser`, `settings`
 (the brand's newest CAS campaign's `match` and `variantPlanToClient`, else none), `lastScheme` (the
 scheme of the brand's newest saved CAS pitch, else its newest CAS campaign's `frameworks`, else
-none), `lastPricing` (the packages on the brand's newest saved CAS pitch, with their `typedBy`,
-else none), and `change`
+none), `lastPricing` (the packages on the brand's newest saved CAS pitch when their `typedBy` is
+`brand`, else none: packages an Aspire user typed are typed again each pitch), and `change`
 (on a relaunch from the confirm round: a list of `{part, words}`, one per part the user changed in
 that round; default none). The brand's CAS campaign is one whose `profileId` is this profile, else
 one saved with no `profileId`, never another profile's (**CAS campaign**, **Setup records**).
@@ -209,10 +210,12 @@ product or new material reads the new product truth file. Neither reads the top 
 results or market figures again.
 
 The pass stays inside its 40 counted calls (**Quick mode**, section 3: plugin files, `ToolSearch`
-and `report_checkpoint` are not counted). With six concepts it makes at most 34: the brand's
+and `report_checkpoint` are not counted). With six concepts it makes at most 35: the brand's
 records, the post fields, the top posts and the paid results (4), the market figures (8),
-reading product truth's file (1), casting (16), writing the model file (1), and the run id and
-clock reads (4); paging the brand's records, when they come back truncated, adds to it.
+reading product truth's file (1), casting (16), writing the model file (1), and the shell reads
+for the run id, the `readAt` clock and the audit trail's start and finish (5). A relaunch adds
+reading the model file (36). Paging the brand's records, when they come back truncated, adds to
+it.
 
 ## Casting
 
@@ -266,17 +269,32 @@ many each step found.
 
 ## The variant scheme
 
-Two schemes, each five slots with a code, name, use, length and funnel job:
+Two schemes, each five slots with a code, name, use, length and funnel job.
 
-| Scheme | V1 | V2 | V3 | V4 | V5 |
-| ------ | -- | -- | -- | -- | -- |
-| Five frameworks | PAS, hero, 0:60, conversion | BAB, 0:45, consideration | 4Ps, 0:30, consideration | HSO, 0:15, reach | SSS, 0:15, reach |
-| Format recipe | Hero, 0:60, conversion | 15s cutdown, 0:15, reach | Hook swap, 0:30, reach | Screen first, 0:30, consideration | Direct response push with end card, 0:20, conversion |
+Five frameworks (the names and uses **CAS campaign**'s brief gives them):
+
+| Slot | Code | Name | Use | Length | Funnel job |
+| ---- | ---- | ---- | --- | ------ | ---------- |
+| V1 | PAS | Problem, agitate, solve | The hero, primary spend | 0:60 | conversion |
+| V2 | BAB | Before, after, bridge | A short transformation cut | 0:45 | consideration |
+| V3 | 4Ps | Promise, picture, proof, push | Proof for the spec buyer | 0:30 | consideration |
+| V4 | HSO | Hook, story, offer | Top of funnel, native | 0:15 | reach |
+| V5 | SSS | Star, story, solution | The creator as hero, a skeptic arc | 0:15 | reach |
+
+Format recipe:
+
+| Slot | Code | Name | Use | Length | Funnel job |
+| ---- | ---- | ---- | --- | ------ | ---------- |
+| V1 | HERO | Hero | The full story, primary spend | 0:60 | conversion |
+| V2 | CUT15 | 15s cutdown | The hero cut to 15 seconds | 0:15 | reach |
+| V3 | HOOK | Hook swap | The hero with another hook | 0:30 | reach |
+| V4 | SCREEN | Screen first | Opens on the product on screen | 0:30 | consideration |
+| V5 | DR | Direct response push with end card | A direct ask with an end card | 0:20 | conversion |
 
 - **The brand's own first:** `lastScheme`, as it was saved, when there is one. When it comes from
   a CAS campaign's `frameworks` (only a slot, code, name and use each), take each slot's length and
-  funnel job from the default slot with the same code (the five frameworks), else with the same
-  name, ignoring case (the format recipe), else 0:30 and `consideration`. A slot the frameworks
+  funnel job from the default slot with the same code, else with the same name, ignoring case,
+  in either table, else 0:30 and `consideration`. A slot the frameworks
   lack takes the product type default's slot. Name it "{the campaign's `name`}'s scheme".
 - **Otherwise by product type:** the format recipe when the product is used on a screen (an app,
   software or a website), the five frameworks otherwise.
@@ -315,8 +333,7 @@ The packet's `questions` hold exactly four, in this order, for one `AskUserQuest
 3. **Scoring**, header "Scoring": `settings.line`. Options: "Use these (Recommended)", "Change
    them".
 4. **Pricing**, header "Pricing". It starts from the prompt's prices,
-   else `lastPricing`; for anyone but an Aspire user, only `lastPricing` with `typedBy` `brand`,
-   since an Aspire user's packages are Aspire's own (**Aspire users**). With packages: "Pricing
+   else `lastPricing`, the same for everyone. With packages: "Pricing
    slide: {the packages as one line}?" Options: "Use these (Recommended)", "Type the packages",
    "Creator fees", "No pricing slide". With none: "Pricing slide: creator fees from {rates}?"
    Options: "Creator fees (Recommended)", "Type the packages", "No pricing slide"; for an Aspire
@@ -348,7 +365,7 @@ The plan pass publishes nothing. The deck, its title and its slides come with th
 Nothing is saved by the plan pass. The confirm round's Pitch answer is the save confirmation the
 build pass acts on; the saved pitch carries its scheme and its packages with their
 `pricing.typedBy`, which the next pitch reads as `lastScheme` and `lastPricing`. A saved pitch
-with no `typedBy` counts as `aspire`, so its packages are offered only to an Aspire user. It keeps no `user_fact` key.
+with no `typedBy` counts as `aspire`, so its packages are never read back. It keeps no `user_fact` key.
 
 ## Scheduled path
 

@@ -366,7 +366,7 @@ thread acts on.
 ```result-packet
 {"runId": "{from the launch block, or the one Atlas returned}", "agent": "{agent name}",
  "question": "{code, or null}", "reader": "{primary lens}",
- "page": "{link, the file's path, or null}",
+ "page": "{link, the file's path, or null}", "file": null,
  "findings": [{"text": "{one line}", "evidence": "{post link, figure, or record key}",
                "kind": "observation", "confidence": "high"}],
  "proposals": [{"id": "p1", "what": "{one line}", "level": "write",
@@ -523,7 +523,7 @@ checks fixed or still failing said as what they mean for the reader (never an id
 what a reviewer should know (a level raised, a proposal not offered, a coverage gap). "You asked
 whether to work with @handle and what it would cost. The page is here: {link}. Before it
 published, I moved the answer to the top. One check still fails: the page cannot say how she does
-on TikTok, because no TikTok account is linked." Count the
+on TikTok, because no TikTok account is linked. Two saves are waiting for your yes." Count the
 English read's Must fixes applied ("Three wording fixes were applied.") and name any not applied.
 Add the credits line (**Quick mode**). Then ask the approvals (**7**) and
 questions, and offer `next` when named.

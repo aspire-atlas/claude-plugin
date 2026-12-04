@@ -40,7 +40,7 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `aspireUser`: true only when the main thread recognized an Aspire user; default false.
 - `settings`: from the brand's newest CAS campaign (its own profile's, else one saved with no
   profile); `lastScheme`: from the brand's newest saved CAS pitch, else that CAS campaign;
-  `lastPricing`: from the brand's newest saved CAS pitch, with its `typedBy` (`aspire` when it has none); each default none.
+  `lastPricing`: from the brand's newest saved CAS pitch, only when its `typedBy` is `brand` (none counts as `aspire`); each default none.
 - `change`: on a relaunch from the confirm round, a list of `{part, words}`, one per part the
   user changed in that round; default none.
 
@@ -68,7 +68,7 @@ Read these before starting:
 **Process (pass `plan`):**
 
 1. Load tools: `ToolSearch` with `select:` for `get_brand_context`, `search_calibrations`,
-   `search_insights`, `list_post_search_fields`, `search_posts`, `search_creators`, `search_ads`
+   `list_post_search_fields`, `search_posts`, `search_creators`, `search_ads`
    and `report_checkpoint` under the given prefix, and `WebSearch` and `WebFetch` when present.
    Never load `search_creator_marketplace`, `lookup_creators`, `lookup_posts` or
    `start_business_discovery`: the pitch uses no credits.

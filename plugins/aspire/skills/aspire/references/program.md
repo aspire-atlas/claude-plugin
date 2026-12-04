@@ -456,8 +456,8 @@ to every program agent as `connections`:
 
 Fill each capability from the tools actually present and their descriptions; when unsure,
 `false`. Never name a connector's tools to the user. `image` lists one entry per connected
-image-generation tool, for the CAS pitch's storyboard frames; empty when none. Never install,
-suggest or name one the session lacks.
+image-generation tool, for the CAS pitch's storyboard frames; empty when none. A missing one
+falls under **Offer, never install**: offered once, never installed.
 
 **Offer, never install.** When a step would be easier with a connection the session lacks, say
 so once per session in one line with the fallback, and offer help: "Want to connect your
