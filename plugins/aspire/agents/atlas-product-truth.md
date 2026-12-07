@@ -33,6 +33,7 @@ default `team`), `run` (`interactive` or `unattended`; default `interactive`), a
 - `material`: what the user gave in this run, each item with its label and kind; default none.
 - `website`: the brand's own website from `get_brand_context`, used before any website in
   `brand:business-context`; default none.
+- `channelWebsite`: the linked channel's website, used only when neither gives one; default none.
 
 You run only inside the CAS pitch. With a launch block but `job` other than `cas-pitch`, call no
 tool and return one line, "Runs inside the CAS pitch: ask for the CAS pitch for {brand}.", and
@@ -66,7 +67,7 @@ Read this before starting:
    campaign's own keys (`campaign:{slug}-cas` apart from its `products`, `-lane-*`, `-terms`,
    `-decision-defaults`).
 3. **Settle the products and the domain** per the flow reference's **Inputs** and **What it reads**.
-   With no website from either source, skip step 4 only: put every product's link (its name when it
+   With no website from any of them, skip step 4 only: put every product's link (its name when it
    has none) under `notRead` with "No brand website on record" and go on to step 5.
 4. **Read the pages**, per product, per **What it reads**: its page and the linked pages it names,
    at most 8, on the brand's domain only. Use web search only as `site:{domain}` queries. Save each

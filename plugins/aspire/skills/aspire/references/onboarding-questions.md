@@ -4,8 +4,8 @@ Every question is asked with `AskUserQuestion`, one per call, in this order. Eac
 option set (2 to 4 options). The tool always adds its own free text field, so never add
 "Other". "Skip" appears only where listed. Before Phase 5's first question, read existing
 calibrations for the profile and skip every question already handled (**Which questions are
-open** below). Write each answer at once with `append_calibration`, `provenance: "interview"`,
-`statement` under 280 characters and supporting prose in `detail`.
+open** below). Write each Phase 5 answer at once with `append_calibration`, `provenance:
+"interview"`, `statement` under 280 characters and supporting prose in `detail`.
 
 The `web` column marks brand-facing questions that also carry a **"Research it on the web"**
 option (appended; the 4-option cap still applies, so drop "Skip" when needed and treat a free-text

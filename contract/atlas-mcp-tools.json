@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-18",
+  "generated": "2026-12-07",
   "source": "apps/api/lib/mcp/tools-list.golden.json",
   "calibrationKeyPattern": "^[a-z0-9]+:[a-z0-9-]{1,48}$",
   "surfaces": {
@@ -239,10 +239,6 @@
         "paths": [
           "jobId"
         ]
-      },
-      "get_more_tools": {
-        "required": [],
-        "paths": []
       },
       "get_onboarding_form": {
         "required": [],
@@ -487,6 +483,7 @@
           "campaignEffectiveStatuses",
           "campaignIds",
           "campaignStatuses",
+          "compare",
           "creatorHandles",
           "cursor",
           "dateFrom",
@@ -498,6 +495,7 @@
           "igMediaIds",
           "isPartnershipAd",
           "limit",
+          "nameContains",
           "objectives",
           "optimizationGoals",
           "primaryAttributions",
@@ -778,9 +776,7 @@
         ]
       },
       "update_profile": {
-        "required": [
-          "name"
-        ],
+        "required": [],
         "paths": [
           "asOrganizationId",
           "asProfileId",
@@ -815,10 +811,6 @@
           "pendingActionId",
           "reason"
         ]
-      },
-      "get_more_tools": {
-        "required": [],
-        "paths": []
       },
       "invite_member": {
         "required": [

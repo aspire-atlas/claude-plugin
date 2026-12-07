@@ -56,8 +56,9 @@ never reported, so the bar never shows steps the run skips. Call it once more wi
    covers everything else.
 2. Ask for that brand's website (P1b in **Onboarding questions**). In an agency's organization the
    organization's own site belongs to the agency, not to this brand, so never offer it as the
-   answer. "Find it on the web" follows the Phase 5 web research rule and shows the site it found
-   before it is used. "No website yet" leaves it empty.
+   answer. "Find it on the web" runs 1 or 2 searches, shows the site it found with its source, and
+   uses it only once the user confirms; nothing is written to brand memory. "No website yet" leaves
+   it empty.
 3. Confirm with `AskUserQuestion`: "Create a profile for **{name}** ({domain}) in {org name}?"
    (drop "({domain})" when there is none) with options Yes / Change the name / Change the
    website. Only proceed on Yes.
@@ -148,16 +149,18 @@ Instagram accepts any string. Report per-tag results, not a blanket success.
 ## The brand's website
 
 Every flow that reads the brand's site uses that brand's own website, not the organization's. It
-applies before the Phase 5 web research option, the theme's web discovery
-(**Theme**), the product truth read in a PPA or CAS pitch, and a correction to the brand
-snapshot (**Invited first turn**).
+applies before the Phase 5 web research option, the theme's web discovery (**Theme**, where the
+answer fills T1's {domain}), the PPA pitch's product research (B4) and product images, the CAS
+pitch's product truth read, and a correction to the brand snapshot (**Invited first turn**).
 
 1. Read it from brand memory: the `website` field (`url`, `domain`, `source`) of
    `get_brand_context` with `asProfileId` = `profile_id`, the same read Phase 5 makes, never the
    organization's details and never memory. A `get_brand_context` read already made this session
    counts.
 2. `source` `profile`: use it.
-3. `source` `organization`: use it only when the organization has one live profile. With several,
+3. `source` `organization`: use it only when the organization has one live profile, counted from
+   the selected organization's profiles in this session's `get_status` (or `list_my_profiles`
+   when it was not called). With several,
    never use it silently. Say which brand has no site of its own, then ask: "{brand} has no
    website of its own. Use {domain}, the organization's site, or give {brand}'s?" Options: Give
    {brand}'s website (the free text field takes it) / Use {domain} for {brand} / Skip.
