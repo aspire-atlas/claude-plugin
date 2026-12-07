@@ -598,7 +598,7 @@ framework, name, shot recipe, length.
   a contact sheet and pick up to four. Embed with the **Images** snippet in **Creator card**, page
   profile, kind `thumb@150`.
 - **Work thumbnails:** `post@128x180` from `media` (mediaUrl first, thumbnailUrl after).
-- **Product images:** from the brand's own website only, including the image host its product
+- **Product images:** from the brand's own website only (**Onboarding**, The brand's website), including the image host its product
   pages load their photos from (for example a commerce image CDN). Take the product page's main image
   (`og:image` or the largest product photo); prefer a cut-out on a plain or transparent ground over
   a packshot with badges. Embed as `detail@420x560`. A user-supplied image wins. None found: say so

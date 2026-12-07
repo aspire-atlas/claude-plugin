@@ -74,8 +74,8 @@ carries its own read time instead (`readAt`, **The result file**).
   - `email` or `meeting`: one email thread or one meeting the prompt names ("the 12 Nov email from
     the client", "the kickoff call"). It is read only when a mail or meeting connector is already in
     the session, and only that one thread or meeting.
-- **`website`**: the website of the brand's linked channel, which the pitch passes from the
-  profile's status. It is used only when `brand:business-context` gives no website.
+- **`website`**: the brand's own website, which the pitch passes from `get_brand_context` after
+  **Onboarding**, The brand's website. It is used before any website in `brand:business-context`.
 
 The agent never searches a mailbox, a calendar or meeting notes beyond the one item the prompt
 names, and never asks for a connector or offers to connect one. To find the named item, it runs one
@@ -90,7 +90,7 @@ item, or that no connector in the session can reach goes under **Not read** with
 
 ## What it reads
 
-**The brand's domain.** The website in `brand:business-context`, else `website`. The domain and its
+**The brand's domain.** `website`, else the website in `brand:business-context`. The domain and its
 subdomains count (`help.{domain}` and `www.{domain}` are the brand's own); any other domain does
 not, a lookalike included. The host the brand's product pages load their images from counts too, for
 images only. With no website from either, no page is read: every product's link goes under `notRead`
@@ -136,7 +136,7 @@ it or guessed for it:
 | Not found | 404, or the link leads nowhere |
 | Off the brand's domain | The link is not on the brand's domain or its subdomains |
 | Over the 8-page limit | The product already has 8 pages read |
-| No brand website on record | Neither `brand:business-context` nor `website` gives the brand's website, so no page is read |
+| No brand website on record | Neither `website` nor `brand:business-context` gives the brand's website, so no page is read |
 
 **A page read only in part.** When the fetch returns the page cut off, or word for word up to some
 point and summarised after it, only the text returned word for word counts. The page goes under

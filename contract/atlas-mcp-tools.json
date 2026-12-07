@@ -78,7 +78,8 @@
         ],
         "paths": [
           "asOrganizationId",
-          "name"
+          "name",
+          "website"
         ]
       },
       "delete_profile": {
@@ -783,7 +784,8 @@
         "paths": [
           "asOrganizationId",
           "asProfileId",
-          "name"
+          "name",
+          "website"
         ]
       }
     },

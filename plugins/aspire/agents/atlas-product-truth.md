@@ -31,8 +31,8 @@ default `team`), `run` (`interactive` or `unattended`; default `interactive`), a
 - `products`: the products in scope, each a name and optionally a page link; default none, and the
   flow reference's **Inputs** says where to find them.
 - `material`: what the user gave in this run, each item with its label and kind; default none.
-- `website`: the linked channel's website, used only when `brand:business-context` gives none;
-  default none.
+- `website`: the brand's own website from `get_brand_context`, used before any website in
+  `brand:business-context`; default none.
 
 You run only inside the CAS pitch. With a launch block but `job` other than `cas-pitch`, call no
 tool and return one line, "Runs inside the CAS pitch: ask for the CAS pitch for {brand}.", and

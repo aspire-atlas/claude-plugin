@@ -129,8 +129,8 @@ it." A correction is a calibration write, confirmed per **Questions and writes**
 
 - The role: the person's own record, as **Orchestration contract** **2**, Saved answers, writes
   it, on the key `firstRun.role.key` gives (never one you build).
-- The website: on `brand:website`. No record yet (`website` null or absent): append it. A record
-  exists: the Phase 5 supersede rule.
+- The website: on the brand's profile, with `update_profile` (`website`), per **Onboarding**, The
+  brand's website. Never on the organization's record.
 - The account: Phase 4.2.
 
 Then one `AskUserQuestion`, header "Next step": "What should we do next?" Build its options from

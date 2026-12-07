@@ -9,6 +9,7 @@ Phase 6.
 - [Phase overview](#phase-overview)
 - [Progress bar: the onboarding groups](#progress-bar-the-onboarding-groups)
 - [Phase 4: New organization setup](#phase-4-new-organization-setup)
+- [The brand's website](#the-brands-website)
 - [Phase 5: Build brand context (shared brand memory)](#phase-5-build-brand-context-shared-brand-memory)
 
 ## Phase overview
@@ -53,18 +54,26 @@ never reported, so the bar never shows steps the run skips. Call it once more wi
 1. Ask for the brand name with `AskUserQuestion` (see the **Question format rule** in SKILL.md). Offer
    the organization's name and the user's company as options; the built-in free text field
    covers everything else.
-2. Confirm with `AskUserQuestion`: "Create a profile for **{name}** in {org name}?" with
-   options Yes / Change the name. Only proceed on Yes.
-3. Call `create_profile` with `name` and `asOrganizationId`. Keep the returned `id` in working
-   state as `profile_id` and the `slug` as `profile_slug`; pass `profile_id` as `asProfileId` on
-   every later call.
-4. Re-sending the same name to the same org returns the existing profile rather than a
+2. Ask for that brand's website (P1b in **Onboarding questions**). In an agency's organization the
+   organization's own site belongs to the agency, not to this brand, so never offer it as the
+   answer. "Find it on the web" follows the Phase 5 web research rule and shows the site it found
+   before it is used. "No website yet" leaves it empty.
+3. Confirm with `AskUserQuestion`: "Create a profile for **{name}** ({domain}) in {org name}?"
+   (drop "({domain})" when there is none) with options Yes / Change the name / Change the
+   website. Only proceed on Yes.
+4. Call `create_profile` with `name`, `asOrganizationId` and, when there is one, `website`. Keep
+   the returned `id` in working state as `profile_id` and the `slug` as `profile_slug`; pass
+   `profile_id` as `asProfileId` on every later call. A result with no `website` although one was
+   sent means the profile was created and the site was not saved: say so in one line with the
+   result's reason (a member needs an owner or admin to save it), and use the site for this
+   session only.
+5. Re-sending the same name to the same org returns the existing profile rather than a
    duplicate, so a retry after a timeout is safe. If the returned slug carries a numeric suffix
    (`brand-2`), a different profile already owned the plain slug. Tell the user in one line; the
    display name is unaffected.
-5. Renames (`update_profile`) change the display name only; the slug never changes. Say so
+6. Renames (`update_profile` with `name`) change the display name only; the slug never changes. Say so
    before renaming and offer a fresh profile instead when the user wants a clean identifier.
-6. **Deleting a profile** (`delete_profile`) is irreversible and removes its hashtags, brand
+7. **Deleting a profile** (`delete_profile`) is irreversible and removes its hashtags, brand
    instruction, and every calibration. Do it only when the user asks in this session, never
    during onboarding to "clean up", and only after the `AskUserQuestion` confirmation in
    **Atlas tools**, Destructive tools. A profile with linked accounts is refused by
@@ -136,6 +145,34 @@ If the user names hashtags they care about during Phase 5, call `add_hashtags` w
 `networks` for the connected channels. TikTok caps at 50 active tags and gates eligibility;
 Instagram accepts any string. Report per-tag results, not a blanket success.
 
+## The brand's website
+
+Every flow that reads the brand's site uses that brand's own website, not the organization's. It
+applies before the Phase 5 web research option, the theme's web discovery
+(**Theme**), the product truth read in a PPA or CAS pitch, and a correction to the brand
+snapshot (**Invited first turn**).
+
+1. Read it from brand memory: the `website` field (`url`, `domain`, `source`) of
+   `get_brand_context` with `asProfileId` = `profile_id`, the same read Phase 5 makes, never the
+   organization's details and never memory. A `get_brand_context` read already made this session
+   counts.
+2. `source` `profile`: use it.
+3. `source` `organization`: use it only when the organization has one live profile. With several,
+   never use it silently. Say which brand has no site of its own, then ask: "{brand} has no
+   website of its own. Use {domain}, the organization's site, or give {brand}'s?" Options: Give
+   {brand}'s website (the free text field takes it) / Use {domain} for {brand} / Skip.
+4. `website` null: ask P1b for this brand. `website` absent (could not be read): say so in one
+   line and ask P1b for this run only, saving nothing.
+5. Save a given site with `update_profile` (`asProfileId`, `website`) after the write
+   confirmation in **Questions and writes**. It needs admin or owner; for a member, use the site
+   for this session only and say an owner or admin can save it. A site the user found or typed in
+   any other flow is saved the same way, never as an organization record.
+6. Ask once per brand per session. "No website yet" or "Skip" means the flow runs as it does with
+   no site (the theme's presets, product truth's "No brand website on record") and is not asked
+   again this session. An unattended run never asks: it uses `source` `profile`, or
+   `organization` with one live profile, and otherwise runs with no site and names the brand
+   that is missing its site in the run's "setup needed" line.
+
 ## Phase 5: Build brand context (shared brand memory)
 
 Entry condition: Phase 4.2 finished with at least one `complete` channel that linked an account
@@ -153,7 +190,8 @@ follow-ups). The web research option below is the Phase 5 web research rule othe
 reference file carries a "Research it on the web" option in its option set. When the user
 picks it:
 
-1. Run `WebSearch` / `WebFetch` on the brand's public footprint (its website, G2 or similar
+1. Run `WebSearch` / `WebFetch` on the brand's public footprint (its website per **The brand's
+   website** above, G2 or similar
    review sites, press, the linked social profiles). Keep it to 2 to 4 searches per question.
 2. Share the findings with the user **before writing anything**: a 3 to 6 bullet summary with
    the source for each claim. Never write a calibration straight from search results.
