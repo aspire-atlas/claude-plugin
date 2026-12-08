@@ -185,7 +185,7 @@ Basic work (reading what Atlas holds, publishing a page, drafting a message) run
 | `atlas-shops` | sonnet | A plan from held data; platform rules hedged and never stated without a source |
 | `atlas-camera-screen` | sonnet | Counts labels post by post and scores; judges nothing |
 | `atlas-cas-creative-review` | inherit | Judges cuts from video frames |
-| `atlas-product-truth` | sonnet | Sorts quoted lines by rule |
+| `atlas-product-truth` | inherit | Judges which lines conflict, qualify or report a verdict across pages |
 | `atlas-cas-pitch` | inherit | Writes the client's creative strategy |
 
 Record the model in the decision log's launch line (**Decision audit**) as one clause ("on
