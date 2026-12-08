@@ -1,28 +1,25 @@
 # Product truth
 
-Before a creator ad pitch shows a single script line, the campaign needs to know what a creator may
-say about each product, what they must never say or show, and how to say the names.
-`atlas-product-truth` answers that from the brand's own product pages and the material the user gave
-in the run, keeps each claim with the page and the exact line it came from, and returns one result
-file. It publishes no page and saves nothing: it runs only inside the
-CAS pitch (the pitch's step 2), and the pitch saves its result with the rest of the pitch and shows
-it on the claims slide. Every page the pitch publishes follows the **Artifact standard** and the
-`page-standard` skill (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`).
+`atlas-product-truth` finds what a creator may say about each product, what they must never say or
+show, and how to say the names, from the brand's own pages and the run's material, each claim with
+the page and the exact line it came from. It publishes no page and saves nothing: it runs only at
+the CAS pitch's step 2, and the pitch saves its result and shows it on the claims slide, a page that
+follows the **Artifact standard** and `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`.
 
 ## Contents
 
 | Section | What it holds |
 | ------- | ------------- |
-| [The ask](#the-ask) | The question code it serves, and when it runs |
-| [The reader](#the-reader) | Who reads its lists, through the pitch |
-| [Required metrics](#required-metrics) | The page standard's row, which the pitch carries |
-| [Inputs](#inputs) | The products in scope and the material from the run |
-| [What it reads](#what-it-reads) | Product pages on the brand's domain, the material, brand records |
-| [Will say](#will-say) | Claims a creator may make, each with its source line |
-| [Where the pages disagree](#where-the-pages-disagree) | Conflicts between the brand's own pages |
-| [Won't say or show](#wont-say-or-show) | The don't-list, each line with its source |
+| [The ask](#the-ask) | Its question code and when it runs |
+| [The reader](#the-reader) | Who reads its lists |
+| [Required metrics](#required-metrics) | The pitch's metrics row |
+| [Inputs](#inputs) | Products and material |
+| [What it reads](#what-it-reads) | Brand pages, material, brand records |
+| [Will say](#will-say) | Claims, each with its source line |
+| [Where the pages disagree](#where-the-pages-disagree) | Conflicts between pages |
+| [Won't say or show](#wont-say-or-show) | The don't-list |
 | [Pronunciation](#pronunciation) | How to say the names, only from a source |
-| [The result file](#the-result-file) | The file, the result packet, and the chat reply |
+| [The result file](#the-result-file) | File, packet and reply |
 | [Saved answers](#saved-answers) | What it keeps between runs |
 | [Scheduled path](#scheduled-path) | Interactive only |
 | [The quote check snippet](#the-quote-check-snippet) | The Python the quote check runs |
@@ -33,9 +30,8 @@ it on the claims slide. Every page the pitch publishes follows the **Artifact st
 | ---- | -------- |
 | P7 | Pitch a creator ad campaign for {brand} from one prompt. |
 
-The agent answers no question on its own. The CAS pitch launches it at its step 2 with `job`
-`cas-pitch`, after the pitch's setup round has settled the products and the material. It asks
-nothing: the pitch's own questions cover the products in scope, and the conflicts and missing
+The CAS pitch launches it at its step 2 with `job` `cas-pitch`, before any question: the products
+and the material come from the pitch's ask. It asks nothing; the conflicts and missing
 pronunciations it returns become the pitch's questions for the client.
 
 Launched any other way, with a launch block but no `job` `cas-pitch`, it calls no tool and returns
@@ -43,16 +39,14 @@ one line: "Runs inside the CAS pitch: ask for the CAS pitch for {brand}."
 
 ## The reader
 
-The reader is the pitch's reader: the client's budget owner, and the client team that signs off on
-both lists before anything is filmed. Every line they see traces to the brand's own page, so
-they can check it in one click.
+The pitch's reader: the client's budget owner and the team signing both lists off before filming. Every line traces to the brand's own page, one click away.
 
 ## Required metrics
 
-The pitch's page carries the page standard's required-metrics row for P7
-(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8). It reads no post, creator or account from Atlas, so page-standard's Data
-freshness rule (section 9) applies only to the figures the pitch shows. Every page this flow reads
-carries its own read time instead (`readAt`, **The result file**).
+The pitch's page carries page-standard's P7 metrics row
+(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8). Nothing is read from Atlas, so
+its Data freshness rule (section 9) covers only the pitch's figures; each page read here carries its
+own `readAt`.
 
 ## Inputs
 
@@ -75,11 +69,10 @@ carries its own read time instead (`readAt`, **The result file**).
 - **`website`**: the brand's linked channel's website, passed by the pitch from the profile's
   status, used only when `brand:business-context` gives none.
 
-The agent never searches a mailbox, a calendar or meeting notes beyond the one item the prompt
-names, and never asks for a connector or offers to connect one. To find the named item, it runs one
-search narrowed by what the prompt gives (the date, the sender, the subject, the meeting's name) and
-takes it only when exactly one item matches. A named item it can't find, that matches more than one
-item, or that no connector in the session can reach goes under **Not read** with the reason:
+It never searches a mailbox, calendar or meeting notes beyond the one item named, and never asks
+for or offers a connector. It runs one search narrowed by what the prompt gives (date, sender,
+subject, meeting name) and takes the item only when exactly one matches. An item it can't find, that
+matches more than one, or that no connector here can reach goes under **Not read** with the reason:
 
 - Good: `{"url": "Client email, 12 Nov", "reason": "No mail connector in this session"}`, and the
   run carries on.
@@ -123,6 +116,17 @@ tool to the scratch folder as `product-truth-{brand-slug}-{runId}-page-{n}.txt`,
 in **Will say**, and take `readAt` for the page from the shell clock (`date -u +%FT%TZ`) as the
 fetch returns.
 
+**When the fetch gives only a summary** (it won't quote, or quotes only short lines), download the
+page's HTML instead, for a page on the brand's domain only. The URL never goes on a command line
+as text: write it with the Write tool to `{page file}.url`, then run
+`curl -sL --proto =http,https --proto-redir =http,https --max-redirs 5 --max-time 30 -o {page file} -w '%{url_effective}' --url "$(cat {page file}.url)"`.
+When the address it prints is off the brand's domain, delete the file: the page is "Off the brand's
+domain". The quote check reads the HTML as it is. With no `curl`, or HTML that holds no readable
+text (a script-only page), the page goes under `notRead` as below.
+
+- Bad: every page under `notRead` because the fetch only summarised them, or a claim taken from a
+  summary.
+
 **A page it cannot read** goes under `notRead` with one of these reasons, and no claim is taken from
 it or guessed for it:
 
@@ -155,8 +159,10 @@ Each claim: `{claim, kind, source: {url, quote, readAt}, disclaimer, needsSignOf
 
 - `kind`: `feature`, `benefit`, `proof`, `price` or `offer`.
 - `quote`: the page's line the claim was cut from, word for word.
-- `disclaimer`: the qualifier the page gives for it, word for word, or `null`.
-- `needsSignOff`: `true` for a proof claim whose page gives no qualifier, else `false`.
+- `disclaimer`: the qualifier the page gives for this claim's own statement or figure (in its
+  sentence, the next one, or a footnote tied to it), word for word, or `null`. A page-wide caveat
+  ("No product is perfect") qualifies no particular claim, so it is never a disclaimer.
+- `needsSignOff`: `true` for a proof claim with no qualifier of its own, else `false`.
 - `endsOn`: an offer's end date as the page gives it (`YYYY-MM-DD`), else `null`.
 
 **The quote check.** A claim is kept only when its `quote` is found word for word in the text the
@@ -210,23 +216,14 @@ definition or the next one (feature grids); a cross also goes on into the next b
 from its own wrapper into the wrapper's next sibling (div grids). Any other lone icon, and any icon on
 a `<button>` or a close link (`<a class="close">`, `aria-label="Dismiss"`) ends at the next block edge
 (hero images, logos, close buttons).
-Known limits: a truck icon or an unnamed SVG tick before a claim drops it; an unnamed SVG right before
-a block, a non-cross icon in its own wrapper, an icon two wrappers deep, a tick in a faded
-wrapper without an icon class (`<span class="text-muted">`), an empty `<svg/>`, and a cross class
-on a `<div>` keep the claim after them. Hidden text runs to its own end tag, counting the
-elements nested inside it (a self-closing `<div/>` stays open, as in a browser), or to where a
-browser closes it: the end of the block around it, or the start tag that closes it without an end
-tag (a new `<li>` after a hidden item, a new `<tr>` after a hidden row, a block after a hidden
-`<span>` in a paragraph). As in a browser, an end tag never reaches past a table or cell, an
-`<object>`, `<marquee>`, `<applet>` or SVG `<foreignObject>` opened since its element (a `</div>`
-inside a cell ends nothing; a `</p>` never reaches past a `<button>` either), and an inline end tag never closes a
-block opened inside it. `<del>` closes with its block. An `<s>` or `<strike>` still open when a hidden element ends
-strikes what follows. `<s>` and `<strike>`, and hidden or
-struck formatting tags such as `<i>`, `<b>` or `<a>`, run to their own end tag, as a browser carries
-them on across blocks, and a stray `</p>` never ends a hidden block; a cell's end closes formatting opened in it. Any formatting tag left open
-inside hidden or struck text also keeps the text after it hidden until its own end tag, even out of
-a hidden item or row; a browser shows a plain one again, so this can drop real claims. When that
-end tag never comes, every claim after it drops. An `<s>`,
+Known limits: some icon shapes drop a real claim (a truck icon, an unnamed SVG tick) and some keep
+one they should drop (an icon two wrappers deep, a tick in a faded wrapper with no icon class, an
+empty `<svg/>`, a cross class on a `<div>`). Hidden or struck text runs to where a browser ends it:
+its own end tag, counting nested elements, the end of the block around it, or the start tag that
+closes it (a new `<li>` or `<tr>`), never past a table cell, `<object>`, `<button>` or SVG
+`<foreignObject>`; `<del>` closes with its block. A formatting tag (`<s>`, `<i>`, `<a>`) left open
+inside hidden or struck text keeps what follows hidden until its own end tag, which can drop real
+claims, and all of them when that tag never comes. An `<s>`,
 `<strike>` or `<del>` with no attributes, never closed later on the page and listed next to a
 lettered size in brackets, both in capitals ("Sizes <S>, <M> and <L>.", "<XS>-<S>", "<S> to <XL>"),
 is text; any other one, such as "Available in size <S>." (`<12>` is never
@@ -323,18 +320,23 @@ check it by reading the same way and say so.
 Rules:
 
 - **Proof claims** (a number, a study, "#1", "most accurate", an award, a rating, a user count, a
-  comparison) stay will-say. With no qualifier on the page, `needsSignOff` is `true`; with one, it is
+  comparison) stay will-say. With no qualifier of its own, `needsSignOff` is `true`; with one, it is
   the `disclaimer`. A rating keeps its count.
   - Good: `{"claim": "Rated 4.8 out of 5 stars from 160 ratings", "kind": "proof", "disclaimer": null,
     "needsSignOff": true}`, with the quote "Rated 4.8 out of 5 stars from 160 ratings".
   - Bad: "Over 20 million users" with `needsSignOff` `false`, when the page gives no source.
+  - Bad: "The #1 AI detector" with the disclaimer "No AI detector is perfect", a caveat the page
+    gives for every result, not for that ranking.
 - **An absolute claim the brand's own pages contradict** (a guarantee against the brand's own
   disclaimer) is never will-say. It goes on the don't-list with both quotes.
   - Good: won't-say "Never be falsely accused of cheating", with the students page's quote beside
     the FAQ's "no detector is perfect" and "should not be used to punish students".
   - Bad: "Never be falsely accused of cheating" as a will-say line because the students page says it.
 - **Testimonials and reviews** (a named customer's or a publication's words) are never will-say: a
-  creator can't speak them as their own, so no list holds them.
+  creator can't speak them as their own, so no list holds them. A brand line that reports such a
+  verdict counts as one, and since a claim is never shortened, the whole line goes.
+  - Bad: "The most accurate detector, verified by independent sources, including a tech site that
+    called us the best" as will-say, with or without `needsSignOff`.
 - **Price and offer claims** carry their `kind`, so the pitch keeps them apart: they change, and a
   creator says them only in an asset marked promo. An offer that ended before the date
   of its page's `readAt` is dropped; one that ends on that date is kept with its `endsOn`.
@@ -350,9 +352,16 @@ Two of the brand's pages that state different facts about the same thing (a plan
 what a tier includes) make a conflict: `{topic, quotes: [{url, quote}]}`, with every page's line on
 it. Neither line is will-say. The pitch puts each conflict to the client as a question.
 
+Before keeping any `price`, `offer` or `proof` claim, look for the same plan, price or count on the
+other pages read. Limits for one plan in different units (words a month on one page, characters per
+scan on another) conflict too: the client says which is current.
+
 - Good: `{"topic": "Free plan limits", "quotes": [...]}` with each of three pages giving
   its own limits, and no will-say line about the free plan.
-- Bad: "Free to start, 10,000 words a month" as will-say, taken from one of the three pages.
+- Good: `{"topic": "User count", ...}` quoting "over 20 million users" and "over 10 million teachers
+  and students".
+- Bad: "Free to start, 10,000 words a month" as will-say or as an offer, taken from one of the three
+  pages.
 
 ## Won't say or show
 
@@ -408,7 +417,7 @@ Write `product-truth-{brand-slug}-{runId}.json` to the session's scratch folder:
   label in `url`.
 - A product with no page read keeps its entry, with empty lists and its `notRead`.
 
-**The result packet.** `page` is the file's path. `findings` has one line per product: "{product}:
+**The result packet.** `page` and `file` are the file's path. `findings` has one line per product: "{product}:
 {n} will-say lines, {s} need sign-off, {m} don't-say lines, {c} conflicts, {k} pages not read",
 where {k} counts `notRead` and `notReadInFull` together. `proposals`, `questions` and `openItems` are
 empty, `storyline` is `null`, and `next` names no agent: the pitch carries on.
