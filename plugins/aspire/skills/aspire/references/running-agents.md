@@ -24,8 +24,7 @@ direct ask, `/aspire:aspire run {agent}`, a hand-off from **List agents**, a sec
 
 Every launch follows the orchestration contract in **Orchestration contract**: routing with
 the persona and reader, memory loaded first, one setup reply, the `launch` block, the result
-packet, and the permission levels. This section is how a launch runs; that file is what goes in
-and what comes back. Agents refuse a launch without the `launch` block, so a person reaches an
+packet, and the permission levels. Agents refuse a launch without the `launch` block, so a person reaches an
 agent only through this skill or a shortcut.
 
 1. **Launch.** Mint the run id first, once per launch, as **Orchestration contract** **5** says

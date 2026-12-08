@@ -192,6 +192,7 @@ cover, as `SKILL.md`, section 1, says.
 
 Product truth uses no template either: it publishes no page, and the CAS pitch shows its result
 on the pitch's claims slide.
+The CAS pitch uses no template either: its plan pass publishes nothing, and its page is a deck.
 
 ## 7. Fitting a flow's page into the data
 

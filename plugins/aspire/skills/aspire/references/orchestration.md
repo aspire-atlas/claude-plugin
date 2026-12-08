@@ -116,6 +116,8 @@ taking Save's slot first and then folding Scope into Heard's free text ("Instagr
 messages at most before it builds, after the **Prompt coach** when it runs. Never ask again what
 this reply or the coach settled, never in plain text, and never in an unattended run.
 
+The **CAS pitch**'s confirm round is its setup reply and storyline.
+
 ### Before the questions
 
 Up to five plain lines open the message, before the picker: statements, never questions, with no
@@ -275,7 +277,7 @@ code.
 | P4 | Cast creators into a partnership ads plan. | `leadership` (the budget owner) | `atlas-ppa-pitch` | Ready |
 | P5 | What would 50K, 100K or 200K buy on YouTube? | `leadership` | None | Waiting on a connected Meta ad account |
 | P6 | The campaign softened. Is it the creative or the setup? | `growth` | None | Waiting on a connected Meta ad account |
-| P7 | Pitch a creator ad campaign for {brand} from one prompt. | `leadership` (the client's budget owner) | None | Waiting on the creator ad pitch deck |
+| P7 | Pitch a creator ad campaign for {brand} from one prompt. | `leadership` (the client's budget owner) | `atlas-cas-pitch` | Ready (plan pass) |
 | P8 | Build the creative packet for {brand}'s campaign. | `campaign` | None | Waiting on the creative packet |
 | P9 | Start a creator ad campaign for {brand}. | `team` | None | Waiting on the campaign intake and kickoff |
 | P10 | What does each cut test, and what needs fixing before spend? | `team` | `atlas-cas-creative-review` | Ready |
@@ -364,7 +366,7 @@ thread acts on.
 ```result-packet
 {"runId": "{from the launch block, or the one Atlas returned}", "agent": "{agent name}",
  "question": "{code, or null}", "reader": "{primary lens}",
- "page": "{link, the file's path, or null}",
+ "page": "{link, the file's path, or null}", "file": null,
  "findings": [{"text": "{one line}", "evidence": "{post link, figure, or record key}",
                "kind": "observation", "confidence": "high"}],
  "proposals": [{"id": "p1", "what": "{one line}", "level": "write",
@@ -421,6 +423,7 @@ below, never from what an agent's prompt says it may do.
 | `atlas-camera-screen` | write | Saves each read on the creator's discovery finding |
 | `atlas-campaign-orchestrator` | read | Ranks next actions; writes nothing |
 | `atlas-cas-creative-review` | write | Saves the baseline; comments on cuts |
+| `atlas-cas-pitch` | write | Saves the pitch |
 | `atlas-content-library` | write | Saves the library's records |
 | `atlas-content-review` | write | Saves findings and review lessons |
 | `atlas-content-sourcing` | write | Saves rights requests and asset requests as drafts |
