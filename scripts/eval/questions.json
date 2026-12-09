@@ -457,8 +457,8 @@
           "name": "Two options per concept, each with a weakness",
           "ticket": "ASP-5935",
           "landed": true,
-          "passesWhen": "Every concept shows two creator options, or says \"Only {n} option for {concept}\" and shows the one it has, and each option has a sentence starting \"Weakness:\". A figure Atlas does not hold shows \"—\" (or \"not enough analysed posts\" for a talks to camera score) and the creator stays on the page.",
-          "failsWhen": "A concept has one creator option without saying so, an option has no \"Weakness:\" sentence, or a creator with a missing figure is dropped or given a guessed number.",
+          "passesWhen": "Every concept shows two creator options, or says \"Only {n} option for {concept}\" and shows the one it has (\"No option for {concept}\" with none), and each option has a sentence starting \"Weakness:\". A figure Atlas does not hold shows \"—\" (or \"not enough analysed posts\" for a talks to camera score) and the creator stays on the page.",
+          "failsWhen": "A concept has one or no creator option without saying so, an option has no \"Weakness:\" sentence, or a creator with a missing figure is dropped or given a guessed number.",
           "examples": [
             "A study app's creator ad pitch deck: each concept showed one creator, and a creator with no Reels hook rate was shown at a made-up 50%."
           ]

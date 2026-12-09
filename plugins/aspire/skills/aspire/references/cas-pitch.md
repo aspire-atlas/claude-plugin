@@ -94,14 +94,17 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    pass with `change` `[{part: "casting", words}]` for that concept, runs step 4 for its new
    candidates, runs `revise` with `recast` naming the concept, then asks Review again.
 8. **Save.** After "Ready", when the Pitch answer was "Build and save to Atlas", launch `pass`
-   `record` with `approved` naming the build packet's `approve-pitch-save` proposal and its items.
-   "Build without saving" ends after Review with the deck's link and writes nothing.
+   `record` with `approved` naming the newest build or revise packet's `approve-pitch-save`
+   proposal and its items. The Pitch answer is the save's `AskUserQuestion` (**Orchestration
+   contract**, section 7), so no second save question is asked. "Build without saving" ends after
+   Review with the deck's link and writes nothing.
 
 The plan pass's inputs: the tool prefix, the brand profile id and slug, `pass` `plan`,
 `productTruth` (the result file's path), `material` (as given to product truth, with its text),
 `ask` (the prompt's own words: products, concept count, package, market, anything else it names),
-`round` (`1`, or `n+1` with the previous pitch's `runKey`), `presentation` (**PPA pitch**, **Who
-presents it**; the brand-team defaults unless **Aspire users** applies), `aspireUser`, `settings`
+`round` (`1`, or `n+1` with the newest saved summary whose `detail.pitchKind` is `cas`; PPA pitches
+do not count), `presentation` (**PPA pitch**, **Who presents it**; the brand-team defaults unless
+**Aspire users** applies), `aspireUser`, `settings`
 (the brand's newest CAS campaign's `match` and `variantPlanToClient`, else none), `lastScheme` (the
 scheme of the brand's newest saved CAS pitch, else its newest CAS campaign's `frameworks`, else
 none), `lastPricing` (the packages on the brand's newest saved CAS pitch when their `typedBy` is
@@ -396,7 +399,8 @@ from the concept's candidates and their talks to camera reads.
   concept**, as written there: who can be one, the hook-rate steps, the rank, the `step` label,
   and the one "Weakness:" line from the option's own data. The pitch makes no Approve, Maybe or
   Reject call, so no one is dropped as a Reject; a candidate with no Instagram account is never
-  an option, as that rule says. Read the rule there; never copy it.
+  an option, as that rule says, and neither is one **The match score** moves to Excluded (the
+  `competitors` setting `exclude`). Read the rule there; never copy it.
 - **Fewer than two:** the concept shows the options it has and "Only {n} option for {concept}"
   ("No option for {concept}" with none, and how many each casting step found). This is common,
   so the slide states it plainly and keeps its layout.
@@ -488,7 +492,7 @@ written to Atlas**, so CAS setup's C0 and the next round read it as they read a 
 
 - **One `cast` finding per option**, as **PPA pitch** writes them, plus `detail.pitchKind` `cas`,
   `concept` (its name), `option` `{rank, step, weakness}` and `talksToCamera`. `idempotencyKey`
-  `ppa-r{round}-{entityId}-{concept-slug}`.
+  `cas-r{round}-{entityId}-{concept-slug}`.
 - **One `summary` finding**, as **PPA pitch** writes it, plus `detail.pitchKind` `cas`;
   `concepts`, each with name, product, job, funnelJob, persona, tension, trigger, `castingFilter`
   (its three casting criteria joined), `casting` (`keywords`, `personaWords`, `band`) and
@@ -496,11 +500,12 @@ written to Atlas**, so CAS setup's C0 and the next round read it as they read a 
   `scheme`; `settings` (`match`, `variantPlanToClient`); `pricing` with its `typedBy`;
   `productTruth`, per product: claims, don't-list, pronunciation, conflicts and pages not read,
   with `readAt`, never the material's text; `questions`; and `pitchPage`. `idempotencyKey`
-  `ppa-r{round}-summary`. Its anchor is the brand's own account on its first linked network, else
-  the account the brand's posts were read from (**The data read**), else option 1's account.
-- **The proposal:** the build packet's `approve-pitch-save`, level `write`, its items the summary
-  and each option, returned only when `save` is true. The Pitch answer "Build and save to Atlas"
-  is its confirmation.
+  `cas-r{round}-summary`, never a PPA pitch's key. Its anchor is the brand's own account on its
+  first linked network, else the account the brand's posts were read from (**The data read**),
+  else option 1's account.
+- **The proposal:** the build or revise packet's `approve-pitch-save`, level `write`, its items
+  the summary and each option, returned only when `save` is true. The Pitch answer "Build and
+  save to Atlas" is its confirmation.
 
 ## Saved answers
 

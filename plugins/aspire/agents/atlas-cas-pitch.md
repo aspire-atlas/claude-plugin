@@ -35,7 +35,8 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
   question (**The confirm round**).
 - `ask`: the prompt's own words, with the products, concept count, package, market and anything
   else it names.
-- `round`: `1`, or `n+1` with the previous pitch's `runKey`; default `1`.
+- `round`: `1`, or `n+1` with the newest saved CAS pitch's (`detail.pitchKind` `cas`) `runKey`;
+  PPA pitches do not count; default `1`.
 - `presentation`: `{presenter, look, investment, voice}`; default the brand-team defaults.
 - `aspireUser`: true only when the main thread recognized an Aspire user; default false.
 - `settings`: from the brand's newest CAS campaign (its own profile's, else one saved with no
@@ -147,9 +148,12 @@ they are. Re-render, check and republish to the same path, and return the propos
 **Process (pass `record`):** only when `save` is true and `approved` carries `approve-pitch-save`;
 otherwise call no tool and return one line, "Nothing saved: the save was not approved." Load
 `search_creators` (for the summary's anchor when it needs an account id), `search_insights`,
-`append_insights` and `report_checkpoint`. Read `deck`, `modelFile` and `productTruth`, write
-the findings in **State written to Atlas** with `append_insights`, one `idempotencyKey` each,
-then read them back with one `search_insights` on the `runKey` and report what landed.
+`append_insights` and `report_checkpoint`. Read `deck`, `modelFile` and `productTruth`. When the
+`approved` items are not the summary and the options `deck` holds (a re-cast after that proposal),
+call no write and return one line, "Nothing saved: the deck changed since the save was approved."
+Otherwise write the findings in **State written to Atlas** with `append_insights`, one
+`idempotencyKey` each, then read them back with one `search_insights` on the `runKey` and report
+what landed.
 
 **Writes to Atlas:** Nothing in the plan, build or revise pass. The `record` pass writes the
 pitch per **State written to Atlas**, only on a relaunch whose `approved` carries the build
