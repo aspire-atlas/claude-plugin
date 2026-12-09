@@ -395,7 +395,8 @@ from the concept's candidates and their talks to camera reads.
 - **Pick:** the two options by **Creator vetting**, **Creator-ads lanes**, **Two options per
   concept**, as written there: who can be one, the hook-rate steps, the rank, the `step` label,
   and the one "Weakness:" line from the option's own data. The pitch makes no Approve, Maybe or
-  Reject call, so its first rule drops no one **Casting** kept. Read the rule there; never copy it.
+  Reject call, so no one is dropped as a Reject; a candidate with no Instagram account is never
+  an option, as that rule says. Read the rule there; never copy it.
 - **Fewer than two:** the concept shows the options it has and "Only {n} option for {concept}"
   ("No option for {concept}" with none, and how many each casting step found). This is common,
   so the slide states it plainly and keeps its layout.

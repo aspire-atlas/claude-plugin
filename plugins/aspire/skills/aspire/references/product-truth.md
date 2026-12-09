@@ -59,8 +59,8 @@ own `readAt`.
 - **`material`**: what the user gave in this run, each item with a label the pitch wrote
   ("Client email, 12 Nov") and a kind:
   - `pasted`: text pasted into the prompt; `file`: an attached file;
-  - `link`: a link the session can already read, on any domain (a Google Doc only with a Google
-    Drive connector already in the session); material only, never a will-say source;
+  - `link`: a link the session can already read, on any domain (a Google Doc only with a Drive
+    connector in the session); material only, never a will-say source, never domain-checked;
   - `email` or `meeting`: one email thread or one meeting the prompt names ("the 12 Nov email from
     the client", "the kickoff call"). It is read only through a mail or meeting connector already in
     the session, and only that one item.
