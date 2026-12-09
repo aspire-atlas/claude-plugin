@@ -96,7 +96,7 @@ item, or that no connector in the session can reach goes under **Not read** with
 `channelWebsite`. The domain and its
 subdomains count (`help.{domain}` and `www.{domain}` are the brand's own); any other domain does
 not, a lookalike included. The host the brand's product pages load their images from counts too, for
-images only. With no website from either, no page is read: every product's link goes under `notRead`
+images only. With no website from any of the three, no page is read: every product's link goes under `notRead`
 with "No brand website on record" (a product with no link is listed by its name in `url`), and the
 material, the brand records and the don't-list are still read and built.
 
