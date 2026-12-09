@@ -636,7 +636,7 @@ which recommendation passes ran (**In the summary** below).
 Three of Meta's rankings of marketplace creators for the brand are its strongest paid signal,
 each its own pass. A regular campaign never runs them and never sends `recommendationType`.
 
-**When.** Step 2 of **Sourcing order**, in this order: `high_ad_performance`, then
+**When.** Step 2 of **Sourcing order**: `high_ad_performance`, then
 `most_ads_experience`, then `similar_brands`.
 
 **The call.** One `search_creator_marketplace` per pass per lane, with no `keyword`:
@@ -685,13 +685,13 @@ Read only; no credits. Every call is per campaign network (a `network` filter).
    they appear in, else the first keyword. Posts with no author are in no bucket.
 2. Leave out a reject record (**Excluded and no Instagram**), checked before the dedupe set;
    then skip the dedupe set, the brand's handles and every `competitor` handle. Read the rest,
-   in rank order, with one `search_creators` per 100 authors, `limit: 100` (`terms` on `username`, and
-   `network`; `fields` `followersCount`, `instagram.biography`, `tiktok.bioDescription`, and
+   in rank order, with one `search_creators` per 100 authors, `limit: 100` (`terms` on
+   `username`, and `network`; `fields` `followersCount`, `instagram.biography`, `tiktok.bioDescription`, and
    under `"exclude"` `instagram.pastBrandPartnershipPartners`). Keep an author only when Atlas
    holds their creator record on that network, its current `followersCount` is inside the band
    (the post's author count can be older), and their bio on that network holds a persona word.
-   Under `"exclude"`, the competitor work check takes the bio and past paid partners from this
-   read, not one of its own.
+   Under `"exclude"`, leave out competitor work, checking the bio and past paid partners from
+   this read, not one of its own.
 3. In rank order, keep an author only when Atlas holds at least `match.talksToCamera.minPosts`
    (default 20) analysed videos by them on that network, the camera screen's minimum: one
    `search_posts` on `author.username`, `network`, `mediaKind` `video` and `analysis.analyzedAt`
@@ -702,8 +702,9 @@ Each is tier 4 with `source` `Atlas posts: "{keyword}"` (their keyword with the 
 posts) and `detail.matchingPosts`, their bucket in the all-keyword call, so a post matching two
 keywords counts once; the card's `details` show both. They are scored like every other candidate.
 
-**In the summary.** Per lane: how many talkers the step added and how many it left out per
-reason: outside the band, no persona word in the bio, no creator record, under the video minimum.
+**In the summary.** Per lane: talkers added, and those left out per reason, each under the
+first check it fails: no creator record, outside the band, no persona word in the bio, under the
+video minimum.
 
 ### Excluded and no Instagram
 
