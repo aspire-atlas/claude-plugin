@@ -28,7 +28,8 @@ A bold section name not in this file (**Readouts**, **Guardrails**, Phase 5) is 
 Trigger when the user asks to find creators for a campaign, refill or review a shortlist, ask who
 to add, or schedule any of that. Requires a brand profile; linked channels help but are not
 required. Keeps a pool of undecided candidates at a saved target (default 50) for one named
-campaign; it is not the creator brief.
+campaign; it is not the creator brief. The main thread follows **Setup**, **Decisions**, **Jobs
+and task names** and **Main thread: setup, run, and schedule**.
 
 ### Setup
 
@@ -50,8 +51,7 @@ work on a schedule, under the saved `campaign:{slug}-cadence` record.
 
 ## Why the discovery agent exists
 
-The creator brief sources creators for one week; discovery keeps a standing pool for a named
-campaign. Each run adds unseen creators, re-scores the pool, and republishes one shortlist;
+Each run adds unseen creators, re-scores the pool, and republishes one shortlist;
 decisions free slots for the next run. The pool lives in Atlas, never in a session. Every key,
 `runKey`, and page is namespaced by the campaign slug.
 
@@ -492,8 +492,7 @@ call; a scheduled run's proposals wait on the page. Keep the `creator-cards` blo
 user asks (**Creator card**, **Cards in chat**).
 
 **Recording decisions** ("Record decisions on the shortlist", or a reply against the page
-numbers) stays in the main thread, never the agent, per **Decisions** above. Rejected creators
-never reappear; accepted ones free their slot for the next run.
+numbers) stays in the main thread, never the agent, per **Decisions** above.
 
 **Scheduling.** Never for a `type: creator-ads` campaign (**Schedule** above). Otherwise, after
 the first successful run or on request, ask with `AskUserQuestion` "Set up the recurring discovery now?" with "Yes,
@@ -583,7 +582,9 @@ Everything above applies, with these changes:
   address). One more key, `talksToCamera` (`{score, speech, toCamera, explainer, analysedPosts,
   totalAnalysed, weights, minPosts, maxPosts, scoredAt}`), is the camera screen's read: discovery
   never writes it, and copies it unchanged into any new version of a finding that holds one. `get_cas_selection` reads them for the selection widget; it also accepts the
-  Instagram field names cited below, so a finding written earlier still shows. The figures:
+  Instagram names `reelsHookRate`, `pastBrandPartnershipPartners`, `totalViews`,
+  `accountInteractions`, `creatorMarketplaceReach` and `creatorEngagedAccounts`, so a finding
+  written earlier still shows. The figures:
   - Hook rate (`instagram.reelsHookRate`)
   - Talks to camera, from `detail.adFigures.talksToCamera` (**Creator card**, **Creator-ads
     details**); "—" when the camera screen hasn't read the creator
@@ -684,12 +685,13 @@ Read only; no credits. Every call is per campaign network (a `network` filter).
    they appear in, else the first keyword. Posts with no author are in no bucket.
 2. Leave out a reject record (**Excluded and no Instagram**), checked before the dedupe set;
    then skip the dedupe set, the brand's handles and every `competitor` handle. Read the rest,
-   in rank order, with one `search_creators` per 100 authors (`terms` on `username`, and
+   in rank order, with one `search_creators` per 100 authors, `limit: 100` (`terms` on `username`, and
    `network`; `fields` `followersCount`, `instagram.biography`, `tiktok.bioDescription`, and
    under `"exclude"` `instagram.pastBrandPartnershipPartners`). Keep an author only when Atlas
    holds their creator record on that network, its current `followersCount` is inside the band
    (the post's author count can be older), and their bio on that network holds a persona word.
-   Under `"exclude"`, the competitor work check uses this read, not one of its own.
+   Under `"exclude"`, the competitor work check takes the bio and past paid partners from this
+   read, not one of its own.
 3. In rank order, keep an author only when Atlas holds at least `match.talksToCamera.minPosts`
    (default 20) analysed videos by them on that network, the camera screen's minimum: one
    `search_posts` on `author.username`, `network`, `mediaKind` `video` and `analysis.analyzedAt`
