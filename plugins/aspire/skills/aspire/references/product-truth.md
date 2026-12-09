@@ -59,10 +59,8 @@ own `readAt`.
 - **`material`**: what the user gave in this run, each item with a label the pitch wrote
   ("Client email, 12 Nov") and a kind:
   - `pasted`: text pasted into the prompt; `file`: an attached file;
-  - `link`: a link the session can already read, on any domain. A Google Doc counts only when a
-    Google Drive connector is already in the session. A material link is material only, never a
-    will-say source, and the brand-domain rule in **What it reads** covers product pages,
-    not material;
+  - `link`: a link the session can already read, on any domain (a Google Doc only with a Google
+    Drive connector already in the session); material only, never a will-say source;
   - `email` or `meeting`: one email thread or one meeting the prompt names ("the 12 Nov email from
     the client", "the kickoff call"). It is read only through a mail or meeting connector already in
     the session, and only that one item.
@@ -76,8 +74,7 @@ matches more than one, or that no connector here can reach goes under **Not read
 
 - Good: `{"url": "Client email, 12 Nov", "reason": "No mail connector in this session"}`, and the
   run carries on.
-- Bad: "Connect Gmail so I can read the client's email?", or a search of the whole inbox for
-  anything from the client.
+- Bad: "Connect Gmail so I can read the client's email?", or a search of the whole inbox.
 
 ## What it reads
 
@@ -106,7 +103,7 @@ rules already call for it, and never put their text on a command line.
 
 **Brand records**, read with `get_brand_context`: brand red lines (**Atlas tools**, Calibration kinds),
 `guideline` records, `competitor` records, and the voice section (`voice_and_content_ops`). Drop the keys other
-flows own, as every flow does: `review:`, `vetting:`, `applicantreview:`, `lastrun:`,
+flows own: `review:`, `vetting:`, `applicantreview:`, `lastrun:`,
 `orchestrator:`, `adreuse:`, `theme:`, `fees:`, and a CAS campaign's own keys
 (`campaign:{slug}-cas` apart from its `products`, `-lane-*`, `-terms`, `-decision-defaults`).
 
@@ -124,8 +121,7 @@ When the address it prints is off the brand's domain, delete the file: the page 
 domain". The quote check reads the HTML as it is. With no `curl`, or HTML that holds no readable
 text (a script-only page), the page goes under `notRead` as below.
 
-- Bad: every page under `notRead` because the fetch only summarised them, or a claim taken from a
-  summary.
+- Bad: every page under `notRead` because the fetch only summarised them.
 
 **A page it cannot read** goes under `notRead` with one of these reasons, and no claim is taken from
 it or guessed for it:
@@ -181,8 +177,7 @@ the Python snippet in **The quote check snippet**:
    claim is dropped, never repaired.
 
 The snippet is a first filter. Where a shape is unclear it drops
-the claim rather than keep it: a real claim it drops is a known limit, and the claim can come back
-from another line or page; a false, negated or qualified line it keeps is a defect. Every kept claim
+the claim: a real claim dropped is a known limit; a false, negated or qualified line kept is a defect. Every kept claim
 is still judged in context (the paragraph after this list).
 
 What the snippet checks, in this order (`why` names the first that fails). First it drops Markdown
@@ -360,22 +355,25 @@ scan on another) conflict too: the client says which is current.
   its own limits, and no will-say line about the free plan.
 - Good: `{"topic": "User count", ...}` quoting "over 20 million users" and "over 10 million teachers
   and students".
-- Bad: "Free to start, 10,000 words a month" as will-say or as an offer, taken from one of the three
-  pages.
+- Bad: "Free to start, 10,000 words a month" as will-say or an offer, from one of the three.
 
 ## Won't say or show
 
-Each line is `{line, source}`, from:
+Each line is `{line, source}`. `source` is always a list, each item `{url, quote}` (a brand page's
+exact line) or `{ref}` (a record key, a material label, or "Atlas creative rule"), from:
 
-- brand red lines and `guideline` records that limit what an ad says or shows (source: the record's
-  key);
-- every saved competitor: never named or shown (source: the `competitor` record's key);
-- what the brand's pages say the product does not do or promise (source: `{url, quote}`);
-- absolute claims the brand's own pages contradict (**Will say**; source: both quotes);
-- lines the material rules out, quoted (source: its label);
-- two fixed rules, always present, with source "Atlas creative rule":
+- brand red lines and `guideline` records that limit what an ad says or shows (`{ref}`, the key);
+- every saved competitor: never named or shown (`{ref}`, the `competitor` record's key);
+- what the brand's pages say the product does not do or promise (`{url, quote}`);
+- absolute claims the brand's own pages contradict (**Will say**; both quotes, one item each);
+- lines the material rules out, quoted (`{ref}`, its label);
+- two fixed rules, always present (`{ref}` "Atlas creative rule"):
   - "One product on camera, with no other item from its category in frame."
   - "No price or offer talk unless the asset is marked promo."
+
+- Good: `{"line": "Accuracy percentages", "source": [{"url": "{FAQ page}", "quote": "We don't
+  publish an accuracy rate."}]}`.
+- Bad: `{"line": "Accuracy percentages", "source": "FAQ page"}`.
 
 A guideline that sets something an ad must include (a disclosure, a tag) is not a won't-say line;
 it is left for the CAS brief.
@@ -400,7 +398,7 @@ Write `product-truth-{brand-slug}-{runId}.json` to the session's scratch folder:
    "claims": [{"claim": "...", "kind": "feature",
                "source": {"url": "...", "quote": "...", "readAt": "..."},
                "disclaimer": null, "needsSignOff": false, "endsOn": null}],
-   "dontSay": [{"line": "...", "source": "..."}],
+   "dontSay": [{"line": "...", "source": [{"url": "...", "quote": "..."}, {"ref": "..."}]}],
    "pronunciation": [{"term": "...", "say": "...", "source": "..."}],
    "noPronunciation": ["..."],
    "clientSaid": [{"line": "...", "source": "{material label}"}],

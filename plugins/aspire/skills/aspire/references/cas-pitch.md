@@ -4,10 +4,11 @@ A creator ad (CAS) pitch for a brand, written the way the agency's strategist bu
 products, the concepts each with one job, the personas, what the client said beside what the
 brand's own posts show, sourced market figures, the strategy, the one-shoot plan, each concept's
 creative and casting, and the variant scheme with its reason. `atlas-cas-pitch` builds it in
-passes. Its first pass, `plan`, fills the pitch model from what Atlas holds, the **Product truth**
-result and the material the user gave, and returns the one confirm round's questions; it writes
-nothing and publishes nothing. The deck, its save, revisions and export are later passes. Every
-page the pitch publishes follows the **Artifact standard** and the `page-standard` skill
+passes: `plan` fills the pitch model from what Atlas holds, the **Product truth** result and the
+material the user gave, and returns the one confirm round's questions, writing and publishing
+nothing; `build` turns the confirmed model into the creative strategy deck; `revise` changes the
+deck; `record` saves the pitch. Export is a later pass. Every page the pitch publishes follows the
+**Artifact standard** and the `page-standard` skill
 (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`).
 
 ## Contents
@@ -25,7 +26,10 @@ page the pitch publishes follows the **Artifact standard** and the `page-standar
 | [The scoring settings](#the-scoring-settings) | The match score settings the confirm round shows |
 | [The confirm round](#the-confirm-round) | The four questions, and what each answer sets |
 | [The storyline](#the-storyline) | The confirm round is the pitch's storyline |
+| [Options](#options) | The two creator options per concept the build pass picks |
+| [The deck](#the-deck) | The slides in order, the rules on every slide, pricing, design and build |
 | [The page](#the-page) | The deck, which the build pass makes |
+| [State written to Atlas](#state-written-to-atlas) | What the `record` pass saves |
 | [Saved answers](#saved-answers) | What is kept between pitches |
 | [Scheduled path](#scheduled-path) | Interactive only |
 
@@ -46,7 +50,7 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    truth**, Inputs). Read each named email or meeting yourself with the session's own mail or
    meeting tool and keep its text on the item; when no tool can read it, the item keeps its label
    with no text. Detect the image tools for `connections.image` (**Influencer program**,
-   section 4) and keep them for Review, which a later step adds.
+   section 4) and keep them for storyboard frames, which a later step adds.
 2. **Product truth.** Launch `atlas-product-truth` with `job` `cas-pitch`, the products, the
    material and the linked channel's website. An email or meeting you read in step 1 goes as a
    `pasted` item with its label and the text you read, so both agents quote the same words and
@@ -81,7 +85,17 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    itself: Variants' typed slots change only those slots; the other scheme rebuilds the slots by
    **The variant scheme**'s package rule from that scheme, with a `reason` naming the switch;
    Pricing sets `pricing`.
-   Until the build pass is available, the run ends there with the model file's path.
+6. **Build.** After "Build and save to Atlas" or "Build without saving", launch `atlas-cas-pitch`
+   with `pass` `build`. Show the deck's link and three bullets: the concepts, the options and the
+   scheme.
+7. **Review.** One `AskUserQuestion`, header "Review": "How does the deck look?" Options: "Ready
+   (Recommended)", "Change something (type it)", "Re-cast a concept (name it)". A change runs
+   `pass` `revise` with the user's words, then asks Review again. A re-cast relaunches the `plan`
+   pass with `change` `[{part: "casting", words}]` for that concept, runs step 4 for its new
+   candidates, runs `revise` with `recast` naming the concept, then asks Review again.
+8. **Save.** After "Ready", when the Pitch answer was "Build and save to Atlas", launch `pass`
+   `record` with `approved` naming the build packet's `approve-pitch-save` proposal and its items.
+   "Build without saving" ends after Review with the deck's link and writes nothing.
 
 The plan pass's inputs: the tool prefix, the brand profile id and slug, `pass` `plan`,
 `productTruth` (the result file's path), `material` (as given to product truth, with its text),
@@ -95,6 +109,13 @@ none), `lastPricing` (the packages on the brand's newest saved CAS pitch when th
 (on a relaunch from the confirm round: a list of `{part, words}`, one per part the user changed in
 that round; default none). The brand's CAS campaign is one whose `profileId` is this profile, else
 one saved with no `profileId`, never another profile's (**CAS campaign**, **Setup records**).
+
+The `build`, `revise` and `record` passes take the tool prefix, the profile id and slug, `pass`,
+`modelFile` (the model file with the confirm round's answers applied), `productTruth`,
+`presentation`, `aspireUser`, `recipient` (`leadership` unless the ask names another reader) and
+`save` (true when the Pitch answer was "Build and save to Atlas"). `revise` adds `deck` (the build
+packet's `file`) and either `words` (the user's words) or `recast` (the concept re-cast);
+`record` adds `deck` and `approved`.
 
 ## The reader
 
@@ -121,6 +142,9 @@ its own, and every figure keeps the time it was read.
   (`campaign:{slug}-cas`, `-lane-*`, `-terms`, `-decision-defaults`), from anything treated as a
   brand rule.
 - The brand's own top posts: `search_posts` on the brand's linked handles, last 180 days, by views.
+  With none linked, on `author.username` for the handle the ask names as the brand's, else the
+  one `brand:business-context` holds; never a lookup, so no credits. Atlas holds none: `client.posts`
+  stays empty.
 - Paid results: `search_ads`, last 90 days, for the lengths of the top ads by cost per result.
 - Casting: `search_creators` and `search_posts` (**Casting**).
 - Market figures: web search and web fetch (**The plan pass**, Market problem).
@@ -179,9 +203,11 @@ is the scheme the evidence picked, kept when the user changes a slot. `pricing` 
   qualifies, `stats` is empty and `problem` says the slide uses the brand's own figures only.
   Product facts never come from the web, only from product truth.
 - **What the client said:** the material's own words, quoted verbatim with its label and date,
-  beside the pattern in the brand's three top posts by views in the last 180 days, each with its
-  views and `readAt`. No material: `client` stays empty (quotes, pattern and posts), the Pitch
-  question says so, and the client's main ask becomes the first question (**Questions** below).
+  beside the pattern in the brand's three top posts by views in the last 180 days (**The data
+  read**), each with its views and `readAt`. No material: `client` stays empty (quotes, pattern and
+  posts), the Pitch question says so, and the client's main ask becomes the first question
+  (**Questions** below). No brand posts: `client.posts` and `pattern` stay empty, and the Pitch
+  question says "Atlas holds no posts from {brand}'s account."
 - **Opportunity:** the one question the pitch answers for the client, and the voices (the
   concepts' personas) that answer it.
 - **Strategy:** one promise quoted from the brand's own page, with its source (a product truth
@@ -321,12 +347,11 @@ campaign**) with these figures.
 The packet's `questions` hold exactly four, in this order, for one `AskUserQuestion`:
 
 1. **Pitch**, header "Pitch": "{n} concepts for {products}: {concept name (job)}, … Presented as
-   {presenter}, {look}. {What's missing, if anything.} Keep this plan?" Options: "Keep this plan
-   (Recommended)", "Change something". Until the build pass is available, keeping it ends the run
-   with the model file's path; with the build pass, the options become "Build and save to Atlas
-   (Recommended)", "Build without saving" and "Change something". With no client material it
-   adds: "No client notes given. Paste them, or name an email or meeting to read." For each
-   material item with no text it adds: "{label} could not be read, so nothing from it is quoted."
+   {presenter}, {look}. {What's missing, if anything.} Keep this plan?" Options: "Build and save
+   to Atlas (Recommended)", "Build without saving", "Change something". With no client material it
+   adds: "No client notes given. Paste them, or name an email or meeting to read." With no brand
+   posts it adds: "Atlas holds no posts from {brand}'s account." For each material item with no
+   text it adds: "{label} could not be read, so nothing from it is quoted."
 2. **Variants**, header "Variants": "{scheme}: V1 {name} {length}, V2 …. {reason}" Options: "Use
    it (Recommended)", the other scheme, "Change it" (the user types the slots to change in the free
    text).
@@ -336,8 +361,9 @@ The packet's `questions` hold exactly four, in this order, for one `AskUserQuest
    else `lastPricing`, the same for everyone. With packages: "Pricing
    slide: {the packages as one line}?" Options: "Use these (Recommended)", "Type the packages",
    "Creator fees", "No pricing slide". With none: "Pricing slide: creator fees from {rates}?"
-   Options: "Creator fees (Recommended)", "Type the packages", "No pricing slide"; for an Aspire
-   user "Type the packages" comes first and is the Recommended one. `{rates}` is "{brand}'s
+   Options: "Creator fees (Recommended)", "Type the packages", "No pricing slide". For an Aspire
+   user with none it reads "Pricing slide: type {brand}'s packages, or creator fees from
+   {rates}?", with "Type the packages (Recommended)" first. `{rates}` is "{brand}'s
    rates"; when the brand has no `fees:rate-card`, creator fees use the Aspire recommended rates
    (**Fee calculator**), so `{rates}` is "the Aspire recommended rates ({brand} has none saved)",
    and the packages form adds "Creator fees would use the Aspire recommended rates." "Type the
@@ -348,7 +374,6 @@ The packet's `questions` hold exactly four, in this order, for one `AskUserQuest
 The answers set `scheme`, `settings` and `pricing` in the model; a typed slot changes that slot
 only. Package prices come from the prompt, the user's typing or the last saved pitch
 (`lastPricing`), and are never written into a file of this plugin.
-Storyboard frames are offered later, at Review.
 
 ## The storyline
 
@@ -356,16 +381,132 @@ The confirm round is the pitch's storyline: the Pitch question states what the d
 (the concepts and their jobs), and the build follows the answers. There is no separate storyline
 picker.
 
+## Options
+
+The build pass picks two creator options per concept, the creators the client chooses between,
+from the concept's candidates and their talks to camera reads.
+
+- **Read:** the model holds no followers or score inputs, so read every candidate's creator
+  record with `search_creators`, one call per 100 handles, with the fields **The match score**
+  reads.
+- **Score:** each candidate's client match score by **CAS campaign**, **Creator Selection**, **The
+  match score**, with the model's `settings.match`, without Budget vs target. An input Atlas does
+  not hold is left out as that section says.
+- **Pick:** the two options by **Creator vetting**, **Creator-ads lanes**, **Two options per
+  concept**, as written there: who can be one, the hook-rate steps, the rank, the `step` label,
+  and the one "Weakness:" line from the option's own data. The pitch makes no Approve, Maybe or
+  Reject call, so its first rule drops no one **Casting** kept. Read the rule there; never copy it.
+- **Fewer than two:** the concept shows the options it has and "Only {n} option for {concept}"
+  ("No option for {concept}" with none, and how many each casting step found). This is common,
+  so the slide states it plainly and keeps its layout.
+- **Missing data:** a figure Atlas does not hold shows "—"; a talks to camera read with a `gap`, or
+  under the minimum, shows "not enough analysed posts". The creator stays either way.
+- **Top posts:** three per option, by views, one `search_posts` call per option on its handle:
+  permalink, views and `readAt`.
+
+The score ranks; it is never shown. Each option keeps `{rank, step, weakness}` in the slide model.
+
+## The deck
+
+The CAS creative strategy deck: 16:9 slides, in this order. A slide that repeats does so per
+concept, in concept order (9, 10 and 11 for concept 1, then for concept 2, and so on).
+
+| # | Slide | Repeats | Left out when |
+| - | ----- | ------- | ------------- |
+| 1 | Cover: concepts, creator options, variants | Once | Never |
+| 2 | The market problem: the problem line, up to three stats each with publisher, date and link, and the brand's top post with its views | Once | Never; the brand post drops out when `client.posts` is empty |
+| 3 | The opportunity: the "How can we…" question and the voices | Once | Never |
+| 4 | What you told us: the client's words verbatim in quotation marks, beside the pattern in the brand's three top posts, each with its views | Once | No client material. With no brand posts it shows the words alone and "Atlas holds no posts from {brand}'s account" |
+| 5 | The strategy: the promise, quoted with its source, and the three rules | Once | Never |
+| 6 | Where it runs: each platform and its job | Once | Never |
+| 7 | One shoot: 3 hooks + 1 body + 2 CTAs + 15 b-roll = 21 assets, into the variants | Once | Never |
+| 8 | Concepts, each with its one job | Once | Never |
+| 9 | Concept page: who it's for, the big idea, what gets filmed, the trigger, what it's built off with its source, the selling points with their claim sources, where the copy came from | Per concept | Never |
+| 10 | Storyboard: the four acts (hook, body, b-roll, CTA), each with its spoken line and shot, as text | Per concept | Never |
+| 11 | Casting: the three casting criteria and the guardrail, then the options (**Options**), each with followers, talks to camera /100, Reels hook rate, paid history, a fit paragraph ending "Weakness: …", the `step` label, and three top posts with views | Per concept | Never |
+| 12 | The variant grid: the scheme's name and reason, then every variant with length, hook, body, b-roll and CTA, by number from the one-shoot list. A part left out on purpose reads "None" | Once | Never |
+| 13 | What the ads will and won't say | Once | Never |
+| 14 | Pricing | Once | `pricing.kind` is `none` |
+| 15 | What we need from you: the model's questions, the first two marked as shaping the scripts most | Once | Never |
+| 16 | Thank you | Once | Never |
+
+Slide 13 holds the will-say lines with their page sources, each line that needs sign-off marked
+so; the won't-say lines with their sources; the pages not read, or read only in part, with their
+reasons; and "{brand} signs both off before anything is filmed".
+
+**Rules on every slide.**
+
+- Every stat, view count and quoted line names its source on the same slide: the publisher and
+  date, the brand's page, the client's material by label and date, or "Atlas, read {date}".
+- Every Atlas figure carries the date it was read. The first casting slide says that "—" means
+  Atlas holds no data for it.
+- No agency-only data: no budget-vs-target, no match score number, and no fee except on the
+  pricing slide when `pricing.kind` is `creatorFees`. The options show their figures, not their score.
+- Never a guessed number, a stock or generated product image, or an image from anywhere but Atlas
+  media or the brand's own site.
+
+**Pricing**, from the model's `pricing`; no price is ever written in a plugin file.
+
+- `packages`: each package's name, monthly fee with its currency, and creators × variants, as
+  given, plus "Creator fees are billed at cost".
+- `creatorFees`: per **PPA pitch**, **Commercials**: each option's fee from the fee calculator at
+  open, target and max, priced as one Instagram Reel, labelled "forecast, not a quote", with the
+  rate label and currency. A creator with no fee basis shows no fee and is named in the footnote.
+
+**Design.** The slide design, chrome, looks and voices are **PPA pitch**'s (**Design**, **Chrome on
+every slide**, **Voice**, **Who presents it**), read there and never copied, with these changes.
+The cover and thank you are dark, every other slide light. The eyebrow section and program label
+say "Creator ads" where **PPA pitch** says "Partnership ads". The deck's own fixed headlines:
+
+| Slot | `agency` | `brand_team` |
+| ---- | -------- | ------------ |
+| Cover | "{n} concepts. {m} creator options. One shoot each." | Same |
+| Slide 4 | "What you told us." | "What the brief says." |
+| Slide 13 | "What the ads will and won't say." | Same |
+| Slide 14 | "What it costs." | Same |
+| Slide 15 | "What we need from you." | "What we need decided." |
+| Slide 16 | "Thank you." | Same |
+
+**Build.** Per **PPA pitch**, **The build**, steps 2 to 5: the slide model
+`cas-pitch-deck-{brand-slug}-r{round}.json` in the scratch folder, one entry per slide with its
+`sources`; the render; the check before publishing; the publish, titled "{Brand} Creative
+Strategy" (from round 2, "{Brand} Creative Strategy, round {N}"), icon `slides`, republished to the
+same path on every revision. Images follow **Creator card**, **Images**; without Pillow there are
+none, and Data gaps says so.
+
 ## The page
 
-The plan pass publishes nothing. The deck, its title and its slides come with the build pass.
+The plan pass publishes nothing. The build pass publishes the deck (**The deck**), and `revise`
+republishes it to the same link.
+
+## State written to Atlas
+
+The `record` pass saves the pitch once, after Review's "Ready", under **PPA pitch**, **State
+written to Atlas**, so CAS setup's C0 and the next round read it as they read a PPA pitch:
+`append_insights`, `runKey` `ppa-pitch-{profile}-r{round}-{YYYY-MM-DD}`, role `account_review`.
+
+- **One `cast` finding per option**, as **PPA pitch** writes them, plus `detail.pitchKind` `cas`,
+  `concept` (its name), `option` `{rank, step, weakness}` and `talksToCamera`. `idempotencyKey`
+  `ppa-r{round}-{entityId}-{concept-slug}`.
+- **One `summary` finding**, as **PPA pitch** writes it, plus `detail.pitchKind` `cas`;
+  `concepts`, each with name, product, job, funnelJob, persona, tension, trigger, `castingFilter`
+  (its three casting criteria joined), `casting` (`keywords`, `personaWords`, `band`) and
+  `creatorsNeeded` (1, or what the ask named: the two options are a choice for one creator);
+  `scheme`; `settings` (`match`, `variantPlanToClient`); `pricing` with its `typedBy`;
+  `productTruth`, per product: claims, don't-list, pronunciation, conflicts and pages not read,
+  with `readAt`, never the material's text; `questions`; and `pitchPage`. `idempotencyKey`
+  `ppa-r{round}-summary`. Its anchor is the brand's own account on its first linked network, else
+  the account the brand's posts were read from (**The data read**), else option 1's account.
+- **The proposal:** the build packet's `approve-pitch-save`, level `write`, its items the summary
+  and each option, returned only when `save` is true. The Pitch answer "Build and save to Atlas"
+  is its confirmation.
 
 ## Saved answers
 
-Nothing is saved by the plan pass. The confirm round's Pitch answer is the save confirmation the
-build pass acts on; the saved pitch carries its scheme and its packages with their
-`pricing.typedBy`, which the next pitch reads as `lastScheme` and `lastPricing`. A saved pitch
-with no `typedBy` counts as `aspire`, so its packages are never read back. It keeps no `user_fact` key.
+Nothing is saved by the plan, build or revise pass; `record` saves the pitch (**State written to
+Atlas**). The next pitch reads its scheme and packages as `lastScheme` and `lastPricing`. A saved
+pitch with no `typedBy` counts as `aspire`, so its packages are never read back. It keeps no
+`user_fact` key.
 
 ## Scheduled path
 

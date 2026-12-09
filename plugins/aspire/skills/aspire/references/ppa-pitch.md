@@ -961,6 +961,10 @@ and status (unfilled ones too), G1 to G5, G6's lessons, `pitchPage`, and the Pow
 Slides links when made. Never package prices. `idempotencyKey`:
 `ppa-r{round}-{entityId}-{lane-slug}` and `ppa-r{round}-summary`.
 
+A `summary` or `cast` with `detail.pitchKind` `cas` is a CAS pitch and carries the fields **CAS
+pitch**, **State written to Atlas** adds, its packages under `pricing.typedBy` (the one exception
+to "Never package prices"); **Pre-fill** reads it the same way.
+
 **Reading it back**: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
 `ppa-pitch-{profile}`, newest first; the newest `summary` is the previous round, and its `cast`
 findings share its `runKey`.
