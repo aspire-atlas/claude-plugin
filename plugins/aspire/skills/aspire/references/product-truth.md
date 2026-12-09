@@ -66,10 +66,9 @@ own `readAt`.
   - `email` or `meeting`: one email thread or one meeting the prompt names ("the 12 Nov email from
     the client", "the kickoff call"). It is read only through a mail or meeting connector already in
     the session, and only that one item.
-- **`website`**: the brand's own website, which the pitch passes from `get_brand_context` after
-  **Onboarding**, The brand's website. It is used before any website in `brand:business-context`.
-- **`channelWebsite`**: the website of the brand's linked channel, from the profile's status. It
-  is used only when neither `website` nor `brand:business-context` gives one.
+- **`website`**: the brand's own website, from `get_brand_context` (**Onboarding**, The brand's
+  website).
+- **`channelWebsite`**: the linked channel's website, from the profile's status.
 
 It never searches a mailbox, calendar or meeting notes beyond the one item named, and never asks
 for or offers a connector. It runs one search narrowed by what the prompt gives (date, sender,
@@ -83,11 +82,11 @@ matches more than one, or that no connector here can reach goes under **Not read
 
 ## What it reads
 
-**The brand's domain.** `website`, else the website in `brand:business-context`, else
-`channelWebsite`. The domain and its
+**The brand's domain.** `website`, else `brand:business-context`'s, else `channelWebsite`. The
+domain and its
 subdomains count (`help.{domain}` and `www.{domain}` are the brand's own); any other domain does
 not, a lookalike included. The host the brand's product pages load their images from counts too, for
-images only. With no website from any of the three, no page is read: every product's link goes under `notRead`
+images only. With none, no page is read: every product's link goes under `notRead`
 with "No brand website on record" (a product with no link is listed by its name in `url`), and the
 material, the brand records and the don't-list are still read and built.
 
@@ -141,7 +140,7 @@ it or guessed for it:
 | Not found | 404, or the link leads nowhere |
 | Off the brand's domain | The link is not on the brand's domain or its subdomains |
 | Over the 8-page limit | The product already has 8 pages read |
-| No brand website on record | None of `website`, `brand:business-context` and `channelWebsite` gives one |
+| No brand website on record | No source gives one |
 
 **A page read only in part.** When the fetch returns the page cut off, or word for word up to some
 point and summarised after it, only the text returned word for word counts. The page goes under
