@@ -65,11 +65,11 @@ never reported, so the bar never shows steps the run skips. Call it once more wi
 4. Call `create_profile` with `name`, `asOrganizationId` and, when there is one, `website`. Keep
    the returned `id` in working state as `profile_id` and the `slug` as `profile_slug`; pass
    `profile_id` as `asProfileId` on every later call. A result with no `website` although one was
-   sent (an existing profile returned for the same name, or a save that did not go through): call
-   `update_profile` with `asProfileId` and `website`; the P2 confirmation covers it. A result whose
-   `website` differs from the one sent is an existing profile with its own site: ask which to keep
-   before that call. Only when `update_profile` is refused for the role, say in one line that an
-   owner or admin can save it, and use the site for this session only.
+   sent, or with a different one, may be an existing profile returned for the same name: say so in
+   one line, then confirm with `AskUserQuestion` ("Save {domain} as {name}'s website?", or which of
+   the two to keep) before calling `update_profile` with `asProfileId` and `website`. When that
+   call is refused, say why in one line (for the role: an owner or admin can save it; otherwise
+   the result's reason) and use the site for this session only.
 5. Re-sending the same name to the same org returns the existing profile rather than a
    duplicate, so a retry after a timeout is safe. If the returned slug carries a numeric suffix
    (`brand-2`), a different profile already owned the plain slug. Tell the user in one line; the
@@ -160,24 +160,24 @@ pitch's product truth read, and a correction to the brand snapshot (**Invited fi
    organization's details and never memory. A `get_brand_context` read already made this session
    counts.
 2. `source` `profile`: use it.
-3. `source` `organization`: never use it silently, however many profiles the organization has.
-   The organization's site may be an agency's own. Say which brand has no site of its own, then
-   ask: "{brand} has no website of its own. Use {domain}, the organization's site, or give
-   {brand}'s?" Options: Give {brand}'s website (the free text field takes it) / Use {domain} for
-   {brand} / Skip. No option is marked recommended.
-4. `website` null: when a `web` calibration's `sourceRef` gives a domain, offer it the same way
-   ("Use {domain} for {brand}?", with Give {brand}'s website / Skip), since brand memory can hold
-   another brand's research in a shared organization. Otherwise ask P1b for this brand.
-   `website` absent while the records read: say so in one line and ask P1b for this run only,
-   saving nothing. A whole read that is `unavailable` follows the stop rule in **Atlas tools**.
-5. Save a given site with `update_profile` (`asProfileId`, `website`) after the write
-   confirmation in **Questions and writes**. It needs admin or owner; for a member, use the site
-   for this session only and say an owner or admin can save it. A site the user found or typed in
-   any other flow is saved the same way, never as an organization record.
+3. `source` `organization`: use it as is only when a fresh `list_my_profiles` shows one live
+   profile in the organization and the saved relationship (`user:primary-contact`) is not
+   `agency`, the same case the server's website backfill covers. Otherwise never use it silently:
+   say which brand has no site of its own, then ask: "{brand} has no website of its own. Use
+   {domain}, the organization's site, or give {brand}'s?" Options: Use {domain} for {brand} / Give
+   {brand}'s website (the free text field takes it) / Skip. No option is marked recommended.
+4. `website` null: ask P1b for this brand. `website` absent while the records read: say so in one
+   line and ask P1b for this run only, saving nothing. A whole read that is `unavailable` follows
+   the stop rule in **Atlas tools**.
+5. Save the chosen site, whether typed, found or "Use {domain} for {brand}", with `update_profile`
+   (`asProfileId`, `website`) after the write confirmation in **Questions and writes**, so it is
+   not asked again. It needs admin or owner; for a member, or when the call is refused, use the
+   site for this session only and say why in one line. A site the user found or typed in any
+   other flow is saved the same way, never as an organization record.
 6. Ask once per brand per session. "No website yet" or "Skip" means the flow runs as it does with
    no site (the theme's presets, product truth's "No brand website on record") and is not asked
-   again this session. An unattended run never asks: it uses only `source` `profile`, and
-   otherwise runs with no site and names the brand that is missing its site in the run's "setup
+   again this session. An unattended run never asks: it uses `source` `profile`, or
+   `organization` in the one-profile case of step 3, and otherwise runs with no site and names the brand that is missing its site in the run's "setup
    needed" line.
 7. An offer (the theme offer after Phase 5, any unprompted suggestion) never asks this first: it
    uses a site already settled this session or `source` `profile`, and otherwise leaves the
