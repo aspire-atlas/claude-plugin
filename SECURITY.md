@@ -19,6 +19,8 @@ Email **security@aspire.io** with a description, reproduction steps, and impact.
   - writes nothing except up to three logo files in the folder where it runs, and prints its results;
   - runs through the same permission checks as any command Claude runs.
 
+  When the session's web fetch returns only a summary of a page, product truth downloads that page of the brand's own website with `curl` into the same temporary folder, after checking the final address is still on the brand's domain, so its claims can be checked word for word. It downloads nothing else and runs nothing it downloads.
+
   Creator vetting may use a browser tool already connected to the session to read a creator list from the Aspire app. You sign in yourself; Claude never types, reads, or stores a password or code, and changes nothing in the app.
 
   When a campaign's applicant export is imported for an applicant review, each applicant's contact details and application answers are kept with their record in your Atlas organization and in the campaign's review Sheet, after you confirm. Payment and tax columns, and card numbers and IBANs found in any other answer, are left out before Claude reads the rows, as `plugins/aspire/skills/aspire/references/applicant-csv.md` defines them. The plugin tells you to share the review Sheet only inside your team, never with a client. When you export a review's applicants for Aspire, the CSV file is saved on your computer and holds each applicant's name, email, handles, and the calls on them; phone numbers and addresses are left out.

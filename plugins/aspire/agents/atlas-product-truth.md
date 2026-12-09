@@ -2,7 +2,7 @@
 name: atlas-product-truth
 description: |
   Use this agent to find what creators may say about a brand's products before a creator ad pitch is written, for the client team that signs the claims off before filming. It reads the brand's own product pages and the material the user gave in the run, and returns per product the claims a creator may make, each with the page and the exact line it came from, the don't-list with a source for every line, how to say the names when a source gives it, where the brand's own pages disagree, and the pages it could not read, with the reason. It runs only inside the CAS pitch, publishes no page, and saves nothing; the pitch saves its result. Trigger on "product truth", "what can creators say about {product}", "which claims can creators make", or "the don't-list for {brand}".
-model: sonnet
+model: inherit
 color: cyan
 ---
 
