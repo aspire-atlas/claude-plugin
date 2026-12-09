@@ -1,11 +1,8 @@
 # Creator discovery reference
 
 Shared by the `atlas-creator-discovery` agent and the **Creator discovery** section of SKILL.md.
-Holds the setup interview, the campaign calibrations, the tier model, scoring, the pool state
-machine, the page structure, delivery, and the rules for scheduled (unattended) runs.
-
-The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
-in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+A bold section name not in this file (**Readouts**, **Guardrails**, Phase 5) is found through
+`SKILL.md`'s **Sections** index.
 
 ## Contents
 
@@ -31,9 +28,8 @@ in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Se
 Trigger when the user asks to find creators for a campaign, refill or review a shortlist, ask who
 to add, or schedule any of that. Requires a brand profile; linked channels help but are not
 required. Keeps a pool of undecided candidates at a saved target (default 50) for one named
-campaign; it is not the creator brief. Before anything, read this file
-(**Setup**, **Decisions**, **Jobs and task names**, **Main thread: setup, run, and schedule**) and
-follow it.
+campaign; it is not the creator brief. The main thread follows **Setup**, **Decisions**, **Jobs
+and task names** and **Main thread: setup, run, and schedule**.
 
 ### Setup
 
@@ -55,8 +51,7 @@ work on a schedule, under the saved `campaign:{slug}-cadence` record.
 
 ## Why the discovery agent exists
 
-The creator brief sources creators for one week; discovery keeps a standing pool for a named
-campaign. Each run adds unseen creators, re-scores the pool, and republishes one shortlist;
+Each run adds unseen creators, re-scores the pool, and republishes one shortlist;
 decisions free slots for the next run. The pool lives in Atlas, never in a session. Every key,
 `runKey`, and page is namespaced by the campaign slug.
 
@@ -150,12 +145,10 @@ brand's own history is the stronger signal.
 | 4 | New creators already indexed in Atlas | `search_creators` filtered on the saved criteria (network, follower range, country, verification), then `search_posts` per shortlisted handle for topic evidence. |
 | 5 | New creators from outside the index | `search_creator_marketplace` against the criteria (one call per keyword, `networks` = the campaign's Networks answer, each network's filters mapped from the size band and countries, TikTok topic labels from `list_creator_marketplace_labels`; see **Marketplace search** below), and `WebSearch` / `WebFetch` for creators covering the campaign's topic. Resolve every web-sourced handle with `lookup_creators` before scoring it; an unresolvable handle is dropped, never scored from web copy alone. |
 
-Creator-ads mode works each lane in its own order (**Sourcing order** under **Creator-ads mode**
-below): the **Recommendation passes** and **Talkers from the posts index** run after tier 3 and
-before tier 4's own search. A regular campaign never runs them.
+Creator-ads mode runs the **Recommendation passes** and **Talkers from the posts index** between
+tiers 3 and 4 (**Creator-ads mode**, **Sourcing order**); a regular campaign never runs them.
 
-**Lookalike seeds.** Tier 3 answers the growth question "where should the next dollar go?" by
-refilling the shortlist with creators like the ones already delivering.
+**Lookalike seeds** (tier 3):
 
 1. **Pick up to five seeds**, in this order, and stop at five: accepted creators in this
    campaign whose posts about the brand beat their own median engagement per post; stars in
@@ -216,17 +209,13 @@ Rules:
   card under "Notes". A reject from an applicant review for anything but brand safety stays in
   that review and never hides a creator here. The one exception: in creator-ads mode a reject
   record a step returned is named under **Excluded and no Instagram**, never as a candidate.
-- Web research is evidence, never a write: a web-sourced candidate still enters the pool
-  through `lookup_creators`, with the source URL in its evidence.
+- Web research is evidence, never a write; the source URL goes in the candidate's evidence.
 
 ## Scoring
 
 A fit score out of 100, worked out exactly as **Creator vetting**, **1. Brand fit**, **How
-criteria become points** says, so a creator scores the same in discovery and in vetting. Follow
-that section for the criteria map, the even split of each component's weight, the credit (Met 1,
-Partly met ½, Not met 0), the per-measure table, the engagement rate, what counts as a match, the
-defaults when the criteria are silent (the size-band engagement bars, cadence, the dormant cap at
-50), and the scaling to 100 when no criterion names a component. Never split points per creator.
+criteria become points** says (the criteria map, credit, measures, defaults and scaling), so a
+creator scores the same in discovery and in vetting. Never split points per creator.
 The weights are the same in both flows:
 
 | Component | Weight |
@@ -503,8 +492,7 @@ call; a scheduled run's proposals wait on the page. Keep the `creator-cards` blo
 user asks (**Creator card**, **Cards in chat**).
 
 **Recording decisions** ("Record decisions on the shortlist", or a reply against the page
-numbers) stays in the main thread, never the agent, per **Decisions** above. Rejected creators
-never reappear; accepted ones free their slot for the next run.
+numbers) stays in the main thread, never the agent, per **Decisions** above.
 
 **Scheduling.** Never for a `type: creator-ads` campaign (**Schedule** above). Otherwise, after
 the first successful run or on request, ask with `AskUserQuestion` "Set up the recurring discovery now?" with "Yes,
@@ -517,8 +505,6 @@ Always allow, except the ones 1.6 holds back. Prompts say "do not ask questions"
 by its exact Atlas profile `name` and the campaign slug, and state no date.
 
 ## Scheduled (unattended) runs
-
-A scheduled run starts a fresh session with nobody to answer questions.
 
 - Never ask a question. If `campaign:{slug}-brief`, `-criteria`, `-pool`, `-routing`, or
   `-cadence` is missing, publish a one-card page titled "<Brand> Creator Discovery: setup needed" listing what
@@ -561,9 +547,7 @@ Everything above applies, with these changes:
   concept, with the weights and settings in `match` in `campaign:{slug}-cas` (read it and `-terms` for this
   campaign only), so the shortlist and the campaign page show the same number for the same
   inputs. When `match` has a `basis`, the page says
-  "Weights tuned {date} from {n} client decisions" in its About this data, else "Default weights". The casting keywords and target cities are `casting` in the lane record,
-  which the campaign page's edits are pulled into, else derived from the lane's persona and casting filter and named as derived
-  on the page. Budget vs target uses **Rates and terms**, **Expected cost** (the
+  "Weights tuned {date} from {n} client decisions" in its About this data, else "Default weights". Budget vs target uses **Rates and terms**, **Expected cost** (the
   roster's offer, counter or agreed fee for a creator carried from an earlier round, else the
   calculator's target plus the uplift) and **Target rate**. The candidates' `roster` findings on the
   `cas-campaign-{profile}-` prefix, across the brand's campaigns, give those fees and past work.
@@ -578,6 +562,15 @@ Everything above applies, with these changes:
   work never changes the score: under `"flag"` the card shows "Works with {competitor}", and
   `"exclude"` leaves the creator out (**Excluded and no Instagram**). A creator with no hook rate
   stays in the pool, scored without it. The rubric in **Scoring** is for other campaigns.
+- **Casting words.** The casting keywords and target cities are `casting` in the lane record
+  (the campaign page's edits are pulled into it), used as saved, else derived from the lane's
+  persona and casting filter: phrases specific to the lane, never a common phrase on its own
+  ("worth it", "my students"). The **size band** is the follower range the lane's casting filter
+  names, else the size line in `campaign:{slug}-criteria`, else 2,000 to 100,000. The **persona
+  words** are up to four words from the lane's persona and casting filter that such a creator
+  puts in a bio ("teacher", "student", "mom"), never saved; one matches a bio as a whole word,
+  case ignored, plural included ("teachers"). About this data names each lane's band, persona
+  words and keywords, marking each derived one "derived".
 - **Sourcing order** per lane, below.
 - **Ad figures on every card**, in the card's `stats` (the rates and the Meta counts) and `details`
   (past paid partners, talks to camera, partnership readiness, category, contact route, and Meta
@@ -589,9 +582,9 @@ Everything above applies, with these changes:
   address). One more key, `talksToCamera` (`{score, speech, toCamera, explainer, analysedPosts,
   totalAnalysed, weights, minPosts, maxPosts, scoredAt}`), is the camera screen's read: discovery
   never writes it, and copies it unchanged into any new version of a finding that holds one. `get_cas_selection` reads them for the selection widget; it also accepts the
-  Instagram field names cited below (`reelsHookRate`, `pastBrandPartnershipPartners`,
-  `totalViews`, `accountInteractions`, `creatorMarketplaceReach`, `creatorEngagedAccounts`), so
-  a finding written earlier still shows. The figures:
+  Instagram names `reelsHookRate`, `pastBrandPartnershipPartners`, `totalViews`,
+  `accountInteractions`, `creatorMarketplaceReach` and `creatorEngagedAccounts`, so a finding
+  written earlier still shows. The figures:
   - Hook rate (`instagram.reelsHookRate`)
   - Talks to camera, from `detail.adFigures.talksToCamera` (**Creator card**, **Creator-ads
     details**); "—" when the camera screen hasn't read the creator
@@ -640,15 +633,11 @@ which recommendation passes ran (**In the summary** below).
 
 ### Recommendation passes
 
-Creator-ads mode only. Meta ranks marketplace creators for the brand in several ways, and three
-of them are the strongest paid signal the marketplace offers: `high_ad_performance`,
-`most_ads_experience` and `similar_brands`. Each returns a different set from Meta's default
-ranking, so each is its own pass. A regular campaign never runs them and never sends
-`recommendationType`.
+Three of Meta's rankings of marketplace creators for the brand are its strongest paid signal,
+each its own pass. A regular campaign never runs them and never sends `recommendationType`.
 
-**When.** Step 2 of **Sourcing order**. Run the three in this order: `high_ad_performance`,
-then `most_ads_experience`, then `similar_brands`, and skip any pass left once the lane holds two
-thirds of its target.
+**When.** Step 2 of **Sourcing order**: `high_ad_performance`, then
+`most_ads_experience`, then `similar_brands`.
 
 **The call.** One `search_creator_marketplace` per pass per lane, with no `keyword`:
 
@@ -688,23 +677,34 @@ Read only; no credits. Every call is per campaign network (a `network` filter).
 1. The posts: a `bool` with `"minimum_should_match": 1`, a `should` of `match_phrase` on `text`,
    `instagram.caption`, `tiktok.caption` and `analysis.transcript` for the lane's casting keywords
    (`casting.keywords`, else derived as above), and a `filter` on `network`, `mediaKind` `video`,
-   `analysis.analyzedAt` exists and `postedAt` in the last 180 days. Send it with `asProfileId`,
+   `analysis.analyzedAt` exists, `postedAt` in the last 180 days and a `range` on
+   `author.followersCount` with the lane's size band. Send it with `asProfileId`,
    `limit: 0` and `aggs` `{"authors": {"terms": {"field": "author.username", "size": 100}}}`:
    once with every keyword, which ranks the authors by matching posts, and once per keyword,
    which gives each author's source keyword: the keyword with the most posts among the buckets
    they appear in, else the first keyword. Posts with no author are in no bucket.
 2. Leave out a reject record (**Excluded and no Instagram**), checked before the dedupe set;
-   then skip the dedupe set, the brand's handles and every `competitor` handle; then, under
-   `"exclude"`, leave out competitor work.
+   then skip the dedupe set, the brand's handles and every `competitor` handle. Read the rest,
+   in rank order, with one `search_creators` per 100 authors, `limit: 100` (`terms` on
+   `username`, and `network`; `fields` `followersCount`, `instagram.biography`, `tiktok.bioDescription`, and
+   under `"exclude"` `instagram.pastBrandPartnershipPartners`). Keep an author only when Atlas
+   holds their creator record on that network, its current `followersCount` is inside the band
+   (the post's author count can be older), and their bio on that network holds a persona word.
+   Under `"exclude"`, leave out competitor work, checking the bio and past paid partners from
+   this read, not one of its own.
 3. In rank order, keep an author only when Atlas holds at least `match.talksToCamera.minPosts`
    (default 20) analysed videos by them on that network, the camera screen's minimum: one
    `search_posts` on `author.username`, `network`, `mediaKind` `video` and `analysis.analyzedAt`
    exists, `limit: 1`, read from `totalHits` (`limit: 0` goes only with `aggs`). Stop counting
-   once the lane is at its target.
+   once the lane is at its target; only authors who pass every check count.
 
 Each is tier 4 with `source` `Atlas posts: "{keyword}"` (their keyword with the most matching
 posts) and `detail.matchingPosts`, their bucket in the all-keyword call, so a post matching two
 keywords counts once; the card's `details` show both. They are scored like every other candidate.
+
+**In the summary.** Per lane: talkers added, and those left out per reason, each under the
+first check it fails: no creator record, outside the band, no persona word in the bio, under the
+video minimum.
 
 ### Excluded and no Instagram
 
