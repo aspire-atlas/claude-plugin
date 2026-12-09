@@ -48,7 +48,8 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    with no text. Detect the image tools for `connections.image` (**Influencer program**,
    section 4) and keep them for Review, which a later step adds.
 2. **Product truth.** Launch `atlas-product-truth` with `job` `cas-pitch`, the products, the
-   material and the linked channel's website. An email or meeting you read in step 1 goes as a
+   material, the brand's website (**Onboarding**, The brand's website) and the linked channel's
+   website. An email or meeting you read in step 1 goes as a
    `pasted` item with its label and the text you read, so both agents quote the same words and
    it is read once. Keep the result file's path.
 3. **Research.** Launch `atlas-cas-pitch` with `pass` `plan` and the inputs below.

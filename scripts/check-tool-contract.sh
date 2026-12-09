@@ -98,8 +98,9 @@ done
 known=$(jq -r '.surfaces[] | keys[]' "$C" | sort -u)
 
 # Tool-shaped names that are not Atlas tools: connector sign-in, other
-# connectors' tools, the desktop app's plan tool, and Python in snippets.
-allow="complete_authentication create_trigger create_file add_argument get_flattened_data update_plan"
+# connectors' tools, the desktop app's plan tool, Python in snippets, and the
+# analytics wrapper's get_more_tools, which the server adds at runtime.
+allow="complete_authentication create_trigger create_file add_argument get_flattened_data update_plan get_more_tools"
 
 # 2. Every tool-shaped name resolves. Tool-shaped = starts with a verb an Atlas
 #    tool uses, written in backticks or as a call.

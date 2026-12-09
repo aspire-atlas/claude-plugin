@@ -598,7 +598,7 @@ framework, name, shot recipe, length.
   a contact sheet and pick up to four. Embed with the **Images** snippet in **Creator card**, page
   profile, kind `thumb@150`.
 - **Work thumbnails:** `post@128x180` from `media` (mediaUrl first, thumbnailUrl after).
-- **Product images:** from the brand's own website only, including the image host its product
+- **Product images:** from the brand's own website only (**Onboarding**, The brand's website), including the image host its product
   pages load their photos from (for example a commerce image CDN). Take the product page's main image
   (`og:image` or the largest product photo); prefer a cut-out on a plain or transparent ground over
   a packshot with badges. Embed as `detail@420x560`. A user-supplied image wins. None found: say so
@@ -675,7 +675,7 @@ A1 "{brand}'s own team" sets the brand-team defaults and skips A2 to A4.
 | B1 | Round | Is this a first pitch or a follow-up? | Round {n+1}, building on {date} (Recommended when a saved pitch exists) / First pitch / Follow-up with nothing saved | Newest `ppa-pitch-{profile}` summary |
 | B2 | For | The **Reading the ask** confirmation: who approves it and when | The guess / one or two others / Just for our team | The ask |
 | B3 | Market | Where should the creators be based? | {country}, nationwide (Recommended) / {region} only / Several markets | `brand:business-context`, the linked channels' audience top country |
-| B4 | Products | Which products is this pitch for? (multiSelect) | Up to four products / "Find them on {brand}'s website" | `brand:summary`, `brand:business-context`, campaign briefs, earlier pitches; web research when none is held |
+| B4 | Products | Which products is this pitch for? (multiSelect) | Up to four products / "Find them on {brand}'s website" | `brand:summary`, `brand:business-context`, campaign briefs, earlier pitches; web research when none is held, on the brand's website per **Onboarding**, The brand's website |
 
 **Follow-up with a saved pitch:** one more question, "Which creators from round {n} actually
 ran?" Options: All of them (Recommended when content reviews or readouts show their posts) / None
