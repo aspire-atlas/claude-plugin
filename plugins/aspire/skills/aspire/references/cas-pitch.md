@@ -488,7 +488,8 @@ republishes it to the same link.
 
 The `record` pass saves the pitch once, after Review's "Ready", under **PPA pitch**, **State
 written to Atlas**, so CAS setup's C0 and the next round read it as they read a PPA pitch:
-`append_insights`, `runKey` `ppa-pitch-{profile}-r{round}-{YYYY-MM-DD}`, role `account_review`.
+`append_insights`, `runKey` `ppa-pitch-{profile}-cas-r{round}-{YYYY-MM-DD}`, role `account_review`
+(the `cas-` segment keeps it apart from a PPA round saved the same day).
 
 - **One `cast` finding per option**, as **PPA pitch** writes them, plus `detail.pitchKind` `cas`,
   `concept` (its name), `option` `{rank, step, weakness}` and `talksToCamera`. `idempotencyKey`

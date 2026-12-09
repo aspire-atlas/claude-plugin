@@ -672,7 +672,7 @@ A1 "{brand}'s own team" sets the brand-team defaults and skips A2 to A4.
 
 | ID | Header | Question | Options | Pre-fill |
 | -- | ------ | -------- | ------- | -------- |
-| B1 | Round | Is this a first pitch or a follow-up? | Round {n+1}, building on {date} (Recommended when a saved pitch exists) / First pitch / Follow-up with nothing saved | Newest `ppa-pitch-{profile}` summary |
+| B1 | Round | Is this a first pitch or a follow-up? | Round {n+1}, building on {date} (Recommended when a saved pitch exists) / First pitch / Follow-up with nothing saved | Newest `ppa-pitch-{profile}` summary that is not a CAS pitch |
 | B2 | For | The **Reading the ask** confirmation: who approves it and when | The guess / one or two others / Just for our team | The ask |
 | B3 | Market | Where should the creators be based? | {country}, nationwide (Recommended) / {region} only / Several markets | `brand:business-context`, the linked channels' audience top country |
 | B4 | Products | Which products is this pitch for? (multiSelect) | Up to four products / "Find them on {brand}'s website" | `brand:summary`, `brand:business-context`, campaign briefs, earlier pitches; web research when none is held |
@@ -823,7 +823,7 @@ recommended rates, and use the `neutral` look unless the presenter picked `aspir
 | `readout-weekly-{profile}` | Formats that work for the brand |
 | `content-review-{profile}`, `review:lesson-*` | Round lessons (G6), claim issues |
 | `creator-brief-{profile}` | Windows and deliverables already planned |
-| `ppa-pitch-{profile}` | The previous round: lanes, cast, groups, screens |
+| `ppa-pitch-{profile}` | The previous round (never a CAS pitch): lanes, cast, groups, screens |
 | `cas-campaign-{profile}` (newest finding per identity, per **CAS campaign**, **Working state**) | Who ran: a `roster` creator with `rate` agreed marks the lane `RAN` (B1's "who ran" question defaults to them); which hooks led: `hook` lines and `hook-review` results (`led` first, `lagged` and `not used` last) order V2 to V5 and shape tension lines |
 | `fees:rate-card` | Creator fees (H1) |
 | `theme:brand` | The `theme` look |
@@ -963,11 +963,12 @@ Slides links when made. Never package prices. `idempotencyKey`:
 
 A `summary` or `cast` with `detail.pitchKind` `cas` is a CAS pitch and carries the fields **CAS
 pitch**, **State written to Atlas** adds, its `pricing` packages with their `typedBy` (the one exception
-to "Never package prices"); **Pre-fill** reads it the same way.
+to "Never package prices"). Its `runKey` has a `cas-` segment before `r{round}`. A PPA round
+never builds on one: B1, **Pre-fill** and the read-back below skip it and take nothing from it.
 
 **Reading it back**: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
-`ppa-pitch-{profile}`, newest first; the newest `summary` is the previous round, and its `cast`
-findings share its `runKey`.
+`ppa-pitch-{profile}`, newest first, paged until it reaches one; the newest `summary` whose
+`detail.pitchKind` is not `cas` is the previous round, and its `cast` findings share its `runKey`.
 
 ## Atlas quirks that apply here
 
