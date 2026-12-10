@@ -148,22 +148,26 @@ If the user names hashtags they care about during Phase 5, call `add_hashtags` w
 `networks` for the connected channels. TikTok caps at 50 active tags and gates eligibility;
 Instagram accepts any string. Report per-tag results, not a blanket success.
 
-TikTok tracks a hashtag only when it is in the set TikTok offers the linked account. Before the
-confirmation for a TikTok add, read `list_available_hashtags` with `network: tiktok` and compare
-(case does not matter). Name the tags that are not in the set in the question: "TikTok doesn't
-offer #{tag} for this account yet. I can save it so it starts on its own if TikTok adds it."
-A failed read never blocks the add.
+TikTok tracks a hashtag only when it is in the set TikTok offers the linked account, and it
+matches the tag exactly, capitals included. Before the confirmation for a TikTok add, read
+`list_available_hashtags` with `network: tiktok` and compare each tag without its `#`. When the
+set holds the same tag with different capitals, add the set's spelling on TikTok and say so. Name
+the tags that are not in the set in the question: "TikTok doesn't offer #{tag} for this account
+yet. I can save it so it starts on its own if TikTok adds it." A failed read never blocks the
+add.
 
-After the add, read each row's `state` and say it in plain words:
+After the add, read each row's `state` and `reason`, and say it in plain words:
 
 | `state` | Say | Retry |
 |---|---|---|
 | `registered` | Tracking now | No |
-| `ineligible` | Saved. TikTok doesn't offer this hashtag for the account yet; it starts on its own if that changes | Never |
-| `cap-blocked` | Saved. The account's 50 hashtag limit is full; it starts when a slot frees | Never |
+| `ineligible`, `reason` `no-creator-auth`, `no-account`, or `no-username` | Saved. The linked TikTok account needs to be connected again before it can track hashtags; offer to reconnect it (4.2) | Never |
+| `ineligible`, any other `reason` | Saved. TikTok doesn't offer this hashtag for the account yet; it starts on its own if that changes | Never |
+| `cap-blocked` | Saved. The account's hashtag limit on {network} is full; it starts when a slot frees | Never |
 | `no-channel`, `pending` | Saved; it starts on its own | Never |
 | `search-window-full` | Not saved. Instagram's weekly search limit is reached; add it again after the row's `retryAfter` | After `retryAfter` |
-| `error` | It may not have been saved | Check `list_hashtags`, then once |
+| `error`, `reason` `invalid-input` | Not saved. The hashtag was empty | Never |
+| `error`, any other `reason` | It may not have been saved | Check `list_hashtags`, then once |
 
 A TikTok `error` row for a tag that is not in the eligible set, with `list_hashtags` showing it
 `pending`, is the same refusal: report it as `ineligible` and do not retry. Never call a
