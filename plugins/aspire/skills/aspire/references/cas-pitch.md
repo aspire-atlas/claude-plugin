@@ -89,13 +89,16 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    with `pass` `build`. Show the deck's link and three bullets: the concepts, the options and the
    scheme.
 7. **Review.** One `AskUserQuestion`, header "Review": "How does the deck look?" Options: "Ready
-   (Recommended)", "Change something (type it)", "Re-cast a concept (name it)". When the Pitch
-   answer was "Build and save to Atlas", the first option is "Ready, save to Atlas (Recommended)",
+   (Recommended)", "Change something (type it)", "Re-cast a concept (name it)". When the newest
+   build or revise packet carries an `approve-pitch-save` proposal, the first option is "Ready, save to Atlas (Recommended)",
    its description naming what the newest build or revise packet's `approve-pitch-save` proposal
    saves ("The pitch summary and {n} creator options: @a and @b for {concept}, …"), and a fourth
-   option "Ready, don't save" follows. A change runs `pass` `revise` with the user's words, then
+   option "Ready, don't save" follows. When the Pitch answer was "Build and save to Atlas" and the
+   packet carries no proposal (the model holds no `brandAccount`), Review offers plain "Ready", and
+   the message above it says the packet's "Nothing to save on" line. A change runs `pass` `revise` with the user's words, then
    asks Review again. A re-cast relaunches the `plan` pass with `change`
-   `[{part: "casting", words}]` for that concept, runs step 4 for its new candidates, runs
+   `[{part: "casting", words, exclude}]` for that concept, `exclude` naming its current options
+   (the newest build or revise packet's), runs step 4 for its new candidates, runs
    `revise` with `recast` naming the concept, then asks Review again, naming the new proposal's
    creators.
 8. **Save.** After "Ready, save to Atlas", launch `pass` `record` with `approved` naming the
@@ -166,7 +169,7 @@ its own, and every figure keeps the time it was read.
 this one file.
 
 ```
-{brand, round, readAt, presentation,
+{brand, round, readAt, presentation, brandAccount: {network, schema, entityId, handle},
  products: [{name, url, image}], productTruth: "<file path>",
  market: {problem, stats: [{line, figure, publisher, date, url}]},
  opportunity: {question, voices: []},
@@ -187,7 +190,11 @@ this one file.
  questions: [{text, why, shapesScripts}]}
 ```
 
-`readAt` is the shell clock at the read, UTC. A claim ref is `{product, claim}` as product truth
+`readAt` is the shell clock at the read, UTC. `brandAccount` is the brand's own account, the
+summary's save anchor (**State written to Atlas**): the plan pass writes it from the top posts
+read (**The data read**): the account of the hits on the first linked network, in link order,
+that returned a post (with no linked handle, the named handle's), with `schema` its network and
+`entityId` the account id from the search hit, and leaves it null when that read returns no post. A relaunch keeps it. A claim ref is `{product, claim}` as product truth
 holds it. `talksToCamera` stays null until step 4 writes the camera screen's read, or
 `{score: null, gap}` when it could not be read. `pricing.typedBy` says whose packages they are:
 packages the prompt gave or the user typed take `aspire` in an Aspire user's run, else `brand`;
@@ -213,10 +220,10 @@ is the scheme the evidence picked, kept when the user changes a slot. `pricing` 
   Product facts never come from the web, only from product truth.
 - **What the client said:** the material's own words, quoted verbatim with its label and date,
   beside the pattern in the brand's three top posts by views in the last 180 days (**The data
-  read**), each with its views and `readAt`. No material: `client` stays empty (quotes, pattern and
-  posts), the Pitch question says so, and the client's main ask becomes the first question
-  (**Questions** below). No brand posts: `client.posts` and `pattern` stay empty, and the Pitch
-  question says "Atlas holds no posts from {brand}'s account."
+  read**), each with its views and `readAt`. No material: `client.quotes` stays empty while the posts
+  and their pattern are still read and kept (slide 2 shows them), the Pitch question says so, and the client's main ask becomes the first question
+  (**Questions** below). No brand posts: `client.posts`, `pattern` and `brandAccount` stay empty, and the Pitch
+  question says so and offers no save (**The confirm round**).
 - **Opportunity:** the one question the pitch answers for the client, and the voices (the
   concepts' personas) that answer it.
 - **Strategy:** one promise quoted from the brand's own page, with its source (a product truth
@@ -262,7 +269,9 @@ specific to the concept, never a common phrase on its own ("worth it", "my stude
 The concepts being cast are every concept on a first pass. On a relaunch they are the concepts
 its `change` recasts or adds, and a concept whose product, persona, `personaWords` or `keywords`
 it rewrites: each loses its old candidates and is cast again, and a creator already in another
-concept is skipped. A change to a concept's creative alone keeps its candidates and their
+concept is skipped. A re-cast from Review also skips every handle its `exclude` names and any
+handle its words ask to drop, so it never hands back the options the client just saw; a candidate
+found again keeps its talks to camera read. A change to a concept's creative alone keeps its candidates and their
 reads. Steps 1 and 2 are one read each for all the concepts being cast.
 Steps 3 and 4 are one read per concept still short of six, with that concept's own words only, so
 a common word in one concept never crowds out another's. Give each creator from steps 1 and 2 to
@@ -359,7 +368,9 @@ The packet's `questions` hold exactly four, in this order, for one `AskUserQuest
    {presenter}, {look}. {What's missing, if anything.} Keep this plan?" Options: "Build and save
    to Atlas (Recommended)", "Build without saving", "Change something". With no client material it
    adds: "No client notes given. Paste them, or name an email or meeting to read." With no brand
-   posts it adds: "Atlas holds no posts from {brand}'s account." For each material item with no
+   posts it adds: "Atlas holds no posts from {brand}'s account, so the pitch can't be saved to
+   Atlas yet.", and leaves "Build and save to Atlas" out, so "Build without saving (Recommended)"
+   comes first. For each material item with no
    text it adds: "{label} could not be read, so nothing from it is quoted."
 2. **Variants**, header "Variants": "{scheme}: V1 {name} {length}, V2 …. {reason}" Options: "Use
    it (Recommended)", the other scheme, "Change it" (the user types the slots to change in the free
@@ -399,7 +410,8 @@ from the concept's candidates and their talks to camera reads.
   current `competitor` and `partner` records with `get_brand_context` (paged with
   `search_calibrations` when `truncated`), which the score's Competitors and worked with the brand
   before need, and every candidate's creator record with `search_creators`, one call per 100
-  handles, with the fields **The match score** reads.
+  handles, with the fields **The match score** reads and the four ad figures (**Creator
+  discovery**, **Ad figures on every card**).
 - **Score:** each candidate's client match score by **CAS campaign**, **Creator Selection**, **The
   match score**, with the model's `settings.match`, without Budget vs target. An input Atlas does
   not hold is left out as that section says. Content reach's median views is left out on purpose:
@@ -438,7 +450,7 @@ concept, in concept order (9, 10 and 11 for concept 1, then for concept 2, and s
 | 8 | Concepts, each with its one job | Once | Never |
 | 9 | Concept page: who it's for, the big idea, what gets filmed, the trigger, what it's built off with its source, the selling points with their claim sources, where the copy came from | Per concept | Never |
 | 10 | Storyboard: the four acts (hook, body, b-roll, CTA), each with its spoken line and shot, as text | Per concept | Never |
-| 11 | Casting: the three casting criteria and the guardrail, then the options (**Options**), each with followers, talks to camera /100, Reels hook rate, paid history, a fit paragraph ending "Weakness: …", the `step` label, and three top posts with views | Per concept | Never |
+| 11 | Casting: the three casting criteria and the guardrail, then the options (**Options**), each with followers, talks to camera /100, Reels hook rate, Reels interaction rate, paid history, partnership readiness, a fit paragraph ending "Weakness: …", the `step` label, and three top posts with views | Per concept | Never |
 | 12 | The variant grid: the scheme's name and reason, then every variant with length, hook, body, b-roll and CTA, by number from the one-shoot list. A part left out on purpose reads "None" | Once | Never |
 | 13 | What the ads will and won't say | Once | Never |
 | 14 | Pricing | Once | `pricing.kind` is `none` |
@@ -512,14 +524,15 @@ written to Atlas**, so CAS setup's C0 and the next round read it as they read a 
   `productTruth`, per product: claims, don't-list, pronunciation, conflicts and pages not read,
   with `readAt`, never the material's text; `questions`; and `pitchPage`. `idempotencyKey`
   `{runKey}-summary`, never a PPA pitch's key: the full `runKey` keeps the profile and the date in
-  every key, so no other brand's or day's pitch can match it. Its anchor is the brand's own
-  account on its first linked network, else the account the brand's posts were read from (**The
-  data read**). Never a creator's account: their profile and vetting would read a brand's pitch
-  as a finding about them. With neither, `record` writes nothing and returns "Nothing saved: Atlas
-  holds no {brand} account to save the pitch on. Link the brand's Instagram or TikTok, then save
-  again."
+  every key, so no other brand's or day's pitch can match it. Its anchor is the model's
+  `brandAccount` (`schema`, `entityKind` `account`, `entityId`). Never a creator's account: their
+  profile and vetting would read a brand's pitch as a finding about them. With no `brandAccount`,
+  the build and revise passes return no proposal and say "Nothing to save on: Atlas holds no
+  {brand} posts to save the pitch with. Link the brand's Instagram or TikTok, then run the pitch again.",
+  so the save is never offered and then refused; `record` still checks, writes nothing and
+  returns "Nothing saved: Atlas holds no {brand} account to save the pitch on."
 - **The proposal:** the build or revise packet's `approve-pitch-save`, level `write`, its items
-  the summary and each option, returned only when `save` is true. Review's "Ready, save to
+  the summary and each option, returned only when `save` is true and the model holds a `brandAccount`. Review's "Ready, save to
   Atlas", whose description names those items, is its confirmation; the Pitch answer only says a
   save will be offered.
 

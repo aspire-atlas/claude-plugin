@@ -786,7 +786,7 @@ them from where they are instead of asking the CM to type them again.
 
 | Option | What the Campaign Manager does |
 | ------ | ------------------------------ |
-| The pitch saved in Atlas (shown only when a pitch exists; first, Recommended) | Reads the saved pitch (**PPA pitch**, **State written to Atlas**: the newest `summary` on the `ppa-pitch-{profile}` prefix and its `cast` findings) and pulls the lanes out of it. |
+| The pitch saved in Atlas (shown only when a pitch exists; first, Recommended) | Reads the newest `ppa-pitch-{profile}` `summary` with `detail.pitchKind` `cas` (**CAS pitch**, **State written to Atlas**), else the newest PPA one, and its `cast` findings, and pulls the lanes out. |
 | A link to the deck as a Claude artifact | Reads the artifact with the Artifact tool and pulls the lanes out the same way. |
 | A link to the deck in Google Slides | Reads the deck only when this session already has a way to read it. Otherwise asks the CM to paste the concept slides as text. Never asks the CM to connect anything. |
 | Paste the concepts as text | Reads the pasted text. |
