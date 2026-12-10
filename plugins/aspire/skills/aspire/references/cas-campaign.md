@@ -786,7 +786,7 @@ them from where they are instead of asking the CM to type them again.
 
 | Option | What the Campaign Manager does |
 | ------ | ------------------------------ |
-| The pitch saved in Atlas (shown only when a pitch exists; first, Recommended) | Reads the newest `ppa-pitch-{profile}` `summary` with `detail.pitchKind` `cas` (**CAS pitch**, **State written to Atlas**), else the newest PPA one, and its `cast` findings, and pulls the lanes out. |
+| The pitch saved in Atlas (only when a pitch exists; first, Recommended) | Pages `ppa-pitch-{profile}` to the newest `cas` `summary` (**CAS pitch**, **State written to Atlas**) or the end, else the newest PPA one, and pulls lanes from its `cast` findings. |
 | A link to the deck as a Claude artifact | Reads the artifact with the Artifact tool and pulls the lanes out the same way. |
 | A link to the deck in Google Slides | Reads the deck only when this session already has a way to read it. Otherwise asks the CM to paste the concept slides as text. Never asks the CM to connect anything. |
 | Paste the concepts as text | Reads the pasted text. |
@@ -795,7 +795,7 @@ Describe the pitch option by its round and date, never by a record name.
 
 **Pulling the lanes out.** For each concept found: the name, the concept (the tension line on a
 pitch), the framework and trigger, the persona, the casting filter, and how many creators it
-needs (on a pitch, the creators cast against it, else one; on a CAS pitch, its summary's
+needs (on a pitch, the creators cast against it, else one; on a CAS pitch, the summary's
 `creatorsNeeded`). A part the source does not hold is left blank and asked once in that
 concept's picker text.
 
