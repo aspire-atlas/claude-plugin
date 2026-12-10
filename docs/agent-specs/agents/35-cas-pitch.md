@@ -49,7 +49,7 @@ Every shared skill in [`../shared/`](../shared/). Not counted above.
 ## Writes to Atlas
 
 Nothing in the plan, build or revise pass. The `record` pass saves the pitch on the `ppa-pitch`
-prefix with `pitchKind` `cas`, after Review's "Ready", under the confirm round's Pitch answer.
+prefix with `pitchKind` `cas`, after Review's "Ready, save to Atlas", which names what it saves.
 
 ## Non-goals
 

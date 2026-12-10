@@ -89,15 +89,21 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    with `pass` `build`. Show the deck's link and three bullets: the concepts, the options and the
    scheme.
 7. **Review.** One `AskUserQuestion`, header "Review": "How does the deck look?" Options: "Ready
-   (Recommended)", "Change something (type it)", "Re-cast a concept (name it)". A change runs
-   `pass` `revise` with the user's words, then asks Review again. A re-cast relaunches the `plan`
-   pass with `change` `[{part: "casting", words}]` for that concept, runs step 4 for its new
-   candidates, runs `revise` with `recast` naming the concept, then asks Review again.
-8. **Save.** After "Ready", when the Pitch answer was "Build and save to Atlas", launch `pass`
-   `record` with `approved` naming the newest build or revise packet's `approve-pitch-save`
-   proposal and its items. The Pitch answer is the save's `AskUserQuestion` (**Orchestration
-   contract**, section 7), so no second save question is asked. "Build without saving" ends after
-   Review with the deck's link and writes nothing.
+   (Recommended)", "Change something (type it)", "Re-cast a concept (name it)". When the Pitch
+   answer was "Build and save to Atlas", the first option is "Ready, save to Atlas (Recommended)",
+   its description naming what the newest build or revise packet's `approve-pitch-save` proposal
+   saves ("The pitch summary and {n} creator options: @a and @b for {concept}, …"), and a fourth
+   option "Ready, don't save" follows. A change runs `pass` `revise` with the user's words, then
+   asks Review again. A re-cast relaunches the `plan` pass with `change`
+   `[{part: "casting", words}]` for that concept, runs step 4 for its new candidates, runs
+   `revise` with `recast` naming the concept, then asks Review again, naming the new proposal's
+   creators.
+8. **Save.** After "Ready, save to Atlas", launch `pass` `record` with `approved` naming the
+   proposal that answer named and its items. That answer is the save's `AskUserQuestion`
+   (**Orchestration contract**, section 7): it names what the batch saves, and it is asked again
+   after every change or re-cast, so no creator is saved that the user did not see named. "Ready",
+   "Ready, don't save" and "Build without saving" end after Review with the deck's link and write
+   nothing.
 
 The plan pass's inputs: the tool prefix, the brand profile id and slug, `pass` `plan`,
 `productTruth` (the result file's path), `material` (as given to product truth, with its text),
@@ -389,12 +395,16 @@ picker.
 The build pass picks two creator options per concept, the creators the client chooses between,
 from the concept's candidates and their talks to camera reads.
 
-- **Read:** the model holds no followers or score inputs, so read every candidate's creator
-  record with `search_creators`, one call per 100 handles, with the fields **The match score**
-  reads.
+- **Read:** the model holds no followers, score inputs or brand records, so read the brand's
+  current `competitor` and `partner` records with `get_brand_context` (paged with
+  `search_calibrations` when `truncated`), which the score's Competitors and worked with the brand
+  before need, and every candidate's creator record with `search_creators`, one call per 100
+  handles, with the fields **The match score** reads.
 - **Score:** each candidate's client match score by **CAS campaign**, **Creator Selection**, **The
   match score**, with the model's `settings.match`, without Budget vs target. An input Atlas does
-  not hold is left out as that section says.
+  not hold is left out as that section says. Content reach's median views is left out on purpose:
+  it needs each candidate's last 10 Reels, a posts read per candidate the pitch does not make, so
+  only the strong hooks badge counts there, and Data gaps says "Scored without median views".
 - **Pick:** the two options by **Creator vetting**, **Creator-ads lanes**, **Two options per
   concept**, as written there: who can be one, the hook-rate steps, the rank, the `step` label,
   and the one "Weakness:" line from the option's own data. The pitch makes no Approve, Maybe or
@@ -486,14 +496,14 @@ republishes it to the same link.
 
 ## State written to Atlas
 
-The `record` pass saves the pitch once, after Review's "Ready", under **PPA pitch**, **State
+The `record` pass saves the pitch once, after Review's "Ready, save to Atlas", under **PPA pitch**, **State
 written to Atlas**, so CAS setup's C0 and the next round read it as they read a PPA pitch:
 `append_insights`, `runKey` `ppa-pitch-{profile}-cas-r{round}-{YYYY-MM-DD}`, role `account_review`
 (the `cas-` segment keeps it apart from a PPA round saved the same day).
 
 - **One `cast` finding per option**, as **PPA pitch** writes them, plus `detail.pitchKind` `cas`,
   `concept` (its name), `option` `{rank, step, weakness}` and `talksToCamera`. `idempotencyKey`
-  `cas-r{round}-{entityId}-{concept-slug}`.
+  `{runKey}-{entityId}-{concept-slug}`.
 - **One `summary` finding**, as **PPA pitch** writes it, plus `detail.pitchKind` `cas`;
   `concepts`, each with name, product, job, funnelJob, persona, tension, trigger, `castingFilter`
   (its three casting criteria joined), `casting` (`keywords`, `personaWords`, `band`) and
@@ -501,12 +511,17 @@ written to Atlas**, so CAS setup's C0 and the next round read it as they read a 
   `scheme`; `settings` (`match`, `variantPlanToClient`); `pricing` with its `typedBy`;
   `productTruth`, per product: claims, don't-list, pronunciation, conflicts and pages not read,
   with `readAt`, never the material's text; `questions`; and `pitchPage`. `idempotencyKey`
-  `cas-r{round}-summary`, never a PPA pitch's key. Its anchor is the brand's own account on its
-  first linked network, else the account the brand's posts were read from (**The data read**),
-  else option 1's account.
+  `{runKey}-summary`, never a PPA pitch's key: the full `runKey` keeps the profile and the date in
+  every key, so no other brand's or day's pitch can match it. Its anchor is the brand's own
+  account on its first linked network, else the account the brand's posts were read from (**The
+  data read**). Never a creator's account: their profile and vetting would read a brand's pitch
+  as a finding about them. With neither, `record` writes nothing and returns "Nothing saved: Atlas
+  holds no {brand} account to save the pitch on. Link the brand's Instagram or TikTok, then save
+  again."
 - **The proposal:** the build or revise packet's `approve-pitch-save`, level `write`, its items
-  the summary and each option, returned only when `save` is true. The Pitch answer "Build and
-  save to Atlas" is its confirmation.
+  the summary and each option, returned only when `save` is true. Review's "Ready, save to
+  Atlas", whose description names those items, is its confirmation; the Pitch answer only says a
+  save will be offered.
 
 ## Saved answers
 

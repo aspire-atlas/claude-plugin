@@ -119,14 +119,15 @@ Read these before starting:
 
 **Process (pass `build`):**
 
-1. Load tools: `ToolSearch` with `select:` for `search_creators`, `search_posts`,
-   `search_insights`, `calculate_creator_fee`, `get_fee_rate_card`, `get_brand_theme` and
-   `report_checkpoint` under the given prefix. Never a credit-using tool, and never
+1. Load tools: `ToolSearch` with `select:` for `get_brand_context`, `search_calibrations`,
+   `search_creators`, `search_posts`, `search_insights`, `calculate_creator_fee`,
+   `get_fee_rate_card`, `get_brand_theme` and `report_checkpoint` under the given prefix. Never a credit-using tool, and never
    `append_insights` outside `record`.
 2. Read `modelFile` and `productTruth`. Check that `python3 -c "import PIL"` works and save the
    **Images** snippet to the scratch folder; without Pillow, build with no images.
-3. **Options** per the flow reference: one `search_creators` read per 100 candidates, the client
-   match score, the two picks with their `step` and "Weakness:" line, and one `search_posts` call
+3. **Options** per the flow reference: the brand's `competitor` and `partner` records with one
+   `get_brand_context` call (`truncated` true: page the rest with `search_calibrations`), one
+   `search_creators` read per 100 candidates, the client match score, the two picks with their `step` and "Weakness:" line, and one `search_posts` call
    per option for its three top posts. Keep each option's account id from the search hit.
 4. **Pricing** per **The deck**: `packages` as the model holds them; `creatorFees` with
    `get_fee_rate_card`, then one `calculate_creator_fee` call with every option as an item; `none`
@@ -151,17 +152,19 @@ otherwise call no tool and return one line, "Nothing saved: the save was not app
 `append_insights` and `report_checkpoint`. Read `deck`, `modelFile` and `productTruth`. When the
 `approved` items are not the summary and the options `deck` holds (a re-cast after that proposal),
 call no write and return one line, "Nothing saved: the deck changed since the save was approved."
+When the summary has no anchor (**State written to Atlas**: never an option's account), call no
+write and return that section's "Nothing saved" line.
 Otherwise write the findings in **State written to Atlas** with `append_insights`, one
 `idempotencyKey` each, then read them back with one `search_insights` on the `runKey` and report
 what landed.
 
 **Writes to Atlas:** Nothing in the plan, build or revise pass. The `record` pass writes the
-pitch per **State written to Atlas**, only on a relaunch whose `approved` carries the build
-packet's `approve-pitch-save` proposal (level `write`).
+pitch per **State written to Atlas**, only on a relaunch whose `approved` carries the
+`approve-pitch-save` proposal (level `write`) that Review's "Ready, save to Atlas" named.
 
 **Output format, pass `build` or `revise` (under 200 words):** the deck's link; one line per
 concept with its options and step labels, or "Only {n} option"; the scheme in one line; the slide
-model's path, on its own line; and Data gaps: missing figures, unpriced creators, missing images,
+model's path, on its own line; and Data gaps: missing figures, scored without median views, unpriced creators, missing images,
 and whether the check before publishing was rendered. The packet's `page` is the link and its
 `file` the slide model's path.
 
