@@ -49,7 +49,7 @@ Read these before starting:
 - For a `plugin` target: the reference for the flow that made it (named in SKILL.md's section for
   that flow), so **4.2** can check its sections and leave-out rules.
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/theme.md`, **Applying the theme**, only when a
-  `theme:brand` record exists.
+  theme record exists: `theme:brand-{profileId}`, or `theme:brand` when the brand has none of its own.
 
 **You write nothing to Atlas and change nothing you review.** Your only writes are your own review
 page and, when `log` is set, one log row (`quality-review.md`, **10**). No `append_insights`,

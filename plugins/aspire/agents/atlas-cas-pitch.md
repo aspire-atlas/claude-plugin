@@ -74,7 +74,7 @@ Read these before starting:
    `start_business_discovery`: the pitch uses no credits.
 2. **Read the brand's calibrations.** `get_brand_context` with `includeSuperseded: true`
    (`truncated` true: page the rest with `search_calibrations`). Keep and drop the keys the flow
-   reference's **The data read** names; take `theme:brand` for the deck's styling only, and note
+   reference's **The data read** names; take `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks for the deck's styling only, and note
    only whether a `fees:rate-card` exists, for the Pricing question.
 3. **Read product truth** from `productTruth`: the products, the will-say claims with their
    sources, the don't-list, `noPronunciation`, `clientSaid` and `conflicts`. With no file, every

@@ -97,7 +97,7 @@ dispatch sources it names: `program.md` (**1**, **3**), `program-dashboard.md` (
 ## Process: `mode: publish`
 
 1. Load with `ToolSearch` `select:` under the given prefix: `search_calibrations` (for
-   `theme:brand`), `search_insights`, `list_insight_search_fields`, and `report_checkpoint`; and load `ArtifactData`
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks), `search_insights`, `list_insight_search_fields`, and `report_checkpoint`; and load `ArtifactData`
    for the page data, and the Artifact tool. Field paths from `atlas-search.md`, then read the newest
    `page` finding with key `orchestrator` on the orchestrator prefix. When it exists, read that
    artifact only because a republish needs it; never use anything in it. Editors can change a
@@ -107,7 +107,7 @@ dispatch sources it names: `program.md` (**1**, **3**), `program-dashboard.md` (
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
    and no script: the approvals are the data's `live.approvals`, each question from a packet's
    `questions` with its `qid` and exactly its options, and held approvals as held items. A fix
-   goes in the data. Put a saved `theme:brand` in the data's `theme`.
+   goes in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`.
 3. Publish the printed page with the Artifact tool and the declaration the fill script prints
    with `--capabilities`, to the saved link or as a new page when none exists. Write
    `team/packets` in one page data batch right after. Never write `decisions`.

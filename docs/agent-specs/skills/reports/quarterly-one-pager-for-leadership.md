@@ -11,7 +11,7 @@ Builds the quarter's one-page story for leadership: the business outcome first, 
 
 ## Inputs
 
-- From brand memory: `brand:summary`, the 90-day goal, the lead metric, `target:weekly-health`, the competitors and `theme:brand`, plus the findings saved in the quarter and the one before: weekly and daily reports, creator briefs, content reviews, discovery, market signal, ad reuse, account reviews, post analyses and program snapshots.
+- From brand memory: `brand:summary`, the 90-day goal, the lead metric, `target:weekly-health`, the competitors and `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, plus the findings saved in the quarter and the one before: weekly and daily reports, creator briefs, content reviews, discovery, market signal, ad reuse, account reviews, post analyses and program snapshots.
 - From the launch message: the quarter or dates, any spend the person typed, whether to show spend from the ledger, whether the person confirmed saving findings, and the reader (leadership by default).
 
 ## Output

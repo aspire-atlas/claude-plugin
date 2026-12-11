@@ -1262,7 +1262,7 @@ name the tab, never an older name for the part:
 ### Page mechanics
 
 Load `artifact-design` before building, and `dataviz` for any chart. Build every screen to
-**Design standards** below. Apply `theme:brand` per **Theme**, **The CAS campaign page**. Concept chips use the theme's chart series; status pills and
+**Design standards** below. Theme it per **Theme**, **The CAS campaign page**. Concept chips use the theme's chart series; status pills and
 decisions keep their semantic colors under any theme. Creators are drawn with the creator card,
 images embedded per **Creator card**, **Images**, page profile. Publish with the Artifact tool
 and the page data capabilities in **1e**. The client's view is complete without the agency data,
@@ -1576,7 +1576,7 @@ label each series in text, so no chart reads by color alone.
 
 #### Brand theme on the page
 
-Read `theme:brand` the way **Theme**, **Applying the theme**, **Reading**, says. No theme, or one
+Read the theme as **Theme**, **Applying the theme**, **Reading**, says. No theme, or one
 that does not parse: the Atlas tokens above stand. With a theme, it overrides these tokens only,
 in each mode from that mode's values. The table is in **Theme**, **The CAS campaign page**:
 

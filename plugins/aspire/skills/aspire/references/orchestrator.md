@@ -108,7 +108,7 @@ middle.
 
 | # | Stage | Flows that move it | Records that show it |
 | - | ----- | ------------------ | -------------------- |
-| 1 | Foundation | Onboarding phases, **Theme**, **Fee calculator**, readout, market signal, review and vetting setup | `brand:summary`, linked channels, `theme:brand`, `fees:rate-card`, the setup calibrations of each flow |
+| 1 | Foundation | Onboarding phases, **Theme**, **Fee calculator**, readout, market signal, review and vetting setup | `brand:summary`, linked channels, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, `fees:rate-card`, the setup calibrations of each flow |
 | 2 | Insight | `atlas-profile-analyst`, `atlas-market-signal`, `atlas-weekly-insights-report`, `atlas-ad-reuse` | `onboarding-`, `account-review-`, `market-signal-`, `readout-weekly-`, `ad-reuse-` findings |
 | 3 | Plan | `atlas-creator-brief`, `atlas-ppa-pitch`, **Program setup**, **CAS campaign** setup | `creator-brief-`, `ppa-pitch-`, `program:{slug}-*`, `campaign:{slug}-*` |
 | 4 | Source | `atlas-creator-discovery` | `creator-discovery-` pool, `campaign:{slug}-pool` target |

@@ -96,7 +96,7 @@ Per creator:
 
 Once per run: `program:{slug}-program` (goals, budget, term, store), `program:{slug}-terms`
 (the `affiliate` block, and `commissionPct` on paid or ambassador terms), `-outreach` (sender,
-voice, channels, mail), `-routing`, `theme:brand`, `brand:summary`, and the `page` finding with
+voice, channels, mail), `-routing`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, `brand:summary`, and the `page` finding with
 key `affiliate`.
 
 ## Who is an affiliate here
@@ -665,7 +665,7 @@ One page per program, the affiliate page, republished to the link in the `page` 
 key `affiliate`. Title "{Brand} {Program}: Affiliate". It answers question code I12
 (**Orchestration contract**, **3**), so its scope carries `data-question="I12"` and every
 timeline post carries that code's required metrics, or a note saying why one is missing. Load `artifact-design` and
-`artifact-capabilities` before building and `dataviz` for the charts; apply `theme:brand` per
+`artifact-capabilities` before building and `dataviz` for the charts; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per
 **Theme**, **Applying the theme**; draw creators with the creator card (**Creator card**, page
 profile); render for `recipient`.
 

@@ -110,7 +110,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    `list_insight_search_fields`, `search_insights`, `report_checkpoint`, and in `pass: record` only,
    `append_insights`. Load `ArtifactData` for the page's `team` data.
 3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, and
-   `theme:brand`. Parse every `program:` body with a JSON parser. Drop every other flow's keys.
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Parse every `program:` body with a JSON parser. Drop every other flow's keys.
 4. `search_insights` on the prefix `program-{profile}-{slug}`, newest first, paged to the end.
    Keep the reads the reference's **Inputs** lists: `roster`, `terms`, `deliverable`,
    `fulfillment`, `affiliate`, `rights`, every `ledger` finding, and the `page` finding with key
@@ -130,7 +130,7 @@ step needs one of those, skip that step and name it in your output as needing a 
   page** and `program.md`, **7**, **Pages on the Dashboard template**, every new line and status
   change marked proposed, and render it with the fill script, per
   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML: a
-  fix goes in the data. Put a saved `theme:brand` in the data's `theme`. Load
+  fix goes in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Load
   `artifact-capabilities` before the first publish and publish the printed page with the
   declaration `--capabilities` prints. When the `page` finding exists, read that artifact with
   the Artifact tool and republish to its link; otherwise publish a new one. Write the `team`

@@ -149,7 +149,7 @@ carry (the reference's step 6, **Never asks**).
    is `vettedAt` on every finding; its date part feeds the `runKey`.
 3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): every `vetting:*` record including lessons, every `creator:*`
    record, brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `competitor`, `partner`, `brand:summary`, `brand:business-context`,
-   `user:primary-contact`, `fees:rate-card`, `theme:brand`, and, for a campaign run,
+   `user:primary-contact`, `fees:rate-card`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, and, for a campaign run,
    `campaign:{slug}-brief` and `-criteria` (and `-lane-{lane}`, `-cadence`, `-cas` for the match
    score's weights and `-terms` for its target rate, for a lane run).
    Drop every `review:`, `program:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:` and `lastrun:` key: an applicant review run uses the review resolved in the launch, never a prefix read of its keys. Use only active records;
@@ -190,7 +190,7 @@ carry (the reference's step 6, **Never asks**).
    per the page standard's build loop (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/examples.md`).
    Return the page as page data for the **Shortlist** template, per the reference, **The page**,
    and fill it with the fill script per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`,
-   section 1; write no HTML, and make every fix in the data. Put `theme:brand` in the data's
+   section 1; write no HTML, and make every fix in the data. Put `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's
    `theme` when saved, per `theme.md`, **Applying the theme**. Publish the printed page with the
    Artifact tool.
 10. When R4 was "Save", write the recommendation findings and the run summary with

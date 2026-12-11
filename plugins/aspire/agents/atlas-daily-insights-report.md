@@ -98,7 +98,7 @@ run rules. Follow it exactly.
 5. **Page from data.** Write the page data for the Readout template, `length: daily`, per
    **Daily readout**, **Page data** in the reference, and render it with the fill script, per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a fix goes in the data. Put a saved
-   `theme:brand` in the data's `theme`. Publish the printed page with the Artifact tool, title
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the printed page with the Artifact tool, title
    "<Brand> Daily Insights Report", republishing to the same path.
 6. Deliver per **Delivery**: Slack message and email when routed and available. Report any
    destination that could not be reached.
