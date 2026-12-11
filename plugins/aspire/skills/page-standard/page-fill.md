@@ -198,6 +198,8 @@ def rules(data, templates, tools, phrases):
     for i, c in enumerate(sec.get("creators", [])):
         cited += [("sections.creators[%d].stats[%d]" % (i, j), s) for j, s in enumerate(c.get("stats", []))]
         cited += [("sections.creators[%d].details[%d]" % (i, j), x) for j, x in enumerate(c.get("details", []))]
+    for i, st in enumerate(sec.get("steps", [])):
+        cited += [("sections.steps[%d].details[%d]" % (i, j), x) for j, x in enumerate(st.get("details", []))]
     for path, item in cited:
         if "source" in item and item["source"] not in labels:
             errs.append(("source-label", path + ".source", "is not Atlas, Brand memory, Web, You, Our read, or a tool in scope.tools"))
@@ -264,6 +266,7 @@ def rules(data, templates, tools, phrases):
     if weights and sum(w["percent"] for w in weights) != 100:
         errs.append(("method-weights", "method.weights", "the weights add up to 100"))
     for path, items in (("sections.creators", sec.get("creators", [])), ("sections.posts", sec.get("posts", [])),
+                        ("sections.messages", sec.get("messages", [])),
                         ("sections.storyboards.cuts", boards.get("cuts", []))):
         for i, item in enumerate(items):
             if item["account"] not in data["scope"]["accounts"]:
@@ -280,6 +283,7 @@ def rules(data, templates, tools, phrases):
                 errs.append(("cost", "%s.%s" % (path, key), "the cost line shows it"))
     fresh = {f["account"] for f in data["footer"]["freshness"]}
     accounts = set(data["scope"]["accounts"]) | {c["account"] for c in sec.get("creators", [])} | {p["account"] for p in sec.get("posts", [])}
+    accounts |= {m["account"] for m in sec.get("messages", [])}
     for account in sorted(accounts - fresh):
         errs.append(("freshness", "footer.freshness", "has no entry for %s" % account))
     for account in sorted(fresh - accounts):
@@ -462,7 +466,7 @@ def live_rules(data, tpl):
                 errs.append(("live-approvals", "live.approvals.items[%d]" % i, "a held item asks no questions on the page"))
     return errs
 
-QUOTED = re.compile(r"(?:\.quote|^sections\.creators\[\d+\]\.name)$")
+QUOTED = re.compile(r"(?:\.quote|^sections\.creators\[\d+\]\.name|^sections\.messages\[\d+\]\.(?:body|subject))$")
 
 def names_tool(word, tools):
     """A tool name alone or inside a prefixed name such as mcp__atlas__search_posts."""
@@ -726,10 +730,26 @@ def actions(data, year):
     out = '<section class="pb-card" data-page="next-steps" data-block="next-steps"><h2 class="pb-h">Next steps</h2>%s</section>' % table
     steps = data.get("sections", {}).get("steps")
     if steps:
-        items = "".join('<li><span class="pb-tc">%s</span><span>%s%s</span></li>'
-                        % (e(s["when"]), e(s["what"]), (" " + e(s["who"]) + ".") if "who" in s else "") for s in steps)
-        out += '<section class="pf-part"><h2 class="pb-h">When it happens</h2><ol class="pb-timeline" data-block="timeline">%s</ol></section>' % items
+        # Steps that share a group sit under its heading, in the order the groups first appear.
+        # Steps with no group come first, so they never read as part of the group above them.
+        groups = [None] if any("group" not in s for s in steps) else []
+        for s in steps:
+            if s.get("group") not in groups:
+                groups.append(s.get("group"))
+        lists = []
+        for g in groups:
+            items = "".join(step(s) for s in steps if s.get("group") == g)
+            lists.append('%s<ol class="pb-timeline" data-block="timeline">%s</ol>' % ('<h3 class="pb-h">%s</h3>' % e(g) if g else "", items))
+        out += '<section class="pf-part"><h2 class="pb-h">When it happens</h2>%s</section>' % "".join(lists)
     return out
+
+def step(s):
+    line = "%s%s" % (e(s["what"]), (" " + e(s["who"]) + ".") if "who" in s else "")
+    if not s.get("details"):
+        return '<li><span class="pb-tc">%s</span><span>%s</span></li>' % (e(s["when"]), line)
+    rows = "".join('<dt>%s</dt><dd>%s%s</dd>' % (e(x["label"]), e(x["value"]), (" " + source_chip(x["source"])) if "source" in x else "")
+                   for x in s["details"])
+    return '<li><span class="pb-tc">%s</span><div class="pf-step"><p>%s</p><dl class="pb-details">%s</dl></div></li>' % (e(s["when"]), line, rows)
 
 def decisions(data, year):
     if not data["decisions"]:
@@ -814,6 +834,30 @@ def post(p):
     return ('<article class="pb-card pb-post" data-block="post" data-account="%s" data-post="%s"%s%s>%s<div class="pb-post-body">%s</div></article>'
             % (e(p["account"]), e(p["href"]), attr, tags_attr(p), img, "".join(body)))
 
+BLANK = re.compile(r"\[[^\[\]\n]{1,60}\]")
+
+def marked_blanks(text):
+    out, at = [], 0
+    for b in BLANK.finditer(text):
+        out += [e(text[at:b.start()]), "<mark>%s</mark>" % e(b.group(0))]
+        at = b.end()
+    return "".join(out) + e(text[at:])
+
+def message(m):
+    name, network = handle(m["account"])
+    # A blank still to fill, in square brackets, is marked so nobody sends it unfilled. The count
+    # and the marks both come from the text as written, before it is escaped.
+    blanks = len(BLANK.findall(m["body"])) + len(BLANK.findall(m.get("subject", "")))
+    body = "".join("<p>%s</p>" % marked_blanks(line) for line in m["body"].split("\n") if line.strip())
+    chips = chip(m["channel"]) + (chip("To %s" % m["to"]) if "to" in m else "")
+    if blanks:
+        chips += chip("%d to fill in" % blanks, "pb-warn")
+    head = '<p><b>%s</b> for %s <span class="pb-muted">on %s</span> %s</p>' % (e(m["label"]), e(name), network, chips)
+    subject = '<p class="pb-label">Subject</p><p class="pf-subject" data-quoted>%s</p>' % marked_blanks(m["subject"]) if "subject" in m else ""
+    note = '<p class="pb-muted">%s</p>' % e(m["note"]) if "note" in m else ""
+    return ('<article class="pb-card pf-message" data-block="message" data-account="%s" data-blanks="%d">%s%s'
+            '<div class="pf-message-body" data-quoted>%s</div>%s</article>' % (e(m["account"]), blanks, head, subject, body, note))
+
 def flex(seconds):
     return "%g" % seconds
 
@@ -888,6 +932,9 @@ def evidence(data):
         out.append(storyboards(sec["storyboards"]))
     if "tests" in sec:
         out.append(test_plan(sec["tests"]))
+    if sec.get("messages"):
+        out.append('<h3 class="pb-h">Drafts to send</h3><p class="pb-muted">Nothing here is sent from this page. Copy a draft to send it.</p>'
+                   '<div class="pf-messages">%s</div>' % "".join(message(m) for m in sec["messages"]))
     if data.get("evidence"):
         items = "".join('<li data-source="%s">%s %s</li>' % (e(v["source"]), ('<a href="%s">%s</a>' % (e(v["href"]), e(v["text"]))) if "href" in v else e(v["text"]), source_chip(v["source"]))
                         for v in data["evidence"])
@@ -1302,7 +1349,7 @@ def footer(data, year):
     for x in f["freshness"]:
         name, network = handle(x["account"])
         attrs = 'data-fresh="%s" data-newest="%s"' % (e(x["account"]), x["newest"])
-        newest = "no posts in Atlas" if x["newest"] == "none" else "newest post " + day(x["newest"], year)
+        newest = "Atlas holds no posts" if x["newest"] == "none" else "newest post " + day(x["newest"], year)
         if "changed" in x:
             attrs += ' data-changed="%s"' % x["changed"]
             when = "last changed " + day(x["changed"], year)
@@ -1329,6 +1376,15 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font-b
 .pf-part>.pb-h,.pf-part>h3{margin:0}
 .pf-evidence{margin:0;padding-left:18px;display:grid;gap:6px}
 .pf-evidence a,.pb-card a{color:var(--brand-ink)}
+.pf-step{display:grid;gap:6px;min-width:0}
+.pf-step p{margin:0}
+.pf-messages{display:grid;gap:12px}
+.pf-message{display:grid;gap:8px}
+.pf-message p{margin:0}
+.pf-message .pb-chip{margin-left:4px}
+.pf-subject{font-weight:600}
+.pf-message-body{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);overflow-wrap:anywhere;user-select:all}
+.pf-message mark{background:var(--pb-warn-bg);color:var(--pb-warn);border-radius:3px;padding:0 2px}
 .atlas-footnote{color:var(--muted);font-size:.84rem;display:grid;gap:6px;border-top:1px solid var(--border);padding-top:12px}
 .atlas-footnote p{margin:0}
 .pf-page [hidden]{display:none!important}

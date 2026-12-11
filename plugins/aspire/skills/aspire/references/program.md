@@ -637,7 +637,7 @@ data. All four follow these rules:
 - **Sales are an amount.** A sales or revenue figure is in a currency, so it goes only in the
   team documents, like spend.
 - **Caps.** The fill refuses a list over its cap, so cut before filling: `actions` 12,
-  `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, `drafts` 5, `gaps` 3, and six bars in a
+  `decisions` 6, `sections.steps` 40, `sections.kpis` 12, `evidence` 10, `drafts` 5, `gaps` 3, and six bars in a
   chart. Past a cap, the last item counts the rest and says where they are ("and 14 more lines,
   in the team view"). `sections.creators` holds 100 cards: keep No, then Maybe, then Yes, and
   count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle

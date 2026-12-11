@@ -74,7 +74,8 @@ must also be in `scope.tools`.
 
 **Costs.** A cost has a `kind` (`money`, `none`, `unpriced`, `team`, or `reader`) and the `line`
 the page shows, written as `recommendations.md` sets it. A monthly cost adds `period: "month"`. A
-cost that cannot be priced adds the `missing` figure and its `holder`, both shown in the line.
+cost that cannot be priced adds the `missing` figure and its `holder`, both shown in the line,
+which says "cannot be priced" in those words (the page check reads for them, R5).
 
 **Jobs.** `job` names the /aspire job that does the step: one of the brand snapshot report's jobs
 (`connect-channels`, `account-review`, `creator-discovery`, `creator-vetting`, `creator-brief`,
@@ -89,12 +90,15 @@ by its name without the `atlas-` prefix. The page shows it in plain words.
 | `creators` | Each creator's account, profile link, `verdict` (`yes`, `maybe`, `no`), `reason`, the checks reached, up to twelve `stats`, an optional `group` (shown as a chip on the card), for a Maybe the question that would `settle` it, and its filter values (`tags`, section 8). The creator card's own parts are optional: the profile picture (`image`, embedded per `creator-card.md`, **Images**), the `score` ring (a fit or match score out of 100), up to twelve labelled `details` (brand safety, notes, points per criterion, contact route, fee), and up to three post `thumbs` | 3.7 |
 | `posts` | Each post's link, account, time, `metrics` it shows, `missing` metrics with the reason, its views against the usual, a `why` line, an optional quote, and its filter values (`tags`, section 8). A ranked post adds its `badge` (F1), its `score` out of 100, its `group` (shown as a heading over the posts in it), and up to three `checks`, one per insight in their order: `ok` where it meets it, `warn` with the fix where it misses | 3.8 |
 | `verdict` | The `call`, its `status`, the `reason`, and the `checks` behind it | 3.25 |
-| `steps` | Dated plan steps: `when`, `what`, and `who` | 3.17 |
+| `steps` | Dated plan steps: `when`, `what`, and `who`. A step may add a `group` (shown as a heading over the steps that share it: a phase, a shop, a week) and up to eight labelled `details` (a deliverable's angle, what it must include, its target; where a setup step is done) | 3.17 |
+| `messages` | Draft messages to creators, ready to copy: the creator's `account`, a `label` (First message, Counter), the `channel`, the `subject` when it has one, the `body` as plain text with one paragraph per line, who reads it (`to`) when that is not the creator, and a `note` on where the draft sits or what it waits on. A blank still to fill, in the subject or the body, is in square brackets and shows marked and counted. The subject and body are the words the creator reads, so the banned-phrase list does not apply to them; tool names and ids are still refused | Section 7 |
 | `storyboards` | One `cut` per ad: its `title`, the post it is cut from (`account`, `href`, one of `posts`), its `badge`, its `length` in seconds, whether a frame scan confirmed the timecodes (`scanned`), a `meta` line, its `beats` (each a `name`, `time`, `seconds`, one line of `text`, and a real frame `image` with its `alt`, an `insert` naming where the footage comes from, or neither for "No frame at this time"; the last may be the `end` card), and its edit `notes`. Optionally the beat `structure` every cut shares and the `specs` they share, shown once above the cuts | 3.9 |
 | `tests` | The test plan: how long each test `runs`, one row per test (its `name`, the one `variable`, the `cuts` in it, the `measure`, the `hypothesis`, and the `scale`, `fix`, and `stop` rules), and each measure defined once in `measures` | 3.15 |
 
 The repository keeps one complete example data file per template in
-`scripts/fixtures/page-templates/`.
+`scripts/fixtures/page-templates/`, and one more per kind of page where a template serves several
+(`plan-creator-brief.json`, `plan-shops.json`, `plan-creator-outreach.json`,
+`plan-creator-negotiation.json`).
 
 ## 3. Rules beyond the shape
 
@@ -114,7 +118,7 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `one-chart`: only the first insight carries a chart.
 - `chart-series`: a chart has at most six segment labels, so each keeps its own color.
 - `method-weights`: the weights add up to 100.
-- `scope-accounts`: every creator and post account is in `scope.accounts`.
+- `scope-accounts`: every creator, post, and message account is in `scope.accounts`.
 - `question`: a page that cites posts gives its question code, which sets the metrics each post needs (`SKILL.md`, section 8).
 - `cost`: a cost that cannot be priced names the missing figure and who has it, both in its line.
 - `freshness`: one entry for every cited account and none for any other, each with a fetch or a change date.
@@ -146,7 +150,7 @@ answer, plan steps follow the actions, and creators and posts are the evidence.
 | Shortlist | Ranked creators or posts, each with a verdict and its reason | `creators` or `posts` | `kpis`, `storyboards`, `tests` | None |
 | Verdict | One piece of work or one post, judged | `verdict` | `posts` | None |
 | Profile | One creator in full | Exactly one of `creators` | `kpis`, `posts` | None |
-| Plan | Dated steps toward one goal | `steps` | `creators`, `kpis` | `team` |
+| Plan | Dated steps toward one goal | `steps` | `creators`, `kpis`, `messages` | `team` |
 | Dashboard | A standing page that tracks a program, its money, or its content | `kpis` | `creators`, `posts`, `steps` | `team`, `form`, `filters`, `approvals` |
 
 A Shortlist groups its creators by verdict and shows the tally under the answer. The tally counts
@@ -156,6 +160,11 @@ for example) names them in `groups`. Ranked posts show under their own `group` h
 order the groups first appear. A Shortlist of posts to run as ads (ad reuse, P1) adds a storyboard
 per recommended ad and the test plan after the posts, so the reader sees the picks, how to cut
 them, and how to test them in that order.
+
+A Plan shows its steps under their `group` headings, in the order the groups first appear, with any
+step that has no group first, and its
+draft messages after the creator cards under "Drafts to send". Its creator cards keep the verdict
+chip, so the flow's reference says what Yes, Maybe, and No mean on its page.
 
 ## 5. Length budgets
 
@@ -172,7 +181,7 @@ Readout's Leadership lens, the competitive brief), still fits its argument on th
 | Profile | Two screens |
 | Verdict | Two screens |
 | Shortlist | As long as its creators and posts |
-| Plan | As long as its actions and steps |
+| Plan | As long as its actions, steps, creators, and messages |
 | Dashboard | As long as its tiles, creators, posts, and steps |
 
 ## 6. Which agent uses which template
@@ -207,6 +216,9 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
   stale read) is the first `footer.notes` line and, when it changes the answer, `takeaway`.
 - **The question code.** `scope.question` is the launch block's `question`, or the code the flow
   answers for this reader (`orchestration.md`, **3**). A page that cites posts must carry one.
+- **Platforms.** `scope.platforms` names Instagram, TikTok, and YouTube, each with the posts
+  this page read on it. A platform with none has `posts` 0 and a `note` on what covering it would
+  add ("Connecting it would add long-form reviews."; the page already says "not covered" before it); the page check fails a scope that leaves one out (R2).
 - **Every number has a comparison and a source.** A figure, KPI tile, or stat with no baseline,
   prior period, peer, goal, or own usual to set against it stays off the page. Each insight,
   action, figure, and evidence line carries one of the source labels in section 2.
@@ -237,6 +249,12 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
   frame still, timeline, or strip a flow used to draw goes, except a storyboard; name the
   timestamps it showed in the post's `why` or an evidence line. On a template that allows no
   posts, link the post from an evidence line.
+- **Briefs, checklists, and messages.** A deliverable, a setup step, or a follow-up is a step:
+  its line says what happens and its `details` hold the rest, one label each. A checklist row sits
+  in the `details` of the step that settles it, with its status as the first word ("Check: ..."),
+  and the counts per status are a figure. A message the reader will send is a `sections.messages`
+  entry, never an evidence line, and a list of people waiting on one thing is one step or one
+  evidence line with the count and up to five handles.
 - **Storyboards and the test plan.** A cut-down a flow recommends is a `sections.storyboards`
   cut, with a real frame for every beat (embedded as the post's image is, kind `thumb@132x235`), an
   insert tile where the post has no footage, and `scanned` false until a 1-second frame scan
@@ -300,6 +318,8 @@ after the publish, in one batch, as the flow's reference says.
 - **A decision's place says who made it.** Approvals save under the deciding Editor's own id, so
   the declaration gives each Editor write access only to their own `{collection}/{self}` (as
   `orchestrator.md` does), and a later run reads who decided from the path.
+- **A team part on a Plan.** A Plan allows `team` only: the amounts a negotiation keeps from
+  everyone but Editors. The offer and counter a creator has already seen stay on their card.
 - **What the parts do not cover.** One value per form cell (no nested address object, no picker
   that differs per row), exact-match filters (no sort, ranges, or multi-value presets), no
   Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, no

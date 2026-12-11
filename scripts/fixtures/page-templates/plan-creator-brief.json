@@ -1,0 +1,587 @@
+{
+  "version": 1,
+  "template": "plan",
+  "example": true,
+  "title": "What should Brightside Toys post next week, and who should make it?",
+  "answer": "Post 3 build videos on Dec 1, 3 and 4, made by @buildwithmaya, @dadbuildsit and @tinytinkerers.",
+  "scope": {
+    "reader": "the influencer manager",
+    "brand": "Brightside Toys",
+    "range": "Aug 24 to Nov 22, 2026",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "tiktok:dadbuildsit",
+      "instagram:tinytinkerers",
+      "instagram:makerjune"
+    ],
+    "platforms": [
+      {
+        "network": "instagram",
+        "posts": 214
+      },
+      {
+        "network": "tiktok",
+        "posts": 131
+      },
+      {
+        "network": "youtube",
+        "posts": 0,
+        "note": "Connecting it would add long-form reviews."
+      }
+    ],
+    "question": "I4"
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {
+        "account": "instagram:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:makerjune",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      }
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas. Not for any decision. Internal use only. Not for public publishing.",
+    "notes": [
+      "Fees use your saved rate card. They are estimates from public view counts, not quotes.",
+      "Images are a snapshot from when the page was made."
+    ]
+  },
+  "takeaway": "Build videos have a median of 41,000 views on your accounts, against 17,000 for every other format.",
+  "figures": [
+    {
+      "label": "Posts planned",
+      "value": 3,
+      "comparison": "your usual 2 a week, under the cap of 2 a day",
+      "status": "ok",
+      "source": "Our read"
+    },
+    {
+      "label": "Creators to ask first",
+      "value": "3 of 4",
+      "comparison": "the 4 creators who passed the fit check",
+      "status": "ok",
+      "source": "Atlas"
+    },
+    {
+      "label": "Fees at target",
+      "value": "USD 2,150",
+      "comparison": "USD 1,700 at the opening offers, USD 2,600 at the maximums",
+      "status": "flat",
+      "source": "Our read"
+    }
+  ],
+  "insights": [
+    {
+      "text": "Build videos lead every other theme on your accounts.",
+      "evidence": "34 build videos in the last 90 days had a median of 2,900 engagements.",
+      "comparison": "1,100 for product posts and 800 for community posts",
+      "so": "Make all 3 posts next week build videos. One may carry the new playset.",
+      "source": "Atlas",
+      "chart": {
+        "title": "Median engagements per post, by theme",
+        "bars": [
+          {
+            "label": "Build videos",
+            "segments": [
+              {
+                "label": "Engagements",
+                "value": 2900
+              }
+            ]
+          },
+          {
+            "label": "Product",
+            "segments": [
+              {
+                "label": "Engagements",
+                "value": 1100
+              }
+            ]
+          },
+          {
+            "label": "Community",
+            "segments": [
+              {
+                "label": "Engagements",
+                "value": 800
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "Posts made with a creator outdraw your own.",
+      "evidence": "The 6 creator posts in the last 90 days had a median of 68,000 views.",
+      "comparison": "41,000 for your own build videos",
+      "so": "Give each of the 3 posts to a creator. Views may differ on TikTok.",
+      "source": "Atlas"
+    },
+    {
+      "text": "Creators call the pieces sturdy, and competitors' comments complain about loose parts.",
+      "evidence": "The Nov 16 market signal found 19 creator videos that praise the pieces' fit.",
+      "comparison": "4 such videos about the two saved competitors",
+      "so": "Ask every creator to show the pieces clicking together.",
+      "source": "Atlas"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Send",
+      "object": "first messages to the 3 creators to ask first",
+      "owner": "Influencer manager",
+      "due": "2026-11-24",
+      "effect": "3 replies by Nov 26, in time for a Dec 1 post",
+      "job": "creator-outreach",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Our read",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Ship",
+      "object": "one Castle playset to each creator who says yes",
+      "owner": "Operations lead",
+      "due": "2026-11-25",
+      "effect": "Product in hand 5 days before the first post",
+      "job": "product-fulfillment",
+      "cost": {
+        "kind": "money",
+        "line": "About USD 360: 3 playsets at USD 120 each (estimate, from the price you gave)"
+      },
+      "source": "You"
+    },
+    {
+      "rank": 3,
+      "verb": "Review",
+      "object": "each draft against this brief",
+      "owner": "Influencer manager",
+      "due": "2026-11-30",
+      "effect": "3 approved drafts before the post days",
+      "job": "content-review",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Our read"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Approve the brief and the 3 creators to ask first",
+      "approver": "the influencer manager",
+      "by": "2026-11-24",
+      "then": "First messages go to the 3 creators.",
+      "cost": {
+        "kind": "money",
+        "line": "About USD 2,150 in fees at target (estimate, from your rate card and each creator's median views)"
+      }
+    },
+    {
+      "text": "Keep the weekly product post, or swap it for a third build video",
+      "approver": "the influencer manager",
+      "by": "2026-11-24",
+      "then": "The Dec 4 slot is set. A saved guideline asks for one product post a week.",
+      "cost": {
+        "kind": "none",
+        "line": "Cost: no spend. The fee is the same either way."
+      }
+    }
+  ],
+  "sections": {
+    "kpis": [
+      {
+        "label": "Dec 1 video, views target",
+        "value": "100,000",
+        "comparison": "2.5 times your median Reel views of 41,000",
+        "status": "flat",
+        "source": "Our read"
+      },
+      {
+        "label": "Dec 3 video, views target",
+        "value": "80,000",
+        "comparison": "2 times your median TikTok views of 40,000",
+        "status": "flat",
+        "source": "Our read"
+      },
+      {
+        "label": "Dec 4 video, saves target",
+        "value": "1,200",
+        "comparison": "your median of 480 saves on a build video",
+        "status": "flat",
+        "source": "Our read"
+      }
+    ],
+    "steps": [
+      {
+        "group": "What gets made",
+        "when": "Tue, Dec 1",
+        "what": "Reel, 30 to 45 seconds: \"Castle in one take\", a full build with no cuts.",
+        "who": "@buildwithmaya",
+        "details": [
+          {
+            "label": "Angle",
+            "value": "A parent and two children finish the castle before bedtime."
+          },
+          {
+            "label": "Must include",
+            "value": "The pieces clicking together in close-up, the paid partnership label, #BrightsideBuilds."
+          },
+          {
+            "label": "Avoid",
+            "value": "Naming another toy brand. Comparing prices."
+          },
+          {
+            "label": "Success",
+            "value": "100,000 views in 7 days, 2.5 times your median Reel views.",
+            "source": "Our read"
+          },
+          {
+            "label": "Rights",
+            "value": "Repost on your accounts for 90 days."
+          }
+        ]
+      },
+      {
+        "group": "What gets made",
+        "when": "Thu, Dec 3",
+        "what": "TikTok, 20 to 30 seconds: \"Dad against the clock\", a timed build.",
+        "who": "@dadbuildsit",
+        "details": [
+          {
+            "label": "Angle",
+            "value": "One father, one timer, the 48-piece set."
+          },
+          {
+            "label": "Must include",
+            "value": "The timer on screen, the finished set, the paid partnership label."
+          },
+          {
+            "label": "Avoid",
+            "value": "Speeding the footage up past 2 times."
+          },
+          {
+            "label": "Success",
+            "value": "80,000 views in 7 days, 2 times your median TikTok views.",
+            "source": "Our read"
+          },
+          {
+            "label": "Rights",
+            "value": "Repost on your accounts for 90 days."
+          }
+        ]
+      },
+      {
+        "group": "What gets made",
+        "when": "Fri, Dec 4",
+        "what": "Carousel, 6 slides: the castle rebuilt as 3 other models.",
+        "who": "@tinytinkerers",
+        "details": [
+          {
+            "label": "Angle",
+            "value": "One set, a weekend of builds."
+          },
+          {
+            "label": "Must include",
+            "value": "The new playset on slide 1, the paid partnership label."
+          },
+          {
+            "label": "Avoid",
+            "value": "Children's full names or school uniforms on camera."
+          },
+          {
+            "label": "Success",
+            "value": "1,200 saves in 7 days, against your median of 480.",
+            "source": "Our read"
+          },
+          {
+            "label": "Rights",
+            "value": "Repost on your accounts for 90 days."
+          }
+        ]
+      },
+      {
+        "group": "Timeline",
+        "when": "Nov 24",
+        "what": "First messages go out.",
+        "who": "Influencer manager"
+      },
+      {
+        "group": "Timeline",
+        "when": "Nov 26",
+        "what": "Creators confirm. A backup is asked for any no."
+      },
+      {
+        "group": "Timeline",
+        "when": "Nov 30",
+        "what": "Drafts are due and reviewed against this brief.",
+        "who": "Influencer manager"
+      },
+      {
+        "group": "Timeline",
+        "when": "Dec 1 to 4",
+        "what": "The 3 posts go live."
+      },
+      {
+        "group": "Timeline",
+        "when": "Dec 11",
+        "what": "7-day read on views and saves against the targets."
+      }
+    ],
+    "creators": [
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "verdict": "yes",
+        "reason": "Films builds with her twins every week, and her views run 2.8 times creators her size.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "48,200",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "52,100",
+            "source": "Atlas"
+          },
+          {
+            "label": "Engagement rate",
+            "value": "6.1%",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of buildwithmaya",
+        "details": [
+          {
+            "label": "Role",
+            "value": "Reach. First choice for the Dec 1 Reel.",
+            "source": "Our read"
+          },
+          {
+            "label": "Fee",
+            "value": "USD 700 to 1,050, target USD 900, for one Reel.",
+            "source": "Our read"
+          },
+          {
+            "label": "Past partners",
+            "value": "Two toy brands in the last year, both with a paid partnership label.",
+            "source": "Atlas"
+          },
+          {
+            "label": "Contact",
+            "value": "Email in her profile.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Strong fit",
+        "thumbs": [
+          {
+            "href": "https://www.instagram.com/reel/EXAMPLE/",
+            "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAIAAABLKsIUAAAAE0lEQVR4nGOQC4jChRhG5Qa9HABVvnCBlCdxqQAAAABJRU5ErkJggg==",
+            "alt": "A build video with her twins"
+          }
+        ]
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "href": "https://www.tiktok.com/@dadbuildsit",
+        "verdict": "yes",
+        "reason": "Timed builds are his own format, and parents fill his comments.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "91,000",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "38,400",
+            "source": "Atlas"
+          },
+          {
+            "label": "Engagement rate",
+            "value": "4.4%",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of dadbuildsit",
+        "details": [
+          {
+            "label": "Role",
+            "value": "Reach. First choice for the Dec 3 TikTok.",
+            "source": "Our read"
+          },
+          {
+            "label": "Fee",
+            "value": "USD 600 to 900, target USD 750, for one TikTok.",
+            "source": "Our read"
+          },
+          {
+            "label": "Contact",
+            "value": "Email in his profile.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Strong fit"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "href": "https://www.instagram.com/tinytinkerers/",
+        "verdict": "yes",
+        "reason": "Her carousels are saved 3 times as often as her Reels.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "22,700",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median likes",
+            "value": "1,900",
+            "source": "Atlas"
+          },
+          {
+            "label": "Engagement rate",
+            "value": "7.9%",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of tinytinkerers",
+        "details": [
+          {
+            "label": "Role",
+            "value": "Niche voice. First choice for the Dec 4 carousel.",
+            "source": "Our read"
+          },
+          {
+            "label": "Fee",
+            "value": "USD 400 to 650, target USD 500, for one carousel (est. from engagement).",
+            "source": "Our read"
+          },
+          {
+            "label": "Contact",
+            "value": "No email on file. Instagram DM.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Strong fit"
+      },
+      {
+        "account": "instagram:makerjune",
+        "href": "https://www.instagram.com/makerjune/",
+        "verdict": "maybe",
+        "reason": "Craft builds for older children, so only part of her audience is yours.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "35,900",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "19,800",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of makerjune",
+        "details": [
+          {
+            "label": "Role",
+            "value": "Backup for the Dec 1 Reel.",
+            "source": "Our read"
+          },
+          {
+            "label": "Fee",
+            "value": "USD 350 to 550, target USD 450, for one Reel.",
+            "source": "Our read"
+          }
+        ],
+        "group": "Partial fit",
+        "settle": "Whether her audience under 35 with children is above half."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "text": "Required: human-made content, the paid partnership label, #BrightsideBuilds, and your approval 48 hours before each post.",
+      "source": "Brand memory"
+    },
+    {
+      "text": "Off limits: the two saved competitors, health claims, and more than 2 posts a day on your own accounts.",
+      "source": "Brand memory"
+    },
+    {
+      "text": "Budget scenarios at target: USD 1,250 for the two reach creators, USD 2,150 for all 3, USD 2,600 with the backup.",
+      "source": "Our read"
+    },
+    {
+      "text": "Considered and left off: 9 creators who post about toys but not builds, and 2 who work with a saved competitor.",
+      "source": "Atlas"
+    }
+  ],
+  "method": {
+    "notes": [
+      "Who you sell to, from your brand summary: parents of children aged 4 to 9 in the US. A creator is a strong fit when their posts show that buyer and your category, and a partial fit when they show one of the two.",
+      "Fees come from your saved rate card and each creator's median views over their last 10 posts. They are opening offers, not quotes."
+    ]
+  },
+  "gaps": [
+    "Paid results: connecting the Meta ad account would show which build videos are worth boosting.",
+    "Sales by creator: connecting the store would show which creators sell, not only who is watched."
+  ],
+  "confidence": {
+    "level": "medium",
+    "why": "The creator lift rests on 6 posts, and one first choice has no view counts for carousels."
+  },
+  "sources": [
+    "Posts Atlas holds for the brand and the 4 creators, Aug 24 to Nov 22, 2026",
+    "The market signal of Nov 16 and the weekly report of Nov 20, both saved in Atlas",
+    "Your saved guidelines, red lines, and rate card"
+  ],
+  "drafts": [
+    {
+      "draft": "The first message to each creator",
+      "waitsOn": "Your approval of the brief"
+    },
+    {
+      "draft": "A review of each draft against this brief",
+      "waitsOn": "The drafts, due Nov 30"
+    }
+  ]
+}

@@ -125,9 +125,15 @@ step needs one of those, skip that step and name it in your output as needing a 
 3. **Price** per **The price ladder**, then **The performance read** and room, then **Spend**.
 4. **Recommend** per **The move**, with levers and the your-call items.
 5. **Draft** each reply per **Drafts** in the template the move needs.
-6. **Build the page** per **The page**, every move marked proposed, and publish it with the
-   Artifact tool. When a `page` finding with key `negotiation` exists, read that artifact first
-   and republish to its link; otherwise publish a new one (its link is saved in `record`). Write the `team` page data right after.
+6. **Build the page.** Return it as page data for the Plan template, per **The page**, every
+   move marked proposed, and fill it with the fill script per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
+   and no script: a fix goes in the data. Put `theme:brand` in the data's `theme` when saved.
+   Publish the printed page with the Artifact tool, with the declaration the fill script prints
+   with `--capabilities`. When a `page` finding with key `negotiation` exists, read that artifact
+   first and republish to its link; otherwise publish a new one (its link is saved in `record`).
+   Load the `artifact-capabilities` skill before the first publish. Write the `team` page data
+   right after, with `ArtifactData`.
 7. Return the summary and the `negotiation-packet` (below).
 
 ### 3. Pass `record`
@@ -141,8 +147,8 @@ step needs one of those, skip that step and name it in your output as needing a 
 4. Write the approved findings with `append_insights` per **Records written**: one `runKey`,
    the same `recordedAt` on every finding, an `idempotencyKey` each, `detail.recipient` on
    each. Add the `page` finding when none exists yet.
-5. Republish the negotiation page with the new statuses and spend, and rewrite the `team` page
-   data.
+5. Fill the negotiation page again from the data with the new statuses, republish it with the
+   same declaration, and rewrite the `team` page data with the new spend, with `ArtifactData`.
 
 ## Output to the main thread (under 300 words, plus the blocks)
 
@@ -183,8 +189,11 @@ process and build a sample of your page instead, following
 hyphenated sample handles, the most recent US holiday's sample brand, campaign, and colors, every
 section of your real page at a small scale, and a sample banner. Show three creators: a paid
 counter inside room, an affiliate asking for commission above the standard as a your-call item,
-and an ambassador renewal agreed with its terms summary shown as a section. Render the team
-view's spend in the page itself, marked "team view". Call no Atlas tool, ask nothing, and return
+and an ambassador renewal agreed, with its terms summary as one evidence line (the deal line,
+no link). The page data sets `example: true` and no `live`: the team figures (committed,
+offers out, remaining, and each creator's target and maximum) are `sections.kpis` tiles
+labelled "Team view:", with invented amounts. Declare no page data capability, seed nothing,
+and build no separate terms summary page. Call no Atlas tool, ask nothing, and return
 that file's short output instead of your normal one (no audit trail block).
 
 ## Progress steps

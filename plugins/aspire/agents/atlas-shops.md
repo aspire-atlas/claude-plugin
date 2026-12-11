@@ -63,7 +63,7 @@ scope, the questions, the platform guide, checking current rules, what the plan 
 readiness checklist, the step order, the catalog and content plan, the creator-to-shop plan,
 the cadence, the risks, your call, the packet, the records, and the page. Follow it exactly.
 Read `program.md` (**4**, and **Working state** for the record types you read), `creator-card.md`
-(**Page rendering**, **Images**, **Agent hand-off**), `recipient-lens.md`, and `theme.md`
+(**Data: what fills each section**, **Images**, **Agent hand-off**), `recipient-lens.md`, and `theme.md`
 (**Applying the theme**), all in the same folder.
 
 ## Standing rules
@@ -131,9 +131,12 @@ Read `program.md` (**4**, and **Working state** for the record types you read), 
    for more TikTok creators, content sourcing for rights on posts to use in shop ads, ad reuse for
    hooks, PPA pitch for partnership ads, influencer program setup for a creator program), each
    with one line of why.
-8. **Build the page** per **The shops page** with the "Draft plan" chip and publish it with the
-   Artifact tool. When a `page` finding with key `shops` exists, read that artifact first and
-   republish to its link; otherwise publish a new one. No Artifact tool: save the page as a file
+8. **Build the page.** Return it as page data for the Plan template, per **The shops page**,
+   with the draft plan note, and fill it with the fill script per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a
+   fix goes in the data. Put `theme:brand` in the data's `theme` when saved. Publish the printed
+   page with the Artifact tool. When a `page` finding with key `shops` exists, read that artifact
+   first and republish to its link; otherwise publish a new one. No Artifact tool: save the page as a file
    and return its path, per `skills/page-standard/page-file.md`.
 9. Return the summary and the `shops-packet`.
 
@@ -144,8 +147,8 @@ Read `program.md` (**4**, and **Working state** for the record types you read), 
 2. W4 "Save the plan": apply the freshness rule in **Records written**, then write `plan`, each
    `step`, each `shop-creator`, and the `page` finding when none exists yet, with
    `append_insights` per the reference. W4 "Page only" (or no linked channel): write nothing.
-3. Republish the page with the answers applied and the chip set to "Saved to Atlas" or "Page
-   only, not saved".
+3. Fill the page again from the data with the answers applied and its state note set to
+   "Saved to Atlas" or "Page only, not saved", and republish it.
 
 ## Output to the main thread (under 300 words, plus the blocks)
 

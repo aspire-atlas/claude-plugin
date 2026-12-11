@@ -1176,4 +1176,5 @@ component the templates name is one block:
 | Post card | 3.8 |
 | Verdict badge | 3.25 |
 | Gaps block | 3.12, with the confidence line |
-| Plan steps | 3.17 |
+| Plan steps | 3.17, one list per group of steps, each step's details as the creator card's details list |
+| Draft message | No block: the fill script draws it from `pb-card`, `pb-chip`, and `pb-label`, with the body in a box of its own and each blank still to fill marked |

@@ -310,7 +310,31 @@
     },
     "step": {
       "type": "object", "additionalProperties": false, "required": ["when", "what"],
-      "properties": {"when": {"$ref": "#/$defs/text40"}, "what": {"$ref": "#/$defs/text200"}, "who": {"$ref": "#/$defs/text60"}}
+      "properties": {
+        "when": {"$ref": "#/$defs/text40"}, "what": {"$ref": "#/$defs/text200"}, "who": {"$ref": "#/$defs/text60"},
+        "group": {"$ref": "#/$defs/text60", "description": "A heading over the steps that share it: a phase, a shop, or a week."},
+        "details": {
+          "type": "array", "maxItems": 8,
+          "description": "What the step needs beyond its line: a deliverable's angle, what it must include, its target, or where a setup step is done.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "value"],
+            "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"$ref": "#/$defs/text280"}, "source": {"$ref": "#/$defs/source"}}
+          }
+        }
+      }
+    },
+    "message": {
+      "type": "object", "additionalProperties": false, "required": ["account", "label", "channel", "body"],
+      "description": "One draft message to a creator, ready to copy. Nothing on the page sends it.",
+      "properties": {
+        "account": {"$ref": "#/$defs/account", "description": "The creator the message is for."},
+        "label": {"$ref": "#/$defs/text60", "description": "What the message is: First message, Follow-up 1, Counter."},
+        "channel": {"$ref": "#/$defs/text40", "description": "Where it is sent: Email, Instagram DM."},
+        "to": {"$ref": "#/$defs/text40", "description": "Who reads it when that is not the creator: their manager."},
+        "subject": {"$ref": "#/$defs/text140"},
+        "body": {"type": "string", "minLength": 1, "maxLength": 4000, "description": "The message as plain text, one paragraph per line. A blank still to fill is in square brackets."},
+        "note": {"$ref": "#/$defs/text140", "description": "Where the draft already sits (In your Gmail drafts), or what it waits on."}
+      }
     },
     "beat": {
       "type": "object", "additionalProperties": false, "required": ["name", "time", "seconds", "text"],
@@ -388,7 +412,8 @@
         "creators": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/creator"}},
         "posts": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/post"}},
         "verdict": {"$ref": "#/$defs/verdict"},
-        "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/step"}},
+        "steps": {"type": "array", "minItems": 1, "maxItems": 40, "items": {"$ref": "#/$defs/step"}},
+        "messages": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/message"}},
         "storyboards": {"$ref": "#/$defs/storyboards"},
         "tests": {"$ref": "#/$defs/tests"}
       }
