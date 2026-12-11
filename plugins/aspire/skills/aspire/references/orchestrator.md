@@ -110,7 +110,7 @@ middle.
 | - | ----- | ------------------ | -------------------- |
 | 1 | Foundation | Onboarding phases, **Theme**, **Fee calculator**, readout, market signal, review and vetting setup | `brand:summary`, linked channels, `theme:brand`, `fees:rate-card`, the setup calibrations of each flow |
 | 2 | Insight | `atlas-profile-analyst`, `atlas-market-signal`, `atlas-weekly-insights-report`, `atlas-ad-reuse` | `onboarding-`, `account-review-`, `market-signal-`, `readout-weekly-`, `ad-reuse-` findings |
-| 3 | Plan | `atlas-creator-brief`, `atlas-ppa-pitch`, **Program setup**, **CAS campaign** setup | `creator-brief-`, `ppa-pitch-`, `program:{slug}-*`, `campaign:{slug}-*` |
+| 3 | Plan | `atlas-creator-brief`, `atlas-ppa-pitch`, `atlas-cas-pitch`, **Program setup**, **CAS campaign** setup | `creator-brief-`, `ppa-pitch-` (a finding whose `detail.pitchKind` is `cas`, with `-cas-` in its `runKey`, is a CAS pitch, moved by `atlas-cas-pitch`; any other is a PPA round), `program:{slug}-*`, `campaign:{slug}-*` |
 | 4 | Source | `atlas-creator-discovery` | `creator-discovery-` pool, `campaign:{slug}-pool` target |
 | 5 | Vet | `atlas-creator-vetting`, `atlas-camera-screen` (CAS row 4, before vetting), CAS Gate 2 | `creator-vetting-`, `creator:*`, CAS `gate` |
 | 6 | Reach | `atlas-creator-outreach`, CAS details emails | program `roster` at Approved, Contacted, Replied; `draft`, `reply` |
@@ -121,7 +121,7 @@ middle.
 | 11 | Amplify | `atlas-content-library`, `atlas-content-sourcing`, `atlas-ad-reuse`, `atlas-affiliate-manager`, the CAS hook review | `asset`, `rights`, `affiliate`, `hook-review` |
 | 12 | Pay | `atlas-program-ledger`, CAS ledger | `ledger` |
 | 13 | Measure | `atlas-program-dashboard`, daily and weekly reports, `atlas-quarterly-signal` | `snapshot`, `readout-`, `quarterly-signal-` |
-| 14 | Retain | `atlas-roster-manager`, negotiation renewals, discovery lookalikes, the next PPA round | `roster-health`, renewal `terms`, the next `ppa-pitch-` round |
+| 14 | Retain | `atlas-roster-manager`, negotiation renewals, discovery lookalikes, the next PPA round | `roster-health`, renewal `terms`, the next `ppa-pitch-` round that is not a CAS pitch (a CAS pitch is always Plan, row 3, and never the next PPA round) |
 
 Every action names its stage, so the page can show where each program and campaign stands as a
 strip of stages with counts.
