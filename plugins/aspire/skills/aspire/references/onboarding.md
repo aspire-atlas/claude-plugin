@@ -150,28 +150,38 @@ Instagram accepts any string. Report per-tag results, not a blanket success.
 
 TikTok tracks a hashtag only when it is in the set TikTok offers the linked account, and it
 matches the tag exactly, capitals included. Before the confirmation for a TikTok add, read
-`list_available_hashtags` with `network: tiktok` and compare each tag without its `#`. When the
-set holds the same tag with different capitals, add the set's spelling on TikTok and say so. Name
-the tags that are not in the set in the question: "TikTok doesn't offer #{tag} for this account
-yet. I can save it so it starts on its own if TikTok adds it." A failed read never blocks the
-add.
+`list_available_hashtags` with `network: tiktok` and compare each tag without its `#`. Name the
+tags that are not in the set in the question: "TikTok doesn't offer #{tag} for this account yet.
+I can save it so it starts on its own if TikTok adds it." A failed read never blocks the add.
+
+When the set holds a tag with different capitals than the user typed, say so and send the set's
+spelling to TikTok only. One `add_hashtags` call sends one `hashtags` list to every network in
+`networks`, so make one call with `networks: ["tiktok"]` for the tags whose spelling changed, and
+another for the rest.
 
 After the add, read each row's `state` and `reason`, and say it in plain words:
 
 | `state` | Say | Retry |
 |---|---|---|
 | `registered` | Tracking now | No |
-| `ineligible`, `reason` `no-creator-auth`, `no-account`, or `no-username` | Saved. The linked TikTok account needs to be connected again before it can track hashtags; offer to reconnect it (4.2) | Never |
+| `ineligible`, `reason` `no-creator-auth`, `no-account`, or `no-username` | Saved, but not tracked until the linked TikTok account is connected again; offer to reconnect it (4.2) | Never |
 | `ineligible`, any other `reason` | Saved. TikTok doesn't offer this hashtag for the account yet; it starts on its own if that changes | Never |
 | `cap-blocked` | Saved. The account's hashtag limit on {network} is full; it starts when a slot frees | Never |
-| `no-channel`, `pending` | Saved; it starts on its own | Never |
-| `search-window-full` | Not saved. Instagram's weekly search limit is reached; add it again after the row's `retryAfter` | After `retryAfter` |
-| `error`, `reason` `invalid-input` | Not saved. The hashtag was empty | Never |
-| `error`, any other `reason` | It may not have been saved | Check `list_hashtags`, then once |
+| `no-channel` | Saved, but not tracked until a {network} account is connected; offer to connect one (4.2) | Never |
+| `pending` | Saved; it starts on its own | Never |
+| `search-window-full` | Not saved. Instagram's weekly search limit is reached. Give the user the date in the row's `retryAfter` and say to ask again after it; nothing adds it later by itself | The user asks again after `retryAfter` |
+| `error`, `reason` `invalid-input` | Not saved. Atlas didn't accept this hashtag as written | Never |
+| `error`, any other `reason` | It may not have been saved | See below |
 
-A TikTok `error` row for a tag that is not in the eligible set, with `list_hashtags` showing it
-`pending`, is the same refusal: report it as `ineligible` and do not retry. Never call a
-refused tag an Atlas failure.
+For an `error` row with any other `reason`, read `list_hashtags` first:
+
+- The tag is not listed on that network: add it again, once.
+- The tag is listed (`pending`, `registered`, or any other state): it is saved, so do not add it
+  again. Report the state `list_hashtags` shows.
+- A TikTok tag listed as `pending` that is not in the eligible set is TikTok's refusal: report it
+  as `ineligible` and never call it an Atlas failure. When the eligible set was not read before
+  the add, read `list_available_hashtags` now; if that read fails too, say the tag is saved and
+  that Atlas could not confirm whether TikTok offers it.
 
 ## The brand's website
 
