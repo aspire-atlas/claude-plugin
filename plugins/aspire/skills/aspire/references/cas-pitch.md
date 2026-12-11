@@ -105,7 +105,8 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    (**Orchestration contract**, section 7): it names what the batch saves, and it is asked again
    after every change or re-cast, so no creator is saved that the user did not see named. "Ready",
    "Ready, don't save" and "Build without saving" end after Review with the deck's link and write
-   nothing.
+   nothing. After a save, a later change or re-cast in the same run is a new round (**State
+   written to Atlas**, One save per round).
 
 The plan pass's inputs: the tool prefix, the brand profile id and slug, `pass` `plan`,
 `productTruth` (the result file's path), `material` (as given to product truth, with its text),
@@ -545,6 +546,11 @@ written to Atlas**, so CAS setup's C0 and the next round read it as they read a 
   the summary and each option, returned only when `save` is true and the model holds a `brandAccount`. Review's "Ready, save to
   Atlas", whose description names those items, is its confirmation; the Pitch answer only says a
   save will be offered.
+- **One save per round:** a round's `runKey` is saved once. When the user asks for a change or a
+  re-cast after `record` has saved, the main thread first sets `round` to n+1 in the model file,
+  which keeps its path, and a re-cast's `plan` relaunch reads that file and keeps its `round`, so
+  the next build or revise packet's proposal and the next save use a new `runKey`. C0 reads only the newest summary's round, so it
+  never reads the options the user dropped next to the new ones.
 
 ## Saved answers
 

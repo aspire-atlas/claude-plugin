@@ -143,6 +143,17 @@ Read these before starting:
 6. With `save` true and a `brandAccount` in the model, return the `approve-pitch-save` proposal
    per **State written to Atlas**, and send its `gate` checkpoint with the item count.
 
+The build pass stays inside the same 40 counted calls (plugin files, `ToolSearch` and
+`report_checkpoint` are not counted). With six concepts it makes at most 29: reading `modelFile`
+and `productTruth` (2), the Pillow check and the snippet (2), the brand's records (1), the
+candidates' creator records (1, since six concepts hold at most 36 candidates), one top posts
+read per option (12), the rate card and the fee (2), the theme (1), writing the slide model,
+rendering, the check and publishing (4), and the shell reads for the run id, the `readAt` clock
+and the audit trail's start and finish (4). Each fix and re-render after the check adds 2, and
+paging the brand's records adds to it; at the limit it stops as **Run depth and limits** says,
+and when the check has not passed, the packet names the rules that failed.
+`revise` makes fewer: a re-cast reads only that concept's records, top posts and fees.
+
 **Process (pass `revise`):** load the tools as `build` does. Read `deck` and `modelFile`. With
 `words`, apply the change inside **The deck**'s rules: never a new slide type, a number Atlas
 did not return or a line the don't-list rules out. With `recast`, rerun **Options** for that
