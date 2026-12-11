@@ -29,7 +29,10 @@ creator whose post reached Winning in 25's `ad-learning`, or ranks in the top qu
 list, and who has no offer from the brand, no saved reject and a route, goes first for the gap that
 post shows. The request is an invitation to the program: once the person approves it, the creator
 joins the roster at Approved with `source` `found` (a value the build adds to the roster's `source`
-in `program.md`).
+in `program.md`). From Approved a found creator follows the program's usual path: 13 Outreach and
+Brief reaches them and 14 Negotiator agrees the deal, which sets the pay. Once they reach Agreed
+they are on the roster this skill reads, and the next run picks them for the gap their post showed.
+23 never sets pay for a found creator before 14's deal does.
 
 ## Callable
 

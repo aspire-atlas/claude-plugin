@@ -25,12 +25,16 @@ pays a share of ad revenue (kind `ad-share`: the Meta-reported purchase value of
 times the agreed share, up to the deal's monthly cap, labelled "Meta-reported"). A share of ad spend
 is used only when the deal names it and the return bar above which it applies. Ad share is worked
 out per currency, never converted and never added to organic figures, and no rate is suggested: the
-share and the monthly cap are the brand's own. It uses the attribution window the deal names (else
-the ad account's own) and never sums across windows. An ad-share line is due 30 days after the month
-closes unless the deal's payment timing says otherwise, with basis "Meta-reported, closed month".
-Each line has its kind, amount, currency, due date or "due on posting", status and basis. New,
-revised and void lines come back for one batch approval, and changes to a line past accrued come
-back as a "your call" item.
+share and the monthly cap are the brand's own, recorded by 14 Negotiator in the deal's `terms` with
+the attribution window and any spend return bar (fields the build adds to `terms` in `program.md`).
+It uses the attribution window the deal names (else the ad account's own) and never sums across
+windows. A month is read only once its attribution window has passed after month end, so
+late-attributed purchases are in. When the cap's currency differs from the ad account's currency,
+the line is not worked out and comes back as a your-call question, since nothing is converted. An
+ad-share line is due on the deal's payment timing; when the deal names none, the due date comes back
+as a your-call question. Its basis is "Meta-reported, closed month". Each line has its kind, amount,
+currency, due date or "due on posting", status and basis. New, revised and void lines come back for
+one batch approval, and changes to a line past accrued come back as a "your call" item.
 
 ## Callable
 
