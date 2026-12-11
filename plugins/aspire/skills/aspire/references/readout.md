@@ -139,10 +139,10 @@ Filter-only path, no `queryText`, unless noted. Every call carries a `context` a
 (`[<runId>]`, then 15 to 25 words, third person; the run id prefix does not count toward them).
 
 1. `search_calibrations` as above. Extract: readout calibrations, brand red lines (**Atlas tools**, Calibration kinds), `guideline`,
-   `competitor`, `partner`, `brand:summary`, `target:weekly-health`, `theme:brand-{profileId}` (else `theme:brand`). Drop every
+   `competitor`, `partner`, `brand:summary`, `target:weekly-health`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop every
    `review:` key (content review only; see **Atlas tools**), every `applicantreview:` key (one
    campaign's applicant screening only), and every `lastrun:` key (a flow's
-   saved setup answers, never a rule). `theme:brand-{profileId}` (else `theme:brand`) styles the page and is never a guideline.
+   saved setup answers, never a rule). `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks styles the page and is never a guideline.
 2. Take field paths from **Atlas search**; call `list_post_search_fields` only for a path it does not list.
 2b. Freshness (**Page standard**, section 9): `search_creators` on the linked handles, with no
    wildcard `exclude`, for each channel's `freshness`, and the freshness read (section 9.1) per

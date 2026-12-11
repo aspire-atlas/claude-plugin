@@ -37,7 +37,7 @@ Read these before starting:
    `list_post_search_fields`, `search_posts`, and `report_checkpoint` under the given prefix.
    TODO(new-agent): add the other tools the flow reads.
 2. **Read the brand's calibrations.** `get_brand_context` with `includeSuperseded: true`
-   (`truncated` true: page the rest with `search_calibrations`). Take `theme:brand-{profileId}` (else `theme:brand`) for page styling
+   (`truncated` true: page the rest with `search_calibrations`). Take `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks for page styling
    only. Drop every `orchestrator:`, `applicantreview:` and `lastrun:` key. TODO(new-agent): name the keys this flow
    reads and the ones it drops.
 3. **Name the metrics.** Take the required-metrics row for the launch block's `question` from

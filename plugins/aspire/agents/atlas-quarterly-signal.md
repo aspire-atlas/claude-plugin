@@ -61,7 +61,7 @@ exactly.
 2. **Clock, then quarter.** Read the timezone from `policy:readout-cadence` (UTC when absent),
    then `TZ=<tz> date +%F` via Bash. Resolve the quarter and the prior quarter.
 3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): `brand:summary`, the 90-day goal, `guideline:readout-focus`
-   (the lead metric), `target:weekly-health`, `competitor`, and `theme:brand-{profileId}` (else `theme:brand`). Drop every
+   (the lead metric), `target:weekly-health`, `competitor`, and `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop every
    `review:` key.
 4. Take field paths from `atlas-search.md`; call a `list_*_search_fields` census only for a path it does
    not list.
@@ -73,7 +73,7 @@ exactly.
 8. **Page from data.** Write the page data for the Readout template, `length: weekly`, per
    **The page** in the reference, and render it with the fill script, per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a fix goes in the data. Put a saved
-   `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`. Publish the printed page with the Artifact tool.
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the printed page with the Artifact tool.
 9. Write findings per **Findings** when rule 4 allows.
 
 ## Output to the main thread (under 200 words)

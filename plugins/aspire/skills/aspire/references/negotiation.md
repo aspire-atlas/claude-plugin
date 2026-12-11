@@ -100,7 +100,7 @@ When the type's `firstTouch` is `open-fee`, the first message already stated the
   roster manager, or the user, with their reasons) and the current agreed `terms`.
 
 And once per run: `program:{slug}-program`, `-terms`, `-catalog` and `-outreach`,
-`fees:rate-card`, `theme:brand-{profileId}` (else `theme:brand`), `brand:summary`, the `voice_and_content_ops` brand fact, every
+`fees:rate-card`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, `brand:summary`, the `voice_and_content_ops` brand fact, every
 `creator:*` record for these creators, brand red lines (**Atlas tools**, Calibration kinds), and
 `competitor`, dropping every key another flow owns.
 
@@ -599,14 +599,14 @@ Sections, on one screen, printable:
    performance read, and nothing about Atlas data gaps or errors (**Artifact standard**,
    section 2, **No platform disclosures**).
 
-Load `artifact-design`; apply `theme:brand-{profileId}` (else `theme:brand`) per **Theme**.
+Load `artifact-design`; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**.
 
 ## The page
 
 One page per program, the negotiation page, republished to the same link
 (its `page` finding, key `negotiation`). Title "{Brand} {Program}: Negotiation". Load
 `artifact-design` and `artifact-capabilities` before building and `dataviz` for the spend chart;
-apply `theme:brand-{profileId}` (else `theme:brand`) per **Theme**; draw creators with the creator card (**Creator card**, page
+apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**; draw creators with the creator card (**Creator card**, page
 profile); render for `recipient`.
 
 **Who sees what.** The page is for the brand's team and is never shared with a creator or a

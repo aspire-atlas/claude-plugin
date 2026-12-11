@@ -558,7 +558,7 @@ One page per program, the roster health page, republished to the same link (its 
 key `roster`; read that artifact with the Artifact tool first). Title "{Brand} {Program}: Roster
 Health". The page is the Dashboard template, filled from data and rendered with the fill script,
 per **Influencer program**, **7**, **Pages on the Dashboard template**; the agent writes no HTML.
-Put a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`, and embed each creator's picture per
+Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`, and embed each creator's picture per
 **Creator card**, **Images**.
 
 ### Who sees what

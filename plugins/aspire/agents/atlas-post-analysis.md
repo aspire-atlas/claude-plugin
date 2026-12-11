@@ -83,7 +83,7 @@ and the cut list (**Ad reuse check (content review)**).
 8. **Page from data.** Write the page data for the Verdict template per **The page** in the
    reference, and render it with the fill script, per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a fix goes in the data. Put a saved
-   `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`. Publish the printed page with the Artifact tool.
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the printed page with the Artifact tool.
 9. Write findings per **State written to Atlas** when rule 5 allows.
 10. If the post cannot be resolved, say so with the reason and stop without writing.
 

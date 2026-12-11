@@ -98,7 +98,7 @@ Plex Sans body, IBM Plex Mono data). Bullets use a positioned marker with left p
 never a grid per list item (a grid splits inline bold labels into their own cells).
 Categorical chart palette from the dataviz reference, validated. One axis per chart.
 With a saved brand theme, its tokens, fonts, header, logo, and chart series replace these
-defaults: apply `theme:brand-{profileId}` (else `theme:brand`) per **Theme**, **Applying the theme**.
+defaults: apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**, **Applying the theme**.
 
 ## Campaign mode
 

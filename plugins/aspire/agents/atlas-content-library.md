@@ -79,7 +79,7 @@ lens. Follow them exactly.
    they exist.
 3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): every `program:*` record (one program, or every active program
    for the whole brand), `brand:summary`, `brand:business-context`, `competitor`, brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds),
-   `marketsignal:topics`, `library:cadence` (for `all`), and `theme:brand-{profileId}` (else `theme:brand`). Drop `review:`, `vetting:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `creator:`, `fees:`,
+   `marketsignal:topics`, `library:cadence` (for `all`), and `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop `review:`, `vetting:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `creator:`, `fees:`,
    and the CAS campaign keys. Parse every JSON body with a JSON parser.
 4. **Date.** `TZ=<cadence timezone> date +%F` when `program:{slug}-cadence` (or, for `all`,
    `library:cadence`) names one, else the
@@ -100,7 +100,7 @@ lens. Follow them exactly.
    - `expiring`: join rights on the saved catalog and list per **Expiring rights** for the L1
      horizon.
 7. **Publish** (`build`) per **The library page**. Load `artifact-design` and
-   `dataviz` first; apply `theme:brand-{profileId}` (else `theme:brand`) when saved. Republish to the link in the library's
+   `dataviz` first; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks when saved. Republish to the link in the library's
    `page` finding; with none, publish a new page. In an unattended run with no `page` finding,
    publish nothing new per **Unattended runs**.
 8. **Write** `asset` findings when rule 4 allows, per **Asset findings**: new or changed only,

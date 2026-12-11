@@ -150,8 +150,8 @@ the record it read:
 
 | `source` | The theme in use | Saving for this brand | Going back to the Aspire default |
 | -------- | ---------------- | --------------------- | -------------------------------- |
-| `profile` | The brand's own record | `supersede_calibration` on `saveKey`, at the version a `key-exists` response returns | `retract_calibration` with kind `guideline`, key `saveKey`, and `ifVersion` the record's `version` (read it with `search_calibrations`, `keyPrefix` the `saveKey`) |
-| `organization` | The organization's `theme:brand`, because the brand has none of its own | `append_calibration` on `saveKey`. The organization's record stays as it is. | Nothing to retract for this brand. Say that the organization's theme shows for every brand without its own, and offer to set up {brand}'s own theme (T1). |
+| `profile` | The brand's own record | `supersede_calibration` on `saveKey`, at the version a `key-exists` response returns | `retract_calibration` with kind `guideline`, key `saveKey`, and `ifVersion` the record's `version`. Read it with `search_calibrations`, `keyPrefix` the `saveKey`, and take only the `guideline` record whose key equals `saveKey` exactly (its id is `recordId`); a prefix can match another brand's key. |
+| `organization` | The organization's `theme:brand`, because the brand has none of its own | `append_calibration` on `saveKey`. The organization's record stays as it is. | Not offered: there is nothing of this brand's to retract. T0 offers to set up {brand}'s own theme. |
 | `default` | The Aspire default | `append_calibration` on `saveKey` | Nothing to do |
 
 - With `source` `organization`, `recordId` names the organization's record. Never supersede or
@@ -161,11 +161,15 @@ the record it read:
   record, on `saveKey`, at the version the response returns.
 - The organization's record is used only when the brand has no record of its own. A brand's own
   record that fails validation gives the Aspire default, never the organization's theme.
-- An older server returns `source` `saved` and no `saveKey`, or has no `get_brand_theme` at all.
-  The theme is then one record for the whole organization: read `saved`, or a `theme:brand`
-  record found in the calibrations read, as the `profile` row with `theme:brand` in place of
-  `saveKey`, use `decline:theme` for a decline, and say before T5 that the theme will apply to
-  every brand in the organization.
+- **Without `get_brand_theme`** (not loaded, or a server without it), work from the calibrations
+  read. When it holds any `theme:brand-` record, themes are per brand: `saveKey` is
+  `theme:brand-{profileId}` for this brand, and `source` is `profile` when the brand's own
+  record is in the read, `organization` when only `theme:brand` is, else `default`.
+- **An older server** keeps one theme for the whole organization. It is the case only when the
+  tool returns `source` `saved` and no `saveKey`, or the tool is absent and the read holds no
+  `theme:brand-` record. Read `saved`, or a `theme:brand` record in the read, as the `profile`
+  row with `theme:brand` in place of `saveKey`, use `decline:theme` for a decline, and say
+  before T5 that the theme will apply to every brand in the organization.
 
 ## The interview
 
@@ -175,18 +179,19 @@ goes through `AskUserQuestion`, per the question format rule in SKILL.md Phase 5
 **T0. Read first.** `get_brand_theme` for the brand (its `source` says `profile`,
 `organization` or `default`, and its `saveKey` is where this brand's theme is saved; tool absent:
 `search_calibrations`, no filter, limit 100 per page, paged to the end,
-`includeSuperseded: true`, and **Whose record**, the older server).
+`includeSuperseded: true`, and **Whose record**, Without `get_brand_theme`).
 With any `source` but `default`, describe the theme in one line (**Describing a
 palette**), offer "show it", and ask "Keep {brand}'s current theme?" For `organization`, say
 first that this is the organization's theme, which {brand} uses because it has none of its own.
-Draw no preview unless the user asks (**Showing the palettes**). Options: "Keep it
-(Recommended)", "Change it", "Go back to the Aspire default". "Change it" continues at T1, and
-what it saves is the brand's own theme. "Go back to the Aspire default" follows **Whose
-record**: with `source` `profile`, `retract_calibration` on the brand's own record (its row
-there names the key and version) behind its own Destructive tools confirmation, then read
-`get_brand_theme` again and, if `source` is now `organization`, say that the organization's
-theme shows and offer to set up {brand}'s own theme (T1). With `source` `organization`, retract
-nothing: say the same and make the same offer. The plugin never removes the organization's
+Draw no preview unless the user asks (**Showing the palettes**). Options, with `source`
+`profile` (or `saved`): "Keep it (Recommended)", "Change it", "Go back to the Aspire default".
+With `source` `organization`: "Keep it (Recommended)", "Set {brand}'s own theme"; the Aspire
+default is not offered, because this brand has no record to retract. "Change it" and "Set
+{brand}'s own theme" continue at T1, and what they save is the brand's own theme. "Go back to
+the Aspire default" follows **Whose record**: `retract_calibration` on the brand's own record
+(its row there names the key and version) behind its own Destructive tools confirmation, then
+read the theme again and, if `source` is now `organization`, say that the organization's theme
+shows and offer to set up {brand}'s own theme (T1). The plugin never removes the organization's
 theme to give one brand the Aspire default.
 
 **T1. Source.** "Where should {brand}'s look come from?"

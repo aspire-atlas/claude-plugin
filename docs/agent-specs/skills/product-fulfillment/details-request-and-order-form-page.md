@@ -12,7 +12,7 @@ Drafts the request for each creator's size and shipping details and keeps one or
 ## Inputs
 
 - From brand memory: `program:{slug}-outreach` for the templates and voice.
-- From brand memory: `theme:brand-{profileId}` (else `theme:brand`).
+- From brand memory: `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks.
 - From brand memory: the `page` finding with key `orderForm`, when it exists.
 - From the launch message: the confirmed picks.
 

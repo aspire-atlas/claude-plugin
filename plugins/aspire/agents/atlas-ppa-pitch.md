@@ -56,7 +56,7 @@ Return the proposal (under 600 words plus the tables): products with canonical n
 
 ### 3. Mode `build`
 
-Run **The build** step by step: fetch metrics fresh with the **Freshness** rule and compute them with the snippet; pick photos per **Assets** and embed every image with the **Images** snippet (page profile), keeping its output in a file, never retyped; price per **Commercials**; write the slide model in the reference's schema; render per **The deck**, **Voice**, and **Design**; run the check before publishing; publish with the Artifact tool. Apply `theme:brand-{profileId}` (else `theme:brand`) only for the `theme` look with a saved theme.
+Run **The build** step by step: fetch metrics fresh with the **Freshness** rule and compute them with the snippet; pick photos per **Assets** and embed every image with the **Images** snippet (page profile), keeping its output in a file, never retyped; price per **Commercials**; write the slide model in the reference's schema; render per **The deck**, **Voice**, and **Design**; run the check before publishing; publish with the Artifact tool. Apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks only for the `theme` look with a saved theme.
 
 Then, on I "Save", write the findings in **State written to Atlas** with `append_insights`, one `idempotencyKey` each.
 

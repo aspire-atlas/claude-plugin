@@ -79,7 +79,7 @@ check.
 3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): every `review:*`
    record, including lessons, plus brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `guideline`, `competitor`, `partner`,
    `brand:summary`, the `voice_and_content_ops` brand fact, `user:primary-contact`, and
-   `theme:brand-{profileId}` (else `theme:brand`) (page styling only, never a guideline check). Drop every `program:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:` and `lastrun:` key: a program's terms are never a guideline check. Drop a creator ad campaign's own keys too (`campaign:{slug}-cas`, `-lane-*`, `-terms`, `-decision-defaults`); a CAS brief reaches you only as the normalized deliverable. Use
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks (page styling only, never a guideline check). Drop every `program:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:` and `lastrun:` key: a program's terms are never a guideline check. Drop a creator ad campaign's own keys too (`campaign:{slug}-cas`, `-lane-*`, `-terms`, `-decision-defaults`); a CAS brief reaches you only as the normalized deliverable. Use
    only active records; superseded ones tell you what changed. Then `get_brand_instruction`
    with `agentType: "brand_safety"`.
 4. `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
@@ -115,7 +115,7 @@ check.
 9. **Page from data.** Write the page data for the Verdict template per **The page** in the
    reference, and render it with the fill script, per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a fix goes in the data. Put a saved
-   `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`. Publish the printed page with the Artifact tool at a new
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the printed page with the Artifact tool at a new
    path for this review.
 10. Write the findings with `append_insights` per the reference: one `runKey`, an
     `idempotencyKey` per finding, and on every finding the `findingType` and the same

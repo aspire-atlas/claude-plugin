@@ -7,7 +7,9 @@ is published.
 ## Theme offer (**Theme**, Offers)
 
 Offer the theme at most once per session. Never offer it when `get_brand_theme`
-returns any `source` but `default` for the brand (it already has a look), when the
+returns any `source` but `default` for the brand (it already has a look; without the tool,
+when the brand's `theme:brand-{profileId}` or the organization's `theme:brand` is in the
+calibrations read), when the
 brand's `decline:theme-{profileId}` or the organization's `decline:theme` exists, when the user
 is already running the theme, or in an unattended run.
 Agents never offer it.

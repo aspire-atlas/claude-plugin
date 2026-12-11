@@ -38,7 +38,7 @@ Read these before starting:
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/fees.md`: the recommended fees.
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/account-resolution.md`: **Resolve** and **Peer set**.
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/theme.md`, **Applying the theme**, only when a
-  `theme:brand-{profileId}` (else `theme:brand`) record exists.
+  theme record exists: `theme:brand-{profileId}`, or `theme:brand` when the brand has none of its own.
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/recipient-lens.md`: render for the primary lens.
   The parts and their data rules never change; the lens sets the answer, the reader, and which
   insights and figures lead: `growth` leads with fees and engagement against peers,
@@ -58,7 +58,7 @@ gaps, and stop as for an unresolved handle when Atlas does not hold the account.
    `report_checkpoint` under the given prefix.
 2. **Read the brand's calibrations.** `get_brand_context` with `includeSuperseded: true`
    (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`,
-   no filter, limit 100 per page, paged to the end, `includeSuperseded: true`). Take `theme:brand-{profileId}` (else `theme:brand`) and `fees:rate-card` if present. Use
+   no filter, limit 100 per page, paged to the end, `includeSuperseded: true`). Take `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks and `fees:rate-card` if present. Use
    `competitor` and `partner` records only to say whether the handle matches one (a classification,
    not a benchmark), and the brand summary and goal only to frame relevance. Ignore every key starting
    `review:`.
@@ -87,7 +87,7 @@ gaps, and stop as for an unresolved handle when Atlas does not hold the account.
     behind each part** in `creator-profile.md`, and render it with the fill script, per
     `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a fix goes in the data. Encode
     post images per that section 7, writing the snippet's output to a scratch file rather than
-    reading data URIs back. Put a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`, and
+    reading data URIs back. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`, and
     publish the printed page with the Artifact tool, title "{Name or @handle} Creator Profile", republishing to the same
     file path for the same handle. No Artifact tool: save the page as a file and return its path, per
     `skills/page-standard/page-file.md`.

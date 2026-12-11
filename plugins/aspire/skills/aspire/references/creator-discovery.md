@@ -408,7 +408,7 @@ mark and the footer (**Artifact standard**). What goes in each field:
   creator-ads page gives the match score's factors in place of the criteria map.
 - **`drafts`**: the vetting run on the top numbers, waiting on the user's pick.
 - **`footer`**: the rate label once in `notes` when a fee shows, and that images are a snapshot.
-- **`theme`**: the saved brand theme (`theme:brand-{profileId}` (else `theme:brand`)) per **Theme**, **Applying the theme**.
+- **`theme`**: the saved brand theme (`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks) per **Theme**, **Applying the theme**.
 
 ## Decisions
 
