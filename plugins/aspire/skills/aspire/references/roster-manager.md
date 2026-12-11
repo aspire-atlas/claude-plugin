@@ -3,8 +3,48 @@
 Used by the `atlas-roster-manager` agent and the **Roster review** section of SKILL.md. Holds
 who is reviewed, the signals and how each is called, the segment rules, renewals, the drafts,
 lookalike seeds, the decision packet, the records the agent writes, and the roster health page.
-Read `program.md` first. Its state model, page vocabulary, **4** (connected tools), **5**
+Read **Influencer program** first. Its state model, page vocabulary, **4** (connected tools), **5**
 (drafts and sending) and **7** (pages) apply here unchanged.
+
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [Roster review (renew, rebook, re-engage, or retire)](#roster-review-renew-rebook-re-engage-or-retire)
+- [What the agent does](#what-the-agent-does)
+- [Modes](#modes)
+- [Who is reviewed](#who-is-reviewed)
+- [Reads, per creator](#reads-per-creator)
+- [The signals](#the-signals)
+- [Segments](#segments)
+- [Your call](#your-call)
+- [Renewals](#renewals)
+- [Drafts](#drafts)
+- [Lookalike seeds](#lookalike-seeds)
+- [The decision packet](#the-decision-packet)
+- [The questions (main thread)](#the-questions-main-thread)
+- [Records written](#records-written)
+- [The page](#the-page)
+- [What the roster manager never does](#what-the-roster-manager-never-does)
+
+## Roster review (renew, rebook, re-engage, or retire)
+
+Trigger: "review the roster", "roster health", "how are our ambassadors doing", "who should we
+renew", "who should we rebook", "which creators are slipping", "who should we drop", "ambassador
+renewals"; also the **Program manager** dispatch when ambassador renewals are inside the notice
+window. Requires a saved program (**Influencer program**, Program setup). Interactive only:
+never schedule it; without `AskUserQuestion`, say in one line that the review needs a person to
+approve it, and stop.
+
+Before step 1, read this file (**The questions (main thread)** and
+**Running the review (main thread)**) and follow it. Launch `atlas-roster-manager` (`mode:
+review`; `pass: propose`, then `pass: record` with the `roster-packet`; inputs: tool prefix,
+`profile_id`, `profile_slug`, handles and networks, program slug, `connections`, `recipient`,
+optional `creators`, `types`). K1 confirms the writes, K2 each pause or drop (the main thread
+writes the `roster` row), K4 the mailbox; K3 hands renewals to **Creator negotiation**, K5
+lookalikes to **Creator discovery**. Ask them exactly as worded there, at most four per call
+(**Guardrails**, Pickers). Sending follows **Influencer program**, Drafts.
 
 ## What the agent does
 
@@ -41,7 +81,7 @@ deal types), `windowDays` (the review window, default 90), and `dormantDays` (de
 
 ## Who is reviewed
 
-Read the roster per `program.md` **1**: the newest `roster` finding per creator wins.
+Read the roster per **Influencer program** **1**: the newest `roster` finding per creator wins.
 
 A creator is reviewed when their newest row is at Agreed or any later stage on the main line
 (Details requested through Complete), or at Paused, and:
@@ -57,7 +97,7 @@ timezone, else the user's). For an ambassador whose term started inside the wind
 at `termStart`.
 
 **The deal** is the newest `terms` finding with status agreed, else the program's terms for the
-creator's type (`program.md`, **Who owns a deal**).
+creator's type (**Influencer program**, **Who owns a deal**).
 
 ## Reads, per creator
 
@@ -74,23 +114,23 @@ newest first, paged to the end), the newest finding per identity:
 - `draft` and `reply`: `sentAt`, `receivedAt`, `channel`, `class`.
 - The newest `roster-health` (the last review, for "changed since").
 
-From Atlas (`list_post_search_fields` and `list_creator_search_fields` once each; use only
-paths they return):
+From Atlas (field paths from **Atlas search**; a `list_*_search_fields` census only for a path it does
+not list):
 
 - `search_creators` for the account: followers (for the tier and the band), bio.
 - `search_posts` on the creator's author username, the review window plus the 90 days before
-  it, newest first, projecting `postedAt`, `url`, `instagram.permalink`, `text`, `mediaKind`,
-  `instagram.mediaProductType`, `likeCount`, `commentCount`, `viewCount`, the partnership
-  marker, `analysis.brandSafety`, `analysis.commentSentimentBreakdown`, `analysis.transcript`
-  when the census lists them.
-- Once per `red_line` (not `review:` keys): one semantic `search_posts` with `queryText` the
+  it, newest first, projecting the fields of the "Program tracking" row of the required metrics
+  (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8), plus `instagram.permalink`, `text`,
+  `instagram.mediaProductType`, `analysis.brandSafety`,
+  `analysis.commentSentimentBreakdown`, and `analysis.transcript`.
+- Once per brand red line (**Atlas tools**, Calibration kinds): one semantic `search_posts` with `queryText` the
   red line's wording, filtered to the reviewed creators' usernames and the window.
 
 Work in batches of ten creators.
 
 **Program posts** are the posts named by `postId` or `postUrl` on the creator's posted
 `deliverable` findings. With no deliverable tracker records yet, add posts in the window that
-carry the partnership marker with the brand, or tag or mention the brand's handles, and label
+tag or mention the brand's handles, and label
 them "matched by mention". **Own posts** are the creator's other posts in the 90 days before
 the window's end.
 
@@ -113,7 +153,7 @@ post with hidden likes is left out of every engagement figure.
 | Responsiveness | Median days from our sent draft to their next reply, over the last three exchanges. Auto-replies never count | Within the tier's reply window | Beyond the window twice running, or a sent draft still unanswered past the window | At least one sent draft |
 | Safety | Flags, below | None found | Any flag | Always checked on the posts Atlas holds; with no posts, not judged |
 
-Reply windows by tier follow `program.md` **5**: nano and micro two days, mid and top 14 days.
+Reply windows by tier follow **Influencer program** **5**: nano and micro two days, mid and top 14 days.
 
 **Safety flags** (each one cites the post or the record):
 
@@ -176,6 +216,15 @@ A creator new to the deal (fewer than 30 days since `agreedAt`, nothing due) is
 | `retire` | Your call: drop, pause, or keep | None |
 | `insufficient` | Review again when there is data; say what is missing | None |
 
+**What each recommendation costs.** Every recommendation and your-call item ends with its cost
+line (**Page standard**, `recommendations.md`). A check-in, a re-engagement note, a pause, and a
+drop are "No spend". A rebook, a renewal as is, a raise, or a promotion gives the cost per month
+or per post from the creator's agreed terms or the ledger's last period, as an estimate with its
+basis; on this page amounts live in the team data, so the line reads "Cost: in the team view"
+and the amount with its arithmetic sits there. The agent never prices a new term, so a raise or
+a change of deal type with no fee on record reads "Cannot be priced: next term's fee is not set,
+and the person who approves the renewal has it".
+
 **Changed since the last review.** When a newer `roster-health` exists from an earlier run,
 show the old segment beside the new one and say what moved.
 
@@ -197,10 +246,10 @@ Word it as one question with two or three answers, best first, and the deciding 
 clause: "@marco missed 3 of 4 posts since July and hasn't replied in 40 days. Pause him
 (Recommended), drop him from Summer ambassadors, or keep him on?"
 
-The **Roster review** section writes the answer (`program.md`, **3**): a pause or a drop is a
+The **Roster review** section writes the answer (**Influencer program**, **3**): a pause or a drop is a
 new `roster` finding at Paused or Dropped, copied from the newest row with `yourCall` cleared. The packet carries that row ready
 to write (`rosterChange`). "Keep" writes nothing on the roster. "Decide later" follows
-`program.md`, **3**, Decide later: the section writes the creator's newest `roster` row again
+**Influencer program**, **3**, Decide later: the section writes the creator's newest `roster` row again
 with `yourCall` set to the question and `yourCallDeferredAt`, so the call stays on the status
 screen and the page without leading the next step for 7 days.
 
@@ -246,11 +295,11 @@ negotiation instead.
 
 ## Drafts
 
-Every note to a creator is a `draft` finding (`program.md`, **5**): shown ready to copy in chat
-and on the page, created in the mailbox only after K4, never sent by the agent. A draft's
+Every note to a creator is a `draft` finding (**Influencer program**, **5**): shown ready to copy in chat,
+named on the page without its text, created in the mailbox only after K4, never sent by the agent. A draft's
 identity is the creator, the template, and the channel.
 
-Voice and channel follow `outreach.md` exactly: **Channels** (routes, word limits, a DM has no
+Voice and channel follow **Creator outreach** exactly: **Channels** (routes, word limits, a DM has no
 subject and no link), **Voice**, and the manager rule. The channel is the creator's last reply
 channel, else the first channel in `outreach.channels` with a route.
 
@@ -285,7 +334,7 @@ We'd love to keep working together. {rebook line}
 {sender}
 ```
 
-- The post line names the post as in `outreach.md`, **Write the post line**.
+- The post line names the post as in **Creator outreach**, **Write the post line**.
 - The thanks line is one sentence on what the post did for the brand in words, never a number:
   "It's one of the posts our team keeps sharing."
 - The rebook line, by type: paid and gifting, "Would you be up for another round in
@@ -332,7 +381,7 @@ while! Still keen on {program}? No worries either way."
 ## Lookalike seeds
 
 Stars become seeds for the program's discovery campaign (`discoveryCampaign` in the program
-object), in the form creator discovery picks its lookalike seeds (`creator-discovery.md`,
+object), in the form creator discovery picks its lookalike seeds (**Creator discovery**,
 **Lookalike seeds**): up to five, the stars with the highest trend first.
 
 A star is a seed when it has two or more program posts, no safety note, and Atlas holds its
@@ -456,7 +505,7 @@ it, and stop.
 
 ## Records written
 
-All on the program's working state (`program.md`, **Working state**): `append_insights`, role
+All on the program's working state (**Influencer program**, **Working state**): `append_insights`, role
 `account_review`, runKey `program-{profile}-{slug}-{YYYY-MM-DD}`, `schema` the network,
 `entityKind` `account`, `entityId` the network's own account id. Each finding carries
 `detail.recordType`, `detail.program`, `detail.recordedAt` (the shell clock, the same on every
@@ -469,11 +518,11 @@ to 25 findings per call.
 | `roster-health`, slipping, dormant, retire | `needs_improvement` | same |
 | `roster-health`, insufficient | `action_item` `low` | same |
 | `draft`, unsent | `action_item` `low` | `rm-draft-{slug}-{net}-{handle}-{template}-{channel}-{recordedAt}` |
-| `page` | `went_well` `low` | `rm-page-{slug}-roster` |
+| `page` | `went_well` | `rm-page-{slug}-roster` |
 
 `{net}` is `ig` or `tt`.
 
-**`roster-health` detail.** `program.md`'s fields (`handle`, `segment`, `seedEligible`,
+**`roster-health` detail.** **Influencer program**'s fields (`handle`, `segment`, `seedEligible`,
 `quotaMet`, `trend`, `costPerEngagement`, `revenue`, `renewalDueAt`, `recommendation`), plus the fields this
 reference adds: `network`, `type`, `window` `{from, to}`, `signals` (each of quota, trend,
 roster, cost, revenue, sentiment, responsiveness, safety as `{value, call, source}`),
@@ -484,7 +533,7 @@ currentVersion}` when one is due, `yourCall` (the open question, when there is o
 (the template names written). `quotaMet` is the posted share (0 to 1) or null; `trend` is the
 ratio or null.
 
-**`draft` detail** follows `program.md` and `outreach.md`: `handle`, `channel`, `template`,
+**`draft` detail** follows **Influencer program** and **Creator outreach**: `handle`, `channel`, `template`,
 `subject`, `body`, `to`, `postUrl`, `blanks`, and `mailDraftId` after K4.
 
 **The `page` finding.** The first `record` write with K1 adds it when no `page` finding with key
@@ -506,65 +555,93 @@ The agent never writes `roster`, `terms`, `deliverable`, `fulfillment`, `affilia
 ## The page
 
 One page per program, the roster health page, republished to the same link (its `page` finding,
-key `roster`). Title "{Brand} {Program}: Roster Health". Load `artifact-design` and
-`artifact-capabilities` before building and `dataviz` for the charts; apply `theme:brand` per
-`theme.md`; draw creators with the creator card (`creator-card.md`, page mode, no actions);
-render for `recipient` (`recipient-lens.md`).
+key `roster`; read that artifact with the Artifact tool first). Title "{Brand} {Program}: Roster
+Health". The page is the Dashboard template, filled from data and rendered with the fill script,
+per **Influencer program**, **7**, **Pages on the Dashboard template**; the agent writes no HTML.
+Put a saved `theme:brand` in the data's `theme`, and embed each creator's picture per
+**Creator card**, **Images**.
 
-**Who sees what.** The page is for the brand's team, never for creators. Costs in money and the
-budget live in page data under `team`, readable by Editors only. Declare on every publish:
+### Who sees what
 
-```json
-{"db": {"rules": [
-  {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}}
-```
+The page is for the brand's team, never for creators. Costs in money, revenue, commission and
+the budget live in page data under `team`, readable by Editors only, and show through
+`live.team`. The fields everyone sees give each cost and revenue signal as its call (strong,
+typical, weak, not judged), never as an amount.
 
-| Path | What it holds |
-| ---- | ------------- |
-| `team/creator-{net}-{handle}` | Cost in the window with its basis, commission, revenue against cost |
-| `team/spend` | Roster cost in the window by type, against the user's budget when one is set |
-| `data/users/{id}/done` | Each person's done marks on the your-call and re-engage lists |
+| Document | What it holds |
+| -------- | ------------- |
+| `team/spend` | `cost` (roster cost in the window), `budget` (the user's budget, when one is set), `basis` ("from the ledger" or "from agreed deals"). `types`, one row per program type: `type`, `cost`, `creators` |
+| `team/roster/creators/{net}-{handle}` | One document per reviewed creator: `creator`, `segment`, `cost`, `basis`, `commission`, `revenue` (revenue against cost), `costPerEngagement` |
 
-Write `team` with the page data writes right after each publish. On first publish say once:
-"Share this page with your team as Editor to see costs. Never share it with creators."
+`live.team` reads them: one tile, "Roster cost in the window" (`team/spend`, `cost`, comparison
+"against your budget", `vsField` `budget`; with no budget, comparison "what the roster cost in
+the review window" and no `vsField`), and two tables: "Cost by type" (`team/spend`, `types`:
+Type, Cost, Creators) and "Cost and revenue by creator" (the collection `team/roster/creators`:
+Creator, Cost, Basis, Commission, Revenue against cost, Cost per engagement). Each run sets every reviewed creator's document again and deletes the document of a
+creator no longer reviewed. On first publish say once: "Share this page with your team as Editor
+to see costs. Never share it with creators."
 
-Sections, in order:
+### The page data
 
-1. **Header**: the program and term, the "Prepared for" chip, the review window, counts per
-   segment as chips. The animated Aspire Atlas mark sits at the top right
-   ([`artifact-standard.md`](artifact-standard.md)).
-2. **Your call needed**: one card per K2 item: the creator, the question, the answers with the
-   recommendation first, and the evidence. Done marks per viewer.
-3. **Segment board**: six columns (Star, Steady, Slipping, Dormant, Retire, Not enough data),
-   one compact creator card per creator with the two reasons and "was {old segment}" when it
-   moved.
-4. **Quota delivered**: one horizontal bar per creator with owed deliverables, posted against
-   owed, late and missing marked, sorted by share posted. Gifting creators with no owed posts
-   are listed under it as "expected, not owed".
-5. **Cost and performance**: a scatter, one point per creator with both numbers: cost per
-   engagement across, trend up, colored by segment, the roster medians as guide lines, each
-   point labelled with the handle. Creators missing either number are listed under it. Fewer
-   than three points: a table instead.
-6. **Renewals due**: one row per renewal: creator, term end, renewal date, segment, the
-   recommendation, and the reasons. "Negotiation prices next term" under the table.
-7. **Re-engage**: slipping and dormant creators: the specific note, the last post, the last
-   reply, and the draft.
-8. **Lookalike seeds**: the stars offered as seeds, with the best post and the campaign they
-   would feed.
-9. **Creators**: creator cards grouped by type. In `{DETAILS}`: segment, every signal with its
-   number, call, and source, the evidence lines, the safety flags, and the recommendation. Team
-   view adds cost and revenue against cost.
-10. **Drafts waiting**: one copy-ready block per draft: channel, subject, body, blanks
-    highlighted, and "in your {mailbox}" when a mailbox draft exists.
-11. **Footer**: how each signal is called (one line each), "cost comes from the ledger or the
-    agreed deal, never the fee calculator", and "numbers read from Atlas at {timestamp}". Then the
-    footnote with the team audience line ([`artifact-standard.md`](artifact-standard.md)).
+- `title`: "Which {program} creators should we renew, re-engage, or retire?".
+  `answer`: the segment counts and the first move in one sentence ("2 of 8 creators are stars
+  and 1 should be retired: renew @a before Dec 1"), against the last review when one exists.
+  `takeaway`: the review window.
+- `scope`: the reader, the brand, the review window as `range`, the brand's handles and every
+  reviewed creator's account, and the program posts per platform. The page has no post cards, so
+  it carries no question code unless the launch block gives one.
+- `figures`: stars, slipping or dormant, and renewals due, each against the last review ("was 1
+  in the Oct 30 review") or, with no earlier review, against the creators reviewed.
+- `sections.kpis`: creators per segment not already a figure, the roster's median share of quota
+  posted, creators with a safety flag, creators moved since the last review, and creators not
+  reviewed, each against the creators reviewed.
+- `insights`: up to three: what the stars have in common, why the slipping creators slipped,
+  what the renewals rest on. The first may chart quota delivered: one bar per creator for the six
+  with the most owed, segments Posted, Late and Missing, as counts. The other creators' quota is
+  in their cards.
+- `decisions`: the K2 items (**Your call**), each the question in one line with its deciding
+  evidence, the team role as `approver`, the recommended answer and what the section writes in
+  `then`, and the cost kind `team` when the answer changes what the brand pays. Past six, the
+  sixth counts the rest, and all of them go back in the packet.
+- `actions`, ranked: each renewal due ("Renew @a: term ends Dec 15, a star", `job`
+  `creator-negotiation`, `due` the renewal date); the re-engagement notes as one action per
+  segment, with the count and up to five handles (`job` `roster-manager`); the rebook invites to
+  the stars; and the lookalike seeds ("Seed discovery with @a and @b", `job`
+  `creator-discovery`). Past twelve, the twelfth counts the rest.
+- `sections.steps`: renewals by `renewalDueAt` then term end, soonest first, and the next roster
+  review. Under the last step: "Negotiation prices next term."
+- `sections.creators`: every reviewed creator, grouped in the order Star, Steady, Slipping,
+  Dormant, Retire, Not enough data.
+  - `group`: the segment's name. `verdict`: `yes` for a star or steady creator (keep), `maybe`
+    for slipping, dormant or not enough data, `no` for retire.
+  - `reason`: the two main reasons in plain words, then "Was {old segment}." when the creator
+    moved.
+  - `settle`, on every Maybe: the creator's K2 question when there is one; otherwise what would
+    move them ("Does she post the two Reels owed by Dec 5?", "Two more program posts would be
+    enough to judge").
+  - `stats`: one per judged signal, the label and its call with the number where it is not money
+    ("Quota" "3 of 4 posted, 1 late"; "Trend" "1.4x own posts"; "Cost per engagement"
+    "strong"), each with its source. Gifting with no owed posts: "Quota" "expected, not owed".
+  - `details`: the evidence lines, each safety flag with its post, the last post and last reply
+    dates for a slipping or dormant creator, a seed's best post and the campaign it would feed,
+    and the recommendation. Past twelve, the twelfth counts the rest.
+- `evidence`: creators missing either cost per engagement or trend, in one line; creators
+  skipped for a draft, with the reason; and the roster medians the calls were set against, as
+  rates and counts.
+- `drafts`: one line per draft or per template when there are more than five ("Check-in notes to
+  @a and @b"), waiting on K1, on K4 ("In your {mailbox}" once made), or on sending. Past five lines,
+  the fifth counts the rest ("and 4 more drafts, in the chat summary").
+- `gaps`: the signals not judged for most of the roster, each with what would let them be
+  judged.
+- `method.notes`: how each signal is called, the strongest rules first; "Yes means keep, Maybe
+  means watch or not enough data, No means retire: each is a recommendation, and the team
+  decides"; "cost comes from the ledger or the agreed deal, never the fee calculator".
+- `footer`: `updated` from the shell clock, the freshness entries, the images-are-a-snapshot
+  note when the page embeds pictures, and the source line with the team audience line
+  (**Artifact standard**).
 
-In `propose` every segment and draft shows "Proposed". In `record` the saved ones show "Saved".
+In `propose`, every card's `reason` and every draft line starts "Proposed:". In `record`, the
+saved ones drop it.
 
 ## What the roster manager never does
 

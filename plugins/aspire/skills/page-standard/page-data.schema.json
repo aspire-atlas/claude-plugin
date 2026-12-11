@@ -1,0 +1,536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "page-data.schema.json",
+  "title": "Page data",
+  "description": "The data an agent hands the fill step (page-fill.md) instead of writing a page. templates.md explains each field. The fill step reads this file and checks a data file against it, then checks the rules it cannot state (templates.md, section 3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "template", "title", "answer", "scope", "figures", "insights", "actions", "decisions", "gaps", "confidence", "sources", "footer"],
+  "properties": {
+    "version": {"const": 1},
+    "template": {"enum": ["readout", "shortlist", "verdict", "profile", "plan", "dashboard"]},
+    "length": {"enum": ["daily", "weekly"], "description": "Which length budget a Readout keeps. Only a Readout sets it."},
+    "example": {"type": "boolean", "description": "True on a page of invented brands and numbers. The page then carries an Example label."},
+    "title": {"$ref": "#/$defs/text90", "description": "The question the page answers."},
+    "answer": {"$ref": "#/$defs/text280", "description": "The answer in one sentence. It is the page's h1."},
+    "takeaway": {"$ref": "#/$defs/text280", "description": "The one number or reason that backs the answer, against a comparison."},
+    "scope": {"$ref": "#/$defs/scope"},
+    "figures": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/figure"}},
+    "insights": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/insight"}},
+    "actions": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/action"}},
+    "decisions": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/decision"}},
+    "evidence": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/evidence"}},
+    "gaps": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/text200"}},
+    "confidence": {"$ref": "#/$defs/confidence"},
+    "sources": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"$ref": "#/$defs/text200"}},
+    "method": {"$ref": "#/$defs/method"},
+    "drafts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/draft"}},
+    "sections": {"$ref": "#/$defs/sections"},
+    "groups": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "description": "A Shortlist's own names for its verdict groups, used in the group headings and the tally under the answer. Without it: To contact, Maybes, Left out.",
+      "properties": {"yes": {"$ref": "#/$defs/text40"}, "maybe": {"$ref": "#/$defs/text40"}, "no": {"$ref": "#/$defs/text40"}}
+    },
+    "theme": {"$ref": "#/$defs/theme"},
+    "live": {"$ref": "#/$defs/live"},
+    "footer": {"$ref": "#/$defs/footer"}
+  },
+  "$defs": {
+    "text40": {"type": "string", "minLength": 1, "maxLength": 40},
+    "text60": {"type": "string", "minLength": 1, "maxLength": 60},
+    "text80": {"type": "string", "minLength": 1, "maxLength": 80},
+    "text90": {"type": "string", "minLength": 1, "maxLength": 90},
+    "text120": {"type": "string", "minLength": 1, "maxLength": 120},
+    "text140": {"type": "string", "minLength": 1, "maxLength": 140},
+    "text200": {"type": "string", "minLength": 1, "maxLength": 200},
+    "text280": {"type": "string", "minLength": 1, "maxLength": 280},
+    "text600": {"type": "string", "minLength": 1, "maxLength": 600},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "network": {"enum": ["instagram", "tiktok", "youtube"]},
+    "account": {"type": "string", "pattern": "^(instagram|tiktok|youtube):[A-Za-z0-9_.]{1,64}$", "description": "{network}:{handle}, with no @."},
+    "link": {"type": "string", "maxLength": 512, "pattern": "^https://[^\\s\"<>]+$"},
+    "source": {"type": "string", "minLength": 1, "maxLength": 80, "description": "Atlas, Brand memory, Web, You, Our read, or a connected tool named in scope.tools."},
+    "status": {"enum": ["ok", "warn", "bad", "flat"]},
+    "cost": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "line"],
+      "properties": {
+        "kind": {"enum": ["money", "none", "unpriced", "team", "reader"]},
+        "line": {"$ref": "#/$defs/text200", "description": "The cost line recommendations.md sets, as the page shows it."},
+        "period": {"enum": ["month"], "description": "A cost that recurs each month."},
+        "missing": {"$ref": "#/$defs/text80", "description": "On a cost that cannot be priced: the figure that is missing, as the line shows it."},
+        "holder": {"$ref": "#/$defs/text60", "description": "On a cost that cannot be priced: who has that figure, as the line shows it."}
+      }
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false, "required": ["reader", "brand", "range", "accounts", "platforms"],
+      "properties": {
+        "reader": {"$ref": "#/$defs/text80"},
+        "brand": {"$ref": "#/$defs/text80"},
+        "range": {"$ref": "#/$defs/text60"},
+        "question": {"type": "string", "pattern": "^[A-Z][0-9]{1,2}$", "description": "The question code (page standard, section 8). Leave it out on a page that answers no code."},
+        "preparedBy": {"$ref": "#/$defs/text80"},
+        "accounts": {"type": "array", "maxItems": 120, "items": {"$ref": "#/$defs/account"}},
+        "platforms": {
+          "type": "array", "minItems": 1, "maxItems": 3,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["network", "posts"],
+            "properties": {
+              "network": {"$ref": "#/$defs/network"},
+              "posts": {"type": "integer", "minimum": 0},
+              "note": {"$ref": "#/$defs/text120", "description": "On a platform with no posts: what connecting it would add."}
+            }
+          }
+        },
+        "na": {"type": "array", "maxItems": 3, "items": {"enum": ["R2", "R6", "R15"]}},
+        "tools": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/text40"}, "description": "Connected tools the page's figures came from, by the name the reader knows."}
+      }
+    },
+    "figure": {
+      "type": "object", "additionalProperties": false, "required": ["label", "value", "comparison"],
+      "properties": {
+        "label": {"$ref": "#/$defs/text60"},
+        "value": {"type": ["string", "number"], "maxLength": 60},
+        "comparison": {"$ref": "#/$defs/text140"},
+        "status": {"$ref": "#/$defs/status"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "bar": {
+      "type": "object", "additionalProperties": false, "required": ["label", "segments"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 16, "description": "Drawn left of its bar, so it stays short."},
+        "segments": {
+          "type": "array", "minItems": 1, "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "value"],
+            "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"type": "number", "minimum": 0}}
+          }
+        }
+      }
+    },
+    "chart": {
+      "type": "object", "additionalProperties": false, "required": ["title", "bars"],
+      "description": "A stacked bar chart. Pages never draw pies.",
+      "properties": {
+        "title": {"$ref": "#/$defs/text80"},
+        "unit": {"$ref": "#/$defs/text40"},
+        "bars": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/bar"}}
+      }
+    },
+    "insight": {
+      "type": "object", "additionalProperties": false, "required": ["text", "evidence", "comparison", "so", "source"],
+      "properties": {
+        "text": {"$ref": "#/$defs/text280", "description": "The claim, with no hedge."},
+        "evidence": {"$ref": "#/$defs/text280"},
+        "comparison": {"$ref": "#/$defs/text140"},
+        "so": {"$ref": "#/$defs/text280", "description": "The action the insight points to. Hedges go here."},
+        "source": {"$ref": "#/$defs/source"},
+        "chart": {"$ref": "#/$defs/chart"}
+      }
+    },
+    "action": {
+      "type": "object", "additionalProperties": false, "required": ["rank", "verb", "object", "owner", "due", "effect", "job", "cost", "source"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "verb": {"type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[A-Z][a-z-]*$"},
+        "object": {"$ref": "#/$defs/text140"},
+        "owner": {"$ref": "#/$defs/text60"},
+        "due": {"$ref": "#/$defs/date"},
+        "effect": {"$ref": "#/$defs/text140"},
+        "job": {
+          "description": "The /aspire job that does the step: a brand snapshot report job, or an agent by its name without the atlas- prefix.",
+          "enum": ["connect-channels", "account-review", "creator-discovery", "creator-vetting", "creator-brief", "creator-outreach",
+                   "content-sourcing", "ad-reuse", "brand-safety", "weekly-report",
+                   "affiliate-manager", "campaign-orchestrator", "cas-creative-review", "content-library", "content-review", "creator-negotiation",
+                   "creator-profile", "daily-insights-report", "deliverable-tracker", "market-signal", "post-analysis",
+                   "ppa-pitch", "product-fulfillment", "profile-analyst", "program-dashboard", "program-ledger",
+                   "quality-review", "quarterly-signal", "roster-manager", "shops", "weekly-insights-report", "camera-screen", "product-truth", "cas-pitch"]
+        },
+        "cost": {"$ref": "#/$defs/cost"},
+        "source": {"$ref": "#/$defs/source"},
+        "first": {"type": "boolean", "description": "The one step the reader does first."}
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false, "required": ["text", "approver", "then", "cost"],
+      "properties": {
+        "text": {"$ref": "#/$defs/text140"},
+        "approver": {"$ref": "#/$defs/text60"},
+        "by": {"$ref": "#/$defs/date"},
+        "then": {"$ref": "#/$defs/text140", "description": "What happens once it is approved."},
+        "cost": {"$ref": "#/$defs/cost"}
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["text", "source"],
+      "properties": {
+        "text": {"$ref": "#/$defs/text200"},
+        "href": {"$ref": "#/$defs/link"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "confidence": {
+      "type": "object", "additionalProperties": false, "required": ["level", "why"],
+      "properties": {
+        "level": {"enum": ["high", "medium", "low"]},
+        "why": {"$ref": "#/$defs/text200"}
+      }
+    },
+    "method": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "weights": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "percent"],
+            "properties": {"label": {"$ref": "#/$defs/text120"}, "percent": {"type": "integer", "minimum": 1, "maximum": 100}}
+          }
+        },
+        "notes": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/text600"}}
+      }
+    },
+    "draft": {
+      "type": "object", "additionalProperties": false, "required": ["draft", "waitsOn"],
+      "properties": {"draft": {"$ref": "#/$defs/text120"}, "waitsOn": {"$ref": "#/$defs/text80"}}
+    },
+    "kpi": {
+      "type": "object", "additionalProperties": false, "required": ["label", "value", "comparison"],
+      "properties": {
+        "label": {"$ref": "#/$defs/text60"},
+        "value": {"type": ["string", "number"], "maxLength": 60},
+        "comparison": {"$ref": "#/$defs/text140"},
+        "status": {"$ref": "#/$defs/status"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "creator": {
+      "type": "object", "additionalProperties": false, "required": ["account", "href", "verdict", "reason"],
+      "properties": {
+        "account": {"$ref": "#/$defs/account"},
+        "href": {"$ref": "#/$defs/link"},
+        "name": {"$ref": "#/$defs/text60"},
+        "group": {"$ref": "#/$defs/text40"},
+        "verdict": {"enum": ["yes", "maybe", "no"]},
+        "reason": {"$ref": "#/$defs/text280"},
+        "checks": {"$ref": "#/$defs/text200"},
+        "image": {"type": "string", "maxLength": 44000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
+                  "description": "The profile picture, embedded per creator-card.md, Images."},
+        "alt": {"$ref": "#/$defs/text140"},
+        "score": {
+          "type": "object", "additionalProperties": false, "required": ["label", "value"],
+          "description": "The card's score ring: a fit or match score out of 100.",
+          "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"type": "integer", "minimum": 0, "maximum": 100}}
+        },
+        "stats": {
+          "type": "array", "maxItems": 12,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "value"],
+            "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"$ref": "#/$defs/text40"}, "source": {"$ref": "#/$defs/source"}}
+          }
+        },
+        "details": {
+          "type": "array", "maxItems": 12,
+          "description": "The card's details: brand safety, notes, the points per criterion, the contact route, a fee.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "value"],
+            "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"$ref": "#/$defs/text280"}, "source": {"$ref": "#/$defs/source"}}
+          }
+        },
+        "thumbs": {
+          "type": "array", "maxItems": 3,
+          "description": "Up to three of the creator's posts as thumbnails, evidence posts first.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["href", "image"],
+            "properties": {
+              "href": {"$ref": "#/$defs/link"},
+              "image": {"type": "string", "maxLength": 164000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"},
+              "alt": {"$ref": "#/$defs/text140"}
+            }
+          }
+        },
+        "settle": {"$ref": "#/$defs/text200", "description": "The one question that would settle a Maybe."},
+        "tags": {"$ref": "#/$defs/tags"}
+      }
+    },
+    "post": {
+      "type": "object", "additionalProperties": false, "required": ["href", "account", "postedAt", "metrics"],
+      "properties": {
+        "href": {"$ref": "#/$defs/link"},
+        "account": {"$ref": "#/$defs/account"},
+        "postedAt": {"$ref": "#/$defs/text60", "description": "The post's own time with its time zone, as the page shows it."},
+        "tags": {"$ref": "#/$defs/tags"},
+        "image": {"type": "string", "maxLength": 400000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"},
+        "alt": {"$ref": "#/$defs/text140"},
+        "metrics": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "views": {"type": "number", "minimum": 0}, "likes": {"type": "number", "minimum": 0},
+            "comments": {"type": "number", "minimum": 0}, "shares": {"type": "number", "minimum": 0},
+            "saves": {"type": "number", "minimum": 0}, "engagement": {"type": "number", "minimum": 0}
+          }
+        },
+        "missing": {
+          "type": "object", "additionalProperties": false, "description": "Each metric the post cannot show, with the reason.",
+          "properties": {
+            "views": {"$ref": "#/$defs/text120"}, "likes": {"$ref": "#/$defs/text120"}, "comments": {"$ref": "#/$defs/text120"},
+            "shares": {"$ref": "#/$defs/text120"}, "saves": {"$ref": "#/$defs/text120"}, "engagement": {"$ref": "#/$defs/text120"}
+          }
+        },
+        "usual": {"$ref": "#/$defs/text40", "description": "The views against the creator's usual, as \"3.1x her usual\"."},
+        "why": {"$ref": "#/$defs/text200"},
+        "quote": {"$ref": "#/$defs/text280", "description": "Words from the post, quoted exactly."},
+        "badge": {"$ref": "#/$defs/text40", "description": "The post's rank in its group, as F1 or B2."},
+        "score": {
+          "type": "object", "additionalProperties": false, "required": ["label", "value"],
+          "description": "The post's score out of 100, with a short label such as Hook score.",
+          "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"type": "integer", "minimum": 0, "maximum": 100}}
+        },
+        "group": {"$ref": "#/$defs/text40", "description": "The group the post is shown in, as Found or Briefed."},
+        "checks": {
+          "type": "array", "maxItems": 3, "description": "One line per insight, in the insights' order: ok where the post meets it, warn with the fix where it misses.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["status", "text"],
+                    "properties": {"status": {"$ref": "#/$defs/status"}, "text": {"$ref": "#/$defs/text140"}}}
+        }
+      }
+    },
+    "verdict": {
+      "type": "object", "additionalProperties": false, "required": ["call", "status", "reason"],
+      "properties": {
+        "call": {"$ref": "#/$defs/text40", "description": "The verdict in a few words, such as Go, No go, or Fix first."},
+        "status": {"$ref": "#/$defs/status"},
+        "reason": {"$ref": "#/$defs/text280"},
+        "checks": {
+          "type": "array", "maxItems": 12,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "status", "note"],
+            "properties": {"label": {"$ref": "#/$defs/text60"}, "status": {"$ref": "#/$defs/status"}, "note": {"$ref": "#/$defs/text200"}}
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object", "additionalProperties": false, "required": ["when", "what"],
+      "properties": {"when": {"$ref": "#/$defs/text40"}, "what": {"$ref": "#/$defs/text200"}, "who": {"$ref": "#/$defs/text60"}}
+    },
+    "beat": {
+      "type": "object", "additionalProperties": false, "required": ["name", "time", "seconds", "text"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text40", "description": "The beat, as Hook or End card."},
+        "time": {"$ref": "#/$defs/text40", "description": "Its timecodes in the post, as 0:00 to 0:03, or +3s for an end card."},
+        "seconds": {"type": "number", "minimum": 0.1, "maximum": 120},
+        "text": {"$ref": "#/$defs/text140", "description": "What happens in the beat, in one line."},
+        "image": {"type": "string", "maxLength": 400000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", "description": "A real frame from the post at this timecode."},
+        "alt": {"$ref": "#/$defs/text140", "description": "What the frame shows. Required with an image."},
+        "insert": {"$ref": "#/$defs/text140", "description": "Where the footage comes from when the post has none for this beat."},
+        "end": {"type": "boolean", "description": "The end card, the last beat."}
+      }
+    },
+    "storyboard": {
+      "type": "object", "additionalProperties": false, "required": ["title", "account", "href", "length", "scanned", "beats"],
+      "properties": {
+        "title": {"$ref": "#/$defs/text90", "description": "The cut, as Cut 1: 15 seconds from @makerjune's unboxing."},
+        "account": {"$ref": "#/$defs/account"},
+        "href": {"$ref": "#/$defs/link", "description": "The post it is cut from, one of sections.posts."},
+        "badge": {"$ref": "#/$defs/text40", "description": "The rank of the post it is cut from, as F1."},
+        "length": {"type": "number", "minimum": 1, "maximum": 120, "description": "The cut's length in seconds; the beats add up to it."},
+        "scanned": {"type": "boolean", "description": "true once a 1-second frame scan confirms every timecode. Until then the cut shows Draft timecodes."},
+        "meta": {"$ref": "#/$defs/text200", "description": "The hook line, date, pattern, and the tests the cut runs in."},
+        "beats": {"type": "array", "minItems": 2, "maxItems": 8, "items": {"$ref": "#/$defs/beat"}},
+        "notes": {"type": "array", "maxItems": 8, "description": "The edit notes, every fix from the post's checks among them.", "items": {"$ref": "#/$defs/text200"}}
+      }
+    },
+    "storyboards": {
+      "type": "object", "additionalProperties": false, "required": ["cuts"],
+      "properties": {
+        "structure": {
+          "type": "array", "minItems": 2, "maxItems": 8, "description": "The beats every cut shares, shown once above the cuts.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["name", "time", "seconds"],
+                    "properties": {"name": {"$ref": "#/$defs/text40"}, "time": {"$ref": "#/$defs/text40"},
+                                   "seconds": {"type": "number", "minimum": 0.1, "maximum": 120}, "end": {"type": "boolean"}}}
+        },
+        "specs": {"type": "array", "maxItems": 6, "description": "The specs every cut shares: format, captions, timecode tolerance.", "items": {"$ref": "#/$defs/text140"}},
+        "cuts": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/storyboard"}}
+      }
+    },
+    "tests": {
+      "type": "object", "additionalProperties": false, "required": ["runs", "rows", "measures"],
+      "properties": {
+        "runs": {"$ref": "#/$defs/text40", "description": "How long each test runs before its call, as 7 days."},
+        "rows": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "variable", "cuts", "measure", "hypothesis", "scale", "fix", "stop"],
+            "properties": {
+              "name": {"$ref": "#/$defs/text40", "description": "The test's letter, as A."},
+              "variable": {"$ref": "#/$defs/text140", "description": "The one variable it changes."},
+              "cuts": {"$ref": "#/$defs/text80", "description": "The cuts or creators in it."},
+              "measure": {"$ref": "#/$defs/text60", "description": "What it is judged on, defined in measures."},
+              "hypothesis": {"$ref": "#/$defs/text200"},
+              "scale": {"$ref": "#/$defs/text140", "description": "The threshold that scales it."},
+              "fix": {"$ref": "#/$defs/text140", "description": "The range that fixes it, and the fix."},
+              "stop": {"$ref": "#/$defs/text140", "description": "The threshold that stops it."}
+            }
+          }
+        },
+        "measures": {
+          "type": "array", "minItems": 1, "maxItems": 6, "description": "Each measure the tests are judged on, defined once.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["name", "means"],
+                    "properties": {"name": {"$ref": "#/$defs/text60"}, "means": {"$ref": "#/$defs/text200"}}}
+        }
+      }
+    },
+    "sections": {
+      "type": "object", "additionalProperties": false,
+      "description": "The typed sections a template may add. page-templates.json says which each template needs and allows.",
+      "properties": {
+        "kpis": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/kpi"}},
+        "creators": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/creator"}},
+        "posts": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/post"}},
+        "verdict": {"$ref": "#/$defs/verdict"},
+        "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/step"}},
+        "storyboards": {"$ref": "#/$defs/storyboards"},
+        "tests": {"$ref": "#/$defs/tests"}
+      }
+    },
+    "tags": {
+      "type": "array", "maxItems": 24, "description": "A card's values for the page's filters (live.filters), one entry per value.",
+      "items": {"type": "object", "additionalProperties": false, "required": ["facet", "value"],
+                "properties": {"facet": {"$ref": "#/$defs/liveKey"}, "value": {"$ref": "#/$defs/text40"}}}
+    },
+    "liveKey": {"type": "string", "maxLength": 40, "pattern": "^[A-Za-z][A-Za-z0-9_]*$", "description": "A field name or id the page uses in page data."},
+    "liveId": {"type": "string", "maxLength": 120, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$", "description": "A document id: one path segment."},
+    "livePath": {"type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)+$", "description": "A page data document path: segments joined by slashes."},
+    "liveField": {"type": "string", "maxLength": 120, "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$", "description": "A field in a page data document; dots reach into nested fields."},
+    "live": {
+      "type": "object", "additionalProperties": false, "required": ["capabilities"],
+      "description": "The page's live parts (templates.md, section 8). Each renders a fallback first and lights up in the page when its capability answers.",
+      "properties": {
+        "capabilities": {"type": "object", "description": "The capability declaration the agent passes to the Artifact publish, exactly as passed. The fill checks each part's needs are in it."},
+        "team": {"$ref": "#/$defs/liveTeam"},
+        "form": {"$ref": "#/$defs/liveForm"},
+        "filters": {"$ref": "#/$defs/liveFilters"},
+        "approvals": {"$ref": "#/$defs/liveApprovals"}
+      }
+    },
+    "liveTeam": {
+      "type": "object", "additionalProperties": false,
+      "description": "Values only Editors read, from page data under team. Everyone else sees the fallback.",
+      "properties": {
+        "fallback": {"$ref": "#/$defs/text60", "description": "What a viewer without the team data sees in place of each value. Default: Team view."},
+        "tiles": {"type": "array", "maxItems": 12, "items": {
+          "type": "object", "additionalProperties": false, "required": ["label", "doc", "field", "comparison"],
+          "properties": {
+            "label": {"$ref": "#/$defs/text60"},
+            "doc": {"$ref": "#/$defs/livePath", "description": "The document under team, for example team/spend: an even number of segments."},
+            "field": {"$ref": "#/$defs/liveField"},
+            "comparison": {"$ref": "#/$defs/text140", "description": "What the value is set against, in words with no amount: every viewer sees it."},
+            "vsField": {"$ref": "#/$defs/liveField", "description": "A field in the same document whose value follows the comparison, for Editors."},
+            "source": {"$ref": "#/$defs/source"}
+          }}},
+        "tables": {"type": "array", "maxItems": 4, "items": {
+          "type": "object", "additionalProperties": false, "required": ["title", "columns"],
+          "description": "Rows from one document's list field (doc and field), or one row per document in a collection under team (collection).",
+          "properties": {
+            "title": {"$ref": "#/$defs/text60"},
+            "doc": {"$ref": "#/$defs/livePath", "description": "The document under team, for example team/overdue."},
+            "field": {"$ref": "#/$defs/liveField", "description": "The field in doc that holds the rows, a list of objects."},
+            "collection": {"$ref": "#/$defs/livePath", "description": "A collection under team, for example team/ledger/lines: an odd number of segments."},
+            "columns": {"type": "array", "minItems": 1, "maxItems": 6, "items": {
+              "type": "object", "additionalProperties": false, "required": ["label", "field"],
+              "properties": {"label": {"$ref": "#/$defs/text40"}, "field": {"$ref": "#/$defs/liveField"}}}},
+            "empty": {"$ref": "#/$defs/text120", "description": "What an Editor sees when the list is empty."}
+          }}}
+      }
+    },
+    "liveForm": {
+      "type": "object", "additionalProperties": false, "required": ["title", "collection", "fields", "rows"],
+      "description": "A form the team fills in, one row per item, each row saved as {collection}/{row id}. Viewers who cannot write see labels.",
+      "properties": {
+        "title": {"$ref": "#/$defs/text60"},
+        "note": {"$ref": "#/$defs/text200", "description": "A notice that always shows above the form."},
+        "collection": {"$ref": "#/$defs/liveKey"},
+        "fields": {"type": "array", "minItems": 1, "maxItems": 12, "items": {
+          "type": "object", "additionalProperties": false, "required": ["key", "label", "type"],
+          "properties": {
+            "key": {"$ref": "#/$defs/liveKey"},
+            "label": {"$ref": "#/$defs/text40"},
+            "type": {"enum": ["text", "select", "date"]},
+            "options": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/text60"}},
+            "private": {"type": "boolean", "description": "Its values come only from page data, never from the printed page: an address, a contact detail."}
+          }}},
+        "rows": {"type": "array", "maxItems": 200, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "label"],
+          "properties": {
+            "id": {"$ref": "#/$defs/liveId"},
+            "label": {"$ref": "#/$defs/text80"},
+            "values": {"type": "array", "maxItems": 12, "description": "What the row starts with. Every viewer of the page can read these.", "items": {
+              "type": "object", "additionalProperties": false, "required": ["key", "value"],
+              "properties": {"key": {"$ref": "#/$defs/liveKey"}, "value": {"$ref": "#/$defs/text200"}}}}
+          }}},
+        "empty": {"$ref": "#/$defs/text120", "description": "What the form shows with no rows."}
+      }
+    },
+    "liveFilters": {
+      "type": "object", "additionalProperties": false, "required": ["target", "facets"],
+      "description": "Filters over the creator or post cards, run in the page on the data embedded in it. Each card's values are its tags.",
+      "properties": {
+        "target": {"enum": ["creators", "posts"]},
+        "facets": {"type": "array", "minItems": 1, "maxItems": 8, "items": {
+          "type": "object", "additionalProperties": false, "required": ["key", "label"],
+          "properties": {"key": {"$ref": "#/$defs/liveKey"}, "label": {"$ref": "#/$defs/text40"}}}},
+        "search": {"type": "boolean", "description": "A text box over the cards' words."}
+      }
+    },
+    "liveApprovals": {
+      "type": "object", "additionalProperties": false, "required": ["collection", "items"],
+      "description": "Items an Editor decides on the page. Each decision is saved as {collection}/{their id}/actions/{item id}.",
+      "properties": {
+        "collection": {"$ref": "#/$defs/liveKey"},
+        "items": {"type": "array", "maxItems": 30, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "text", "fingerprint"],
+          "properties": {
+            "id": {"$ref": "#/$defs/liveId"},
+            "text": {"$ref": "#/$defs/text200"},
+            "fingerprint": {"$ref": "#/$defs/liveId", "description": "Copied into the decision, so a later run can tell the item changed after it was decided."},
+            "held": {"$ref": "#/$defs/text140", "description": "Why it cannot be approved on the page. It shows as Do this in a session, with no controls."},
+            "questions": {"type": "array", "maxItems": 6, "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "text", "options"],
+              "properties": {
+                "id": {"$ref": "#/$defs/liveId", "description": "The key its answer is saved under in the decision's answers. A flow's own question id fits as it is (orchestrator.md, Questions)."},
+                "text": {"$ref": "#/$defs/text140"},
+                "options": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"$ref": "#/$defs/text80"}},
+                "multi": {"type": "boolean"}
+              }}}
+          }}}
+      }
+    },
+    "theme": {
+      "type": "object", "additionalProperties": false,
+      "description": "A saved brand theme (theme.md, Page tokens): its token rules and its fonts link.",
+      "properties": {
+        "css": {"type": "string", "maxLength": 8000},
+        "fontsHref": {"type": "string", "maxLength": 512, "pattern": "^https://fonts\\.googleapis\\.com/[^\\s\"<>]+$"}
+      }
+    },
+    "freshness": {
+      "type": "object", "additionalProperties": false, "required": ["account", "newest"],
+      "properties": {
+        "account": {"$ref": "#/$defs/account"},
+        "newest": {"type": "string", "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}|none)$"},
+        "fetched": {"type": "string", "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}|none|unknown)$"},
+        "changed": {"$ref": "#/$defs/date"},
+        "note": {"$ref": "#/$defs/text120", "description": "Behind its pace, refreshed in this run, or skipped. Team pages only."}
+      }
+    },
+    "footer": {
+      "type": "object", "additionalProperties": false, "required": ["updated", "freshness", "source"],
+      "properties": {
+        "updated": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$"},
+        "freshness": {"type": "array", "maxItems": 120, "items": {"$ref": "#/$defs/freshness"}},
+        "notes": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/text200"}},
+        "source": {"type": "string", "minLength": 1, "maxLength": 600, "description": "The source line, word for word as artifact-standard.md, section 2 or 3, sets it for this page."}
+      }
+    }
+  }
+}

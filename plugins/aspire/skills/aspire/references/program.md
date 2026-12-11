@@ -11,8 +11,76 @@ sending, the order form, and the rules for unattended runs.
 An influencer program is a brand's standing work with creators: gifting and seeding, paid
 sponsored posts, an ambassador or always-on roster, and affiliate or commission deals, alone or
 mixed. A creator ad campaign (Creator Ad Services, partnership ads) is not a program: it runs in
-the **CAS campaign** section and `cas-campaign.md`, and nothing here changes it. The two never
+the **CAS campaign** section, and nothing here changes it. The two never
 share records.
+
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [Influencer program (gifting, paid posts, ambassadors, affiliates)](#influencer-program-gifting-paid-posts-ambassadors-affiliates)
+- [Program types](#program-types)
+- [Page vocabulary](#page-vocabulary)
+- [1. State model](#1-state-model)
+- [2. Setup interview](#2-setup-interview)
+- [3. Program manager (status and next step)](#3-program-manager-status-and-next-step)
+- [4. Connected tools (mail and store)](#4-connected-tools-mail-and-store)
+- [5. Drafts and sending](#5-drafts-and-sending)
+- [6. The order form (collecting creator details)](#6-the-order-form-collecting-creator-details)
+- [7. Pages](#7-pages)
+- [8. Reminders and schedules](#8-reminders-and-schedules)
+- [9. Unattended runs](#9-unattended-runs)
+- [What program flows never do](#what-program-flows-never-do)
+
+## Influencer program (gifting, paid posts, ambassadors, affiliates)
+
+Trigger when the user asks to set up, check, or move an influencer program ("set up our
+influencer program", "start an ambassador program", "where is the {program} program", "what's
+next on {program}", "who do we need to reach out to", "record a reply", "pull the order form").
+Full detail lives in this file: program types, page vocabulary, the state model,
+the setup interview, the dispatch table, connected tools, drafts and sending, the order form,
+and the unattended rules. A creator ad campaign is not a program: it stays in **CAS campaign**.
+Requires a brand profile with a linked Instagram or TikTok channel.
+
+Before the first program step in a session, detect the user's mail and store connections per the
+reference's **4** and keep the `connections` object for every launch. Say what a connection can
+do when a step uses it, never why it cannot do more.
+
+### Program setup
+
+1. Call `search_calibrations` (no filter, limit 100 per page, paged to the end,
+   `includeSuperseded: true`). Several programs may be saved; ask which with `AskUserQuestion`
+   when more than one is active, with "Start a new program" as the last option.
+2. For a new program, ask P1 to P9 from the reference, one `AskUserQuestion` each, skipping what
+   does not apply. Say plainly what P7b, P8 and P9 approve.
+3. P10 confirms the batch once, then write every record with `append_calibration`. A
+   `key-exists` follows the Phase 5 supersede rule with its own confirmation.
+4. Offer to fill the roster (the reference's **Filling the roster**).
+
+### Program manager
+
+Read the setup records and the working state (`search_insights` on the program's prefix,
+paged). Show the status screen and offer the single next step from the reference's
+**3. Program manager**. Launch what the row names with the inputs listed there, relay what the
+agent asks the main thread to confirm, record the outcome, and show the new status in one line.
+
+- **Drafts** from any program agent follow the reference's **5**: shown ready to copy, created in
+  the mailbox only after their confirmation, sent only when the user asks in this session and
+  confirms the named recipients.
+- **"Sent them"** marks drafts sent with one picker (**5**, Marking sent).
+- **Pasted replies** go to `atlas-creator-outreach` in `mode: triage`.
+- **"Pull the order form"** reads the order form's page data and records it with one picker
+  (**6**, Reading it back).
+- **"Decide later"** on any your-call picker writes the creator's roster row with
+  `yourCallDeferredAt`, so the item stays on the status screen without leading the next step for
+  7 days (**3**, Decide later).
+
+### Schedule
+
+Follow **Readouts**, Schedule, for the mechanics and the reference's **8** for task names. P9 is
+the standing approval for the tasks it names. Unattended runs follow the reference's **9**: they
+never ask, decide, send, create mailbox drafts, or change a store.
 
 ## Program types
 
@@ -53,11 +121,12 @@ main line: Declined, No reply, Paused (ambassador between terms), Dropped.
 ## 1. State model
 
 Two kinds of record, both keyed by the program slug, so a teammate, an agent, or a scheduled run
-reads the same program. The pattern is the CAS one (`cas-campaign.md`, **1a**), under its own
+reads the same program. The pattern is the CAS one (**CAS campaign**, **1a**), under its own
 keys and prefix.
 
 - **Setup records** are calibrations under `program:{slug}-*`. They change rarely; a change goes
-  through the supersede rule with its own confirmation.
+  through the supersede rule with its own confirmation. A program agent's interactive reader and
+  save choice go on `lastrun:{flow}-{slug}` (**Orchestration contract**, **2**, Saved answers).
 - **Working state** is findings, written with `append_insights` under one runKey prefix. A
   change is a new finding, never an edit, so no destructive tool is ever needed to move a
   creator along.
@@ -118,12 +187,16 @@ The terms object, one block per type the program carries:
  "affiliate": {"commissionPct": 15, "commissionPctMax": 20, "codeDiscountPct": 20,
                "codeDiscountPctMax": 25, "codePattern": "{HANDLE}20",
                "codeDiscountAmount": null, "attributionDays": 30, "payout": "monthly",
-               "disclosure": "#ad and code in caption"},
+               "disclosure": "#ad and code in caption",
+               "tiers": [{"name": "Tier 1", "commissionPct": 15,
+                          "threshold": {"metric": "revenue", "amount": 0, "months": 1}},
+                         {"name": "Tier 2", "commissionPct": 18,
+                          "threshold": {"metric": "revenue", "amount": 1000, "months": 2}}]},
  "rights": {"organicRepost30": 150, "paidUsage30": 400, "whitelisting30": 600}}
 ```
 
 Every amount is in the program budget's currency. `offer.source` `fee-calculator` prices each
-creator per `fees.md`, **Applying the rates**; a typed number is the user's. The fee calculator
+creator per **Fee calculator**, **Applying the rates**; a typed number is the user's. The fee calculator
 works in USD: a program in another currency uses only the numbers typed into its terms, and a
 calculator figure shows as a USD reference, never converted. `postExpected` is `none`, `loose`
 (hoped for), or `owed` (written into the terms). `firstTouch` is `invite` (the first message
@@ -133,7 +206,11 @@ call. Usage runs from the post date for `usageDays`. Ambassador `postWithinDays`
 start of each month of the term. `graceDays` (default 3) is how long after the due date a post is
 still waiting rather than missing; `mustInclude` lists what each post must carry beyond the
 disclosure (a tag, a link, the code), and is optional on every block. `codeDiscountAmount` is a
-fixed-amount code instead of a percentage. `payout` is `monthly` or `net-{n}` (days after the
+fixed-amount code instead of a percentage. `tiers` is the optional commission ladder, lowest
+tier first: each tier's rate and the `threshold` to reach it (`metric` `revenue` or `orders`, the
+`amount` per month, and for how many closed `months` running); the affiliate manager reads it and
+proposes one when it is absent, and an empty list records that the user chose no tiers
+(**Affiliate manager**). `payout` is `monthly` or `net-{n}` (days after the
 month closes). `paymentTiming` is when a fee is due: `on-agreement`, `net-{n}`, `on-posting`, or
 `on-posting-net-{n}`; P5 asks it, negotiation copies it onto each deal, and without it the
 ledger uses `on-posting-net-30` for paid and `net-30` for ambassador, labelled as a default. The optional `rights` block holds the brand's own usage fees per 30 days, typed in
@@ -196,16 +273,16 @@ reach, because Atlas holds views.
 | ---------- | -------- | ------ | ---- | ----------- | ---------- |
 | `roster` | the creator's account | The creator's account, `entityId` = the network's own account id | `action_item` `medium` while active; `action_item` `low` at No reply; `went_well` complete; `needs_improvement` declined or dropped | `handle`, `network`, `name`, `type`, `stage`, `source` (discovery, vetting, typed, csv), `contact` `{email, manager, dm}`, `tier`, `lastContactAt`, `nextFollowUpAt`, `waitingOn` (brand while a draft is unsent, creator once sent), `yourCall` (the open question, while one is open), `yourCallDeferredAt` (when the user chose "Decide later"), `notes` | Every program agent that moves a creator; content sourcing writes only `waitingOn` and `yourCall`; fulfillment moves Delivered to Posting due on delivery; the deliverable tracker moves Posting due only when no product ships, and moves Posted and Complete; Program manager |
 | `draft` | the creator + the template + the channel | The creator's account | `action_item` `low` while not sent; `went_well` once sent | `handle`, `channel` (email, dm, aspire), `template`, `subject`, `body`, `mailDraftId` (when a mailbox draft exists), `sentAt`, `sentBy` (`user` or `send-authorized`) | outreach, negotiation, fulfillment, affiliate manager, sourcing, tracker, roster manager |
-| `reply` | one per exchange, never replaced | The creator's account | `went_well` `low` | `handle`, `channel`, `receivedAt`, `summary` (one plain line), `class` (interested, accepted, question, counter, declined, details, rights, auto-reply, other; an auto-reply moves nothing and never counts as a reply), `record` (what it wrote), `nextMove`, `source` (pasted, mailbox) | outreach (triage), negotiation, sourcing |
+| `reply` | one per exchange, never replaced | The creator's account | `went_well` | `handle`, `channel`, `receivedAt`, `summary` (one plain line), `class` (interested, accepted, question, counter, declined, details, rights, auto-reply, other; an auto-reply moves nothing and never counts as a reply), `record` (what it wrote), `nextMove`, `source` (pasted, mailbox) | outreach (triage), negotiation, sourcing |
 | `terms` | the creator + the deal version | The creator's account | `action_item` `medium` while negotiating; `went_well` agreed; `needs_improvement` declined | `handle`, `type`, `status` (offered, countered, agreed, declined), `version`, `offer` `{open, target, max}`, `counter`, `fee`, `productValue`, `commissionPct`, `codeDiscountPct`, `code`, `monthlyFee`, `termMonths`, `deliverables` (list: what, count, due), `postWithinDays`, `usage`, `usageDays`, `usageChannels`, `exclusivity`, `disclosure`, `whitelisting` (true or false, with `whitelistingDays`), `paymentTiming`, `termStart`, `termEnd`, `agreedAt` | negotiation |
 | `fulfillment` | the creator + `orderKey` (`{YYYY-MM}` for an ambassador's monthly order, `1` otherwise) | The creator's account | `action_item` `medium` until delivered; `went_well` delivered | `handle`, `product`, `options`, `value`, `status` (to request, requested, received, ordered, shipped, delivered, issue, returned), `address`, `pickup`, `carrier`, `tracking`, `orderRef`, `orderedAt`, `shippedAt`, `deliveredAt`, `postDueAt` | fulfillment |
 | `deliverable` | the creator + `deliverableKey` | The creator's account | `action_item` `medium` while due; `went_well` posted on time; `needs_improvement` late, missing, or needs a fix; `action_item` `low` for an expected (loose gifting) post not made | `handle`, `what`, `due`, `status` (due, posted, late, missing, needs fix, waived; posted carries `onTime`; late means past due and inside the grace days with nothing posted, or past them while Atlas holds no posts from the creator since the due date), `postUrl`, `postId`, `postedAt`, `disclosure` (found, missing, unclear), `checks` (one line each), `owed` (true for terms, false for loose gifting) | deliverable tracker |
-| `asset` | the post | The creator's account | `went_well` `low` | `postUrl`, `postId`, `handle`, `network`, `format`, `products`, `themes`, `hookPattern`, `adScore`, `peopleOnScreen`, `safety`, `sources` (any of program, tagged, mention, hashtag) | content library |
+| `asset` | the post | The creator's account | `went_well` | `postUrl`, `postId`, `handle`, `network`, `format`, `products`, `themes`, `hookPattern`, `adScore`, `peopleOnScreen`, `safety`, `sources` (any of program, tagged, mention, hashtag) | content library |
 | `rights` | the post + the usage | The creator's account | `action_item` `medium` while requested; `went_well` granted; `needs_improvement` declined or expired | `postUrl`, `handle`, `status` (wanted, requested, countered, granted, declined, expired, renewal requested), `proof` (where and when the grant was given), `inWriting`, `usage` (organic repost, paid usage, whitelisting), `channels`, `startsAt`, `expiresAt`, `fee`, `requestKind` (rights, renewal, new-ugc), `assetSpec` (new UGC: what, specs, due) | content sourcing |
 | `affiliate` | the creator + the period | The creator's account | `went_well` when sales; `action_item` `low` when none | `handle`, `code`, `link`, `period` (`YYYY-MM`), `orders`, `revenue`, `aov`, `commission`, `currency`, `source` (store, csv), `codeStatus` (planned, live, retired) | affiliate manager |
-| `ledger` | `lineId`, newest status wins | The creator's account, or the brand's for program-level lines | `action_item` `medium` while owed; `went_well` paid; `went_well` `low` product cost; `action_item` `low` void | `lineId`, `handle`, `kind` (fee, product, commission, rights, ugc), `amount`, `currency`, `status` (accrued, invoiced, approved, paid, void), `dueAt`, `invoiceRef`, `paidAt`, `from` (the record it came from) | program ledger |
-| `page` | the page key | The brand's own account on its first linked network | `went_well` `low` | `key` (outreach, negotiation, orderForm, library, sourcing, tracker, roster, ledger, dashboard, affiliate), `url`, `title` | The agent that first publishes the page, in the same approval as its other writes; unattended runs may write it |
-| `snapshot` | the program + the date | The brand's own account on its first linked network | `went_well` `low` | The dashboard's headline numbers (full list in `program-dashboard.md`, **The snapshot**); a number not tracked is null, never 0 | program dashboard |
+| `ledger` | `lineId`, newest status wins | The creator's account, or the brand's for program-level lines | `action_item` `medium` while owed; `went_well` paid; `went_well` product cost; `action_item` `low` void | `lineId`, `handle`, `kind` (fee, product, commission, rights, ugc), `amount`, `currency`, `status` (accrued, invoiced, approved, paid, void), `dueAt`, `invoiceRef`, `paidAt`, `from` (the record it came from) | program ledger |
+| `page` | the page key | The brand's own account on its first linked network | `went_well` | `key` (outreach, negotiation, orderForm, library, sourcing, tracker, roster, ledger, dashboard, affiliate), `url`, `title` | The agent that first publishes the page, in the same approval as its other writes; unattended runs may write it |
+| `snapshot` | the program + the date | The brand's own account on its first linked network | `went_well` | The dashboard's headline numbers (full list in **Program dashboard**, **The snapshot**); a number not tracked is null, never 0 | program dashboard |
 | `roster-health` | the creator + the date | The creator's account | `went_well` star or steady; `needs_improvement` slipping, dormant, retire | `handle`, `segment` (star, steady, slipping, dormant, retire, insufficient; insufficient is `action_item` `low`), `seedEligible`, `quotaMet`, `trend`, `costPerEngagement`, `revenue`, `renewalDueAt`, `recommendation` | roster manager |
 
 A `roster` finding carries the whole row, not only what changed: copy the newest finding's
@@ -250,7 +327,7 @@ records. Program flows that read `asset` findings or the library `page` finding 
 the dashboard) also read the newest of each on the prefix `content-library-{profile}`, so a
 brand-wide refresh counts for every program. Its scheduled refresh is approved by the
 `library:cadence` calibration (**8**), not by a program's P9. `library:cadence` is a
-`policy` record: flows that read only `guideline` and `red_line` records never see it, and
+`policy` record: flows that read only `guideline` records and brand red lines (**Atlas tools**, Calibration kinds) never see it, and
 every flow that reads calibrations more broadly names `library:` in its drop list. Only the
 library and the **Content library** section read it.
 
@@ -373,11 +450,14 @@ to every program agent as `connections`:
  "store": {"provider": "shopify", "canReadProducts": true, "canReadInventory": true,
            "canReadOrders": true, "canReadDiscounts": true, "canCreateDiscount": true,
            "canEditDiscount": false, "discountKinds": ["percentage"],
-           "canCreateOrder": false}}
+           "canCreateOrder": false},
+ "image": [{"provider": "<name>", "canGenerate": true}]}
 ```
 
 Fill each capability from the tools actually present and their descriptions; when unsure,
-`false`. Never name a connector's tools to the user.
+`false`. Never name a connector's tools to the user. `image` lists one entry per connected
+image-generation tool, for the CAS pitch's storyboard frames; empty when none. A missing one
+falls under **Offer, never install**: offered once, never installed.
 
 **Offer, never install.** When a step would be easier with a connection the session lacks, say
 so once per session in one line with the fallback, and offer help: "Want to connect your
@@ -423,7 +503,7 @@ send.
 **Marking sent.** When the user says drafts went ("sent them all", "sent Alex's"), one picker
 names the drafts and the date; the confirm writes each `draft` again with `sentAt`, and the
 creator's `roster` row with `lastContactAt`, `nextFollowUpAt` (from `outreach.followUpDays` and
-the creator's tier, per `outreach.md`, **Follow-up timing**) and `waitingOn` creator. A details
+the creator's tier, per **Creator outreach**, **Follow-up timing**) and `waitingOn` creator. A details
 request marked sent also moves the creator to Details requested. A draft sent through the mailbox
 after the send confirmation is marked sent in the same write.
 
@@ -445,35 +525,35 @@ to two weeks through a manager.
 
 Product details (address or pickup, size, color, product choice) are collected on one published
 page per program, the **order form**, shared with the user, the way the CAS campaign page
-collects the client's shipping edits (`cas-campaign-page.md` and `cas-campaign-data.md`).
+collects the client's shipping edits (**CAS campaign** **1d** and **1e**).
 
 - The order form is for the brand's team, never for creators: anyone it is shared with can
   read every row, and so every creator's address. No flow suggests sharing it with a creator,
   links it in a draft, or offers creators a way to fill in their own row. Creators send their
   details by reply; the team records them. The form itself says so at the top.
-- `atlas-product-fulfillment` builds and republishes it. One row per creator owed product:
-  handle, name, product (a picker from the catalog when the creator chooses), options (size,
-  color), ship to (name, address, city, region, postal code, country) or pickup, delivery notes,
-  and status (to request, requested, received, ordered, shipped, delivered, issue, returned).
-- Publish with the Artifact tool and the page data capabilities below; load
-  `artifact-capabilities` and `artifact-design` first. Apply `theme:brand` per `theme.md`.
+- `atlas-product-fulfillment` builds and republishes it through the Dashboard template
+  (**Product fulfillment**, **The order form page**). One row per creator owed product: handle,
+  product, options (size, color), ship to (name, street, city, region, postal code, country) or
+  a pickup date, delivery notes, status (to request, requested, received, ordered, shipped,
+  delivered, issue, returned), and the carrier and tracking number.
+- Publish with the Artifact tool and the page data capabilities below, which the page data
+  carries as `live.capabilities`. Put `theme:brand` in the data's `theme` per **Theme**.
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "rows", "read": "interact", "write": "interact"},
-  {"path": "data/users/{self}", "write": "interact"}
+  {"path": "team", "read": "admin", "write": "admin"},
+  {"path": "rows", "read": "interact", "write": "interact"}
  ]},
- "user": {}, "downloads": true}
+ "user": {}}
 ```
 
-Every publish carries the whole object: restating capabilities replaces the set. `downloads`
-lets the team download the order sheet from the page.
+Every publish carries the whole object: restating capabilities replaces the set.
 
 | Path | Who writes | What it holds |
 | ---- | ---------- | ------------- |
-| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipTo` `{name, line1, line2, city, region, postalCode, country}`, `pickup`, `notes`, `status`, `carrier`, `tracking`, `updatedBy`, `updatedAt` |
-| `data/users/{id}/done` | Each person | Their done marks on the form's to-do list |
+| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipName`, `shipStreet`, `shipCity`, `shipRegion`, `shipPostalCode`, `shipCountry`, `pickup`, `notes`, `status`, `tracking`, `updatedBy`, `updatedAt` |
+| `team/orders` | The fulfillment agent | `readyValue`: the catalog value of the rows ready to order, for Editors only |
 
 - **Share it.** On first publish, say once: "Share this order form with your team as
   Contributor, so their entries save. Only share it inside your team: everyone on it can see
@@ -497,26 +577,99 @@ lets the team download the order sheet from the page.
 
 ## 7. Pages
 
-Each program agent publishes one page, republished to the same link (its `page` finding). Load
+Each program agent publishes one page, republished to the same link (its `page` finding). Except
+for the four pages under **Pages on the Dashboard template** below, load
 `artifact-design` before building and `dataviz` for any chart; apply `theme:brand` per
-`theme.md`; draw creators with the creator card (`creator-card.md`); render for `recipient`
-(`recipient-lens.md`). Program pages are for the brand's team, never for creators. Budget,
+**Theme**; draw creators with the creator card (**Creator card**); render for `recipient`
+(**Recipient lens**). Program pages are for the brand's team, never for creators. Budget,
 maximums and targets live only in Editor-only page data (path `team`, read and written by
 admins only, the way the CAS page keeps `agency`), never in the page itself. Addresses appear
-only on the order form. The footer says when the numbers were read from Atlas. The page's link
+only on the order form. A page whose reference renders it through a template is filled from data
+instead (`skills/page-standard/templates.md`), with the theme in the data. The footer says when the numbers were read from Atlas. The page's link
 is saved as a `page` finding on first publish.
 
 Every program page carries the animated Aspire Atlas mark at the top right and the source
-line from [`artifact-standard.md`](artifact-standard.md).
+line from **Artifact standard**.
 Program pages are team pages, so they use the team audience line; negotiation's terms summary is the
-one exception (`negotiation.md`). Files made for import (order sheet, code sheet, finance CSV)
+one exception (**Creator negotiation**). Files made for import (order sheet, code sheet, finance CSV)
 have no footnote.
+
+### Pages on the Dashboard template
+
+The dashboard, the ledger, the roster health page and the posts page are filled from data. The
+agent writes the page data for the Dashboard template and the fill script prints the page
+(`skills/page-standard/templates.md`, sections 1, 2, 7 and 8). The agent writes no HTML, and the
+template sets the layout, the blocks, the mark and the source line, so the loading and drawing
+rules above do not apply to these four pages, and `ArtifactData` is loaded with the run's other
+tools whenever the page has a team part. Each reference's **The page** maps its page onto the
+data. All four follow these rules:
+
+- **Team values are a live part.** The budget, targets, pace against a target and every amount go
+  in page data under `team` and show through `live.team`: tiles and tables only Editors read.
+  Everyone else sees "Team view" in their place. Load `artifact-capabilities` before the first
+  publish, put this declaration in `live.capabilities`, and publish with what the fill script's
+  `--capabilities` prints:
+
+  ```json
+  {"db": {"rules": [
+    {"path": "", "read": "interact", "write": "admin"},
+    {"path": "team", "read": "admin", "write": "admin"}
+  ]}}
+  ```
+
+  Write the `team` documents with `ArtifactData` in one batch right after each publish. Set each
+  document whole, so no figure from an earlier run stays. Then list the collection `team` and
+  delete every document in it that the reference's table does not name: a page first published
+  before it used the template can hold documents nothing reads now. `ArtifactData` lists one
+  collection at a time, so a reference that needs another collection swept names it. Done marks
+  an earlier page kept under `data/users` cannot be listed; they hold no amount and stay.
+- **Paths.** A document that a tile or a table's list reads has two segments (`team/spend`). Rows
+  kept as one document each sit in a collection of three (`team/ledger/lines`, with one document
+  per row under it). Use no other depth.
+- **Values are the words the page shows.** An amount is stored with its currency first
+  ("USD 21,400"), one currency per value, never added to another and never converted. A count, a
+  share or a pace is stored as its words too ("62 of 120 posts", "Behind"). A bare number would
+  show with no unit.
+- **No amount anywhere else.** `figures`, `sections`, `insights`, `actions`, `decisions`,
+  `evidence`, the team part's own labels and comparisons, and the chat summary hold counts,
+  rates, dates and statuses only. An action or decision that costs money carries the cost kind
+  `team` ("Cost: in the team view.").
+- **Sales are an amount.** A sales or revenue figure is in a currency, so it goes only in the
+  team documents, like spend.
+- **Caps.** The fill refuses a list over its cap, so cut before filling: `actions` 12,
+  `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, `drafts` 5, `gaps` 3, and six bars in a
+  chart. Past a cap, the last item counts the rest and says where they are ("and 14 more lines,
+  in the team view"). `sections.creators` holds 100 cards: keep No, then Maybe, then Yes, and
+  count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
+  is cut to 15 and "…". `title` holds 90 characters: cut a long program name at a word.
+- **What the template does not carry.** These pages leave out:
+  - per-viewer done marks: an item leaves its list when a later run finds it handled;
+  - an Editor-only value inside a row everyone sees: that row holds no amount, and the amount
+    sits in a team table's row;
+  - a counts fallback in place of a team value: the counts are ordinary tiles everyone sees;
+  - a file download from the page;
+  - the text of a draft: `drafts` names each one and what it waits on, and the text is in the
+    chat summary, the `draft` finding, and the mailbox draft when one was made.
+- **Creator cards** (`sections.creators`) need a `verdict`. Each reference says what yes, maybe
+  and no mean on its page, one `method.notes` line says it on the page, and every Maybe carries
+  the question that would settle it.
+- **Accounts.** Every creator or post on a card is in `scope.accounts` and has its
+  `footer.freshness` entry (`skills/page-standard/SKILL.md`, section 9).
+- **Proposed and saved.** In a `propose` pass, a line the user has not approved yet starts with
+  "Proposed:". After `record`, the page shows what was saved.
+- **Sample mode** sets `example: true` and no `live`. The invented team figures are up to six
+  `sections.kpis` tiles whose labels start "Team view:", ahead of the page's own tiles, and
+  nothing is declared or written. The two together hold at most twelve: cut from the end of the
+  page's own list. Rows a team table would hold (lines, a breakdown) are evidence
+  lines, a few of each. An account takes no hyphen, so a sample handle's hyphens are written as
+  underscores in page data (`instagram:sample_maya_cooks`); the Example label marks the page.
 
 ## 8. Reminders and schedules
 
 Same mechanics as **Readouts**, Schedule, in SKILL.md: the session's scheduled-task tools, never
 local cron; list existing tasks first; standalone prompts that say "do not ask questions" and
-state no date. P9 is the standing approval. Task names:
+state no date. P9 is the standing approval; show the always-allow block in SKILL.md **1.6**
+with P9, whose approving option names the setting as 1.6 says. Task names:
 
 - "Atlas program dashboard: {brand} - {program}" (weekly), launching `atlas-program-dashboard`
   with `run: unattended`.
@@ -539,7 +692,7 @@ finding exists, so a scheduled run republishes to the same link.
 
 ## 9. Unattended runs
 
-Follow the readout rules (`readout.md`, **Scheduled (unattended) runs**):
+Follow the readout rules (**Readouts**, **Scheduled (unattended) runs**):
 
 - Never ask a question. Never decide: no stage move, no reply recorded, no terms, no order, no
   code, no ledger line, no pull of page data into Atlas.
@@ -553,7 +706,7 @@ Follow the readout rules (`readout.md`, **Scheduled (unattended) runs**):
   the page's Editor-only `team` page data.
 - **Orchestrator runs** (`via: orchestrator`) are the one exception: an Editor's approval on the
   Next actions page lets an agent's record pass write its records and create mailbox drafts,
-  per `orchestrator.md` **4**. They still never send, order, or change a store.
+  per **Orchestrator** **4**. They still never send, order, or change a store.
 - Resolve the date from the shell clock in the cadence timezone (`TZ=<tz> date +%F`).
 - If the program records are missing, publish a one-card page titled "<Brand> {Program}: setup
   needed" listing what is missing, write nothing, and end with "Run /aspire:aspire program to

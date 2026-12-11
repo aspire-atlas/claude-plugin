@@ -1,14 +1,45 @@
 # CAS campaign page: Master Brief and Creator Selection
 
-Part of the CAS campaign reference. `cas-campaign.md` holds the state model, setup interview,
-dispatch table, gate packets and flows, and its **1d** maps every part of the campaign page to
-its file. A section named here without a file, such as **Gate 2** or **1e**, is in the file
-that map gives.
+Part of the CAS campaign reference. Its main file holds the state model, setup interview,
+dispatch table, gate packets and flows, and `SKILL.md` **Sections** maps every part of the
+campaign page to its file. A section named here without a file, such as **Gate 2** or **1e**,
+is in the file that map gives.
+
+## Contents
+
+- [Master Brief](#master-brief)
+  - [The brief and its parts](#the-brief-and-its-parts)
+  - [Brief status](#brief-status)
+  - [Tone of voice and don'ts](#tone-of-voice-and-donts)
+  - [A concept](#a-concept)
+  - [Rich text](#rich-text)
+  - [The variant plan](#the-variant-plan)
+  - [Frameworks](#frameworks)
+  - [Adding and removing a concept](#adding-and-removing-a-concept)
+  - [Reset to original and versions](#reset-to-original-and-versions)
+  - [Importing a brief](#importing-a-brief)
+  - [Starting from the last round](#starting-from-the-last-round)
+  - [Deferring a concept](#deferring-a-concept)
+  - [Comments and sign off](#comments-and-sign-off)
+  - [Creator changes](#creator-changes)
+  - [Loading the brief](#loading-the-brief)
+- [Creator Selection](#creator-selection)
+  - [Summary](#summary)
+  - [The toolbar](#the-toolbar)
+  - [Table](#table)
+  - [Cards](#cards)
+  - [Deciding](#deciding)
+  - [The creator viewer](#the-creator-viewer)
+  - [Copy decisions](#copy-decisions)
+  - [Tiers](#tiers)
+  - [Where each field comes from](#where-each-field-comes-from)
+  - [The match score](#the-match-score)
+  - [Match score tuning](#match-score-tuning)
 
 ### Master Brief
 
 The round's master brief: one brief per round, made of one concept per lane, in the modular shape
-the brief agent writes (`creator-brief.md`, **Creator-ads mode**). The agency writes and edits it
+the brief agent writes (**Creator brief**, **Creator-ads mode**). The agency writes and edits it
 here; the client reads it, comments, and signs off the round's brief as a whole or asks for
 changes. Signing off is the step 4 approval. A round started from an earlier one opens with that round's locked brief for each
 concept, for the agency to change (**Rounds**, **The new round's brief**). Once the round is done
@@ -37,15 +68,15 @@ the page keeps**, and where each comes from in **Loading the brief** below.
   story, selling points, the hero beats (problem, agitate, solve), the beats with their seconds,
   hooks H1 to H3, CTAs C1 to C2, the body and its length, runtime per platform, numbered
   B-roll, and the editing coverage result. A concept has 3 hooks and 2 CTAs, the number the brief
-  agent writes (`hooks-and-ctas.md`).
-- **A hook**: its number, type (a hook pattern from `ad-reuse.md`, **Hook patterns**), the line
+  agent writes (**Hooks and CTAs**).
+- **A hook**: its number, type (a hook pattern from **Ad reuse**, **Hook patterns**), the line
   (what is said, or "no voice"), what is shown, the overlay text, and why it was recommended.
-- **A CTA**: its number, type (Direct or Soft, `hooks-and-ctas.md`, **Writing the CTAs**), the
+- **A CTA**: its number, type (Direct or Soft, **Hooks and CTAs**, **Writing the CTAs**), the
   line, where it sends people, the moment it lands, and why.
 - **A B-roll shot**: its number (B01, B02, …), what is filmed, and the beat it serves. A number is
   never reused in the round: removing B04 leaves B03 and B05, so a variant that names B05 still
   means the same shot.
-- **The variant plan** (agency only): V1 up to the program terms' variants per creator
+- **The variant plan** (read only for the client while `variantPlanToClient` is on): V1 up to the program terms' variants per creator
   (**Selected Creators**, **Variants per creator**), at most 5. A
   variant has its number, framework, length, hook number, CTA number, VO, the B-roll shot
   numbers it uses, and a note.
@@ -88,7 +119,8 @@ Inside:
   line, at least one persona, trigger, framework, story, product, problem, agitate, solve, every
   hook's type and line, every CTA's type and line, the body, its length, and at least 10 B-roll
   shots. For the agency it also needs every variant's framework, length, hook and CTA. The
-  client's meter leaves the variant plan out, so it never counts what they can't see.
+  client's meter counts the variant plan only while `variantPlanToClient` is on, so it never
+  counts what they can't see.
 - **The counts**, one soft Badge each, in a row that wraps: "Hooks {h} of {H}", "CTAs {c} of
   {C}" ({H} being 3 and {C} 2 for each concept in the round), "Creators briefed {b} of {m}" (the round's contracted creators whose brief state is
   sent, accepted, changed, approved or locked), "{k} open comments" (unresolved comments on the
@@ -102,7 +134,7 @@ Inside:
 - **The overview.** One row per concept: the chip, product, trigger, personas, the hook types
   ("H1 Question · H2 Demo first · H3 Result first"), the CTA types, the creators on it as
   Avatars with their handles, and its open comments. A Table from 640px, a stack of Cards on
-  phone (**Responsive**). A row opens its concept. This is the scan of every concept.
+  phone (**Responsive**). A row opens its concept.
 - **Changes from round {m}.** Once lines from Ad Performance are applied to this round (**Ad
   Performance**, **Changes for round {t}**, where this round is {t} and the results' round {m}),
   anchored `#brief/r{n}/overview/changes`: one row per applied line, in the lines' order, grouped
@@ -111,7 +143,7 @@ Inside:
   reads every line, the others under an "Agency only" rule from `agency/brief-round-r{round}`, and
   for the agency only each part a line wrote carries the same soft Badge beside its label, with the
   line and its figures in the Tooltip, until someone edits that part by hand. The client sees those
-  parts as any agency edit, with no mark of where they came from. The rows are notes, not parts of
+  parts as any agency edit. The rows are notes, not parts of
   the brief: nobody edits them here, and the creator copy never holds them. A brief run or an
   import leaves them as they are; a reset or a restore to a version from before the apply removes
   them with the parts they wrote, and their lines read as accepted, not applied, again.
@@ -143,7 +175,11 @@ glance (**Sections per tab**). Open, it is the editor, in this order:
 
 1. **Product.** The product's photo, name and SKU. The agency picks it from the products in
    scope (a Select); a product the brief names that is not in scope shows as text with a warning
-   Badge "Not in products in scope".
+   Badge "Not in products in scope". Under it, **Claims**: what a creator may say about the
+   product, one line each ("Add a claim"), and for the agency only, each claim's source (the
+   product-page line it came from) in `text-xs text-muted-foreground` under the claim, kept in
+   agency data. Then **Pronunciation**: one line per term, "{term}: say {how}" ("Add a term").
+   A bracketed blank stays one until someone fills it.
 2. **The concept.** Name, positioning line, conversion trigger, framework (a Select of the
    campaign's frameworks for the agency, its name as text for the client), personas (one line
    each, "Add a persona"), the story, and the selling points (one line each).
@@ -160,11 +196,17 @@ glance (**Sections per tab**). Open, it is the editor, in this order:
 3. **The hero (V1).** Problem, agitate and solve, one long text each, labelled by the concept's
    framework.
 4. **Hooks.** H1 to H3, one block each: the number, the type as a soft Badge, the line in quotes,
-   "Shown:" and "Overlay:" lines, and the reason in `text-xs text-muted-foreground`.
-5. **CTAs.** C1 and C2, each with its type, the line, "Sends to:" (a bracketed blank stays a
-   bracketed blank until someone fills it), "Lands at:" and the reason.
+   "Shown:" and "Overlay:" lines, and the reason in `text-xs text-muted-foreground`. A hook whose
+   line names a price, a code or an offer carries a warning Badge "Promo"; the agency turns it on
+   or off with a Switch "Promo" beside the type.
+5. **CTAs.** C1 and C2, each with its type, the line, "Sends to:" (a bracketed blank stays
+   one until someone fills it), "Lands at:" and the reason, and the same "Promo"
+   Badge and Switch as a hook.
 6. **Body.** The body as long text, its length ("30 seconds"), the beats with their seconds,
-   and the runtime per platform.
+   and the runtime per platform. Then the **Proof point**: its line and the moment it lands
+   ("Proof point: … · during {moment}"), one per concept. Then the **Bridges**, one line each,
+   labelled by what they join: "H1 to body", "Body to C2"; a hook or CTA with no bridge shows
+   "No bridge yet" for the agency.
 7. **B-roll.** The numbered shot list, "B01 {what is filmed} · {beat}", with "Add a shot".
 8. **Creators.** The round's approved creators on this concept, as small creator rows with their
    brief state, each linking to their card on Selected Creators.
@@ -172,23 +214,23 @@ glance (**Sections per tab**). Open, it is the editor, in this order:
    "Edited since the check" when a page edit is newer than it. The variant plan's own check shows
    with the plan, for the agency only. The page doesn't check coverage
    itself; the next brief run does.
-10. **Variant plan**, agency only, under an "Agency only" rule (**The variant plan** below).
+10. **Variant plan**, under an "Agency only" rule, or read only for the client while `variantPlanToClient` is on (**The variant plan** below).
 11. **Comments**: a ghost Button, size sm, "{k} comments" that opens **Comments** narrowed to the
     concept, and the comment Button beside every part (**Comments and sign off** below).
 12. **Copy creator brief**, for everyone (**Comments and sign off**), then for the agency:
     **Remove concept** (ghost Button, Lucide `trash-2`), last.
 
 Every part is edited in place (**Editing in place**). Short parts (name, line, trigger, a list
-item, a hook's line, a length) are one line Inputs. The story, problem, agitate, solve, the body, the tone of voice, the summary and each variant's VO are long text with the
+item, a hook's line, a length, the proof point, a bridge, a claim and its source, a
+pronunciation) are one line Inputs. The story, problem, agitate, solve, the body, the tone of voice, the summary and each variant's VO are long text with the
 rich text toolbar. Personas, selling points, do's, don'ts and B-roll shots are lists of one line
-items. Fixed choices (product, framework, hook type, CTA type, a variant's hook and
-CTA) are Selects.
+items. Fixed choices (product, framework, hook type, CTA type, a variant's hook, CTA and funnel
+job) are Selects.
 
 Two people can work on the brief at once. Each concept is its own document and every part its own
 key (**1e**, **Every editable value**), so two people editing two concepts, or two parts of one
 concept, both keep their work. A hook, a CTA, a beat, a B-roll shot, the runtime and the product
-are each one part, saved whole, so two people changing the same hook at the same moment keep the
-later save. Two people saving the same part at the same moment: the later save wins for that
+are each one part, saved whole. Two people saving the same part at the same moment: the later save wins for that
 part only, and the other sees "{name} changed this {time}. Saving keeps yours." while
 the part is open.
 
@@ -242,21 +284,28 @@ Tab in a list, and Enter on an empty list item work as in any editor, and each h
 
 #### The variant plan
 
-For the agency only, at the end of each concept under an "Agency only" rule, and never in the page
-itself (**Who sees what**): a Table of V1 to V{v}, {v} being the program terms' variants per creator
+For the agency, at the end of each concept, under an "Agency only" rule when the campaign keeps the
+plan from the client, and never in the page itself (**Who sees what**): a Table of V1 to V{v}, {v} being the program terms' variants per creator
 (**Selected Creators**, **Variants per creator**), at most 5. Columns: Variant, Framework (a Select of the campaign's frameworks; it starts on the
-framework for that slot), Length, Hook (a Select of the concept's hooks, "H1 Question"), CTA (a
-Select of its CTAs), VO (long text, opened below the row with the toolbar), B-roll (the shot
+framework for that slot), Length (required: an empty one shows a warning Badge "Needs a length"),
+Funnel job (a Select of Reach, Consideration and Conversion, what the variant is built to do and
+what Ad Performance judges it against; empty shows "Needs a funnel job"), Hook (a Select of the
+concept's hooks, "H1 Question"), CTA (a Select of its CTAs), VO (long text, opened below the row with the toolbar), B-roll (the shot
 numbers, picked from the concept's numbered list, shown "B02, B05, B09"), and Note. The Table keeps
 its first column and header pinned (**Responsive**, **Tables**) and is a stack of Cards on phone. A
 variant that names a hook, CTA or shot that was removed shows it struck through with a warning
 Badge "Removed", so nobody cuts from a part that is gone; a creator's card, Content Review and Ad
-Performance show the same thing as "Broken", since there it is a cut's plan that is broken. Under the
+Performance show the same thing as "Broken". Under the
 Table, one line names the creators on the concept who override it, linking to each card
 (**Selected Creators**, **Concept and variant plan**, **Under the brief's own plan**): a change
 here reaches every other creator on the concept. Changing a variant's framework, hook or CTA here
 when any creator following it already has a cut for that variant first opens a Dialog: "{k}
 creators following V{n} already have a cut made with {old}. Change the plan anyway?"
+
+**The client's copy.** While `variantPlanToClient` is on, the client sees the Table read only, from
+`plans/{lane}-r{round}` (**1e**): Variant, Framework, Length, Funnel job, Hook and CTA as labels,
+with no VO, B-roll, Note, Badge, check, override line or comment, and never from the page itself.
+Off, they see no plan.
 
 #### Frameworks
 
@@ -301,13 +350,13 @@ Cancel (outline) and Reset (destructive). **Versions** opens a Sheet: "Brief ver
 first, one row per saved version ("Before a reset by {name}, {time}", "Before a restore by
 {name}, {time}", "Original, written by Claude {date}"), each with what it covers and a Restore
 Button that confirms in a Dialog the same way. Restoring a version saves the brief as it is now
-first too, so every reset and restore can itself be undone. How versions are kept, and their
+first too. How versions are kept, and their
 limits, are in **1e**, **Brief versions and Reset to original**.
 
 #### Importing a brief
 
 When the client or the agency wrote the master brief as a document, the agency imports it into
-these parts rather than typing it in again. **Import** (outline Button, Lucide `file-input`) sits
+these parts. **Import** sits
 in the **Brief status** header row for the agency. It renders while the round is not done and no
 concept in it is signed off, because a signed off concept is the text the client approved and an
 import never replaces it ("Signed off concepts can't be replaced. Start the next round from this
@@ -334,7 +383,7 @@ write (**1e**, **Program files and the scan**, **Who adds and scans**).
    text**; a link is never an error. A link outside Google Docs, a Drive folder, a Slides deck or
    a Sheet is not read: "This link isn't a brief the page can read. Paste the brief's text." A
    file the page can only see as pictures (an image, or a PDF with almost no text) is not
-   imported either, because nothing can be checked word for word against a picture: "This file
+   imported either: "This file
    has no text to import. Paste the brief's text." Text
    longer than `sample.limits()` allows after the instruction is not imported, and the Dialog
    says "This brief is longer than the page can read at once. Ask Claude in the chat to import
@@ -354,8 +403,7 @@ write (**1e**, **Program files and the scan**, **Who adds and scans**).
      another round, or for another concept in this round, goes to **Couldn't use**, "Used in round
      {r}", because every hook and CTA in the log is refused in every round (**Rounds**, **The new
      round's brief**). One the log holds for this concept in this round is the brief's own, not a
-     reuse, and is kept. A refused hook or CTA leaves its slot as it is now, never empty, so the
-     agency or the next brief run decides what goes there.
+     reuse, and is kept. A refused hook or CTA leaves its slot as it is now, never empty.
    - **Will change**: per concept, "{k} parts will change", and every edit not yet pulled that the
      import replaces, by name ("{name}'s edit to Story on {date}"), with the line "The brief as it
      is now is saved first, so you can bring it back from Versions."
@@ -383,8 +431,7 @@ write (**1e**, **Program files and the scan**, **Who adds and scans**).
    has no section for at all keeps its value and is listed under **Not in the document**. A list
    part the document does have (personas, selling points, beats, hooks, CTAs, do's, don'ts,
    B-roll shots) is replaced whole: every higher numbered key the document doesn't carry gets a
-   stamp with `value` `null`, as **Loading the brief** does, so the concept never mixes the
-   document's items with older ones. The variant plan is never imported: it is the agency's own
+   stamp with `value` `null`, as **Loading the brief** does. The variant plan is never imported: it is the agency's own
    build, kept as it is, and a variant that names a hook, CTA or shot the import removed shows it
    as **Removed** (**The variant plan**). A concept the document names that the round doesn't have is added as **Add a concept**
    adds one (`added`, the slug rule in **1a**). Then `sourceDoc`, `importedAt:` and `importKey:` on
@@ -394,12 +441,11 @@ write (**1e**, **Program files and the scan**, **Who adds and scans**).
    than step 4's `sentAt`, even when step 4 is open, until step 4 is sent again (**Brief status**).
    The import reaches Atlas through **Pulling decisions**, which takes step 4 back to planned.
    While the Badge shows Draft this way, the client's Sign off and Request changes render as a label,
-   "Aspire is updating this brief. It comes back to you to sign off.", so nobody signs off text
-   that is about to go back to Draft. A sign off stamped before `importedAt` is dropped by the
+   "Aspire is updating this brief. It comes back to you to sign off." A sign off stamped before `importedAt` is dropped by the
    pull and named ("{name}'s sign off from before the brief was sent again, not recorded").
 
-**Repeatable mapping.** A model can put the same passage in a different part on two runs, so the
-page doesn't trust one run to be the same as the next. Importing the same document twice gives the
+**Repeatable mapping.** A model can put the same passage in a different part on two runs.
+Importing the same document twice gives the
 same brief because:
 
 - **The mapping is stored and reused.** Each mapping is saved under the document's key in
@@ -415,10 +461,10 @@ same brief because:
   character. The page works it out with `String.normalize` and `crypto.subtle`. The page also saves a `text-` key for the text it read from a file, pointing at the
   same mapping (`sameAs:`), so the same document uploaded again finds it too. A document whose key
   is stored is mapped from the store, with no call to Claude, and gives the same parts every time.
-  A changed Google Doc has a new modified time, so it is mapped again, as it should be. **Map
+  A changed Google Doc has a new modified time, so it is mapped again. **Map
   again** is the only way to replace a stored mapping, and it saves the new one in its place.
 - **Claude only points, it never writes.** Claude is asked for the data block's shape
-  (`creator-brief.md`, **The data block**) with every text value copied word for word from the
+  (**Creator brief**, **The data block**) with every text value copied word for word from the
   document. The page then keeps a text value only when it appears in the document, compared after
   turning every run of spaces and line breaks into one space and curly quotes into straight ones,
   and drops the rest to **Couldn't use**. So two runs can differ only in which part a passage went
@@ -431,7 +477,7 @@ same brief because:
   words appear in the document ("30 seconds", "0-3"), like any text value; Claude never works one
   out. One the document doesn't give stays empty.
 - **Fixed choices are checked.** A hook's type must be one of the hook patterns
-  (`ad-reuse.md`, **Hook patterns**), a CTA's Direct or Soft, a framework one of the campaign's by
+  (**Ad reuse**, **Hook patterns**), a CTA's Direct or Soft, a framework one of the campaign's by
   its code or name, ignoring case; anything else is left empty and listed. A concept matches a
   round's concept by its name, ignoring case, and a product a product in scope by its name, as in
   **Loading the brief**.
@@ -472,8 +518,7 @@ from an earlier round, imported, or written by the brief run.
   same step. For the agency, a round with an earlier signed off brief also gets **Start from round
   {m}** (outline Button, Lucide `copy`) in the **Brief status** header row, {m} being the newest
   earlier round whose step 4 is cleared. It renders while the round is not done, its step 4 is
-  not sent, and no concept in it is signed off, so a brief the client is reviewing is never
-  replaced with one whose hooks are empty. It opens a Dialog: "Start round {n}'s brief from round {m}?", the concepts it
+  not sent, and no concept in it is signed off. It opens a Dialog: "Start round {n}'s brief from round {m}?", the concepts it
   brings, the deferred ones marked "Carried forward", the edits it replaces by name, the line
   "Round {m}'s brief doesn't change. The brief as it is now is saved first, so you can bring it
   back from Versions.", and Cancel (outline) and Start from round {m} (default). On Start the
@@ -525,8 +570,7 @@ too, as a line without the Button, since they asked for it. When round {n+1} alr
 brief must still be open for the concept: when round {n+1}'s step 4 is not sent and no concept in
 it is signed off, the deferred concept is copied into it at once, as **Starting from the last
 round** copies one. Otherwise **Defer** is disabled with "Round {n+1}'s brief is already with the
-client. Remove the concept, or bring it into a later round.", so a deferred concept always reaches
-a round. **Bring back** is offered only while round {n+1} doesn't hold the concept, or holds it as
+client. Remove the concept, or bring it into a later round." **Bring back** is offered only while round {n+1} doesn't hold the concept, or holds it as
 copied with no edit since, no sign off and no approved creator on it in round {n+1}; with
 creators on it there, it is disabled with "{k} creators are on {concept} in round {n+1}." When
 round {n+1} holds the copy, **Bring back** also writes `removed` true and `carriedForward` `null`
@@ -551,7 +595,7 @@ the comment (**1e**, **What the page keeps**) and opened by its hash (**Header a
 | A field in a concept: product, name, line, trigger, framework, personas or one persona, story, selling points or one, problem, agitate, solve, each beat, each hook, each CTA, body, length, runtime, the B-roll list or one shot | `brief-{lane}-r{round}` | `product`, `name`, `line`, `trigger`, `framework`, `personas`, `persona-{id}`, `story`, `points`, `point-{id}`, `problem`, `agitate`, `solve`, `beat-{n}`, `hook-{n}`, `cta-{n}`, `body`, `length`, `runtime`, `broll`, `broll-{n}` |
 | A variant in the variant plan, agency only | `brief-{lane}-r{round}` | `variant-{n}` |
 
-A comment on a variant is always agency only, since the variant plan is (**Who sees what**): its
+A comment on a variant is always agency only, even when the client sees the plan (**Who sees what**): its
 box has no choice and reads "Agency only".
 
 **Commenting on a part.** Beside every anchor's label sits a ghost icon Button, size sm, with the
@@ -729,18 +773,28 @@ Selling points
 • {selling point}
 
 Hooks
-H{n} ({type}): "{line}"
+H{n} ({type}): "{line}"{ · Promo, when flagged}
    Shown: {shown}
    Overlay: {overlay}
 
 CTAs
-C{n} ({type}): "{line}"
+C{n} ({type}): "{line}"{ · Promo, when flagged}
    Sends to: {destination}
    Lands at: {moment}
 
 Body ({length})
 {body}
 Runtime: Instagram {instagram}, TikTok {tiktok}
+Proof point: "{line}" ({moment})
+
+Bridges
+{H1 to body / Body to C1}: "{line}"
+
+What you can say
+• {claim}
+
+Say it like this
+{term}: {say}
 
 B-roll
 B{nn} {shot} ({beat})
@@ -757,8 +811,9 @@ File naming: {file naming}
 
 Long text goes in as plain text (**Rich text**, **Everywhere else**). A part with no value
 leaves out its line, and a list with none leaves out its heading. The problem, agitate and solve
-lines take the concept's framework's own names where they differ. It never holds the variant plan,
-the frameworks list, a hook's or CTA's reason, the coverage check, the creators on the concept,
+lines take the concept's framework's own names where they differ. It never holds the variant plan
+(a variant's funnel job included), a claim's source, the frameworks list, a hook's or CTA's
+reason, the coverage check, the creators on the concept,
 comments of either kind, a version, or any id. Before the round is signed off, its first line is
 "Draft: {brand} hasn't signed this off yet." The Button reads "Copied" for two seconds. Where the
 browser refuses the clipboard, a Dialog "Copy creator brief" opens with the text in a read only
@@ -779,7 +834,7 @@ text. Every part above can differ, the variant plan aside: a creator never sees 
 
 #### Loading the brief
 
-The brief agent publishes the round's brief page with a data block (`creator-brief.md`,
+The brief agent publishes the round's brief page with a data block (**Creator brief**,
 **Creator-ads mode**, **The data block**). Before a brief run, when the page has edits not yet pulled, Claude
 offers **Pulling decisions** first, then passes the brief as the page holds it to the run as
 `current_brief`, so the run starts from the agency's text, not the lane record. After the run, Claude reads the
@@ -791,7 +846,7 @@ persona, a selling point, a do, a don't, a variant's parts) gets a stamp with `v
 reset does, so a shorter re-run leaves nothing stale. The **Casting** part's `keyword-{n}` and
 `city-{id}`, and the `change-r{n}-{id}` notes from Ad Performance (**Brief status**, **Changes from
 round {n}**), are never in the block and never nulled this way; `current_brief` carries the
-change notes, agency lines included, so the run follows them (`hooks-and-ctas.md`, **Where
+change notes, agency lines included, so the run follows them (**Hooks and CTAs**, **Where
 recommendations come from**). Then Claude writes the original version (**1e**, **Brief versions and Reset to original**) and
 republishes. A part the agent left as a bracketed blank stays one, so the page
 shows what is missing. Nothing the agent writes is dropped:
@@ -814,8 +869,12 @@ shows what is missing. Nothing the agent writes is dropped:
 | Selling points | Selling points | `point-{id}` |
 | Hero beats | Problem, agitate, solve | `problem`, `agitate`, `solve` |
 | Beat structure, with seconds | Beats | `beat-{n}` |
-| 3 hooks: pattern, said, shown, overlay, reason | H1 to H3: type (the pattern), line (what is said), shown, overlay, why | `hook-{n}` |
-| 2 CTAs: type, action, destination, moment, reason | C1 to C2: type (Direct or Soft), line (the action), sends to, lands at, why | `cta-{n}` |
+| 3 hooks: pattern, said, shown, overlay, reason, promo flag | H1 to H3: type (the pattern), line (what is said), shown, overlay, why, Promo | `hook-{n}` (with `promo`) |
+| 2 CTAs: type, action, destination, moment, reason, promo flag | C1 to C2: type (Direct or Soft), line (the action), sends to, lands at, why, Promo | `cta-{n}` (with `promo`) |
+| Proof point | Proof point | `proofPoint` (`{line, moment}`) |
+| Bridges, each naming the hook or CTA it joins | Bridges | `bridge-{id}` (`{from, to, n, line}`) |
+| Claims, each with its product-page source | Claims; the source for the agency only | `claim-{id}` in `briefs/{lane}-r{round}`; `claimsource-{id}` (the same id) in `agency/brief-{lane}-r{round}` |
+| Pronunciation | Pronunciation | `say-{id}` (`{term, say}`) |
 | 1 body, and its length | Body, length | `body`, `length` |
 | Runtime per platform | Runtime | `runtime` |
 | 10 to 15 B-roll shots, each with its beat | B-roll | `broll-{n}` |
@@ -823,8 +882,13 @@ shows what is missing. Nothing the agent writes is dropped:
 | Editing coverage result (the three checks) | Coverage | `coverage:` |
 | The variant plan's check | Variant check, for the agency only | `variantCheck:` in `agency/brief-{lane}-r{round}` |
 | Creators, from the roster | Creators | Not stored: read from the roster at publish |
-| Variant plan, V1 to V{v}: framework code, length, hook and CTA numbers, VO, shot numbers, note | Variant plan, the framework matched by its code to the campaign's frameworks | `v{n}-*` in `agency/brief-{lane}-r{round}` |
+| Variant plan, V1 to V{v}: framework code, length, funnel job, hook and CTA numbers, VO, shot numbers, note | Variant plan, the framework matched by its code to the campaign's frameworks | `v{n}-*` in `agency/brief-{lane}-r{round}` |
 | Frameworks used | Frameworks | `framework-{slot}` in `agency/frameworks` |
+
+A schema-1 block has no proof point, bridges, claims, pronunciation, promo flags or funnel jobs:
+those parts load empty, every promo flag off, and the status bar counts the concept as needing
+work until the next brief run writes them or the agency fills them. Page edits to any of these
+parts are pulled back into the lane's `content` like every other part (**Pulling decisions**).
 
 A brief written before the agent wrote the data block is read from its page by its section
 headings into the same parts. A part it doesn't have (story, selling points, the hero beats, the
@@ -838,7 +902,7 @@ Importing a brief fills the same parts through this table, with `source` `file` 
 
 Casting for every round, from one shared pool. The pool is what `atlas-creator-discovery` and
 `atlas-creator-vetting` write in creator-ads mode, unchanged: one discovery finding per creator
-for the campaign (`creator-discovery-{profile}-{slug}` prefix, `detail.lane`), the newest vetting
+for the campaign (`creator-discovery-{profile}-{slug}-{date}` records, `detail.lane`), the newest vetting
 finding for that creator and lane when the lane was screened, and the creator's newest `roster`
 finding per round once they have one. Nobody adds a creator from a sheet. Each creator shows once,
 with a chip per round they are in.
@@ -877,11 +941,11 @@ rounds**, and the round in view when a round segment is picked.
   again the moment a decision arrives.
   - **Committed**: every agreed fee on the campaign, in every round, with the allowlisting uplift
     on each unless allowlisting is off: the agreed figure plus its uplift line in **Contract and
-    rates**' **Totals** (`rates-and-terms.md`, **Contract and rates**). It never comes from a typed number. Shown with
+    rates**' **Totals** (**Rates and terms**, **Contract and rates**). It never comes from a typed number. Shown with
     "{k} creators agreed".
   - **Approved, not contracted**: every creator with Priority Yes or Yes in a live round, from
     the page or recorded, whose fee is not agreed and who has not declined, at their expected cost
-    (`rates-and-terms.md`, **Expected cost**). Shown with "{a} creators".
+    (**Rates and terms**, **Expected cost**). Shown with "{a} creators".
   - **Unpriced**: the approved, not contracted creators with no expected cost, counted apart and
     left out of the figures above: "{u} approved creators aren't priced yet", with a soft Badge
     "Unpriced". Each name opens its row.
@@ -960,7 +1024,7 @@ stay in view while the columns between them scroll. Each row is anchored
 | Column | Shows | Sorts by |
 | ------ | ----- | -------- |
 | Creator | Avatar, handle, name, tier Badge (outline), socials (Instagram and TikTok icons with followers, each a link to the profile), city, status Badge, and the round chips | Name |
-| Campaign match | The Score ring with the match score, a button "Why {score}?" that opens its reasons, the band Badge, the competitor lines, or "Not scored yet" for a creator Claude hasn't scored (**The match score**), then the paid signals in `text-xs text-muted-foreground`: hook rate, engagement on Reels, reach and engaged accounts, and "Scored without hook rate, which TikTok doesn't report" on a TikTok creator | Match |
+| Campaign match | The Score ring with the match score, a button "Why {score}?" that opens its reasons, the band Badge, the competitor Badges, or "Not scored yet" for a creator Claude hasn't scored (**The match score**), then the paid signals in `text-xs text-muted-foreground`: hook rate, talks to camera ("63/100 (26 posts)", "Not enough analysed posts (15)" or "—"), engagement on Reels, reach and engaged accounts, and "Scored without hook rate, which TikTok doesn't report" on a TikTok creator | Match |
 | Concept | The concept chip, the persona under it, and the product; for the agency, the Concept and Persona Selects (**The match score**, **Concept and persona**) | Concept |
 | Latest posts | Up to three thumbnails, the evidence posts first, each a button with the play glyph on video and the **Hook post** and **Paid partnership** marks (**The creator viewer**, **Posts**), then "Latest post {date}" | Latest post |
 | Notes | Why we picked them, the newest note with "{n} notes" and "Add note" (**The creator viewer**, **What the list shows of notes**), and for the agency, under a dashed rule headed "Agency only": the newest Aspire note, the recommendation, expected cost and cost per 1K reach | None |
@@ -974,17 +1038,17 @@ creator's first post, and the Notes cell at **Notes** (**The creator viewer**).
 
 #### Cards
 
-The creator card from `creator-card.md`, page profile, one per creator, in `grid grid-cols-1
+The creator card from **Creator card**, page profile, one per creator, in `grid grid-cols-1
 gap-4 sm:grid-cols-2 lg:grid-cols-3`, anchored `#selection/r{n}/{net}-{handle}`. Flow chips: the
 concept, filled with the theme's chart series in concept order, then the tier, the status labels,
-the band, a "Competitor conflict" or "Past competitor deal" Badge when there is one, the round
+the band, a "Works with {competitor}" Badge when there is one, the round
 chips, then "Near category" when it applies. The fit ring shows the match score and opens its
 reasons (**The match score**); a creator with none shows no ring and a "Not scored yet" note, as
 discovery's own page does.
 Thumbnails show the evidence posts first, with the **Hook post** and **Paid partnership** marks
 and the play glyph on video, embedded as **The creator viewer**, **How the media reaches the
 viewer**, says; a thumbnail opens the viewer at that post and the handle at the first post. The `{DETAILS}` block: Hook
-rate (watched past 3s), Engagement on Reels, Reach, Engaged accounts, Paid work before, Ad
+rate (watched past 3s), Talks to camera, Engagement on Reels, Reach, Engaged accounts, Paid work before, Ad
 permissions, Status, Product, City, Instagram and TikTok followers, Why we picked them, any
 question for the client, and the newest note with "{n} notes" and "Add note". For the agency only, under a dashed rule headed
 "Agency only": the recommendation, the newest Aspire note, expected cost and cost per 1K reach, vetting
@@ -1022,12 +1086,10 @@ foot of the card.
   a reason is read (the pull's "Against the recommendation" line, `clientReason` and
   `rejectReason`, and Export's What made the call), so a surprise is never recorded with an empty
   reason when the client gave one:
-  - **No on a score of 75 or more** (a Strong match; a Competitor conflict is halved, so it never
-    reaches 75) asks "Why pass?": Not our look, Too
+  - **No on a Strong score** (70 or more, or the campaign's own Strong line) asks "Why pass?": Not our look, Too
     expensive, Wrong audience, Content quality, Already worked with them, and Other with a short
     text field.
-  - **Priority Yes or Yes on a score under 60** (Possible or Weak, or a Competitor conflict under
-    60) asks "What made them a yes?": Love their content, Right look for the brand, Great price,
+  - **Priority Yes or Yes on a score under Good** (55, or the campaign's own line) asks "What made them a yes?": Love their content, Right look for the brand, Great price,
     Know them already, Fits the audience, and Other with a short text field.
 
   Maybe never asks, and neither does a creator with no score ("Not scored yet"). The score that
@@ -1210,13 +1272,13 @@ the creator's posts to pick from, the current one marked with `aria-current="tru
   show (the evidence posts first, then the most recent, with the **Hook post** among them on
   Instagram), then up to nine more of their posts from the last 90 days in Atlas, newest first, as
   link tiles with no image: the network icon, the format, the date and the views. Each
-  creator's posts are worked out at publish from the posts read for the card (`creator-card.md`,
+  creator's posts are worked out at publish from the posts read for the card (**Creator card**,
   **Data: what fills each section**), adding `text` (the caption) to the fields read. A creator
   not sent yet shows the posts and profile kept for them in `agency/pool-{net}-{handle}`, one
   document each (**1e**), never in the one `agency/pool` document, which holds only their row.
 - **The media**, in a box that keeps the post's shape, centred on `bg-muted`, capped in height
   on the image or video itself (the Viewer classes' media cap), never larger than
-  its embedded size (`creator-card.md`, **Images**, **Placing it**):
+  its embedded size (**Creator card**, **Images**, **Placing it**):
   - **A video with a stored copy**: a `video` element with `controls`, `playsinline`,
     `preload="metadata"` and the post's image as `poster`, from the page's asset store at
     `/_blob/{asset}`. It plays when the person presses play or Space, never on its own. Moving to
@@ -1260,7 +1322,7 @@ the creator's posts to pick from, the current one marked with `aria-current="tru
   the page's data and set as the source of the Table's and card's thumbnail (`object-fit: cover`
   in its box) and of the viewer's media (`object-fit: contain`). On this page it takes the place of
   the card's `thumb` for those posts. The page's budget is the card reference's: all images under
-  8MB of data URIs (`creator-card.md`, **Images**, **Budgets**). Over it, in this order, cutting the
+  8MB of data URIs (**Creator card**, **Images**, **Budgets**). Over it, in this order, cutting the
   number of images before their quality: drop the third post of creators decided in a Done round,
   then every creator's third post, then every creator's second post, then rerun at quality 80. Past
   that, a Hook post that isn't the creator's first post falls back to the card's `thumb`, and then
@@ -1288,15 +1350,15 @@ the creator's posts to pick from, the current one marked with `aria-current="tru
 
 **Profile**, in the side panel under **Deciding in the viewer**, top to bottom:
 
-1. **Match.** The Score ring and band Badge with the competitor lines, and a Collapsible "Why
+1. **Match.** The Score ring and band Badge with the competitor Badges, and a Collapsible "Why
    {score}?", closed at first, holding the score's reasons exactly as the Dialog does (**The match
    score**, **How it shows**). Each side reads its own stored score; a creator with none shows "Not
    scored yet".
 2. **Concept and persona**: the concept chip and the persona, labels for the client, the Selects
    for the agency (**The match score**, **Concept and persona**).
-3. **The creator card**, page profile, from `creator-card.md`, at the panel's width, with the
+3. **The creator card**, page profile, from **Creator card**, at the panel's width, with the
    Cards view's flow chips and `{DETAILS}`. Its thumbnails are left out, because the post strip
-   shows the same posts. The card takes the theme override in `theme.md`, **The CAS campaign
+   shows the same posts. The card takes the theme override in **Theme**, **The CAS campaign
    page**.
 4. **About**, the parts the card doesn't show in full, each left out when Atlas holds nothing for
    it:
@@ -1309,7 +1371,7 @@ the creator's posts to pick from, the current one marked with `aria-current="tru
 5. **Audience**, per network, labelled with the network and with what it counts (engaged accounts
    or followers): the gender split, the age bands (up to five), the top countries (up to four) and
    the top cities (up to four), from the creator's demographics fields the way
-   `creator-profile.md`, **Profile & audience: audience panel**, reads them, at publish. A column
+   **Creator profile**, **Profile & audience: audience panel**, reads them, at publish. A column
    whose breakdown has no results is left out; with none: "Atlas holds no audience breakdown for
    @{handle}." Shares are text with a bar beside each, so none reads by its bar alone.
 6. **Rates and terms**, for the agency only, under a dashed rule headed "Agency only", read from
@@ -1374,10 +1436,9 @@ the Aspire notes in "Aspire notes", each note as "{name}, {date}: {text}", newes
 line.
 
 **Where the viewer's fields come from.** Read by Claude at publish, with the card's pulls
-(`creator-card.md`, **Data: what fills each section**) widened as below, and written into the page
-itself for a creator sent to the client, or `agency/pool-{net}-{handle}` for one not sent yet. Every field path is
-checked against the live census (`list_creator_search_fields`, `list_post_search_fields`) first; one
-the census doesn't list leaves its part out, never guessed.
+(**Creator card**, **Data: what fills each section**) widened as below, and written into the page
+itself for a creator sent to the client, or `agency/pool-{net}-{handle}` for one not sent yet. Field paths come from
+**Atlas search** or the live census; one neither lists leaves its part out, never guessed.
 
 | In the viewer | From |
 | ------------- | ---- |
@@ -1385,7 +1446,7 @@ the census doesn't list leaves its part out, never guessed.
 | Category | `instagram.category`, as discovery reads it in creator-ads mode |
 | Verified | The creator's `verified`, one value per creator, which the card's `search_creators` call already projects |
 | Badges | `instagram.badges` |
-| Audience | The demographics fields `creator-profile.md` reads (`instagram.creatorEngagedAccountsBreakdowns`, `instagram.audienceDemographics`, `instagram.followerDemographics`; `tiktok.audienceGenders`, `tiktok.audienceAges` and the TikTok location breakdown), pulled without the card's `exclude` for each creator the page shows. Countries and cities are each a column only when the breakdown holds that kind of location. Atlas often holds countries alone: then the cities column is left out with "No city breakdown in Atlas", and the viewer never shows the creator's own City (**Where each field comes from**) as an audience figure |
+| Audience | The demographics fields **Creator profile** reads (`instagram.creatorEngagedAccountsBreakdowns`, `instagram.audienceDemographics`, `instagram.followerDemographics`; `tiktok.audienceGenders`, `tiktok.audienceAges` and the TikTok location breakdown), pulled without the card's `exclude` for each creator the page shows. Countries and cities are each a column only when the breakdown holds that kind of location. Atlas often holds countries alone: then the cities column is left out with "No city breakdown in Atlas", and the viewer never shows the creator's own City (**Where each field comes from**) as an audience figure |
 | Posts: media, format, date, figures, permalink | `search_posts` per creator, as for the card: `media`, `instagram.mediaProductType`, `postedAt`, `viewCount`, `likeCount`, `commentCount`, `instagram.permalink` or `url` |
 | Captions | `text` on the same posts |
 | Link tiles (up to nine more posts in 90 days) | The same call, which reads the creator's last 12 posts per channel; the posts it returns past the embedded ones, from the last 90 days |
@@ -1417,7 +1478,7 @@ From the larger of the creator's Instagram and TikTok followers: **Nano** under 
 roster's `tier` field is where discovery found the creator, a different thing, and is never shown
 as this tier. Worked out at publish
 from the follower counts Atlas holds and shown to both sides. The reply window keeps its own
-bands (`rates-and-terms.md`, **What each creator gets**), and other flows' tier words (a PPA
+bands (**Rates and terms**, **What each creator gets**), and other flows' tier words (a PPA
 pitch's casting bands, an influencer program's outreach) are their own: this page shows only
 these five.
 
@@ -1428,26 +1489,27 @@ these when Claude publishes; nothing on the page calls Atlas.
 
 | On the page | Where it shows | From |
 | ----------- | -------------- | ---- |
-| Handle, network, avatar | Creator | Discovery's finding (`entityId`, `schema`) and the search hit's username; the picture from `instagram.profilePictureUrl`, embedded per `creator-card.md` |
+| Handle, network, avatar | Creator | Discovery's finding (`entityId`, `schema`) and the search hit's username; the picture from `instagram.profilePictureUrl`, embedded per **Creator card** |
 | Name | Creator, search, sort | The search hit, or the agency's edit (`creators/{net}-{handle}`) |
 | Instagram and TikTok followers | Creator, sort, tier | `followersCount` per network, read for the card |
 | Tier | Creator, Tier filter, sort, search | Worked out from the followers (**Tiers**) |
 | City | Creator, City filter, search | Not written by discovery or vetting: Atlas holds a `country`, unset on about half the index, and no city. Shows the agency's `location` edit, else the country, else "No city yet". **No city data yet** |
 | Status, round chips | Creator | The `roster` findings per round, and the page's `edits` |
-| Campaign match, band, factors, competitor lines | Campaign match, sort, the fit ring, the score's reasons | Stored per creator per round by Claude at publish (**The match score**), from the inputs that section lists |
+| Campaign match, band, factors, competitor Badges | Campaign match, sort, the fit ring, the score's reasons | Stored per creator per round by Claude at publish (**The match score**), from the inputs that section lists |
 | Hook rate | Campaign match, Hook rate tile, sort | `detail.adFigures`, from `instagram.reelsHookRate` |
+| Talks to camera | Campaign match, card, the score's reasons | `detail.adFigures.talksToCamera`, the camera screen's read |
 | Engagement on Reels | Campaign match, sort | `instagram.reelsInteractionRate` |
 | Reach | Campaign match, sort, cost per 1K reach | `instagram.creatorMarketplaceReach` |
 | Engaged accounts | Campaign match, sort | `instagram.creatorEngagedAccounts`, which discovery writes in its ad figures |
 | Paid work before, ad permissions | Card details | `instagram.pastBrandPartnershipPartners`; partnership readiness, then the roster's `adPermissions` |
 | Concept, persona | Concept, Concept filter, sort, search | The agency's `concept` and `persona` edits, else the roster's `lane` and `persona`, else `detail.lane` and Claude's persona pick, named from the round's live Master Brief (**The match score**, **Concept and persona**) |
-| Bio | The match score's Brief fit and competitor lines | `instagram.biography`, `tiktok.bioDescription` |
+| Bio | The match score's competitor Badges | `instagram.biography`, `tiktok.bioDescription` |
 | Badges | The match score's Paid history and Content reach | `instagram.badges` |
 | Product | Concept, Products chips, sort | The roster's `details.product` or the agency's `product` edit. Neither agent assigns one, so a creator shows "No product" until the agency sets it on the page or the CM does in the chat. **No product per creator until someone sets it** |
 | Latest posts, latest post date | Latest posts, sort | Discovery's `evidence` permalinks and the posts read for the card (`search_posts` per creator) |
 | Why we picked them | Notes | The CM's note at Gate 2, else vetting's reason in plain words |
 | Recommendation, vetting evidence, safety detail | Notes, agency only | The vetting finding |
-| Expected cost, cost per 1K reach | Notes, sort, Budget, agency only | `rates-and-terms.md`, **Expected cost**, and the reach above |
+| Expected cost, cost per 1K reach | Notes, sort, Budget, agency only | **Rates and terms**, **Expected cost**, and the reach above |
 
 A TikTok creator's hook rate shows "n/a (not on TikTok)" and their match score carries
 "Scored without hook rate, which TikTok doesn't report". Reach and engaged accounts, which Atlas
@@ -1458,8 +1520,8 @@ holds for Instagram only, show "Not in Atlas". All three sort last.
 The Campaign match is a number out of 100 for a creator in a round: how well they fit the concept
 they are cast on, from their paid signals, the round's Master Brief and the brand's saved records.
 
-**Two sides, one number each.** The agency's score counts all five factors below. The client's
-score is the same procedure with Budget vs target left out and the other four weights scaled up to
+**Two sides, one number each.** The agency's score counts all six factors below. The client's
+score is the same procedure with Budget vs target left out and the other five weights scaled up to
 fill its place, because Budget vs target is worked out from the expected cost, which the client
 must never be able to work out (**What the client sees** below). Each side sees one number for a
 creator on every view of the campaign page: the Table, the card's fit ring, the score's reasons,
@@ -1492,12 +1554,12 @@ half way) runs the re-score for that creator again from the stored inputs. The i
   next publish" and the persona is the concept's first;
 - a concept's target cities;
 - a fee, offer or counter edited on the page, which changes that creator's expected cost
-  (`rates-and-terms.md`, **Expected cost**);
+  (**Rates and terms**, **Expected cost**);
 - allowlisting or the allowlisting uplift in Home's **Program terms**, which changes every
   creator's expected cost from its stored basis;
 - the budget total or the term dates on Home, which can change the target rate
-  (`rates-and-terms.md`, **Target rate**), and with it every creator's Budget vs target;
-- a weight (**Match score tuning**).
+  (**Rates and terms**, **Target rate**), and with it every creator's Budget vs target;
+- a weight, a band, or a talks to camera weight or minimum (**Match score tuning**).
 
 A casting keyword added or changed on the page needs a read of the creators' posts, which only
 Claude does: until the next publish the score keeps the old Brief fit, and the concept's
@@ -1508,34 +1570,30 @@ mix of both. Only Editors and Claude write scores: `scores` sits under the page 
 which no Contributor can write (**1e**).
 
 **Discovery's and vetting's pages.** Discovery and vetting run the same procedure in creator-ads
-mode, with the agency's five factors (`creator-discovery.md`, **Creator-ads mode**;
-`creator-vetting.md`, **Creator-ads lanes**). Their pages show the score as of their run, dated.
-It matches the campaign page's when the inputs are the same. The inputs that can differ are named
-on their pages: a fee, offer or counter recorded since the run, weights tuned on the page and not
-yet pulled, a budget total, term dates, allowlisting, the uplift or casting edited on the page and
-not yet pulled,
-keywords derived because the lane has no `casting` saved yet, a city the agency
-set on the page, a concept change, and, on discovery's page before
-vetting screened the lane, the plain count of past paid partners. Their strong and weak signals
+mode, with the agency's six factors (**Creator discovery**, **Creator-ads mode**;
+**Creator vetting**, **Creator-ads lanes**). Their pages show the score as of their run, dated, and name the inputs that can differ from the
+campaign page's: a fee, offer or counter since the run; settings, budget, term dates,
+allowlisting, the uplift or casting edited on the page and not yet pulled; derived keywords; a
+city or concept change; and, before vetting, the plain count of past paid partners. Their strong and weak signals
 rank their own lane's pool.
 
 **The formula.** Each input is turned into a value from 0 to 1 and held there (clamped); nothing is
 rounded until the end. Factor values are weighted sums of their parts, and the full score is
-100 × the weighted sum of the factors. The score shown is the full score rounded to a whole
-number; with a competitor conflict it is half the full score, rounded. The weights are, per factor,
-the newer of the page's stamp and the campaign's saved one (**Match score tuning**; `match` in
-`campaign:{slug}-cas`, **1a**), else these defaults. Claude's publish and the Editor's page apply
-the same rule:
+100 × the weighted sum of the factors, shown rounded to a whole number; competitor work never
+changes it (**Competitors**). Each weight and setting is the newer of the page's stamp and the
+campaign's saved one (**Match score tuning**; `match` in `campaign:{slug}-cas`, **1a**), else these
+defaults. Claude's publish and the Editor's page apply the same rule:
 
 | Factor | Default weight | Parts |
 | ------ | -------------- | ----- |
-| Performance | 0.30 | 0.6 × hook rate: (rate − 30%) ÷ 40%. 0.2 × engagement on Reels: (rate − 2%) ÷ 8%. 0.2 × engaged accounts: log10(accounts ÷ 1,000) ÷ 3, so 1,000 is 0 and 1,000,000 is 1 |
-| Brief fit | 0.25 | Keyword share: the concept's casting keywords the creator matches ÷ the concept's keywords (up to 4). When the concept names target cities and the creator's city is known: 0.75 × the keyword share, plus 0.25 when the creator is in one of them |
-| Paid history | 0.15 | 0.5 × past paid partners: log10(1 + partners) ÷ log10(11), so none is 0 and 10 or more is 1. 0.25 × a partnership ads or branded content badge (1 or 0). 0.25 × worked with the brand before (1 or 0) |
-| Budget vs target | 0.15 | (1.5 − ratio) ÷ 0.7, where ratio is expected cost ÷ target rate, so 0.8 or under is 1 and 1.5 or over is 0. 0.5 when the creator is unpriced or there is no target rate. Agency only |
-| Content reach | 0.15 | 0.8 × median views ÷ followers ÷ 0.5, so 50% or more is 1. 0.2 × the strong hooks badge (1 or 0) |
+| Performance | 0.30 | 0.6 × creator hook rate (**CAS paid**, **Four numbers called hook rate**): (rate − 40%) ÷ 25%, so 40% or under is 0 and 65% or over is 1. 0.2 × engagement on Reels: (rate − 2%) ÷ 8%. 0.2 × engaged accounts: log10(accounts ÷ 1,000) ÷ 3, so 1,000 is 0 and 1,000,000 is 1 |
+| Talks to camera | 0.23 | The camera screen's score ÷ 100 |
+| Paid history | 0.16 | 0.5 × past paid partners: log10(1 + partners) ÷ log10(11), so none is 0 and 10 or more is 1. 0.25 × a partnership ads or branded content badge (1 or 0). 0.25 × worked with the brand before (1 or 0) |
+| Content reach | 0.13 | 0.8 × median views ÷ followers ÷ 0.5, so 50% or more is 1. 0.2 × the strong hooks badge (1 or 0) |
+| Budget vs target | 0.10 | (1.5 − ratio) ÷ 0.7, where ratio is expected cost ÷ target rate, so 0.8 or under is 1 and 1.5 or over is 0. Agency only |
+| Brief fit | 0.08 | Keyword share: the concept's casting keywords the creator matches ÷ the concept's keywords (up to 4). When the concept names target cities and the creator's city is known: 0.75 × the keyword share, plus 0.25 when the creator is in one of them |
 
-Weights that don't add up to 1 are scaled so they do; the client's four are scaled to 1 the same
+Weights that don't add up to 1 are scaled so they do; the client's five are scaled to 1 the same
 way. The client's decision is never an input: a call, its reason, a note or a Priority Yes never
 moves a score.
 
@@ -1545,12 +1603,14 @@ moves a score.
   `instagram.reelsInteractionRate` and `instagram.creatorEngagedAccounts`, as **Where each field
   comes from** reads them. On TikTok, engagement is `tiktok.engagementRate` on the same scale,
   labelled "Engagement (TikTok)".
+- **Talks to camera**: `detail.adFigures.talksToCamera.score` on the creator's discovery finding
+  (**Camera screen**), re-scored from its stored shares when the campaign's talks to camera
+  weights or minimum differ from the ones it was read with.
 - **Casting keywords and target cities**: the concept's **Casting** part for the round (**Master
   Brief**, **A concept**), seeded from and pulled back to `casting` in the lane's
-  `campaign:{slug}-lane-{lane}` record (**1a**), which discovery and vetting read. A keyword matches when the creator's bio (`instagram.biography`,
-  `tiktok.bioDescription`), or a caption, transcript or on screen text of one of their posts from
-  the last 90 days in Atlas, says it or plainly means it. Claude judges each match and keeps where
-  it found it, the bio or the post's link, so every match can be shown. At publish Claude judges
+  `campaign:{slug}-lane-{lane}` record (**1a**), which discovery and vetting read. A keyword matches when a caption of one of the creator's posts from the last 90 days in Atlas
+  says it or plainly means it; the bio, transcripts and on screen text don't count. Claude judges
+  each match and keeps the post's link, so every match can be shown. At publish Claude judges
   every creator against every live concept in the round, so moving a creator to another concept
   re-scores them on the page with no new read.
 - **The creator's city**: the agency's `location` edit only. Atlas holds no city.
@@ -1558,7 +1618,7 @@ moves a score.
 - **Past paid partners**: the names in `instagram.pastBrandPartnershipPartners`. When vetting
   screened the creator's lane, this part is vetting's paid track record read instead, taken from
   the vetting finding's `detail.match.paidPartners`, which weighs partners in or near the brand's category
-  (`creator-vetting.md`, **Creator-ads lanes**): 1 for two or more in the category, 0.6 for one in
+  (**Creator vetting**, **Creator-ads lanes**): 1 for two or more in the category, 0.6 for one in
   it or two or more near it, 0.3 for partners outside it, 0 for none. So vetting's score and this
   one never disagree.
 - **Badges**: `instagram.badges`. Atlas passes them as Meta names them, so a badge counts when its
@@ -1566,10 +1626,10 @@ moves a score.
 - **Worked with the brand before**: the brand's name or handle in the past paid partners, a
   partnership marked post in Atlas that tags the brand's own handle, the brand's `partner` record
   for the creator, or an agreed fee for the creator in an earlier campaign of the brand's.
-- **Expected cost**: `rates-and-terms.md`, **Expected cost**.
-- **Target rate**: `rates-and-terms.md`, **Target rate**.
+- **Expected cost**: **Rates and terms**, **Expected cost**.
+- **Target rate**: **Rates and terms**, **Target rate**.
 - **Median views**: the median `viewCount` of the creator's last 10 Reels, as the fee calculator
-  reads it (`fees.md`, **Applying the rates**), over their Instagram followers; on TikTok,
+  reads it (**Fee calculator**, **Applying the rates**), over their Instagram followers; on TikTok,
   `tiktok.medianViews` over TikTok followers.
 - **Competitors**: the brand's saved `competitor` records, with their handles, names and spelling
   variants.
@@ -1580,50 +1640,54 @@ saved records. None of them is ever a list in this reference or in the page's co
 **When an input has no data.** A part with no data is left out, and the rest of its factor is
 scaled up to fill its place. A factor with no part left is left out of the score, and the other
 factors' weights are scaled up to fill its place. The score never counts a missing value as zero
-and never guesses one, except that Budget vs target is 0.5 when unpriced, as the formula says. The
+and never guesses one. The
 score's reasons name every input left out, under "Scored without". The inputs with no data today:
 
 | Input | When it has no data | What the score does |
 | ----- | ------------------- | ------------------- |
+| Talks to camera | A creator the camera screen hasn't read, or one under the minimum | Left out; "Scored without talks to camera: no read yet" or "Scored without talks to camera: not enough analysed posts" |
 | Hook rate, engaged accounts | Every TikTok creator; an Instagram creator Meta hasn't ranked | Performance from the parts it has; "Scored without hook rate, which TikTok doesn't report" on TikTok |
 | The creator's city | Every creator until the agency sets their location, since Atlas holds no city | Brief fit from the keywords alone; "City not known" when the concept names target cities |
 | Casting keywords | A concept with no casting keywords for the round, none in its lane record, and none Claude could derive from its persona and casting filter | Brief fit is left out; "This concept has no casting keywords yet" |
 | Past paid partners, badges | Every TikTok creator, and an Instagram creator Meta hasn't ranked | Paid history is left out, unless vetting's paid track record read holds for the creator, which then stands for the partners part; "Scored without past paid partners, which Atlas doesn't hold for them". Worked with the brand before still shows as a line, unscored, so one yes or no never stands for the whole factor |
 | Median views | Fewer than 3 Reels with views in Atlas, or no TikTok median | Content reach from the badge alone, or left out when there is no badge data either |
-| Expected cost, target rate | An unpriced creator, or a campaign with no target rate | Budget vs target is 0.5, and the agency's reasons say which is missing |
+| Expected cost, target rate | An unpriced creator, or a campaign with no target rate | Budget vs target is left out, and the agency's reasons say which is missing |
 
-A creator Claude hasn't scored yet (new in the pool since the last publish) shows "Not scored yet"
+A creator Claude hasn't scored yet shows "Not scored yet"
 with no ring, as on discovery's page, and sorts last.
 
 **Recent posting.** A creator with posts in Atlas but none from the last 30 days is capped at 50 on
-both sides, as discovery's rubric caps a dormant account, before any competitor halving, and the
+both sides, as discovery's rubric caps a dormant account, and the
 Watch line says "No posts in the
 last 30 days". A creator Atlas holds no posts for in the last 90 days isn't capped, since that is a
 gap in Atlas, and "Scored without recent posts" says so.
 
-**Competitors.**
+**Competitors.** A creator works with a saved competitor when their bio, their past paid partners
+or a partnership marked post in Atlas names one. The score never changes for it; `competitors` in
+`match` decides what happens (**Match score tuning**):
 
-- **Competitor conflict.** When the creator's bio names a saved competitor, the score is halved as
-  the formula says, and the band reads "Competitor conflict" with "Bio names {competitor}".
-- **Past competitor deal.** When the past paid partners, or a partnership marked post in Atlas,
-  name a saved competitor, the score is unchanged and a line reads "Past competitor deal:
-  {brand}", one per competitor, the newest first, up to two and then "and {n} more".
+- `"flag"`, the default: the creator stays in with a warning Badge "Works with {competitor}", one
+  per competitor, newest first, up to two and then "and {n} more". Both sides see it.
+- `"exclude"`: the creator moves to **Excluded**, an agency only Collapsible after the pool,
+  closed, "Excluded ({n})": a Table row each with the handle, concept, score and band, and the
+  reason. They have no decision control, are in no count, filter or figure, and are never sent
+  (one already sent stays sent). Back on `"flag"`, they return to the pool. Vetting recommends
+  Reject with that reason.
 
-Both show to both sides, since the competitors are the brand's own. Vetting's competitor checks
-still decide its recommendation (`creator-vetting.md`, **The recommendation**); these two lines
-show what Atlas holds and change nothing else.
+A score stored with band `conflict` before this rule still reads "Competitor conflict"; no new
+score writes it. Vetting's other competitor checks still decide its recommendation.
 
-**Bands.** 75 and up **Strong**, 60 and up **Good**, 45 and up **Possible**, under 45 **Weak**. A
-competitor conflict reads **Competitor conflict** whatever the number. Each side's band is from
-its own score.
+**Bands.** 70 and up **Strong**, 55 and up **Good**, 42 and up **Possible**, under 42 **Weak**, or
+the lines in `bands` in `match`. Each side's band is from its own score.
 
 **Strong and weak signals.** For each factor, the creators with a value for it are ranked. The top
 third is a strong signal and the bottom third a weak one, with ties kept together on the stronger
 side. With fewer than 6 creators holding a value, nothing is marked, and the reasons say "Too few
 creators to compare". The agency's levels rank the round's whole pool; the client's rank only the
 creators sent to the client, so a level never says anything about a creator the client hasn't
-seen. Claude ranks both at publish and stores each creator's levels. A concept change on the page
-re-ranks Brief fit for the round; a weight change re-ranks nothing, since no factor value moves.
+seen. Claude stores each creator's levels at publish. A concept change on the page
+re-ranks Brief fit for the round, and a talks to camera weight or minimum re-ranks Talks to
+camera; a weight or band change re-ranks nothing, since no factor value moves.
 The **Watch:** line lists the creator's weak signals in plain words with their values, weakest
 first: "Watch: hook rate 31%, in the bottom third of the pool; no past paid partners". With none,
 there is no Watch line.
@@ -1631,39 +1695,38 @@ there is no Watch line.
 **How it shows.**
 
 - **In the Table**, the Campaign match cell holds the Score ring with the number, the band Badge
-  beside it, the competitor lines under it, then the paid signals as above. The ring and number
+  beside it, the competitor Badges under it, then the paid signals as above. The ring and number
   are a button, "Why {score}?", that opens the score's reasons.
 - **On the card**, the fit ring shows the score and is the same button. The band and a
-  "Competitor conflict" or "Past competitor deal" Badge are flow chips after the concept.
+  "Works with {competitor}" Badge are flow chips after the concept.
 - **The score's reasons** open in a Dialog titled "Why {score}?", and as a section of the creator
   viewer once it is built. Top to bottom:
   1. The Score ring, large, the band Badge, and the concept and persona it was scored for.
-  2. The competitor lines, when there are any.
+  2. The competitor Badges, when there are any.
   3. One row per factor, in the formula's order: the factor's name, its value out of 100, the
      Factor bar, and a success Badge "Strong" or a warning Badge "Weak" on a strong or weak
      signal. Under it, its inputs in `text-xs text-muted-foreground`: "Hook rate 52% · Engagement
-     on Reels 4.1% · Engaged accounts 38K", or "Matches 3 of 4 keywords: {keyword} (bio),
-     {keyword} (post), {keyword} (post)", each post a link.
-  4. The Watch line, then "Scored without" and the inputs left out.
-  5. **About this data**, a Collapsible, closed at first.
+     on Reels 4.1% · Engaged accounts 38K", "63/100 from 26 analysed video posts: speech 70%, to
+     camera 60%, explainer 52%", or "Matches 3 of 4 keywords: {keyword}, {keyword}, {keyword}",
+     each a link to its post.
+  4. Each setting that differs from the defaults, by name: "Talks to camera weights 60 / 20 / 20",
+     "Minimum 30 analysed posts", "Bands 75 / 60 / 45", and for the agency the tuned weights.
+  5. The Watch line, then "Scored without" and the inputs left out.
+  6. **About this data**, a Collapsible, closed at first.
 - **About this data** says in plain words where each input comes from (Meta's creator figures
   through Aspire Atlas, the creator's posts in Atlas, the round's Master Brief and the brand's
   saved competitors, and for the agency the expected cost and the target rate); that the score is
   100 times the weighted sum of the factors, each from 0 to 1, and how each is worked out; for the
   agency only, the price factor and the weights in use, "default" or "tuned {date} from {n} client
-  decisions"; that a missing
+  decisions"; the settings used (bands, talks to camera weights and minimum, competitor work); that a missing
   input is left out, never guessed; how the bands and the strong and weak thirds are set; that the
   client's decisions never change a score; and when the score was last worked out.
 
-**What the client sees.** Their score, its band, the ring, the competitor lines, and four factor
-rows: Performance, Brief fit, Paid history and Content reach, each with its inputs, bar and level.
-There is no Budget vs target row, no line saying price is counted, and no weight shown. Because the
-client's score never contains price, nothing on it, inputs included, lets the client work out an
-expected cost, a target rate, how a creator is priced or the Budget vs target weight, whatever the
-weights. The four other weights are not secret in that sense: a client who fits their score
-against the four factor values over enough creators can recover how the four are weighted
-against each other, which tells them nothing about price. The Watch line and
-"Scored without" never name price, expected cost or the target rate. `scores` holds only the
+**What the client sees.** Their score, its band, the ring, the competitor Badges, and five factor
+rows: Performance, Talks to camera, Paid history, Content reach and Brief fit, each with its inputs, bar and level.
+There is no Budget vs target row, no line saying price is counted, and no weight shown, so
+nothing on it lets the client work out an expected cost, a target rate or how a creator is priced.
+The Watch line and "Scored without" never name price. `scores` holds only the
 client's result, and its `cause` says "publish" or "updated by Aspire", never which input moved.
 
 **Concept and persona.** Each creator is cast on one concept and one persona in each round, from
@@ -1676,8 +1739,7 @@ Claude's pick that belongs to the chosen concept; one from another concept is sk
 rule the page uses. Claude picks, at publish, for every live concept in the round, the concept persona whose
 words the creator best matches in their bio and recent posts, else the concept's first persona,
 and stores the picks in `agency/scores-r{round}` (`personas`), so a concept change on the page
-takes Claude's pick for the new concept with no new judgement. Neither ever comes from a fixed list
-or from the notes. For the agency, the Table's Concept cell and the card's concept chip hold two
+takes Claude's pick for the new concept with no new judgement. For the agency, the Table's Concept cell and the card's concept chip hold two
 Selects, Concept and Persona, from the round's brief; the client sees them as labels. A change
 saves to `edits/creator-{net}-{handle}-r{round}` (**Editing in place**); a concept change also
 writes the `persona` stamp with `value` `null`, so a persona of the old concept never stays, and
@@ -1685,32 +1747,25 @@ clears the creator's variant plan overrides after a Dialog when they have any (*
 Creators**, **Concept and variant plan**). It
 re-scores the creator on the page as above, and is pulled into the roster as `lane` and `persona`,
 the persona as its name in the round's brief; a `null` persona stamp is pulled as the persona the
-page's own rule resolves to, the roster's when it belongs to the concept, else Claude's pick, else
-the concept's first, and writes nothing when that is already the roster's (**Pulling
-decisions**).
+page's own rule resolves to (**Pulling decisions**).
 
 #### Match score tuning
 
 Agency only: one section, `selection-tuning`, after the pool, that checks the match score against
-the client's calls and retunes its weights. It answers four questions: does our score agree with
-what {brand} picks, where did it miss and why, did higher scores sell cheaper, and should the
-weights change.
+the client's calls and retunes its weights and settings.
 
-**Who it is for.** It renders only when `canEdit()` is true and the `agency` reads return, never
-for a Contributor, a Viewer, a Commenter or an outside visitor, and never in **Preview as client**,
-where the section isn't in the list at all. Nothing it shows is written into the page itself:
-every figure is worked out on the Editor's page from data the client can't read (`agency/scores-r{round}`,
-`agency/match-score`, `agency/creator-*`) together with the client's own calls, and what it saves
-goes to `agency/match-score` only (**1e**, **What the page keeps**). The client's surprise reasons
-are the client's own words on their own calls and stay readable to the client side, as every call
-is; the counts, patterns, figures and weights built from them are not. **Checking the roles** checks
-this at the client's level.
+**Who it is for.** It renders only when `canEdit()` is true and the `agency` reads return, and
+never in **Preview as client**. Nothing it shows is written into the page itself: it is worked out
+on the Editor's page from `agency` data and the client's calls, and saves to `agency/match-score`
+only (**1e**, **What the page keeps**). The client's surprise reasons stay readable to the client,
+as every call is; what is built from them is not. The client sees only their scores move, with
+`cause` "updated by Aspire". **Checking the roles** checks this.
 
 **Which calls count.** The counted calls, the same ones **What the row shows** counts: the newest
 call per creator per round from the client's side, skipping calls from Aspire accounts, refused
 accounts and calls before the round's newest **Reset decisions**, plus a call recorded in Atlas from the chat for a creator and round the page has no counted call for. Each creator and round counts once: a page call that was pulled into Atlas is the same call, and the page's own wins. A recorded call is read from the roster's `slate` and `decidedBy` `{at, score, band}`, which Claude publishes into the page itself beside `slate` (the client's own score and band, nothing else of the roster's). A **pick** is Priority Yes or Yes, a **pass** is No, and **decided**
 is the two together. Maybe is neither and is named apart: "{m} Maybe, not counted". **Agreement**,
-**Surprises** and the bands use the score and band the client saw when they decided (the call's `score` and `band`, or `decidedBy`'s), so a Competitor conflict lands in its own row, shown as "{brand} saw {n}", since that is the number they decided against; the
+**Surprises** and the bands use the score and band the client saw when they decided (the call's `score` and `band`, or `decidedBy`'s), shown as "{brand} saw {n}"; the
 factor gaps, **Did it sell** and **Retune** use the agency's stored score and factor values, as each
 says. A call with no score is left out and named: "{k} calls on creators with no score left out". The
 rounds follow the **Round switcher**: **All rounds** uses every round's calls, and a round segment
@@ -1721,7 +1776,7 @@ font-semibold`, separated by a Separator:
 
 1. **Agreement.**
    - **By match level.** A Table, one row per band in band order (Strong, Good, Possible, Weak,
-     Competitor conflict), from the band of the score at decision time: the band Badge, "{p}
+     and Competitor conflict for scores stored with it), from the band of the score at decision time: the band Badge, "{p}
      picked of {d} decided", the share in `text-sm font-medium`, and a Factor bar at that share in
      its middle class, so the bar never reads as good or bad. A band with no decided creators shows
      "None decided".
@@ -1729,31 +1784,31 @@ font-semibold`, separated by a Separator:
      10 decided, it is the top {n}: "{k} of our top {n} were picked". Each name in the top 10 is a
      link to its row, with a success Badge "Picked" or an error Badge "Passed".
    - **Agreement score.** Over every pair of one pick and one pass in the same round, the share of
-     pairs where the pick had the higher score, a tie counting as half: "{x}% of picks scored
-     above passes". In `text-2xl font-semibold`, with its verdict Badge: success "Holding up" at
+     pairs where the pick had the higher score, a tie counting as half: "{x}% of the creators {brand} picked scored
+     above the ones it passed on". In `text-2xl font-semibold`, with its verdict Badge: success "Holding up" at
      75% and up, warning "Partly matching" at 60% and up, error "Choosing differently" under 60%.
      One plain line under it: "When {brand} picked one creator and passed on another, our score
-     ranked the pick higher {x}% of the time." Unless at least one round in view has 3 or more picks and 3 or more passes, it reads "Too few decisions to judge yet: {p} picks and {q} passes" with a soft Badge, and the
+     ranked the pick higher {x}% of the time." Unless at least one round in view has 3 or more picks and 3 or more passes, it reads "Too few decisions to judge yet: {p} picked and {q} passed" with a soft Badge, and the
      verdict, **Retune** and the patterns wait.
-2. **Surprises.** Every counted pass on a score of 75 or more and every counted pick on a score
-   under 60, newest first, as List rows: the Avatar and handle (a link to the row), the round, the call's Badge, "{brand} saw {n}" with its band Badge,
+2. **Surprises.** Every counted pass on a Strong score and every counted pick on a score
+   under Good, newest first, as List rows: the Avatar and handle (a link to the row), the round, the call's Badge, "{brand} saw {n}" with its band Badge,
    the surprise reason in `text-sm` ("Why pass: Too expensive", "What made them a yes: Love their
    content", the Other text in quotes), or "No reason given" in `text-muted-foreground`, and "{name},
    {time}". Above the list, the reason counts: one soft Badge per reason that has one, "{reason}
    {n}", passes first then picks, most used first, and "No reason given {n}". With none: "No
-   surprises yet: every pass scored under 75 and every pick 60 or more."
+   surprises yet: every pass scored under Strong and every pick Good or better."
 3. **What {brand} seems to value.** Up to five plain lines, from the decided creators, each with the
    numbers behind it, then "From {n} decisions. A few more calls can change these." A line shows
    only when its groups each hold 3 or more decided creators:
    - **Follower size.** The pick rate per tier (**Tiers**) against the overall pick rate, for each
-     tier 15 points or more away from it, up to two: "Picks 70% of Micro creators, against 45%
+     tier 15 points or more away from it, up to two: "Picked 70% of Micro creators, against 45%
      overall".
-   - **Products.** The same per product in scope: "Picks 80% of the creators cast on {product}".
+   - **Products.** The same per product in scope: "Picked 80% of the creators cast on {product}".
    - **Factor gaps.** For each factor, the average value of the picks less the average of the
      passes, out of 100, from the agency's stored factor values (`exact`, read now, so a factor
      re-scored since the call reads as it stands). Up to two with a gap of 10 points or more, the
-     largest first: "Picks average 72 on Brief fit, passes 51" or "Picks score lower on Paid
-     history than passes: 38 against 55". Budget vs target is one of the five, since the panel is
+     largest first: "Picked creators average 72 on Brief fit, passed ones 51" or "Picked creators score lower on Paid
+     history than passed ones: 38 against 55". Budget vs target is one of the six, since the panel is
      agency only.
    - **Reasons.** The most used surprise reason, when it was used 3 or more times: "The most common
      reason to pass on a strong match: Not our look (4)".
@@ -1771,7 +1826,7 @@ font-semibold`, separated by a Separator:
    compare." Under it: "This compares the two halves; it doesn't prove the score caused the
    difference." Money is in the round's results currency, and spend in another currency is left
    out.
-5. **Retune.** A Table of the five factors, one row each: the factor, the weight in use with
+5. **Retune.** A Table of the six factors, one row each: the factor, the weight in use with
    "default" or "tuned {date}" under it, the suggested weight, and the change ("+0.06", "−0.03",
    or "no change"). Under it, two agreement figures on the decided creators in every round, the suggestion's own basis, each worked out
    with the agency's score: labelled "Agreement on Aspire's score": "With today's weights {b}%", "With the suggested weights {c}%", each over pairs in the same round as the Agreement score is, and
@@ -1779,6 +1834,17 @@ font-semibold`, separated by a Separator:
    Then two Buttons for an Editor: **Apply tuned score** (default size sm) and **Back to default**
    (outline size sm). Apply is disabled while the suggestion equals the weights in use, while no counted call has arrived since the last Apply or Back to default (`stats:` `at`), or while no round has 3 or more picks and 3 or more passes, counted over every round as the suggestion is, whatever the **Round switcher** shows; Back to default is disabled while
    every weight is the default.
+6. **Settings**, for an Editor, each with "default" or "changed {date}" under it: the talks to
+   camera weights (speech, to camera, explainer, summing to 100), the videos read (20 to 300)
+   and the minimum analysed posts (1 up to the videos read, so it can never drop every read); the bands, each lower than the one above; the hook rate steps;
+   competitor work, a Select "Include and flag" or "Exclude"; and a Switch "Show the variant plan
+   to the client". **Save settings** (outline size sm) opens a Dialog listing each change and,
+   on **Save**, writes their stamps, re-scores and logs as **Apply** does below. Weights, bands,
+   the talks to camera weights and the minimum re-score every creator from stored inputs, with no
+   Atlas read; the videos read takes effect at the next camera screen run; the hook rate steps and
+   competitor work change no score. The variant plan Switch also takes effect at once: it writes
+   `plansToClient` in `agency/frameworks` and writes or deletes the client's `plans/*` in the same
+   save.
 
 **How the suggestion is worked out.** The default weights come from `defaults:` on
 `agency/match-score`, never from the page's code (**1e**, **What the page keeps**). On the
@@ -1798,58 +1864,50 @@ from {n} decisions across {r} rounds". It is worked out again every time a count
    down, and never under 0.03, so no factor is ever dropped. The cap is measured from the default,
    not from the weights in use, so applying the same decisions twice gives the same weights.
 5. **Normalised, price apart.** Budget vs target is settled first, on its own: its capped and
-   floored value is its weight. The other four are then normalised among themselves, as shares
-   of 1 measured against their defaults scaled to 1 (Performance 0.30 of 0.85, and so on): scaled
+   floored value is its weight. The other five are then normalised among themselves, as shares
+   of 1 measured against their defaults scaled to 1 (Performance 0.30 of 0.90, and so on): scaled
    to add up to 1, and any share that then breaks its limits is set to that limit and held while
-   the others are scaled again, repeated until none does (at most four passes, since each holds
+   the others are scaled again, repeated until none does (at most five passes, since each holds
    one more). Their final weights are those shares times 1 less the Budget vs target weight. So the
-   client's four weights, which are those shares, never depend on anything about price.
+   client's five weights, which are those shares, never depend on anything about price.
 6. **Shown** to two decimals and kept to three.
-
-The suggestion is worked out again on every view, so it follows new calls; it is saved only when an
-Editor applies it.
+An Editor's Apply saves it.
 
 **Apply tuned score** opens a Dialog, "Apply the tuned score?", that lists each changed weight
-("Brief fit 0.25 to 0.31") and says "Every creator's match score changes for both sides. Aspire's
+("Brief fit 0.08 to 0.12") and says "Every creator's match score changes for both sides. Aspire's
 side sees the weights; {brand} sees only the new scores." with **Apply** (default) and **Cancel**
 (outline). **Back to default** opens the same Dialog, "Go back to the default score?", listing the
 weights it resets. On **Apply** the page, in this order:
 
-1. writes the five `weight-*` stamps on `agency/match-score` in one write, `source` `manual` with
+1. writes the six `weight-*` stamps on `agency/match-score` in one write, `source` `manual` with
    the Editor as `by`: the suggested weights, or `null` for each on **Back to default**, which reads
    as the default;
 2. writes `stats:` on the same document: `{action, at, by, byName, decisions, before, after,
    agreement}`, `action` `tuned` or `default`, `decisions` the number decided, `before` and `after`
-   the five weights, and `agreement` the agreement on Aspire's score before and after;
+   the six weights, and `agreement` the agreement on Aspire's score before and after;
 3. re-scores every creator in every round that isn't Done and writes the results, as **The match
    score**, **Where it is computed**, says for a weight change, so the Table, the cards, the viewer,
    the sort and the client's open views all move within seconds on the live stream. A weight
    change moves no factor value, so no level or Watch line changes;
 4. logs one `edit` entry in its agency log, "Applied the tuned match score from {n} decisions:
-   Brief fit 0.25 to 0.31, Paid history 0.15 to 0.12" or "Set the match score back to the default
-   weights", and, only when at least one `scores` document changed, one entry in its client readable log, "Updated the match scores", which names no weight, factor or number (**1e**, **The activity log**). A retune that moves only Budget vs target changes no client score once the client's four are scaled to 1, so it writes no client entry and tells the client nothing.
+   Brief fit 0.08 to 0.12, Paid history 0.16 to 0.13" or "Set the match score back to the default
+   weights", and, only when at least one `scores` document changed, one entry in its client readable log, "Updated the match scores", which names no weight, factor or number (**1e**, **The activity log**). A retune that moves only Budget vs target changes no client score, so it writes no client entry.
 
-While it runs, both Buttons are disabled and show "Applying"; a refused write shows "Not saved" and
-leaves the weights as they were. Two Editors applying at once follow the re-score's own rule: the
-page reads the weights again just before it writes and starts over when they changed.
+While it runs, both Buttons show "Applying"; a refused write shows "Not saved" and changes
+nothing. Two Editors follow the re-score's rule.
 
-**From the page to Atlas.** Applying changes the score on the page only. Discovery and vetting score
-from `match` in `campaign:{slug}-cas`, so the next **Pulling decisions** offers, after the batch
-picker and in a picker of its own, to save the weights there (**Pulling decisions**, **Match score
-weights**). The page never writes to Atlas.
+**From the page to Atlas.** The page never writes to Atlas: the next **Pulling decisions** offers,
+in a picker of its own, to save the weights and settings to `match` (**Pulling decisions**,
+**Match score weights**), which discovery and vetting score from.
 
 **The weights' stamps**: `agency/match-score`, one stamp per factor: `weight-performance`,
-`weight-brief-fit`, `weight-paid-history`, `weight-budget` and `weight-content-reach`. For each
-factor the newer of the stamp's `at` and that factor's `tuned` time in `match` in
-`campaign:{slug}-cas` wins, so a weight the CM changed in the chat after a pull is the one in use,
-and a change to one factor never decides another; a missing key reads as `match`, else the
-default. A `null` stamp means "back to the default": it reads as the default, and **Pulling
+`weight-talks-to-camera`, `weight-paid-history`, `weight-content-reach`, `weight-budget` and
+`weight-brief-fit`, and one per setting (**1e**, **What the page keeps**). For each
+factor or setting the newer of the stamp's `at` and that factor's `tuned` time in `match` in
+`campaign:{slug}-cas` wins, so a change in the chat after a pull wins; a missing key reads as `match`, else the
+default. Five-factor stamps (`weight-*` with no `weight-talks-to-camera`) are read through the
+same conversion as older weights in `match` (**1a**), by the page and the pull. A `null` stamp means "back to the default": it reads as the default, and **Pulling
 decisions** removes that factor's weight from `match`. Claude never writes these stamps, so an
 Editor's tuning stays `manual` until it is pulled.
-
-**What a person sees, by role.** The agency sees the whole section. The client, in their own view and
-in **Preview as client**, sees no section, no summary line, no figure, no
-weight and no Badge from it; the only change they see is their scores moving, and `scores` says
-`cause` "updated by Aspire".
 
 This is the step 2 approval.

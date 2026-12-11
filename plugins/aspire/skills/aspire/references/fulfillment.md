@@ -4,7 +4,48 @@ Shared by the `atlas-product-fulfillment` agent and the **Product fulfillment** 
 SKILL.md. Holds who is owed product, the pick rule, the details requests, recording, the order
 form page, ordering, tracking, the posting odds for gifting, the fields this agent adds to the
 state model, and the read-only status mode (the shipping check). The state model, connected tools, drafts and
-sending, and the order form's data rules are in `program.md`; this file only adds to them.
+sending, and the order form's data rules are in **Influencer program**; this file only adds to them.
+
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [Product fulfillment (product picks, the order form, shipping)](#product-fulfillment-product-picks-the-order-form-shipping)
+- [Why the agent exists](#why-the-agent-exists)
+- [Who is owed product](#who-is-owed-product)
+- [Picking the product](#picking-the-product)
+- [Details requests](#details-requests)
+- [Recording details and status](#recording-details-and-status)
+- [The order form page](#the-order-form-page)
+- [Ordering](#ordering)
+- [Tracking](#tracking)
+- [Posting odds (gifting)](#posting-odds-gifting)
+- [State written to Atlas](#state-written-to-atlas)
+- [Status mode (the shipping check)](#status-mode-the-shipping-check)
+- [Main thread steps](#main-thread-steps)
+- [What this agent never does](#what-this-agent-never-does)
+
+## Product fulfillment (product picks, the order form, shipping)
+
+Trigger: "collect details and order product", "send product to the creators", "what should we
+send @handle", "order the product", "where are the packages", "did the product arrive", "pull
+the order form", or the Program manager's "Collect details and order product". Requires a saved
+program (**Program setup**) with a catalog. Before any mode, read this file
+(**Main thread steps**, **Pickers**) and follow it; order form data rules: **Influencer program**,
+**6**.
+
+Fulfillment is interactive. Agent `atlas-product-fulfillment`, modes `plan` (`step: propose`
+then `write`), `order`, `track`, `status` (read-only). Inputs: tool prefix, `profile_id`,
+`profile_slug`, program slug, handles and networks, `recipient`, `connections`, `mode`, the F
+answers; end with the decision-audit line. F2, F5 and F6 confirm writes; F3 the mailbox; F4 the
+store. Ask them exactly as worded there, at most four
+per call (**Guardrails**, Pickers). Addresses never show in chat beyond city and region. Hand
+arrivals to `atlas-deliverable-tracker`.
+
+Schedule: P9 "Daily shipping check (only with product)" creates "Atlas program shipping check:
+{brand} - {program}", `mode: status`, `run: unattended`. It records nothing, drafts nothing,
+places nothing, and writes only the `page` finding.
 
 ## Why the agent exists
 
@@ -20,7 +61,7 @@ every order. The status mode, which the scheduled shipping check runs, only read
 ## Who is owed product
 
 Read the newest `roster`, `terms`, and `fulfillment` per creator. A creator's deal is their
-newest `terms` finding, or the program's terms for their type when there is none (`program.md`,
+newest `terms` finding, or the program's terms for their type when there is none (**Influencer program**,
 **Who owns a deal**). A creator is owed product when:
 
 | Type | Stage | And |
@@ -51,7 +92,7 @@ Gifting creators at Approved, Contacted, or Replied belong to outreach until the
    candidate. Drop a product with nothing in stock. With the options known, check that variant;
    without them, say "in stock in {n} of {m} sizes".
 4. **Fit to the creator.** Read the creator's posts in Atlas from the last 90 days with
-   `search_posts` (the creator's account, the fields `list_post_search_fields` returns, caption,
+   `search_posts` (the creator's account, the fields in **Atlas search**, caption,
    transcript, and themes when present), and the audience fields `search_creators` holds. Pick
    the product whose use shows up most in what they make ("cooks weeknight pasta in 6 of 20
    Reels" picks the pan, not the knife set). Use the audience only to catch a mismatch with a
@@ -63,7 +104,7 @@ Gifting creators at Approved, Contacted, or Replied belong to outreach until the
    did.
 
 **Creator choice.** When F1 says `creator-choice`, offer up to six products under the cap and in
-stock. The order form shows them as a picker on that creator's row, and the details request
+stock. The order form names them in an evidence line for that creator, and the details request
 lists them by name with their links. **Same for everyone** (`same:{product}`) skips the fit
 step but still checks the cap and stock per creator.
 
@@ -72,11 +113,11 @@ step but still checks the cap and stock per creator.
 One `draft` per creator owed product whose details are not yet received. Channel: email when
 the creator has `contact.email` and the program's channels include email; otherwise Instagram
 or TikTok DM, then Aspire message. To a creator with a manager, address the manager and name
-the creator. First name only. Follow `program.md`, **5**: never the budget, the program's
+the creator. First name only. Follow **Influencer program**, **5**: never the budget, the program's
 maximum, the product's value, another creator's terms, or a team note.
 
 The request asks the creator to reply with their details. It never links the order form, which
-is for the team only (`program.md`, **6**).
+is for the team only (**Influencer program**, **6**).
 
 Placeholders in braces come from the records. Anything the records do not hold is a bracketed
 blank for the user to fill, never invented. Write in the brand's voice from
@@ -123,7 +164,7 @@ the address. Written only once the user has decided the fix.
 
 DM and Aspire message versions are the same content in three short lines, no subject. Every
 draft is a `draft` finding. A mailbox draft is created only for F3's creators, after which the
-finding carries `mailDraftId`. Nothing is sent (`program.md`, **5**).
+finding carries `mailDraftId`. Nothing is sent (**Influencer program**, **5**).
 
 ## Recording details and status
 
@@ -140,9 +181,9 @@ Every record change comes from F5, line by line, or from F5 `store-status`.
 Rules:
 
 - Copy the newest `fulfillment` detail for the creator's `orderKey`, change what moved, and
-  write it whole (`program.md`, **1**). The same for `roster`.
+  write it whole (**Influencer program**, **1**). The same for `roster`.
 - Marking a details request sent moves the creator to Details requested in the main thread
-  (`program.md`, **5**). The next run with F2 `save` writes that creator's `fulfillment`
+  (**Influencer program**, **5**). The next run with F2 `save` writes that creator's `fulfillment`
   `requested`, since the send was already confirmed.
 - A reply asking for a different product above the cap, a product out of stock, or a lost or
   damaged parcel is an `issue`: set `fulfillment` `issue` with the problem in one line, and the
@@ -154,81 +195,137 @@ Rules:
 ## The order form page
 
 One page per program, the **order form**, republished to the link in its `page` finding (key
-`orderForm`). It is for the brand's team, never for creators (`program.md`, **6**). Title
-"{Brand} {program name}: product orders". It is the only page that holds addresses, and it holds
-them only in its page data, never in the page's own HTML.
+`orderForm`, title "{Brand} {program name}: product orders"). It is for the brand's team, never for
+creators (**Influencer program**, **6**). It is the only page that holds addresses, and it holds
+them only in its page data, never in the printed page.
 
-**Capabilities**, declared in full on every publish (a publish that restates the set replaces
-it):
+The page uses the Dashboard template. Return its page data and fill it per
+`skills/page-standard/templates.md`, sections 1, 7 and 8; write no HTML and no script. The
+template sets the order, the blocks, the mark, and the source line, and its `live.form` part is the
+form the team fills in.
+
+**Capabilities**, in `live.capabilities` and declared in full on every publish (a publish that
+restates the set replaces it):
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "rows", "read": "interact", "write": "interact"},
-  {"path": "data/users/{self}", "write": "interact"}
+  {"path": "team", "read": "admin", "write": "admin"},
+  {"path": "rows", "read": "interact", "write": "interact"}
  ]},
- "user": {},
- "downloads": true}
+ "user": {}}
 ```
 
-This is `program.md`, **6**, exactly. `downloads` lets the team save the order sheet from the
-page. In the share menu's words: the team shared as Contributor or Editor reads and edits
-rows; a Viewer or Commenter, and anyone outside the brand's organization, reads no rows at all.
+This is **Influencer program**, **6**, exactly. In the share menu's words: the team shared as
+Contributor or Editor reads and edits rows; a Viewer or Commenter, and anyone outside the brand's
+organization, reads no row and sees only each creator's product, options, pickup date, and
+status; only Editors read `team`.
 
-**Rows** at `rows/creator-{net}-{handle}`, fields per `program.md`, **6**: `product`, `options`,
-`shipTo` `{name, line1, line2, city, region, postalCode, country}`, `pickup`, `notes`, `status`,
-`carrier`, `tracking`, `updatedBy`, `updatedAt`. Done marks at `data/users/{id}/done`, field
-`items`. `{net}` is `ig` or `tt`.
+**The form** (`live.form`): `title` "Product orders", `collection` `rows`, and `note` "For your
+team only. Don't share this form with creators: everyone who can fill it in sees every creator's
+address." One row per creator owed product, in the status order of the tiles below, then by
+handle: `id` `creator-{net}-{handle}` (`{net}` is `ig` or `tt`), `label` "@{handle} on {network}".
+The fields, in this order:
 
-**What the HTML holds:** the creators (avatar, handle, name, type), the product picked or the
-products offered for a choice, the status labels, and the catalog names. No address, no product
-value, no fee, no terms, no contact details.
+| `key` | Label | Type | Holds |
+| ----- | ----- | ---- | ----- |
+| `product` | Product | `select` over the catalog's names and any other product a row or record already holds, when they fit a select's limits in `page-data.schema.json`; otherwise `text` | The product picked, or empty while the creator chooses |
+| `options` | Options | `text` | Size, color |
+| `shipName` | Ship to: name | `text`, `private` | The recipient |
+| `shipStreet` | Street | `text`, `private` | The street lines on one line |
+| `shipCity` | City | `text`, `private` | |
+| `shipRegion` | Region | `text`, `private` | |
+| `shipPostalCode` | Postal code | `text`, `private` | |
+| `shipCountry` | Country | `text`, `private` | |
+| `pickup` | Pickup date | `date` | The visit date when the creator collects the product. A row with one needs no address |
+| `notes` | Delivery notes | `text`, `private` | |
+| `status` | Status | `select`: To request, Requested, Received, Ordered, Shipped, Delivered, Issue, Returned | The record's status in the form's words |
+| `tracking` | Carrier and tracking | `text`, `private` | The carrier's name, then the tracking number |
 
-**Sections, in order:**
+A row's `values` are printed into the page, where every viewer reads them, so they hold only
+`product`, `options`, `pickup`, and `status`. The eight `private` fields start with no
+value and come only from the row's document. The form stamps `updatedBy` and `updatedAt` on every
+save. No row, label, or value carries a product value, a fee, terms, or a contact detail.
 
-1. **Header.** Brand theme per `theme.md`, **Applying the theme**. Title, then "Product orders ·
-   {n} creators · updated {time}". Under it, a notice that always shows: "For your team only.
-   Don't share this form with creators: everyone who can open it sees every creator's address." A status strip with counts: Waiting on details, Ready to
-   order, Ordered, Shipped, Delivered, Issue. The animated Aspire Atlas mark sits at the top right
-   ([`artifact-standard.md`](artifact-standard.md)).
-2. **Your to-do.** Per viewer: rows missing details, rows ready to order, parcels past their
-   delivery window, issues. Each with a checkbox; done marks save to the viewer's own
-   `data/users/{id}/done`. "Show done" brings them back. Empty: "Nothing waiting on you."
-3. **Orders.** One row per creator owed product, grouped by status in the strip's order. Each
-   row: the creator (avatar per `creator-card.md`, **Images**, page profile, handle and name),
-   product (a picker over the offered products when the creator chooses), options, ship to (the
-   address fields) or pickup, delivery notes, status (a dropdown: to request, requested,
-   received, ordered, shipped, delivered, issue), carrier, tracking. Fields are editable only
-   when the viewer can write (`user` capability, `can("data.write")`); otherwise labels. The
-   page writes a field only when the person changed it, one write per change, with `updatedBy`
-   (the viewer's id) and `updatedAt`.
-4. **Order sheet.** Shown when any row is received. The rows ready to order in the sheet's
-   columns (below), built in the browser from the rows, with "Download order sheet" (the
-   `downloads` capability; hidden when it is not available).
-5. **Footer.** "Addresses show to everyone this form is shared with, so share it only inside
-   your team. Statuses from Atlas as
-   of {time}." Plus "Product from {store}" when a store was read. Then the footnote from
-   [`artifact-standard.md`](artifact-standard.md) with the team audience line. Contributors edit this
-   page, so its header shows "Last edited {time}" from the page data `updatedAt` beside the freshness chip. The "For your team only" notice in the header stays.
+**The rest of the page data:**
 
-The page renders before its data loads and works with no rows. Load `artifact-design` before
-building.
+- `title`: "Where does each {program name} product order stand?". `answer`: the finding with its
+  counts ("7 of 12 creators have their product; 3 still owe details and 2 are ready to order").
+  `takeaway`: the parcels past their delivery window, when there are any.
+- `sections.kpis`: first "Creators owed product", against the creators on the roster ("of 14
+  on the roster"), then one tile per status that has a row, in this order: Waiting on details (to
+  request and requested), Ready to order (received), Ordered, Shipped, Delivered, Issue,
+  Returned. Each
+  `value` is its count and each `comparison` sets it against the creators owed product ("of 12
+  owed product"). Issue is `bad`, a count past its window `warn`.
+- `figures`: parcels past their delivery window, of those shipped; rows changed on the form and
+  not recorded yet, of all rows; for gifting, creators likely to post, of the gifting rows.
+- `insights`: up to three, from what the run found: what is holding orders back, the posting odds
+  for gifting with their evidence (**Posting odds**), a catalog that differs from the store.
+- `actions`: the team's to-do, ranked: record the rows changed on the form, fill in the rows
+  missing details, order the ready rows, check each parcel past its window. Each names its
+  creators by handle (up to five, then a count), its owner from `recipient`, and the job
+  (`product-fulfillment`; `deliverable-tracker` for the creators who arrived). Filling in details
+  and checking a parcel cost no spend. Ordering is `team`: "Cost: in the team view." With nothing
+  due, the one action is the next shipping check.
+- `decisions`: each open issue as its `yourCall` question, and a pick over the cap or out of
+  stock. A replacement's cost is `team`. Past six, show five and count the rest in the sixth.
+- `live.team`: one tile, "Product ready to order", `doc` `team/orders`, `field` `readyValue`,
+  `comparison` "catalog value of the rows ready to order", `source` the store by name when it was
+  read, else `Brand memory`.
+- `evidence`: for each creator who chooses, the products offered ("@a chooses from: {products}");
+  each row with tracking and no store read ("@a: check the tracking", with the carrier's link);
+  each creator skipped and why. Past ten lines, show nine and count the rest in the tenth.
+- `gaps`: what the run could not read (the store's orders, a creator with no posts to match).
+  Past three, show two and count the rest in the third.
+- `scope`: `accounts` holds the brand's own accounts; `tools` names the store when it was read;
+  `na` holds `R2`, since the page tracks orders and cites no posts ("R2 n/a: the page tracks
+  orders, not posts" in the page check's notes).
+  `footer.notes`: "Every Contributor and Editor on this form sees every address, so keep it
+  inside your team.", then "Product from {store}" when a store was read.
+  `footer.source`: the source line per **Artifact standard**, with the team audience line.
+
+**What the form does not carry.** The form part holds one value per cell and the same options on
+every row, and the page offers no file download and no per-viewer marks (`templates.md`, section
+8). So a creator's own offer shows in `evidence`, not as a picker on their row; rows are ordered
+by status and not grouped under headings; the order sheet is the CSV the `order` mode writes
+(**Ordering**) and the page has no download; and the to-do is the `actions`, with no done marks.
 
 **First publish.** Say once: "Share this order form with your team as Contributor, so their
 entries save. Only share it inside your team: everyone on it can see every address." Write the
 `page` finding (`key` `orderForm`, `url`, `title`) in the same F2 approval as the run's other
 writes.
 
-**Seeding the rows**, right after each publish, in one `ArtifactData` batch:
+**Seeding the rows**, right after each publish, in one `ArtifactData` batch with `team/orders`
+(`readyValue`: the catalog values of the rows ready to order, added per currency and written as
+words, "USD 480"; "Nothing ready to order" when there are none):
 
-- A creator with no row: create it from the newest `fulfillment` (product, options, ship to or
-  pickup, notes, status, carrier, tracking), `updatedBy` `atlas-product-fulfillment`,
-  `updatedAt` the record's `recordedAt`.
-- A row older than its record: update only `status`, `carrier`, `tracking`, `product` when F1
-  set it, and the address fields when F5 recorded them, pinned to the version read in Process
-  step 5. A pin that fails means a person edited it since: leave their edit and list it under
-  "Needs confirmation".
+- A creator with no row: create it from the newest `fulfillment`: `product`, `options`, the six
+  `ship` fields from `shipTo` (`shipStreet` is `line1` and `line2` joined with a comma), `pickup`,
+  `notes`, `status` in the form's words, `tracking` as "{carrier} {tracking}", `updatedBy`
+  `atlas-product-fulfillment`, `updatedAt` the record's `recordedAt`.
+- A row older than its record: update only `status`, `tracking`, `product` when F1 set it, and
+  the `ship` fields when F5 recorded them, pinned to the version read in Process step 5. A pin
+  that fails means a person edited it since: leave their edit and list it under "Needs
+  confirmation".
+- A row that holds a `shipTo` object, a `carrier` field, or a lowercase `status` was saved by a
+  form that kept them that way. When seeding, add each flat field the row lacks from them and
+  write `status` in the form's words, whatever the row's age. Once a row has a flat field, it
+  wins over the old one.
 - Never overwrite a field a person typed with an empty value. Never delete a row.
+
+**Reading a row back.** Compare each field with what seeding would write from the record. A
+field that matches is unchanged, and the record keeps its own `line1` and `line2`, `carrier` and
+`tracking`. Only a field that differs is read:
+
+- `shipStreet`: the whole value is `line1`, and `line2` is emptied.
+- `tracking`: the words before the first word that holds a digit are the `carrier`, and the
+  rest, spaces kept, is the `tracking` ("Royal Mail RM12 345" is Royal Mail and "RM12 345"). A
+  value with no digit is a `carrier` and no `tracking`. A value whose first word holds a digit is the
+  `tracking`: the `carrier` stays as it was, and the F5 line says the carrier was not named.
+- `status` maps back to the record's lowercase word.
+
+A row with no field that differs is not a change, whatever its `updatedAt`. Each change still needs its line in F5.
 
 **The check**, once after the first publish in a session: list `rows`, then list `rows` again
 with `as_level` `view`, which must come back empty. Report both in the audit trail.
@@ -257,7 +354,7 @@ quoted per RFC 4180, one line per ready row:
 `order_name, handle, network, recipient_name, address_line1, address_line2, city, region,
 postal_code, country, product, sku, options, quantity, retail_value, currency, delivery_notes`
 
-`order_name` is "{program name} @{handle}"; `quantity` is 1. The same sheet is on the page.
+`order_name` is "{program name} @{handle}"; `quantity` is 1.
 The CSV carries no footnote (its columns are an import format): the date goes in the file name and
 the source in the hand-off message.
 It goes to the store, the brand's shipping team, or the core Aspire platform. When the user
@@ -312,17 +409,17 @@ sent one.
 
 ## State written to Atlas
 
-Under `program.md`, **1**: role `account_review`, `runKey` `program-{profile}-{slug}-{YYYY-MM-DD}`,
+Under **Influencer program**, **1**: role `account_review`, `runKey` `program-{profile}-{slug}-{YYYY-MM-DD}`,
 `schema` = network, `entityKind` `account`, `entityId` = the creator's account id from their
 `roster` finding. Written only with F2 `save`, except that F4, F5, and F6 each approve writing
 the `fulfillment` and `roster` records they cover (the agent's rule 2), and a `status` run
 writes only its `page` finding.
 
-**`fulfillment` adds** to the fields in `program.md`:
+**`fulfillment` adds** to the fields in **Influencer program**:
 
 | Field | What it holds |
 | ----- | ------------- |
-| `orderKey` | The identity with the creator, per `program.md`: `YYYY-MM` for an ambassador's monthly order, `1` otherwise |
+| `orderKey` | The identity with the creator, per **Influencer program**: `YYYY-MM` for an ambassador's monthly order, `1` otherwise |
 | `replacement` | True when this order replaces a lost, damaged, or wrong one |
 | `sku` | The catalog or store SKU of the variant |
 | `pickedBy` | `agent` (confirmed in F1), `user`, or `creator` |
@@ -351,7 +448,7 @@ the link changes. `idempotencyKey` `page-{slug}-orderForm`.
 ## Status mode (the shipping check)
 
 `mode: status` reads and reports; it records nothing. The scheduled task "Atlas program shipping
-check: {brand} - {program}" (P9 "Daily shipping check", `program.md`, **8**) runs it unattended;
+check: {brand} - {program}" (P9 "Daily shipping check", **Influencer program**, **8**) runs it unattended;
 a person can also run it to see where parcels are without recording anything.
 
 1. Read the setup records, the working state, and the order form's rows. With
@@ -360,14 +457,14 @@ a person can also run it to see where parcels are without recording anything.
 2. Work out, without writing: creators waiting on details, rows ready to order, parcels the store
    shows shipped or delivered that Atlas has not recorded, and parcels past their delivery window.
 3. Republish the order form to its `page` link (no row writes). Write a `page` finding only when
-   none exists, which a scheduled run should never meet (`program.md`, **8**).
+   none exists, which a scheduled run should never meet (**Influencer program**, **8**).
 4. Unattended, post to the saved routing in two or three lines: "{n} parcels show delivered in
    {store} and {m} are past their delivery window. {k} creators are waiting on details. Open the
    program to record them." Handles may appear; addresses, product values, and fees never do.
    Interactive, return the same lines to the main thread.
 
 It never asks, records a status, moves a stage, writes `fulfillment` or `roster`, drafts,
-orders, or writes page data rows. Unattended runs follow `program.md`, **9**.
+orders, or writes page data rows. Unattended runs follow **Influencer program**, **9**.
 
 ## Main thread steps
 
@@ -428,7 +525,7 @@ Show city and region in chat, never the street.
    next step in one line. For gifting, show each creator's posting odds with its evidence.
 
 **Say what the store can do**, once per session when a step uses it, in one line, per
-`program.md`, **4**. Never why it cannot do more.
+**Influencer program**, **4**. Never why it cannot do more.
 
 **Addresses** show only on the order form, in the order sheet, in a confirmed store order, and
 in the `fulfillment` record. Never in chat beyond city and region, on another page, or in a
@@ -439,7 +536,7 @@ channel post.
 parcels past their window. Offer **Track** to record them.
 
 **Schedule.** P9 "Daily shipping check (only with product)" creates "Atlas program shipping
-check: {brand} - {program}" (`program.md`, **8**), launching the agent with `mode: status`,
+check: {brand} - {program}" (**Influencer program**, **8**), launching the agent with `mode: status`,
 `run: unattended`. It reads Atlas, the store's orders, and the order form, republishes the
 order form, and posts the counts to the saved routing. It records nothing, drafts nothing,
 places nothing, and writes no `fulfillment`; it may write only the `page` finding (**Status

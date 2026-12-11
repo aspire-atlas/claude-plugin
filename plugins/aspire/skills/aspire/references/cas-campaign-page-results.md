@@ -1,9 +1,42 @@
 # CAS campaign page: Ad Performance to Design standards
 
-Part of the CAS campaign reference. `cas-campaign.md` holds the state model, setup interview,
-dispatch table, gate packets and flows, and its **1d** maps every part of the campaign page to
-its file. A section named here without a file, such as **Gate 2** or **1e**, is in the file
-that map gives.
+Part of the CAS campaign reference. Its main file holds the state model, setup interview,
+dispatch table, gate packets and flows, and `SKILL.md` **Sections** maps every part of the
+campaign page to its file. A section named here without a file, such as **Gate 2** or **1e**,
+is in the file that map gives.
+
+## Contents
+
+- [Ad Performance](#ad-performance)
+  - [Where the results come from](#where-the-results-come-from)
+  - [Reading the results](#reading-the-results)
+  - [The target and the floor](#the-target-and-the-floor)
+  - [Status](#status)
+  - [Cost per sale against target](#cost-per-sale-against-target)
+  - [Headline numbers](#headline-numbers)
+  - [Weekly spend and return](#weekly-spend-and-return)
+  - [Variants ranked](#variants-ranked)
+  - [Compare](#compare)
+  - [Who watched](#who-watched)
+  - [Changes for round {t}](#changes-for-round-t)
+  - [Responsive and roles](#responsive-and-roles)
+- [Inbox](#inbox)
+  - [Opening each type](#opening-each-type)
+- [Tagging](#tagging)
+- [History](#history)
+- [Export](#export)
+  - [Sheets per tab](#sheets-per-tab)
+- [Footer](#footer)
+- [Where each part lives](#where-each-part-lives)
+- [Page mechanics](#page-mechanics)
+- [Editing in place](#editing-in-place)
+- [Design standards](#design-standards)
+  - [Tokens](#tokens)
+  - [Banned on the page](#banned-on-the-page)
+  - [Component classes](#component-classes)
+  - [Brand theme on the page](#brand-theme-on-the-page)
+  - [Responsive](#responsive)
+  - [Checklist before publishing](#checklist-before-publishing)
 
 ### Ad Performance
 
@@ -76,7 +109,7 @@ cleared), at every publish:
 batches of 100 with the same other arguments, and the batches' rows are put together before
 anything is summed. A row comes back in one batch only, since each ad has one creator and one post.
 
-The `search_ads` rules hold everywhere (`atlas-tools.md`, **Paid ads**, and
+The `search_ads` rules hold everywhere (**Atlas tools**, **Paid ads**, and
 `list_ad_search_fields`, which Claude calls before the first read in a session):
 
 - **One figure per currency.** Every row carries its `currency`. Money is added only within one
@@ -100,7 +133,7 @@ The `search_ads` rules hold everywhere (`atlas-tools.md`, **Paid ads**, and
   variant rows alike.
 - **Paid only.** Nothing here adds organic figures from `search_posts`.
 - **No ad code.** `search_ads` rows carry no ad code, and the page never holds one, from any tool,
-  in any part of the page or page data (`atlas-tools.md`, **Ad codes**).
+  in any part of the page or page data (**Atlas tools**, **Ad codes**).
 
 The figures, each worked out from sums over the matched ads in the results currency:
 
@@ -117,6 +150,9 @@ The figures, each worked out from sums over the matched ads in the results curre
 | ROAS | revenue over spend |
 | Cost per sale | spend over purchases |
 | Days live | from the first day the variant's ads spent to the last, both counted, from the launch date to today (step 5) |
+
+The ad hook rate here is not the creator hook rate on **Creator Selection**, the hook result of
+**Hooks and CTAs**, or TikTok's 2-second view rate; **CAS paid** tells them apart.
 
 **Done when the totals match Meta.** The tab's Spend, Impressions, Purchases and Revenue equal
 Meta Ads Manager's totals for the same ads (the variants' live posts), the same dates and the same
@@ -315,10 +351,8 @@ for a round with matched results in the results currency; otherwise the section 
 with the rest of the tab (**Not live yet**, **No Meta ad account linked**).
 
 **What the client sees, and what stays agency only.** The framework, hook and CTA groups are
-agency only, whole. The client reads each concept's own framework (its hero's, **A concept**) and
-its hooks and CTAs in the brief, but which variant used which is the agency's cut plan
-(**Concept and variant plan**, **What the client sees**), and a group's results can't be shown
-without it. So the client gets no framework,
+agency only, whole, whatever `variantPlanToClient` is. The client reads each concept's own
+framework (its hero's, **A concept**) and its hooks and CTAs in the brief. The client gets no framework,
 hook or CTA group, not even as a bare label like "H1" or "V1 PAS", and no insight card that names
 one. Those groups are worked out on the Editor's page by **Reading a creator's variant** and are
 never written to the page itself, client readable page data or the client's export. Concept,
@@ -595,7 +629,7 @@ kind with no leader and nothing over the band proposes nothing.
 | Creator, more | "Rebook @{handle} and give them more of the spend" | The creator is named best on cost per sale | No part: a note on the brief | Agency only |
 | Creator, less | "Move spend away from @{handle}" | The creator is over the Watch band | No part: a note on the brief | Agency only |
 
-`{pattern}` is the hook's type (`ad-reuse.md`, **Hook patterns**), and a hook keeps its concept,
+`{pattern}` is the hook's type (**Ad reuse**, **Hook patterns**), and a hook keeps its concept,
 since hook numbers belong to a concept (**Compare**, **Groups**). **Keep a hook means keep its
 pattern, never its words.** Every hook and CTA in the log is refused in every round (**Rounds**,
 **The new round's brief**), so a kept hook is a new line in the same pattern, written by the next
@@ -1091,10 +1125,10 @@ left blank, never filled with a dash.
 | Master Brief | Concepts | Concept in the round, removed ones left out | Concept, Product, SKU, Positioning line, Personas, Trigger, Framework, Story, Selling points, Problem, Agitate, Solve, Beats, Hooks, CTAs, Body, Length, Runtime, B-roll, Coverage, Creators, Written (Yes or No), State, Signed off by, Signed off on (both from the round's sign off, the same on every row). Personas, Selling points, Beats, Hooks, CTAs and B-roll hold one item per line in their cell ("H1 Question: {line}", "C1 Direct: {line}, sends to {destination}", "B04 {shot} ({beat})"), and long text is plain text |
 | Master Brief | Voice | Line of **Tone of voice and don'ts** | Part (Tone of voice, Do, Don't, Disclosure, File naming), Text |
 | Master Brief | Variants (agency only) | Variant in each concept's variant plan | Concept, Variant, Framework, Length, Hook ("H2 Demo first"), CTA, VO, B-roll ("B02, B05"), Note |
-| Creator Selection | Decisions | Creator with a call in the rounds in view | Creator, Network, Name, Concept, Product, Round, Your decision, What made the call, Your notes, Aspire notes for {brand}, Decided by, Decided on, Campaign match when decided, Why pass or why yes (the surprise reason in the client's words, blank when none), Status, Recommendation (agency only), Against the recommendation (agency only: Yes when the decision goes against the recommendation, as **A reason on the call** defines it, worked out on the page from both), Surprise (agency only: Yes for a pass on 75 or more or a pick under 60, as **Match score tuning** defines it), Expected cost (agency only), Aspire notes (agency only) |
+| Creator Selection | Decisions | Creator with a call in the rounds in view | Creator, Network, Name, Concept, Product, Round, Your decision, What made the call, Your notes, Aspire notes for {brand}, Decided by, Decided on, Campaign match when decided, Why pass or why yes (the surprise reason in the client's words, blank when none), Status, Recommendation (agency only), Against the recommendation (agency only: Yes when the decision goes against the recommendation, as **A reason on the call** defines it, worked out on the page from both), Surprise (agency only: Yes for a pass on a Strong score or a pick under Good, as **Match score tuning** defines it), Expected cost (agency only), Aspire notes (agency only) |
 | Creator Selection | Match agreement (agency only) | Band in **Match score tuning**'s **Agreement**, then a row for our top 10 and one for the agreement score | Measure (the band, "Our top 10" or "Agreement score"), Picked, Decided, Share, Verdict (on the agreement score row), Rounds |
 | Creator Selection | Weights (agency only) | Factor in **Retune** | Factor, Weight in use, Default or tuned on, Suggested, Change, Decisions it learned from |
-| Creator Selection | Creators | Creator the pool shows now, in its sort | Creator, Network, Name, Descriptor, City, Tier, Concept, Persona, Product, Rounds, Campaign match, Match band, Competitor (the conflict or past deals), Watch, Hook rate, Engagement on Reels, Reach, Engaged accounts, Latest post, Paid work before, Ad permissions, Instagram followers, Instagram engagement rate, Instagram average engagement, Instagram audience, the same four for TikTok, Why we picked them, Status, Your decision, Your notes, Aspire notes for {brand}, Expected cost (agency only), Cost per 1K reach (agency only), Aspire notes (agency only), Reply window (agency only), Email (agency only), Phone (agency only), Manager (agency only) |
+| Creator Selection | Creators | Creator the pool shows now, in its sort | Creator, Network, Name, Descriptor, City, Tier, Concept, Persona, Product, Rounds, Campaign match, Match band, Competitor (the conflict or past deals), Watch, Hook rate, Talks to camera, Engagement on Reels, Reach, Engaged accounts, Latest post, Paid work before, Ad permissions, Instagram followers, Instagram engagement rate, Instagram average engagement, Instagram audience, the same four for TikTok, Why we picked them, Status, Your decision, Your notes, Aspire notes for {brand}, Expected cost (agency only), Cost per 1K reach (agency only), Aspire notes (agency only), Reply window (agency only), Email (agency only), Phone (agency only), Manager (agency only) |
 | Selected Creators | Creator snapshot | Card the tab shows now, in its sort | Creator, Network, Name, Concept, Product, Returning, Step (a number, 0 to 8), Step name, Next or waiting on, Details to add (the count as the viewer counts them, so name and address only for the client), Missing (the details named, one per line, the same ones), Contract, Signed on (blank for the client until the fees are sent), Payment (the same), Payment date (the same), What they make, Usage, Exclusivity, If we drop them, Agreed fee and Fees approved on (each blank for the client until the fees are sent), Ship to (city and region, or pickup), Address confirmed, Footage files in, Footage files planned, one Footage column per deliverable ("Hooks in"), Shoot by, Status, Ad permissions, Brief state, Content state, Variants in, Variants approved, Variants planned, Content folder, Last update to {brand} (when the newest status update was posted), Waiting on (agency only), Last contact (agency only), Email (agency only), Phone (agency only), Manager (agency only), Paid so far (agency only) |
 | Selected Creators | Shipping list | Row in **Shipping** | Creator, Name, Item, Details from creator, Ship to (home or pickup), City, Region, Country, Visit date, Address confirmed, Carrier, Tracking, Shipped on, Delivered on, ETA, Product status, Source (the product status's tag), Updated by, Updated on, Address line 1 (agency only), Address line 2 (agency only), ZIP or postal code (agency only), Phone (agency only), Delivery note (agency only), Next step (agency only) |
 | Selected Creators | Rates and payments (agency only) | Row in **Contract and rates** | Creator, Concept, What they make, Usage, Exclusivity, Agreed fee (blank until agreed; Where it is says "In negotiation"), If we drop them, Where it is, Fees approved on, Payment status, Payment date, Contract, Signed on, UGC video rate, Reel collab rate, 90 day usage rate, Contracted total, Paid so far, Offer open, target and max (three columns), Counter, Expected cost, Cost per 1K reach |
@@ -1177,7 +1211,7 @@ What the export can't do yet, said plainly:
 
 "Page republished on every change. Numbers come from Atlas as of {time}. Post images are
 embedded snapshots; creator emails and the agency only Aspire notes never show to the client." Plus the
-fee rate label once. Then the artifact-standard footnote (`artifact-standard.md`). The page is
+fee rate label once. Then the artifact-standard footnote (**Artifact standard**). The page is
 shared with the client's approvers, so its source line uses the standard's shared-page audience
 line. The client view and the agency view each carry their own footnote, and the agency-only
 notes never appear in the client view's footnote. For editors only, any brand theme fallbacks
@@ -1228,9 +1262,9 @@ name the tab, never an older name for the part:
 ### Page mechanics
 
 Load `artifact-design` before building, and `dataviz` for any chart. Build every screen to
-**Design standards** below. Apply `theme:brand` per `theme.md`, **The CAS campaign page**. Concept chips use the theme's chart series; status pills and
+**Design standards** below. Apply `theme:brand` per **Theme**, **The CAS campaign page**. Concept chips use the theme's chart series; status pills and
 decisions keep their semantic colors under any theme. Creators are drawn with the creator card,
-images embedded per `creator-card.md`, **Images**, page profile. Publish with the Artifact tool
+images embedded per **Creator card**, **Images**, page profile. Publish with the Artifact tool
 and the page data capabilities in **1e**. The client's view is complete without the agency data,
 and the page renders before its data loads.
 
@@ -1303,7 +1337,7 @@ Dialog, Sheet, Select, Input, Textarea, Switch, Progress, Tooltip, Avatar, Separ
 Collapsible. Every section on a tab is a Card with a Collapsible header (**Collapsing sections**).
 Skeleton is the loading state of anything that waits for page data. Icons are Lucide, at the
 sizes the component gives them (`size-4` in buttons). The creator card keeps its own markup from
-`creator-card.md` and takes its colors from these tokens (**Brand theme on the page**).
+**Creator card** and takes its colors from these tokens (**Brand theme on the page**).
 
 #### Tokens
 
@@ -1393,7 +1427,7 @@ body{background-color:var(--background);color:var(--foreground);font-family:'Int
 </style>
 ```
 
-Paste the print block from `artifact-standard.md`, section 6, after this style, with the campaign's
+Paste the print block from **Artifact standard**, section 6, after this style, with the campaign's
 name as the title. Each tab is its own screen, so a printed page holds the tab on screen, and its
 tab bar shows which tab, filter, or sort was printed; leave the tab bars and their panels as they
 are. The viewer carries `data-print="hide"`, and every section's content prints open.
@@ -1418,7 +1452,7 @@ is `inline-flex`, so it takes the 44px height; a link inside a sentence stays in
   style, and no `style` attribute that sets a color, border or radius. No theme object in script
   (`const theme = {...}`) applied through inline styles, and no `style="background:var(--card)"`.
   Colors live only in the page's style blocks: **Tokens**, the theme block, and the creator card's own style block with its override. Two exceptions: the Aspire Atlas mark
-  is pasted as it is (`artifact-standard.md`), and a chart library that needs color values reads
+  is pasted as it is (**Artifact standard**), and a chart library that needs color values reads
   them from the CSS variables at run time (`getComputedStyle(document.documentElement)`), never from
   literals in the script.
 - Cards with any corner but `rounded-xl`.
@@ -1499,7 +1533,7 @@ visible edge on a card. A Switch keeps the `role="switch"` and `data-state` attr
 | Review panel | root, header, body | the Sheet content with `p-0 gap-0` in place of `p-6 gap-4` and `sm:max-w-2xl lg:max-w-6xl` in place of `sm:max-w-md lg:max-w-lg`; `flex h-14 shrink-0 items-center gap-2 border-b px-2 sm:px-4`; `relative flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_380px]` |
 | | player column, player, video box | `flex min-w-0 flex-col gap-2 bg-muted p-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-4 lg:overflow-y-auto`; the part that goes full screen, `flex w-full flex-col gap-2 bg-muted`, with `bg-background` in place of `bg-muted` in full screen, and `fixed inset-0 z-[60] justify-center p-2` added while it fills the window; `relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-xl bg-black` |
 | | video | `block h-auto w-auto max-w-full object-contain max-h-[calc(100dvh-21rem-env(safe-area-inset-bottom))] sm:max-h-[60vh] lg:max-h-[calc(100vh-13rem)]`, and `max-h-[calc(100dvh-8rem)]` in full screen |
-| | frame layer, safe zone, safe zone shades, safe zone outline | `pointer-events-none absolute`, placed over the video's frame with `left`, `top`, `width` and `height` in `style`; `absolute inset-0`; four shades, each `absolute bg-black/40` plus top `inset-x-0 top-0 h-[14%]`, bottom `inset-x-0 bottom-0 h-[35%]`, left `left-0 top-[14%] bottom-[35%] w-[6%]` and right `right-0 top-[14%] bottom-[35%] w-[6%]`; `absolute inset-[14%_6%_35%_6%] border border-dashed border-white/80` |
+| | frame layer, safe zone, safe zone shades, safe zone outline | `pointer-events-none absolute`, placed over the video's frame with `left`, `top`, `width` and `height` in `style`; `absolute inset-0`; three shades, each `absolute bg-black/40` plus top `inset-x-0 top-0 h-[14%]`, bottom `inset-x-0 bottom-0 h-[35%]` and right `right-0 top-[14%] bottom-[35%] w-[15%]`, and the always covered band `absolute inset-x-0 bottom-0 h-[20%] bg-black/40` over the bottom shade; `absolute inset-[14%_15%_35%_0] border border-dashed border-white/80` |
 | | inline styles | The player's only inline styles set position and size, never a color, border or radius, like the Factor bar's width: the frame layer's `left`, `top`, `width` and `height`, the played bar's `width`, and the thumb's and each marker's `left` |
 | | drawing surface, stroke, stroke under, pens | an `svg` with `viewBox="0 0 1 1"` and `preserveAspectRatio="none"`, `absolute inset-0 h-full w-full`, plus `pointer-events-auto touch-pinch-zoom cursor-crosshair` while drawing, which stops a finger from scrolling but lets two fingers zoom; each `path` `fill-none [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]` with `stroke-[3px]` (Thin) or `stroke-[6px]` (Thick); under it the same path in `stroke-black/60` with `stroke-[5px]` (Thin) or `stroke-[8px]` (Thick); the pens `stroke-red-500`, `stroke-amber-400`, `stroke-sky-400`, and their dots `bg-red-500`, `bg-amber-400`, `bg-sky-400` |
 | | scrubber, track, played, thumb | `relative h-11 w-full cursor-pointer touch-none select-none` on the `role="slider"` element; `absolute inset-x-0 bottom-3 h-1.5 rounded-full bg-primary/20`; `h-full rounded-full bg-primary`, as wide as the time played (a `width` in `style`); `absolute bottom-[0.4375rem] size-4 -translate-x-1/2 rounded-full border-2 border-primary bg-background shadow focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring` |
@@ -1522,7 +1556,7 @@ card titles, `text-xl` for section titles, `text-2xl` for the page title. Weight
 | soft | New, Not started, Not received, Edited by {name}, Synced from Atlas, Sheet, Claude, From {file label}, Not sent, Not due, Good, Possible, Not scored yet, Too few decisions to judge yet, Not recorded yet, Resolved, Agency only, Awaiting decision, Unreviewed, Unpriced, Not sent yet, not asked yet, not shipped, Planned, Done, Returning, Up next, Paused, Not done, round closed, Scanned, Not read, Draft, Needs work, New concept, Carried forward, Deferred, With Aspire QA, Not cut yet, Not under contract, Back with editor, Not checked, Can't check, Version {k}, Proposed, Dropped, From round {n} results |
 | processing | Testing, Needs client review, Sent, Invoice sent, 50% paid, Offer sent, Details received, Shipped, Brief sent, in negotiation, In production, Now, Coming soon, Scanning, In review with client, Waiting for your sign off, Signed off, Aspire to confirm |
 | success | Winning, under target, Signed, Paid in full, Confirmed, Kept last round's product, Fees approved, Strong, Holding up, Picked, Priority Yes, Yes, Approved, Agreed, Delivered, Brief accepted, Granted, In market, Ahead, On track, Active, Updated {n}, Signed off, Pass, Accepted, Applied |
-| warning | Watch, Fatigued, details to add, On hold, Not confirmed for round {n}, More than planned, Fees changed since you approved, This isn't an approval you made, Weak, Partly matching, Past competitor deal, Paid partnership: {competitor}, Changes requested, This isn't a sign off you made, This isn't a decision you made, This isn't a call you made, Approved on the earlier page, not recorded, Fail, Not counted, Over budget, Maybe, Countered, Your call needed, No reply yet, Brief changed, Pending, waiting for your approval, Running behind, Launch at risk, over target, days late, Waiting on you, Out of stock, Still needed, Needs a concept, Not in products in scope, Removed, Used in round {r}, Broken, Plan broken, Override, Cut for {concept}, Plan changed since this cut, Past the plan, Results changed |
+| warning | Watch, Fatigued, details to add, On hold, Not confirmed for round {n}, More than planned, Fees changed since you approved, This isn't an approval you made, Weak, Partly matching, Works with {competitor}, Paid partnership: {competitor}, Changes requested, This isn't a sign off you made, This isn't a decision you made, This isn't a call you made, Approved on the earlier page, not recorded, Fail, Not counted, Over budget, Maybe, Countered, Your call needed, No reply yet, Brief changed, Pending, waiting for your approval, Running behind, Launch at risk, over target, days late, Waiting on you, Out of stock, Still needed, Needs a concept, Not in products in scope, Removed, Used in round {r}, Broken, Plan broken, Override, Cut for {concept}, Plan changed since this cut, Past the plan, Results changed |
 | error | Retire, Competitor conflict, Choosing differently, Passed, No, Rejected, Declined, returned, Couldn't scan, Not added, Couldn't import |
 
 The decision's Badge takes the variant of its choice (Unreviewed is soft). The match score's
@@ -1542,21 +1576,21 @@ label each series in text, so no chart reads by color alone.
 
 #### Brand theme on the page
 
-Read `theme:brand` the way `theme.md`, **Applying the theme**, **Reading**, says. No theme, or one
+Read `theme:brand` the way **Theme**, **Applying the theme**, **Reading**, says. No theme, or one
 that does not parse: the Atlas tokens above stand. With a theme, it overrides these tokens only,
-in each mode from that mode's values. The table is in `theme.md`, **The CAS campaign page**:
+in each mode from that mode's values. The table is in **Theme**, **The CAS campaign page**:
 
 - `--primary` and `--primary-foreground`: buttons, switches, progress, tooltips and the header
   band.
 - `--ring`: focus rings.
 - `--chart-1` to `--chart-5` and their foregrounds: concept colors and charts.
-- The header band and the logo, per `theme.md`, **Header** and **Logo**.
+- The header band and the logo, per **Theme**, **Header** and **Logo**.
 
 Surfaces, text, borders and the font stay Atlas's, so every brand's page reads the same way.
 Status pills, decisions, deltas and alerts keep their semantic colors.
 
 **Contrast check.** Before publishing, check every overridden token in each mode with `contrast()`
-from `theme.md`, **Theme build**, against the thresholds below. A token that fails takes the
+from **Theme**, **Theme build**, against the thresholds below. A token that fails takes the
 Atlas default for that token in that mode. A fill and its foreground fall back together
 (`--primary` with `--primary-foreground`, `--chart-n` with `--chart-n-foreground`), so a brand
 fill never meets an Atlas foreground; any other token falls back alone:
@@ -1568,14 +1602,14 @@ fill never meets an Atlas foreground; any other token falls back alone:
 | `--primary` on `--background`, when the page uses it as text (link buttons) | 4.5:1, else links use `text-foreground` with an underline |
 | `--ring` on `--background` | 4.5:1 (it is also the creator card's fit ring, drawn as text) |
 | each `--chart-n` on `--card` | 3:1 |
-| `--chart-n-foreground` on `--chart-n` | 4.5:1: white or near-black, whichever `on()` in `theme.md` picks; if neither reads, the chip shows a `border-chart-{n}` dot and `text-foreground` instead |
+| `--chart-n-foreground` on `--chart-n` | 4.5:1: white or near-black, whichever `on()` in **Theme** picks; if neither reads, the chip shows a `border-chart-{n}` dot and `text-foreground` instead |
 
 Each fallback is one line in `agency/design` (**1e**): "{mode} mode: the brand's {role} did not
 read clearly on {what}, so the page uses the Atlas default." The footer shows these lines under
 an "Agency only" rule, to editors only. The client never sees them. A theme with nothing to fall
 back on writes no lines and shows nothing.
 
-**The creator card** on this page takes the override in `theme.md`, **The CAS campaign page**,
+**The creator card** on this page takes the override in **Theme**, **The CAS campaign page**,
 in place of the one in **Creator card**, so its surfaces and text follow these tokens and its fit
 ring follows `--ring`.
 
@@ -1666,10 +1700,10 @@ prefixes.
     nothing about spend shows before the page holds the round's results, after which each
     in-market day's spend and ROAS equal that week's in **Weekly spend and return**.
 14. Master Brief: the status Badge follows step 4; the meter and counts match the brief and the
-    roster, and the client's meter leaves the variant plan out; every concept chip opens its
+    roster, and the client's meter counts the variant plan only while `variantPlanToClient` is on; every concept chip opens its
     concept; **Needs a concept** lists exactly the products in scope with no concept, then the
-    deferred concepts; the variant
-    plan, **Frameworks**, **Versions** and **Reset to original** never render for the client or
+    deferred concepts; the variant plan renders for the client read only and only while it is
+    on, and **Frameworks**, **Versions** and **Reset to original** never render for the client or
     in **Preview as client**; the rich text toolbar never calls `execCommand`, and a pasted
     `<script>`, `<img onerror>` or `javascript:` link leaves nothing but its text.
 15. Master Brief, import and rounds: **Import**, **Start from round {m}** and **Defer to next
@@ -1701,10 +1735,10 @@ prefixes.
 18. The match score: on each side, a creator's score reads the same on the Table, the card's
     ring, the score's reasons, **Export**, the sort and the creator viewer, and equals `score` in
     that side's stored result; the client and **Preview as client** show the client's score, with
-    four factor rows, levels ranked over the creators sent, and no price, expected cost, target
-    rate, weight or agency score anywhere they read, `scores` included; the agency sees five rows
-    and "The client sees {n}, without price"; a bio naming a saved competitor halves the score and
-    reads Competitor conflict; every input left out is named under "Scored without"; making a
+    five factor rows, levels ranked over the creators sent, and no price, expected cost, target
+    rate, weight or agency score anywhere they read, `scores` included; the agency sees six rows
+    and "The client sees {n}, without price"; a creator working with a saved competitor keeps
+    their score with "Works with {competitor}", or sits in Excluded; every input left out is named under "Scored without"; making a
     decision changes no score; each page edit **The match score** lists re-scores on the page and
     the client's open view follows; a Done round's scores don't move; a brief run or import leaves
     the **Casting** part as it was; the Factor bar's colors are green and amber under every brand
@@ -1726,8 +1760,8 @@ prefixes.
     by 375 phone held sideways the post still shows above the peeked sheet; an edited note's **Show history** lists its earlier text; and Back closes the
     viewer on the list where it was.
 20. Match score tuning: the section renders for an Editor only, never for a Contributor, a
-    Viewer or in **Preview as client**, and the page itself holds none of its figures or weights; a client's No on a creator their ring shows at 75 or more asks "Why pass?", and a
-    Priority Yes or Yes under 60 asks "What made them a yes?", each once, dismissible, with the call
+    Viewer or in **Preview as client**, and the page itself holds none of its figures or weights; a client's No on a creator their ring shows as Strong asks "Why pass?", and a
+    Priority Yes or Yes under Good asks "What made them a yes?", each once, dismissible, with the call
     already saved before it shows; Maybe and an unscored creator never ask; the surprise reason
     saves on the client's own call with `at`, and a changed call drops it; the agreement figures,
     the top 10, the surprises and the patterns count only the calls **What the row shows** counts,

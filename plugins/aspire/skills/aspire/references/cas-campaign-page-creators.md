@@ -1,9 +1,45 @@
 # CAS campaign page: Selected Creators and Content Review
 
-Part of the CAS campaign reference. `cas-campaign.md` holds the state model, setup interview,
-dispatch table, gate packets and flows, and its **1d** maps every part of the campaign page to
-its file. A section named here without a file, such as **Gate 2** or **1e**, is in the file
-that map gives.
+Part of the CAS campaign reference. Its main file holds the state model, setup interview,
+dispatch table, gate packets and flows, and `SKILL.md` **Sections** maps every part of the
+campaign page to its file. A section named here without a file, such as **Gate 2** or **1e**,
+is in the file that map gives.
+
+## Contents
+
+- [Selected Creators](#selected-creators)
+  - [Steps](#steps)
+  - [What we're waiting on](#what-were-waiting-on)
+  - [Round totals](#round-totals)
+  - [The toolbar](#the-toolbar)
+  - [The card](#the-card)
+  - [Details to add](#details-to-add)
+  - [Creator records](#creator-records)
+  - [Concept and variant plan](#concept-and-variant-plan)
+  - [Cut tiles](#cut-tiles)
+  - [Status updates](#status-updates)
+  - [Contract and rates](#contract-and-rates)
+  - [Shipping](#shipping)
+  - [Brief and content](#brief-and-content)
+- [Content Review](#content-review)
+  - [Whose cuts are here](#whose-cuts-are-here)
+  - [Statuses](#statuses)
+  - [The queue](#the-queue)
+  - [Adding a cut](#adding-a-cut)
+  - [What the client sees](#what-the-client-sees)
+  - [A done round](#a-done-round)
+  - [The review panel](#the-review-panel)
+  - [The player](#the-player)
+  - [Comments on a cut](#comments-on-a-cut)
+  - [Drawing on the frame](#drawing-on-the-frame)
+  - [Agency only comments on a cut](#agency-only-comments-on-a-cut)
+  - [Sharing a cut](#sharing-a-cut)
+  - [A linked cut in the panel](#a-linked-cut-in-the-panel)
+  - [The status block](#the-status-block)
+  - [Versions](#versions)
+  - [Compare](#compare)
+  - [The status flow](#the-status-flow)
+  - [The brief check](#the-brief-check)
 
 ### Selected Creators
 
@@ -193,8 +229,8 @@ to that hash opens the card expanded and scrolls to it.
     whose record has nothing in it yet shows "Not recorded yet" under it.
   - **Details to add**: each missing detail as a row with its fix (below).
   - **Concept and variant plan**: the concept and persona Selects, the product, the brief's hooks,
-    CTAs and selling points for the concept, and, for the agency only, the variant plan with its
-    overrides (**Concept and variant plan** below); then the brief state, content state and
+    CTAs and selling points for the concept, and the variant plan (the client's read only while
+    `variantPlanToClient` is on; overrides the agency's) (**Concept and variant plan** below); then the brief state, content state and
     content folder.
   - **Shipping**: the three step timeline, the shipping record and its controls, as in
     **Shipping** below, for this creator.
@@ -218,7 +254,7 @@ to that hash opens the card expanded and scrolls to it.
     first, one line each with its date and summary; and the email drafts for the creator (offer,
     counter, accept, chase, details, brief), each with its template, subject, whether and when it
     was sent, and a ghost Button "Copy draft". Drafts are written and sent from the chat
-    (`rates-and-terms.md`, **Drafts**, **1f**), never from the card.
+    (**Rates and terms**, **Drafts**, **1f**), never from the card.
 
 #### Details to add
 
@@ -277,7 +313,7 @@ round** carries into the new round's roster, so the page and Atlas agree in ever
 | ------ | ------ | --------- |
 | Contract | `contract`, `{status, signedAt}`: `status` not-sent, sent or signed, read as Not sent, Sent and Signed; `signedAt` the signed date | Agency, a Select and a date Input |
 | Rates | `rate-ugc`, `rate-reel`, `rate-usage90` on `agency/creator-{net}-{handle}-r{round}`, the round's three rates per deliverable, copied by Claude at each publish from the round's roster `rates`, which the chat writes when they are recorded (**Rates and terms**). A page from before kept them on `agency/creator-{net}-{handle}`: they read as the newest round's when its own document has none, and the next publish writes them there | The chat only |
-| Contracted total | Not stored: the agreed fee plus its allowlisting uplift, as **Totals** gives it (`rates-and-terms.md`, **Contract and rates**) | Nobody; worked out |
+| Contracted total | Not stored: the agreed fee plus its allowlisting uplift, as **Totals** gives it (**Rates and terms**, **Contract and rates**) | Nobody; worked out |
 | Payment | `payment`, `{status, at, paidPct}`: `status` invoice-sent, half-paid, paid or on-hold, read as Invoice sent, "50% paid, the rest on final cut sign off", Paid in full and On hold; `at` its date; `paidPct` 0, 50 or 100, set with the status (an On hold keeps the one before it). The amount paid so far is `paidPct` of the contracted total, worked out on the Editor's page, so no amount is stored. `paidPct` is client readable and tells the client only whether half was paid before an On hold, never an amount | Agency, a Select; shown and saved only once the fees are sent |
 | Ship to | `shipTo`, `{kind, confirmed, visitDate}`: `kind` home or pickup; `confirmed` true once the address is confirmed for this round; `visitDate` for a pickup. Never any part of the address | Agency; Claude from the details reply |
 | Shipping | `productStatus` (not-shipped, shipped, delivered, returned or kept), `item` (what was sent: the round's product and its options, from the details reply), `shipping` (the carrier), `tracking`, `shippedAt`, `deliveredAt`, `eta` (typed only), `etaEstimate` (from **Mark shipped**), each its own stamp, on both `client/creator-{net}-{handle}-r{round}` and this document | Both sides; the newer `at` wins per field (**Who sees what**) |
@@ -385,7 +421,7 @@ has removed doesn't show here; a part still blank in the brief shows as its brac
 creator with no live concept shows the agency the warning Badge "Needs a concept"; the client sees
 no part of the brief for them.
 
-**The variant plan, agency only.** Under a dashed rule headed "Agency only", a Table of V1 to
+**The variant plan.** For the agency, under a dashed rule headed "Agency only", a Table of V1 to
 V{v}, {v} being the program terms' variants per creator (**Variants per creator**), at most 5.
 Columns: Variant, Framework, Length, Hook, CTA, Live post, and From. On a phone it is a stack of Cards, one
 per variant, with the same fields (**Responsive**, **Tables**).
@@ -460,10 +496,10 @@ handle a link to their card's block, so an Editor changing the brief's plan sees
 
 **What the client sees.** The concept and persona as labels, the product, and the brief's
 positioning line, hooks, CTAs and selling points, all of which they read in the brief already.
-Not the variant plan: no framework, length, hook or CTA per variant, no override, and no "Broken"
-Badge. Their **Variants this round** shows V1 to V{v} with each cut's status only. The plan and
-the overrides live only in `agency`, so neither the page itself nor any client readable document
-holds them (**Who sees what**; **1e**, **Checking the roles**).
+While `variantPlanToClient` is on, the plan read only from `plans/{net}-{handle}-r{round}`:
+Variant, Framework, Length, Hook, CTA and Funnel job (the concept's) as labels, never a Live post, From, override
+or "Broken"; off, none. **Variants this round** shows each cut's status only. Overrides and who
+set them live only in `agency`, and the plan is never in the page itself (**Who sees what**; **1e**, **Checking the roles**).
 
 **Reading a creator's variant.** Content Review and Ad Performance name a variant's framework, hook
 and CTA by reading them through this block's rule, never from a copy, so all three tabs agree:
@@ -674,7 +710,7 @@ and only once the fees are sent; the agency also sees the rate per deliverable, 
 counter and the agreed fee. Before the fees are sent, the client sees the creators and "Fees show
 here once they are sent for your approval." **Totals**, agency only, close the section: the
 campaign at open, target and max, and at what is agreed so far, with the allowlisting uplift as its
-own line unless allowlisting is off. Full detail: `rates-and-terms.md`, **Contract and rates**.
+own line unless allowlisting is off. Full detail: **Rates and terms**, **Contract and rates**.
 
 Once the fees are sent, each agency row also carries the creator's contract record (status and signed
 date), the round's rates per deliverable, the contracted total, and the payment status with the
@@ -722,7 +758,7 @@ What the section's header shows, for both sides:
 - **After step 3 is cleared**, the client's header stays "Fees approved {date}", and the page
   compares the fees with the copy in Gate 3's recorded `approval`. A fee, a creator or the uplift
   that changed since shows the agency only a warning Badge "Fees changed after approval" with the
-  lines that differ. A change like that goes to the client as a your call (`rates-and-terms.md`,
+  lines that differ. A change like that goes to the client as a your call (**Rates and terms**,
   **Replies**), recorded in the chat; it never reopens step 3 on its own.
 - **Not counted** (warning), for the agency only, on an approval from an account on Aspire's side
   or one the CM refused.
@@ -816,7 +852,7 @@ cut** on each for the agency.
 
 A cut's status is the status of its newest version, worked out live from the page data. Nobody
 sets it by hand, and no record the page reads stores it: the `cut` finding in Atlas is a copy the
-page never reads back (`cas-campaign.md`, **Pulling decisions**, **The cut records**). The rows below are read in order, and the first that
+page never reads back (**CAS campaign**, **Pulling decisions**, **The cut records**). The rows below are read in order, and the first that
 holds is the status, so a version with a call never reads as in QA.
 
 **The call on a version** is the client's call that counts on it (**The status flow**, **The call
@@ -1000,12 +1036,11 @@ fit and keep the master in Drive or Frame.io.
 #### What the client sees
 
 The tiles, the filter, the creator tabs and their dots, and per variant the poster, "V{n}", the
-version, the stage, the status and the open comments. Not Hook + CTA or Framework: they are the
-creator's variant plan, which is agency only (**Concept and variant plan**, **What the client
-sees**), so those columns and the plan under an empty slot never render for the client or in
-**Preview as client**, and the client's export leaves them out. Showing them would need a client
-readable copy Claude writes at publish and a new **Who sees what** row, which this tab doesn't
-add.
+version, the stage, the status and the open comments. Not Hook + CTA or Framework: this tab
+keeps the creator's variant plan agency only, even while `variantPlanToClient` shows it on the
+card (**Concept and variant plan**, **What the client sees**), so those columns and the plan under
+an empty slot never render for the client or in **Preview as client**, and the client's export
+leaves them out.
 
 The client sees that a cut is With Aspire QA, but works on what was sent to them: their row shows
 the newest version sent, "Version 1 · Aspire is checking version 2", and a cut with no version
@@ -1157,8 +1192,9 @@ yet): one step is 1/30 of a second. The frame number doesn't show, the frame But
 no `frame:`. Once the rate is learned, the Tooltips and the frame number update without a reload.
 
 **Reels safe zone.** An overlay on the frame showing where Instagram's Reels screen covers the
-video: the top 14%, the bottom 35% and 6% at each side are shaded, and the rest has a dashed
-outline, following Meta's guidance for Reels ads. It is drawn over the video's frame, not the
+video, as **CAS paid**, **Text placement and safe zones**, defines it: the top 14%, the bottom 35%
+and the right 15% are shaded, the bottom 20% that the ad's caption and button always cover is shaded
+darker, and the rest has a dashed outline. It is drawn over the video's frame, not the
 letterbox around it, and scales with it. The overlay ignores taps, so the video and drawing work
 through it. A cut whose frame isn't 9:16 still shows it, with the line "This cut isn't 9:16, so the
 safe zone is only a guide." under the player while it is on.
@@ -1675,19 +1711,19 @@ until the file fills it.
 
 | # | Check | Id | Checked by |
 | --- | ----- | --- | ---------- |
-| 1 | The hook lands in the first 2 seconds | `hook` | An Editor |
+| 1 | The hook lands in the first 3 seconds | `hook` | An Editor |
 | 2 | Brand mark in the first 3 seconds | `brand` | An Editor |
 | 3 | Product on screen by 0:04 | `product` | An Editor |
 | 4 | The CTA matches the brief | `cta` | An Editor |
 | 5 | Captions burned in | `captions` | An Editor |
-| 6 | Clear of the Reels safe zones | `safezone` | An Editor, with the overlay (**Reels safe zone**) |
+| 6 | Clear of the Reels safe zones: no text in the darker bottom band | `safezone` | An Editor, with the overlay (**Reels safe zone**) |
 | 7 | Paid partnership disclosure in the final 5 seconds | `disclosure` | An Editor |
 | 8 | Runtime 15 to 60 seconds at 9:16 | `runtime` | The file |
 
 **Each row.** The result Badge (Pass success, Fail warning, Not checked soft, Can't check soft),
 the check's name, and on the right, for the agency in the current round, two ghost Buttons size
 sm, "Pass" and "Fail", with `aria-pressed` and the toggle pressed classes (**Component classes**,
-Review panel). Checks 1, 2, 3 and 7 add a link Button with their window, "Watch 0:00 to 0:02",
+Review panel). Checks 1, 2, 3 and 7 add a link Button with their window, "Watch 0:00 to 0:03",
 "Watch 0:00 to 0:03", "Watch 0:00 to 0:04" and "Watch the last 5 seconds", which seeks to the
 window's start, plays it, and pauses at its end. Check 3 names the creator's product for the round
 under it ("Product: {name}", **Selected Creators**). The Badge's Tooltip says who ticked it and
@@ -1739,7 +1775,7 @@ confirms each one.
 - **The frames.** The page draws frames of the version's own video onto a canvas: 0.5, 1, 1.5, 2,
   2.5, 3, 3.5 and 4 seconds; one every 3 seconds from there to 5 seconds before the end; each
   second of the final 5 seconds; and 0.2 seconds before the end. It follows **Which frames** in
-  `content-review.md`, with more frames in the windows the checks name. Past the count
+  **Content review**, with more frames in the windows the checks name. Past the count
   `sample.limits()` allows, middle frames are dropped first. Each frame is scaled to 720 pixels tall
   and saved as JPEG at 0.85 quality, under the largest file the limits allow. The upload is served
   from the page's own address, so the canvas can be read; a frame that can't be drawn is left out
@@ -1747,7 +1783,8 @@ confirms each one.
 - **The call.** `sample.json` on the default tier, with `cache` left on, once per press. The input
   holds the instruction, the seven checks with their windows, each frame's time in order, {brand},
   the product's name, the hook line and the CTA line from the plan, the safe zone's shares of the
-  frame (**Reels safe zone**), and the shape to answer in: `{checks: {hook, brand, product, cta,
+  frame and its always covered bottom 20% (**Reels safe zone**), with the rule that `safezone`
+  fails only on text in that band, and the shape to answer in: `{checks: {hook, brand, product, cta,
   captions, safezone, disclosure}}`, each `{value: "pass" | "fail" | "unsure", at: seconds or
   null, why: "one sentence"}`. The instruction carries the content review rules: judge only what
   the frames show, never infer speech from pictures, and pass the disclosure only on a visible

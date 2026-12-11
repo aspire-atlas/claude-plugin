@@ -34,19 +34,30 @@ the skeleton and the blocks alone.
 | Code | Kind of page | Reader | Built by flow |
 | ---- | ------------ | ------ | ------------- |
 | I1 | Shortlist | The influencer manager | Creator vetting, on a pool from creator discovery |
+| I4 | Plan | The influencer manager | Creator brief, campaign mode |
+| O1 | Readout | The social team | Weekly insights report, or the profile analyst for one account |
 | O3 | Readout, split | Marketing leadership | Market signal, leadership page |
-| P1 | Plan | Paid social, then creative | Ad reuse |
+| P1 | Shortlist | Paid social, then creative | Ad reuse |
 <!-- /examples -->
+
+## Contents
+
+- [What each example sets](#what-each-example-sets)
+- [The examples library](#the-examples-library)
 
 ## What each example sets
 
 Which block holds each element is in `blocks.md`, section 5. Each flow's reference says where
-they go on its page.
+they go on its page. Every element that shows a post (a card, a scored row, a storyboard) also
+carries the metrics the code's row in `SKILL.md`, section 8, requires, or the reason one is not
+available.
 
 ### I1: which creators to contact for this launch, and why
 
 What makes it work: the headline is the decision ("49 creators reviewed. Contact 11 this week."),
-with a reason for every yes, maybe, and no, plus fees and expected return.
+with a reason for every yes, maybe, and no, plus fees and expected return. Before the list, the
+page shows what works with the product, where people get stuck, and what that means for picking,
+and every check names the finding it comes from.
 
 1. A headline with how many were reviewed and how many to contact, and by when.
 2. A verdict tally: yes, maybe, and no with counts and the reasons behind each column.
@@ -58,6 +69,67 @@ with a reason for every yes, maybe, and no, plus fees and expected return.
 6. Next steps in order, each with its week and the creators it covers.
 7. A clock from offers to the first read of results.
 8. How the verdict was made: both scores, the verdict lines, the weights, and every correction.
+9. What people are doing well with the product: a chart of views against each creator's usual
+   (the post's views divided by the creator's 90-day median) by what the post does, with how many
+   posts were measured and named example posts for each pattern.
+10. Where people get stuck: the comment sentiment counts, each challenge numbered with quoted and
+    linked posts, and a chart of the other brands the posts name.
+11. What this means for picking: how concentrated reach is (the top post's share, the paid partner
+    posts) and how scarce the target market is, which explains a list shorter than asked.
+12. What we look for: each check names the finding it comes from ("Doing well", "Challenge 3",
+    "Reach", "US supply"), with a 1, ½, or 0 mark per creator and the bar for a yes in plain
+    words; a check a finding suggests but the brand hasn't saved is a proposed change in Decisions.
+
+### I4: a dated creator plan for a season or launch, sent to the creators
+
+What makes it work: a late, crowded season becomes a plan the influencer manager can run from the
+page. The headline is the plan and its deadline, every step has a date and a reason, every creator
+has one job and one tracked code, and rules for the first 72 hours say what to do with each post.
+
+1. A headline with how many creators, the condition, and the deadline ("15 creators who already
+   post about the brand, if offers go out Monday and the deal is set by Wednesday"), and the
+   strategy in one sentence.
+2. A timeline of the dated milestones, each with its day count from today: offers out, launch, the
+   sale days, and the shipping cut-off.
+3. Why this plan: up to three findings, each a multiple of the creators' usual views with the post
+   count behind it, a thin one marked as thin.
+4. A late-start note when time is short: booking lead times, rate pressure, and the draft and
+   approval dates.
+5. Next steps in order, each with its date and its reason.
+6. What the brand must settle before the deal (price, retailer link, stock, codes), with a worked
+   per-order example of what each order leaves after the discount, product cost, fees, and the
+   creator's payout.
+7. Creators and fees: the total at target, at opening offers, and at the maximum, and what is not
+   priced yet, named.
+8. Who posts when: each creator's moment and kind of post.
+9. Contract terms to agree (what, what to ask for, why) and a 72-hour rule table: boost, leave,
+   re-cut, or pause, by multiple of the creator's usual views.
+10. A reporting rhythm with dated reviews and recaps.
+11. Evidence: a post card behind each finding, with its multiple, date, and handle.
+12. The creator brief itself.
+
+### O1: why last week's posts did well, and whether it is a pattern
+
+What makes it work: the headline is a creative finding, not a total. It names what the best posts
+shared and how much of the week's views and shares they drew, ties each finding to the posts, their
+openings, and their asks, measures against a typical week, and names every gap.
+
+1. A headline with the creative pattern and its share of the week's views and shares, and a line on
+   the week's change and what did least.
+2. Tallies per platform against the typical week, with the post counts.
+3. A team update ready to paste, with a version for each audience the page names.
+4. What the best posts had in common: ranked post cards, each with its cover, opening, and the ask
+   to viewers.
+5. A creative choices table: choice, posts, views, against typical, and shares per 1,000 views.
+6. A chart of recent weeks' posts against a typical post, by group, with any excluded outlier named
+   and why.
+7. Comment themes, with the ask that drew the comments counted.
+8. A read of each platform that went differently, with one test to run.
+9. Next week: decisions and steps.
+10. The week in numbers against the 8-week median, with the date views were read.
+11. Every post: views, against typical, likes, comments, and shares, newest first.
+12. What is missing, named: reach, follower growth, saves, retention, and the platforms not read.
+13. How it was worked out: the sources, the baseline, and how openings were grouped.
 
 ### O3: where we stand against competitors, and what to do
 
@@ -78,20 +150,35 @@ plan with owners.
 
 ### P1: which creator posts to run as ads, and how to cut them
 
-What makes it work: the scoring shown in full and shot-by-shot edit plans with timestamps. Paid
-results are still to come: until a Meta ad account is connected, the page names that gap.
+What makes it work: the reasoning is the story. The reader sees how much Atlas read to get to
+the recommended posts, what it learned from the posts, and why each pick won, with the scoring in full below
+and shot-by-shot edit plans with timestamps. Paid results are still to come: until a Meta ad
+account is connected, the page names that gap.
 
 1. The answer and the takeaway first, then up to four recommendations as ranked next steps.
-2. The scoring method in full: each criterion with its weight, what a high and a low score mean,
+2. How Atlas got there: one strip of counts from the posts considered per platform to the posts
+   recommended (about the brand, videos, read frame by frame, scored), each the run's own count.
+3. What Atlas learned, up to three learnings, each with the claim, a headline stat with the posts
+   behind it, what it is set against, a frame pair in words (one post where it works and one where
+   it misses, each with its handle and timecode), and a "So Atlas recommends" line. The first
+   learning carries the page's one chart; the others give their measure in words.
+4. The posts Atlas recommends, found then briefed as two groups, each checked against every
+   learning in the learnings' order: a ✓ where it meets one, a "+" with the fix the cut list makes
+   where it misses, and one line on why it was picked. The candidates held back are named with
+   their scores and the reason (counts only on a page for a client).
+5. The scoring method in full: each criterion with its weight, what a high and a low score mean,
    the score bands, and any override.
-3. Every post scored, with thumbnail, handle, source, date, length, score, verdict, and a note.
-4. What the scores show, each with a "So:" line and a visual that proves it.
-5. One cut structure and the specs every cut shares.
-6. A storyboard per recommended ad: a still for every beat, timecodes, a one-line description, a
+6. Every post scored, as one line of counts by verdict and by path. The full table (handle,
+   source, date, length, score, verdict, and a note per post) and the ratings matrix are in the
+   chat summary, not on the page.
+7. One cut structure and the specs every cut shares.
+8. A storyboard per recommended ad: a still for every beat, timecodes, a one-line description, a
    duration strip, and edit notes.
-7. A test plan: one variable per test, a hypothesis, and the Scale, Fix, or Stop rule for each.
-8. Approvals and access needed, with when; rights for each candidate, with its expiry.
-9. A brief for the next creator round, offered as a draft.
+9. A test plan: one variable per test, a hypothesis, and the Scale, Fix, or Stop rule for each.
+   The test weeks are the dates on the next steps.
+10. Approvals and access needed, with when; rights for each recommended candidate as one evidence
+    line with its source and expiry.
+11. A brief for the next creator round, offered as a draft.
 
 ## The examples library
 

@@ -7,6 +7,16 @@ SKILL.md offers it and launches it. In a session where plugin agents do not load
 launches a general-purpose subagent with "Read and follow the agent file
 `${CLAUDE_PLUGIN_ROOT}/agents/{agent}.md`, mode `sample`, and this file", or follows both itself.
 
+A bold section name with no file beside it (**Artifact standard**, **Fee calculator**) is another part of this skill;
+`SKILL.md`'s **Sections** index names its file.
+
+## Contents
+
+- [Rules](#rules)
+- [Which holiday](#which-holiday)
+- [What each agent's sample shows](#what-each-agents-sample-shows)
+- [Output to the main thread (under 80 words)](#output-to-the-main-thread-under-80-words)
+
 ## Rules
 
 1. **No Atlas, no writes.** A sample calls no Atlas tool, starts no discovery, saves nothing,
@@ -27,11 +37,11 @@ launches a general-purpose subagent with "Read and follow the agent file
    - A banner at the top of the page says: "Sample · invented data for {holiday} {year}. Not from
      Atlas." The page carries the mark and the sample source
      line in place of the real one (the sample variant in
-     [`artifact-standard.md`](../artifact-standard.md)).
+     **Artifact standard**).
 3. **The real page, smaller.** Follow the agent's own reference for page structure, section
    order, chrome, and wording rules, with every section present, at the smallest size that still
    shows how it works: three creators where the real page has ten, five posts where it has
-   fifty, one deliverable per phase. Fees use the Aspire recommended rates from `fees.md` on the
+   fifty, one deliverable per phase. Fees use the Aspire recommended rates from **Fee calculator** on the
    sample's view counts and are labelled as forecasts. A section the agent leaves out when data is
    missing appears in the sample with sample data, so the reader sees it.
 4. **Holiday theme.** The sample's campaign is set around the holiday (the angle in the table).
@@ -64,7 +74,7 @@ Memorial Day, Juneteenth, Veterans Day) are left out, so a sample campaign never
 | Thanksgiving | Fourth Thursday of November | Kettle & Crumb | Hosting the Thanksgiving table | `#B5651D` | `#6B3E26` | `#6B3E26` |
 | Christmas | 25 December | Ridgeline Outfitters | Gifts under the tree | `#1F6B45` | `#B3232E` | `#1F5A3B` |
 
-Check the `ink` value against the page background with the contrast function in `theme.md`,
+Check the `ink` value against the page background with the contrast function in **Theme**,
 **Theme build**; text that fails 4.5:1 switches to the page's own text color.
 
 ### Holiday snippet
@@ -115,23 +125,24 @@ print(json.dumps({"holiday": name, "date": day.isoformat(), "year": day.year, "d
 | `atlas-creator-vetting` | Approve, maybe, or reject for a short list | 5 creators |
 | `atlas-content-review` | One draft reviewed against the brief | 1 draft |
 | `atlas-post-analysis` | One sample creator's holiday Reel analyzed in depth: brands on screen, safety, disclosure | 1 post, 4 brands |
-| `atlas-daily-insights-report` | Yesterday's insights on the holiday's launch pulse | 4 posts |
+| `atlas-daily-insights-report` | Yesterday's insights on how the holiday launch is landing | 4 posts |
 | `atlas-weekly-insights-report` | The week of the holiday against the 8-week median | 12 posts, 2 readers |
 | `atlas-market-signal` | What creators said about the sample brand against one sample competitor ("Copper Pot Co. (sample)") | 8 posts |
 | `atlas-quarterly-signal` | The quarter that held the holiday, for leadership | 3 KPIs |
 | `atlas-ppa-pitch` | A first-pitch casting deck for the holiday campaign | 2 groups, 3 lanes each |
 | `atlas-creator-outreach` | The holiday program's outreach pipeline: drafts on each channel, replies to record, reply rate | 4 creators, one per program type, 2 replies |
 | `atlas-creator-negotiation` | The holiday program's negotiation page: offer, counter and recommended move per creator, with the terms summary | 3 creators, 1 your call |
-| `atlas-product-fulfillment` | A program's order form for the holiday gifting push, with an order sheet | 4 creators, 2 sheet rows |
+| `atlas-product-fulfillment` | A program's order form for the holiday gifting push | 4 creators |
 | `atlas-content-library` | A content library for the holiday campaign: cleared-for-ads shelf, expiring rights, worth requesting, filterable grid | 12 assets, 3 expiring |
 | `atlas-affiliate-manager` | A month of affiliate sales for the holiday campaign: leaderboard, codes, sales and posts timeline, commission lines | 4 creators, 2 sheet rows |
 | `atlas-content-sourcing` | A sourcing tracker for the holiday campaign: rights requests by status, expiring rights, an asset request, grants this month | 5 creators, 1 asset request |
 | `atlas-deliverable-tracker` | The holiday gifting and paid push's posting tracker: owed vs posted, a late Reel, a disclosure fix, a gifted post expected | 4 creators, 6 deliverables |
-| `atlas-roster-manager` | The holiday program's roster review: segment board, quota bars, renewals due, re-engage list | 6 creators, 2 renewals |
-| `atlas-program-ledger` | The holiday campaign's ledger: budget, committed, paid, remaining, burn by month, lines, an overdue invoice, an unmatched payment | 4 creators, 1 unmatched row |
+| `atlas-roster-manager` | The holiday program's roster review: segments, quota delivered, renewals due, re-engage list | 6 creators, 2 renewals |
+| `atlas-program-ledger` | The holiday campaign's ledger: budget, committed, paid, remaining, lines by month, an overdue invoice, an unmatched payment | 4 creators, 1 unmatched row |
 | `atlas-campaign-orchestrator` | The holiday brand's Next actions: one program and one creator ad campaign, actions across the buckets, two waiting on a decision, one done, one changed since approval, the stage strips | 8 actions |
 | `atlas-program-dashboard` | One sample program's dashboard: goals with pacing, the funnel, deliverables, content, performance, spend in the team view, roster health, the attention list | 8 creators, 4 posts |
 | `atlas-shops` | The sample brand's shops plan for the holiday: readiness for Instagram Shop and TikTok Shop, the step order, lead products and posts to tag, creators for the shop by role, the running cadence | 2 shops, 4 creators |
+| `atlas-cas-creative-review` | The holiday creator ad campaign's creative baseline before spend: the variant table, the difference map with one near duplicate, the fix-before-spend list with timestamps, the ad names | 2 creators, 4 variants, 3 fixes |
 
 An agent not in this table builds its own page at the smallest scale that shows every section.
 

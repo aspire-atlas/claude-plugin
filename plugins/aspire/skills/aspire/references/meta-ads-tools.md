@@ -10,8 +10,49 @@ updated, and treat the unlisted tool as one that changes data (**Unknown tools**
 
 Meta's tools can see **every** ad account the signed-in Facebook user can reach, not only the
 brand's, and its write tools change live ads that spend real money. Every rule below exists for
-one of those two reasons. Atlas (`atlas-tools.md`) stays the first source for everything it
+one of those two reasons. Atlas (**Atlas tools**) stays the first source for everything it
 holds; Meta Ads is an optional extra and no flow ever waits on it.
+
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [Meta Ads (optional connector: Meta's own ads tools)](#meta-ads-optional-connector-metas-own-ads-tools)
+- [Detection](#detection)
+- [Routing](#routing)
+- [Brand scope (before any Meta call)](#brand-scope-before-any-meta-call)
+- [Privacy](#privacy)
+- [Writes](#writes)
+- [Reports (optional enrichment)](#reports-optional-enrichment)
+- [Tools](#tools)
+
+## Meta Ads (optional connector: Meta's own ads tools)
+
+Trigger when an ask needs something only Meta's ads tools do: industry or auction benchmarks,
+anomaly signals, the opportunity score, A/B and lift tests, catalogs, pixels and datasets,
+delivery errors, Meta help articles, ad previews, or creating, editing, or turning on campaigns,
+ad sets, and ads. It runs in the main thread with no agent. Before the first Meta call, read
+this file and follow it. In short:
+
+- **Detect, never block.** Resolve the connector per **Detection** there. When it is missing or
+  its sign in has expired and the ask needs it, say the one "connect Meta Ads" line and carry on
+  with what Atlas can do. Never ask about it, render a card for it, or hold an Atlas flow on it.
+- **Route Atlas first.** Paid results tied to creators and posts (`search_ads`,
+  `list_ad_accounts`) and partnership ads (`search_partnership_content`) stay on Atlas. Meta Ads is
+  for what Atlas does not hold (**Routing** there). Never add Meta figures to Atlas figures.
+- **Brand scope.** Before any Meta call, get the Profile's linked ad accounts from Atlas
+  (`list_ad_accounts` with `asProfileId`, only the rows linked to this Profile, not the ones it
+  merely reaches), call Meta only on those, and skip any account whose
+  `is_ads_mcp_enabled` is false. Never list or mention the other accounts Meta returns.
+- **Writes.** Meta creates campaigns, ad sets, and ads paused. Every Meta write is confirmed with
+  `AskUserQuestion`; `ads_activate_entity`, every delete, and every budget or bid change each get
+  their own confirmation, worded as in **Writes** there; nothing is turned on except through
+  `ads_activate_entity`. No agent and no unattended run ever calls
+  a Meta write tool.
+- **Privacy.** `advertiser_request` carries only the user's own request, never brand memory,
+  creator data, or other Atlas data. Never show IP addresses or fingerprints from an activity
+  log's `extra_data`.
 
 ## Detection
 
@@ -49,7 +90,8 @@ Atlas first: it ties paid results to creators and posts, which Meta's tools do n
 | --- | ------- | ----- |
 | Paid results for creators, posts, campaigns, or days (spend, impressions, clicks, views, purchases, the ratios) | **Atlas** | `list_ad_accounts`, `list_ad_search_fields`, `search_ads` |
 | Which creator posts can run as partnership ads, permission, ad codes, ad readiness | **Atlas** | `search_partnership_content`, `search_posts` with `partnership` |
-| Running a creator's post as a partnership ad | **Atlas** to find it, then **Meta Ads** to create it paused | `search_partnership_content`, then `ads_boost_ig_post` (`atlas-tools.md`, **Next step**) |
+| Running a creator's post as a partnership ad | **Atlas** to find it, then **Meta Ads** to create it paused | `search_partnership_content`, then `ads_boost_ig_post` (**Atlas tools**, **Next step**) |
+| Adding a creator's post to an existing ad set with an ad code | **Atlas** to find it, then **Meta Ads** to create it paused | `search_partnership_content`, `ads_get_ig_accounts`, then `ads_create_ad` (**Atlas tools**, **Into an existing ad set, with an ad code**) |
 | How the brand's ad sets compare with similar advertisers | **Meta Ads** | `ads_insights_industry_benchmark` |
 | Which ads did best in the auction, where bid or quality would help | **Meta Ads** | `ads_insights_auction_ranking_benchmarks` |
 | Unusual swings in ad performance | **Meta Ads** | `ads_insights_anomaly_signal` |
@@ -116,8 +158,8 @@ outside brand scope, and it is read only.
   line "Scheduled {daily|weekly} insights report: ad performance for the report window." and
   nothing else. An interactive agent launched without `meta_request` sends the same line.
 - **No Atlas data in Meta inputs** beyond the ids a call needs (an Instagram media id or the
-  brand's Instagram user id for `ads_boost_ig_post`, or an ad code under the ad code rules in
-  `atlas-tools.md`). Never build a Meta custom audience from Atlas data: creator lists, audience
+  brand's Instagram user id for `ads_boost_ig_post` or `ads_create_ad`, or an ad code under the
+  ad code rules in **Atlas tools**). Never build a Meta custom audience from Atlas data: creator lists, audience
   data, emails, or handles. The plugin never calls `ads_update_custom_audience_users`, which
   uploads hashed personal data; say it is done in Meta Ads Manager.
 - **Activity logs.** `ads_account_get_activity_logs` can return IP addresses and device or browser
@@ -221,7 +263,7 @@ classified correctly.
 | ---- | ---- | --- |
 | `ads_create_campaign` | Write | Creates a campaign, paused; a campaign budget is said in the confirmation |
 | `ads_create_ad_set` | Write | Creates an ad set, paused; its budget is said in the confirmation |
-| `ads_create_ad` | Write | Creates an ad, paused |
+| `ads_create_ad` | Write | Creates an ad, paused; a creator's post with an ad code into an existing ad set (**Atlas tools**, **Into an existing ad set, with an ad code**) |
 | `ads_update_entity` | Write; **own confirmation** for a budget, spend cap, or bid | Edits a campaign, ad set, or ad; never sets it active (use `ads_activate_entity`) |
 | **`ads_activate_entity`** | Write, **own confirmation** | Turns a paused object on; it starts spending |
 | `ads_create_creative` | Write | Creates a creative |
@@ -234,7 +276,7 @@ classified correctly.
 | ---- | ---- | --- |
 | `ads_get_ig_accounts` | Read | Instagram accounts linked to an ad account; the `ig_account_id` for a boost |
 | `ads_get_ig_media` | Read | Boost-eligible media on the brand's own Instagram account |
-| **`ads_boost_ig_post`** | Write | Runs a post (the brand's, or a creator's as a partnership ad) as an ad, paused; `confirmed=false` first (`atlas-tools.md`, **Next step**) |
+| **`ads_boost_ig_post`** | Write | Runs a post (the brand's, or a creator's as a partnership ad) as an ad, paused; `confirmed=false` first (**Atlas tools**, **Next step**) |
 
 ### Custom audiences
 

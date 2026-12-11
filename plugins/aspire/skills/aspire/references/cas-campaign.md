@@ -5,7 +5,7 @@ Used by the **CAS campaign** and **Rates and terms** sections of SKILL.md, and r
 in creator-ads mode. Holds the state model and rounds, the setup interview, the dispatch table, the gate
 packets, creator details and product shipping, the creator's turn on the brief, reminders, and the
 rules for unattended runs. The campaign page, its design standards and its page data are in the
-files **1d** lists.
+files `SKILL.md` **Sections** maps them to.
 
 CAS is Creator Ad Services: creators make ads for a brand, run as partnership ads. This
 reference covers the client's approval of the concepts (Gate 1, recorded at setup), sourcing,
@@ -17,6 +17,113 @@ and each creator's turn on the brief, with the client approving any changes (Gat
 Two names to keep apart. The **Campaign Manager** is this flow. The **CM** is the person running
 the campaign on the agency side, who sends the emails, pastes the replies, and confirms what the
 client decided on the page.
+
+The main thread's part of this flow. A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [CAS campaign (creator ad campaign manager)](#cas-campaign-creator-ad-campaign-manager)
+- [Why it is a section, not an agent](#why-it-is-a-section-not-an-agent)
+- [Page vocabulary](#page-vocabulary)
+- [1a. State model](#1a-state-model)
+- [1b. Setup interview](#1b-setup-interview)
+- [1c. Dispatch table](#1c-dispatch-table)
+- [The main thread's steps](#the-main-threads-steps)
+- [Gate packets](#gate-packets)
+- [1d. The campaign page](#1d-the-campaign-page)
+- [1e. Page data](#1e-page-data)
+- [1f. Creator details and product shipping](#1f-creator-details-and-product-shipping)
+- [1g. The creator's turn on the brief](#1g-the-creators-turn-on-the-brief)
+- [Agency edits on the page](#agency-edits-on-the-page)
+- [Reminders and the weekly call](#reminders-and-the-weekly-call)
+- [Unattended runs](#unattended-runs)
+- [What this flow never does](#what-this-flow-never-does)
+
+## CAS campaign (creator ad campaign manager)
+
+Trigger when the user asks to start, check, or move a creator ad campaign ("start the CAS
+campaign for {brand}", "where is the {brand} campaign", "what's next on {campaign}", "send the
+creators for approval", "pull the client's decisions", "record a reply", "send the details
+emails", "send the briefs to creators", "log a delay"). Requires a brand profile with a linked
+Instagram or TikTok channel. Before any step, read this file (**Page
+vocabulary**, **1a** to **1c**, **The main thread's steps** with its **Widgets**, **Gate packets**, **Pulling
+decisions**, **1f**, **1g**, **Reminders and the weekly call**, **Unattended runs**) and follow it. The campaign page (**1d**) and its page data (**1e**) are in the files
+`SKILL.md` **Sections** maps them to, part by part; read the one the step needs. Hook
+and CTA recommendations, and the hook review between rounds, live in **Hooks and CTAs**.
+
+The Campaign Manager conducts the campaign from approved concepts through sourcing, negotiation,
+product shipping, and briefing (**Why it is a section, not an agent**). Everything a person
+sees uses the **Page vocabulary**. The flow never sends
+email, never reads a mailbox, and never writes to a sheet or a slides file: the CM sends from
+their own mail and pastes the replies. A Google Docs, Slides or Sheets link is read only when the
+session, or the agency person on the page, already has a Google Drive connector; the flow never
+adds a connector or asks for one.
+
+The agency (shared as Editor) sees and writes everything except the client's own calls; the
+client (shared as Contributor) writes only their own calls, comments, shipping updates and done
+marks, and anyone else reads the client's view. Agency only fields never go into the page or
+into page data the client can read (**1d**, **Who sees what**, and **1e**).
+
+### Setup
+
+Run **1b**: `search_calibrations` first (skip to **Status** when the setup
+records exist), then C0 (the concepts; C2 only when C0 found nothing), then `get_cas_setup_form` (**The setup
+widget**). Where
+the host draws the setup form, it asks the rest and saves after its own Save; then record Gate 1
+and Round 1 after one confirmation. Where it draws none, ask C1, C3 to C6 and C6a, one
+`AskUserQuestion` each, and C7 to confirm the batch before any
+write. Chat setup saves the brand Profile's id (`profileId`) on the campaign record; a campaign
+without it is offered it from **Status**. C5 is the standing approval
+to deliver and C6 the standing approval for this campaign's scheduled tasks; say so plainly.
+A `key-exists` follows the Phase 5 supersede rule with its own confirmation.
+
+### Status
+
+Per **The main thread's steps**, **Status**: `get_cas_campaign`, whose widget is the status
+screen where the host draws it (**Widgets**); otherwise one screen per live round in chat. Then one
+`AskUserQuestion`, header "Next", with the one next step (Recommended), "Log a delay" and
+"Change setup" (or "Start round {n+1}"); never more than one next step. New tags for the client
+are posted only on the same call's "Tags" answer.
+
+### Run
+
+Per **The main thread's steps**, **Run**: launch what the dispatch row names, with the tool
+prefix, `profile_id` and `profile_slug`, then record what came back. Show the step's widget where
+the host draws it (`get_cas_selection`, `get_cas_rates`, `get_cas_briefs`, `get_cas_results`, per
+**Widgets**) and the same step in chat where it does not. A widget's button comes back as a chat
+message and runs here with its own confirmation; widgets never write.
+
+- `atlas-creator-discovery` (rows 2, 3): run mode `interactive`, `campaign_type` `creator-ads`,
+  slug, lane, `recipient` `campaign`; relay `Folded:` too.
+- `atlas-camera-screen` (row 4): `job` `cas-screen`, the slug, the lane and `save`.
+- `atlas-creator-vetting` (row 4): the lane's pool, the lane as criteria, `recipient`
+  `campaign` then `brand`.
+- `atlas-creator-brief` (row 10, and `revision` for a creator's changed brief): `brief_mode`
+  `creator-ads`, the slug, round and lanes, `recipient` `campaign` then `creative`, and
+  `current_brief` when the page holds one.
+- Rates (row 6) go to **Rates and terms**; drafts to **Content review** (row 16).
+
+The vetting and brief Run pickers, gate sends, Pulling decisions pickers, the tuned match
+score save, Start round, Import a brief and the tag post each confirm their write, asked
+exactly as worded in the reference, at most four per call (**Guardrails**). After each step,
+republish the page, run the role and edit checks, and post the step line when a step moved.
+
+### Schedule
+
+Per **The main thread's steps**, **Schedule**, with **Readouts**, Schedule, for the mechanics:
+offer the weekly call once after setup; C6 already approved the approval reminders and the daily
+results refresh, so show the always-allow block in SKILL.md **1.6** with C6, as 1.6 says.
+
+Unattended runs follow **Unattended runs**.
+
+**From the guardrails:**
+
+- **Inside a CAS campaign**, one picker confirms a whole gate batch: every decision (Priority
+  Yes, Yes, Maybe, No) is named in the question, and that one answer covers all the writes the close makes.
+  The campaign's saved sync cadence (C6) is the standing approval for paid discovery on that
+  campaign: the creator marketplace and paid lookups for its lanes, without asking again. The
+  defaults for brand users everywhere else are unchanged.
 
 ## Why it is a section, not an agent
 
@@ -37,9 +144,8 @@ draft, and in a channel post, uses the left column.
 | 1 Concepts approved, 2 Creators approved, 3 Fees approved, 4 Briefs approved | Gates 1 to 4 |
 | Creator changes approved (shown as "your call" on the changed brief) | Gate 4b |
 | Your decision: Priority Yes, Yes, Maybe, No ("Unreviewed" until one is picked) | slate call: Priority Yes and Yes are approved (Priority Yes adds `priority`), Maybe is maybe, No is rejected |
-| Campaign match: the score, Strong, Good, Possible, Weak, Competitor conflict | the match score, stored per creator per round (**1d**, **Creator Selection**, **The match score**) |
-| Performance, Brief fit, Paid history, Budget vs target, Content reach; Watch:; Scored without; About this data | the match score's five factors, its weak signals, its missing inputs and its explanation |
-| Past competitor deal: {brand} | a past paid partner that is a saved `competitor` |
+| Campaign match: the score, Strong, Good, Possible, Weak, Works with {competitor}, Excluded | the match score, stored per creator per round (**1d**, **Creator Selection**, **The match score**) |
+| Performance, Talks to camera, Paid history, Content reach, Budget vs target, Brief fit; Watch:; Scored without; About this data | the match score's six factors, its weak signals, its missing inputs and its explanation |
 | Casting: keywords, target cities | the concept's `keyword-{n}` and `city-{id}` in `briefs/{lane}-r{round}` |
 | Nano, Micro, Mid, Macro, Mega | the page's tier, from followers (**1d**, **Creator Selection**, **Tiers**) |
 | City | the creator's `location`, else their `country` |
@@ -49,10 +155,10 @@ draft, and in a channel post, uses the left column.
 | Hook post; Paid partnership | the creator's most viewed Reel in 90 days; a post whose caption discloses a paid deal |
 | Play on Instagram, Play on TikTok | a video the page holds no copy of, opened on the network |
 | What made the call? Performance, Brief fit, Paid history, Price, Reach, Other | the reason on a decision (`clientReason`, `rejectReason`) |
-| Why pass? Not our look, Too expensive, Wrong audience, Content quality, Already worked with them, Other | the surprise reason on a No for a creator the client saw scored 75 or more (`surprise` `pass`) |
-| What made them a yes? Love their content, Right look for the brand, Great price, Know them already, Fits the audience, Other | the surprise reason on a Priority Yes or Yes for a creator the client saw scored under 60 (`surprise` `pick`) |
+| Why pass? Not our look, Too expensive, Wrong audience, Content quality, Already worked with them, Other | the surprise reason on a No for a creator the client saw with a Strong score (`surprise` `pass`) |
+| What made them a yes? Love their content, Right look for the brand, Great price, Know them already, Fits the audience, Other | the surprise reason on a Priority Yes or Yes for a creator the client saw scored under Good (`surprise` `pick`) |
 | Against the recommendation | a call that goes against vetting's recommendation, worked out from the agency's data |
-| Match score tuning: Agreement, Surprises, What {brand} seems to value, Did it sell, Retune; Holding up, Partly matching, Choosing differently; Apply tuned score, Back to default | the agency's check of the match score against the client's calls, and the weights it suggests (**1d**, **Creator Selection**, **Match score tuning**) |
+| Match score tuning: Agreement, Surprises, What {brand} seems to value, Did it sell, Retune; Holding up, Partly matching, Choosing differently; Apply tuned score, Back to default; Settings, Save settings | the agency's check of the match score against the client's calls, and the weights it suggests (**1d**, **Creator Selection**, **Match score tuning**) |
 | Status | roster state |
 | Your call needed | needs brand review |
 | No reply yet | overdue |
@@ -99,7 +205,7 @@ draft, and in a channel post, uses the left column.
 | Comments: All, Open, Client, Aspire, Resolved; Comment on {part}; Go to {part} | brief comments and their anchors (`on:` and `part:`, **1e**) |
 | Copy creator brief | the creator copy of one concept (**1d**, **Master Brief**, **Comments and sign off**) |
 | Concept: product, name, positioning line, personas, trigger, framework, story, selling points | a lane's brief (`briefs/{lane}-r{round}`, **1e**) |
-| Hero beats: problem, agitate, solve; hooks H1 to H3; CTAs C1 to C2; body; B-roll B01 to B15 | the brief's parts (`creator-brief.md`, **Creator-ads mode**) |
+| Hero beats: problem, agitate, solve; hooks H1 to H3; CTAs C1 to C2; body; B-roll B01 to B15 | the brief's parts (**Creator brief**, **Creator-ads mode**) |
 | Variant plan, V1 to V5 | the variant build (`agency/brief-{lane}-r{round}`) |
 | Needs client review, Changes requested, With Aspire QA, Approved; Not cut yet; First cut, Second cut, Final cut; Add cut, Send to {brand} | a cut's status and stage, worked out from its newest version in `reviews` and the client's call under `cut-calls` (**1d**, **Content Review**, **The status flow**) |
 | Frameworks (PAS, BAB, 4Ps, HSO, SSS) | `frameworks` in `campaign:{slug}-cas` |
@@ -138,7 +244,8 @@ Two kinds of record, both keyed by the campaign slug, so a teammate or a schedul
 same campaign.
 
 - **Setup records** are calibrations. They change rarely, and a change goes through the
-  supersede rule with its own confirmation.
+  supersede rule with its own confirmation. Each agent's interactive reader and save choice for a
+  campaign go on `lastrun:{flow}-{slug}` (**Orchestration contract**, **2**, Saved answers).
 - **Working state** is findings, written with `append_insights` under one runKey prefix. A
   change is a new finding, never an edit, so gate moves, slate calls and rate changes need no
   destructive tool.
@@ -186,15 +293,19 @@ The campaign object:
             "url": "https://…", "round": "all", "date": "2026-10-14", "dateFrom": "document"}],
  "frameworks": [{"slot": 1, "code": "PAS", "name": "Problem, agitate, solve",
                  "use": "The hero, primary spend"}],
- "match": {"weights": {"performance": 0.30, "briefFit": 0.25, "paidHistory": 0.15,
-                       "budget": 0.15, "contentReach": 0.15},
-           "tuned": {"performance": {"at": "2026-11-12T16:40:00Z", "by": "Name"}}}}
+ "match": {"weights": {"performance": 0.30, "talksToCamera": 0.23, "paidHistory": 0.16,
+                       "contentReach": 0.13, "budget": 0.10, "briefFit": 0.08},
+           "tuned": {"performance": {"at": "2026-11-12T16:40:00Z", "by": "Name"}},
+           "talksToCamera": {"weights": {"speech": 45, "toCamera": 35, "explainer": 20},
+                             "minPosts": 20, "maxPosts": 100},
+           "bands": {"strong": 70, "good": 55, "possible": 42},
+           "hookRate": {"steps": [45, 35]}, "competitors": "flag"},
+ "variantPlanToClient": true}
 ```
 
 `profileId` is the brand Profile the campaign runs for: the `profile_id` from Phase 2 + 3, an
-id, never a slug. Setup records are saved for the whole organization, so without it every Profile
-in the organization lists the campaign; with it, `get_cas_campaign` and the other `get_cas_*`
-tools can keep each Profile's campaigns apart. Setup in the chat (C7) writes it on every new
+id, never a slug. Without it every Profile in the organization lists the
+campaign, since setup records are saved for the whole organization. Setup in the chat (C7) writes it on every new
 campaign; the setup widget does not write it yet. A campaign saved without it (set up before this
 key existed, or through the setup widget) reads as the whole organization's, as before. When the
 organization has more than one live Profile, and the campaign's working state is on this
@@ -225,14 +336,30 @@ value is saved, Home hides its part (**1d**, **Home**).
 record like `products`: an agency edit on Master Brief's **Frameworks**, pulled with **Pulling
 decisions** through the supersede rule, or the CM saying it in the chat.
 
-`match` is optional: the match score's weights (**1d**, **Creator Selection**, **The match
-score**), one per factor, and in `tuned` when and by whom each factor's weight was last set. Without it, or for a factor
-it leaves out, the defaults there stand. `basis` is optional: what the last tuning
-saved from the page learned from, `{decisions, agreement, at}`, the number of client decisions and
-the agreement on Aspire's score before and after, so the page's **About this data** and
-discovery's and vetting's pages can say "tuned {date} from {n} client decisions". It reaches the record from **Match score tuning** on the
-page, offered in its own picker by **Pulling decisions** and written through the supersede rule, or
-from the CM saying it in the chat. It belongs to this campaign only, never to the brand as a whole. Discovery and vetting read it in creator-ads mode, so they score with the same weights.
+`match` is optional: the match score's settings (**1d**, **Creator Selection**, **The match
+score**), every one per campaign: `weights`, one per factor, summing to 1; `talksToCamera`, the
+camera screen's settings (**Camera screen**); `bands`, each line lower than the one above;
+`hookRate.steps`, by which vetting picks each concept's two options, changing no score; `competitors`, `"flag"` or
+`"exclude"`; and in `tuned` when and by whom each weight or setting was last set. A key left out
+reads as the default there. A new campaign starts from the brand's last CAS campaign's `match`
+and `variantPlanToClient`, else the defaults. Older weights with no Talks to camera
+factor: tuned ones (any factor in `tuned`) keep the
+ratios among Performance, Paid history, Budget vs target and Content reach, scaled to sum 0.69,
+with Talks to camera 0.23 and Brief fit 0.08; untuned ones take the defaults. `basis` is optional:
+`{decisions, agreement, at}` from the last tuning saved from the page, so pages can say "tuned
+{date} from {n} client decisions". **Pulling decisions** or the CM in the chat writes `match`
+through the supersede rule. Discovery and vetting read it in creator-ads mode.
+
+**The settings in plain words**, the line the confirm round shows, each figure the campaign's:
+"Match score weights: hook rate and engagement 30%, talks to camera 23%, paid history 16%, views
+vs followers 13%, fee vs budget 10%, brief fit 8% · Talks to camera: newest 100 videos, 45 / 35 /
+20, minimum 20 · Hook rate: 45%, then 35% · Creators working with a competitor: flag them ·
+Variant plan shown to the client: yes". "Exclude them" and "no" for the other values.
+
+`variantPlanToClient` is optional and agency only, never inside `match`: whether the client sees
+the variant plan read only. Anything but `false` reads as on. "Change setup" asks "Show the variant
+plan to {brand}?" ("Show it read only (Recommended)", "Keep it agency only") and writes it through
+the supersede rule. Tools follow at once, the page at its next publish.
 
 `files` is optional too: the links Claude found while setting up the campaign in the chat (**1b**,
 **Files found in setup**), each with `label`, `category`, `url`, `round` (`all` or a round number),
@@ -327,15 +454,16 @@ record type the newest finding per identity wins, by `detail.recordedAt`.
 | ---------- | -------- | ------ | ---- | ----------- |
 | `gate` | gate + round (Gate 4b: gate + round + the creator) | The brand's own account on its first linked network | `action_item` `high` while planned, open or slipped; `went_well` when cleared | `gate` (1, 2, 3, 4, `4b`), `status` (planned, open, cleared, slipped), `plannedAt`, `sentAt`, `dueAt`, `clearedAt`, `clearedBy`, `daysSlipped`, `reminderTask` (the task name). Gate 1 adds `source` (where the concepts were read from). Gate 3 adds `approval` `{approver, name, at, item, via, recordedBy}` (the approver's viewer id, their name, when, the `fees` item, `page` or `chat`, and for `chat` the CM who recorded it). Gate 4 adds `signoff` `{signer, name, at, item, via, recordedBy}` (the signer's viewer id, their name, when, the `signoffs` item, `page` or `chat`, and for `chat` the CM who recorded it), `reopenedAt` and `reopenReason`. Gate 4b adds `handle` and `network` |
 | `round` | round | The brand's account | `action_item` `medium` while planned, in production or in market; `went_well` when done | `round`, `label`, `month`, `build` `{start, end}`, `inMarket` `{start, end}`, `launchDate`, `state` (planned, in production, in market, done), `steps` (`{"1": {plannedAt, dueAt}, …}` for steps 1 to 4), `plan` (every step of the round, the four approvals included, **Round steps** below), `closedAt` (set when the CM closes the round early), `startedFrom` (the round it was started from, empty for the first), `creators` (`new`, `same`, or `same-and-new`: how the round was started) |
-| `roster` | the creator's account + round | The creator's account, `entityId` = the network's own account id | `action_item` `medium` while a candidate; `went_well` approved; `needs_improvement` rejected | `handle`, `network`, `name`, `descriptor`, `location` (the last three only when edited on the page), `lane`, `persona` (the persona's name in the round's brief, **1d**, **Creator Selection**, **Concept and persona**), `slate` (candidate, approved, maybe, rejected), `priority` (true for a Priority Yes), `clientReason` (the reason on a Priority Yes or Yes against the recommendation), `rejectReason`, `clientQuestion`, `pickNote` (why we picked them), `rate` (offered, countered, agreed, declined), `offer` `{open, target, max}`, `counter`, `agreed`, `currency` (the ISO code every amount on the row is in, never converted; USD when left out), `replyWindow` (how long the creator has to reply, in words, per `rates-and-terms.md`, **Reply window**), `deliverables`, `usage`, `exclusivity`, `termNotes`, `contact` `{email, phone, manager}`, `tier`, `decidedBy` (`{writer, name, at, score, band}`: the page account whose call was recorded, their name, when, and the match score and band they saw), `surprise` (`{kind, reason, text, at}`: the client's surprise reason on that call, `kind` `pass` or `pick`, **1d**, **Creator Selection**, **Deciding**), `lastContactAt`, `waitingOn` (client, agency, creator), `yourCall` (the question to the client, while one is open), `adPermissions` (granted, pending), `details` `{status, address, pickup, visitDate, product, options, availability, deliveryNote}` (`address` being `{line1, line2, city, region, postal, country}`), `shipping` `{status, item, carrier, tracking, shippedAt, deliveredAt, eta}` (`status` not shipped, shipped, delivered, returned or kept), `contract` `{status, signedAt}`, `payment` `{status, at, paidPct}`, `rates` `{ugc, reel, usage90}` (the round's rates per deliverable), `footage` `{counts, at}`, `briefState` (sent, accepted, changed, approved, locked), `variantPlan` (the creator's overrides of the concept's variant plan for the round, one entry per overridden field, `[{variant, field, lane, value, by, at}]`, `field` being framework, length, hook, cta or post (the variant's live post, `{url, igMediaId}`) and `by` and `at` that field's own writer and time, **1d**, **Selected Creators**, **Concept and variant plan**), `shipDate`, `vetting` (the four figures and the recommendation), `returning` (true when carried from an earlier round), `fromRound` (the round it was carried from), `source` (chat, reply, page, or carried) |
+| `roster` | the creator's account + round | The creator's account, `entityId` = the network's own account id | `action_item` `medium` while a candidate; `went_well` approved; `needs_improvement` rejected | `handle`, `network`, `name`, `descriptor`, `location` (the last three only when edited on the page), `lane`, `persona` (the persona's name in the round's brief, **1d**, **Creator Selection**, **Concept and persona**), `slate` (candidate, approved, maybe, rejected), `priority` (true for a Priority Yes), `clientReason` (the reason on a Priority Yes or Yes against the recommendation), `rejectReason`, `clientQuestion`, `pickNote` (why we picked them), `rate` (offered, countered, agreed, declined), `offer` `{open, target, max}`, `counter`, `agreed`, `currency` (the ISO code every amount on the row is in, never converted; USD when left out), `replyWindow` (how long the creator has to reply, in words, per **Rates and terms**, **Reply window**), `deliverables`, `usage`, `exclusivity`, `termNotes`, `contact` `{email, phone, manager}`, `tier`, `decidedBy` (`{writer, name, at, score, band}`: the page account whose call was recorded, their name, when, and the match score and band they saw), `surprise` (`{kind, reason, text, at}`: the client's surprise reason on that call, `kind` `pass` or `pick`, **1d**, **Creator Selection**, **Deciding**), `lastContactAt`, `waitingOn` (client, agency, creator), `yourCall` (the question to the client, while one is open), `adPermissions` (granted, pending), `details` `{status, address, pickup, visitDate, product, options, availability, deliveryNote}` (`address` being `{line1, line2, city, region, postal, country}`), `shipping` `{status, item, carrier, tracking, shippedAt, deliveredAt, eta}` (`status` not shipped, shipped, delivered, returned or kept), `contract` `{status, signedAt}`, `payment` `{status, at, paidPct}`, `rates` `{ugc, reel, usage90}` (the round's rates per deliverable), `footage` `{counts, at}`, `briefState` (sent, accepted, changed, approved, locked), `variantPlan` (the creator's overrides of the concept's variant plan for the round, one entry per overridden field, `[{variant, field, lane, value, by, at}]`, `field` being framework, length, hook, cta or post (the variant's live post, `{url, igMediaId}`) and `by` and `at` that field's own writer and time, **1d**, **Selected Creators**, **Concept and variant plan**), `shipDate`, `vetting` (the four figures, the recommendation, and `option` for a concept's options), `returning` (true when carried from an earlier round), `fromRound` (the round it was carried from), `source` (chat, reply, page, or carried) |
 | `draft` | the creator + the template | The creator's account | `action_item` `low` while not sent; `went_well` once sent | `handle`, `template` (offer, counter, accept, chase, details, brief, brief-notes), `subject`, `body`, `sentAt` |
-| `reply` | one per exchange, never replaced | The creator's account | `went_well` `low` | `handle`, `receivedAt`, `summary` (one plain line), `record` (what it wrote to the roster), `nextMove` |
+| `reply` | one per exchange, never replaced | The creator's account | `went_well` | `handle`, `receivedAt`, `summary` (one plain line), `record` (what it wrote to the roster), `nextMove` |
 | `brief` | lane + round | The brand's account | `action_item` `medium` while a draft; `went_well` when locked | `lane`, `locked`, `briefPage`, `version`, `edits` (the edits pulled from the page, one plain line each: the part, from, to, and who), `added` (true for a concept added on the page), `removed` (true for a concept taken out of this round's brief), `deferred` (true for a concept deferred to the next round), `carriedForward` (the round a deferred concept came from), `importedFrom` (`{label, url, kind}` of the document an import read), `startedFrom` (the round whose signed off brief it started from), `reopened` (`{reason, name, at}` when the agency reopened a signed off brief), `fromResults` (the lines applied from Ad Performance, one plain line each with the round they came from, **1d**, **Ad Performance**, **Changes for round {t}**), `agencyEdits` (the `edits` lines about the variant plan, kept apart so a client never reads them), `agencyFromResults` (the `fromResults` lines read from `agency/brief-round-r{round}`), `content` (the lane's whole brief, **The brief's content** below) |
 | `brief-revision` | the creator + round | The creator's account | `action_item` `medium` while waiting on the client; `went_well` once approved | `handle`, `lane`, `basedOn` (the locked lane brief's version), `changes` (one plain line each: what, from, to), `text` (the creator's version), `status` (waiting, approved, notes sent), `locked` |
 | `cut` | the cut (`{net}-{handle}-r{round}-{variant}`) | The creator's account | `action_item` `medium` while With Aspire QA, Needs client review or Changes requested; `went_well` when Approved | `cut` (the page's cut id), `handle`, `network`, `lane` (the concept it was cut for), `variant` (1 to 5), `title`, `version` (the newest version sent to {brand}, `null` while none is), `link` (that version's address for a linked version, empty for an upload), `asset` (that version's upload asset id, empty for a link), `reviewLink` (the campaign page's address with `#review/r{round}/{cut}/v{version}`), `sentAt`, `status` (`qa`, `client-review`, `changes` or `approved`: With Aspire QA, Needs client review, Changes requested, Approved), `verdict` (`approved`, `changes`, or `null` while no call counts on `version`), `verdictBy` (`{writer, name, at, confirmed}`: the page account whose call counts, its name, when, and true once the CM confirmed it as {brand}'s), `openComments` (open client readable threads on `version`), `check` (`{hook, brand, product, cta, captions, safezone, disclosure, runtime}`, each pass, fail or `null`, the brief check on `version`), `latestVersion` (the newest version, sent or in Aspire QA), `versions` (how many), `firstAddedAt` (the `addedAt:` of its first version) |
-| `hook` | one per hook or CTA, never replaced | The brand's account | `went_well` `low` | `lane`, `type` (hook, cta), `text`, `pattern`, `firstBriefed` (round and date) |
+| `hook` | one per hook or CTA, never replaced | The brand's account | `went_well` | `lane`, `type` (hook, cta), `text`, `pattern`, `firstBriefed` (round and date) |
 | `hook-review` | hook + round | The brand's account | `went_well` when it led; `needs_improvement` when it lagged or was not used; `action_item` `low` when held or not measurable | `lane`, `hook` (the text), `pattern`, `postsMatched`, `vsMedian`, `result` (led, held, lagged, not used, not measurable yet) |
-| `page-sides` | the campaign | The brand's account | `went_well` `low` | `editors` (`{viewerId: firstSeenAt}`, every id Claude has seen with an `editors/{id}` marker or an `activity-editors/{id}` document, never removed), `approvers` (`{viewerId: {name, gate, gates, confirmedAt}}`, the page accounts the CM confirmed as a step's approver: `gate` the first step it was confirmed for and `gates` every step since, a record with no `gates` reading as `[gate]`), `deciders` (`{viewerId: {name, confirmedAt}}`, the page accounts the CM confirmed as {brand}'s for creator decisions and cut calls), `refused` (`{"{writer}/{item}": at}`, sign offs the CM said not to record, `{writer}/fees-r{round}` for a fee approval, whose value is the refused item's `at`, so a later item from that writer isn't refused, `{writer}/decisions` for an account whose creator decisions don't count, and `{writer}/cut-calls` for one whose cut calls don't). Written in the same answer as the pull that saw something new (**Pulling decisions**, **The creator decisions**, **The cut calls**, **The fee approval** and **The brief sign off**) |
+| `baseline` | round | The brand's account | `went_well` | As **CAS creative review**, **Saved answers** sets out |
+| `page-sides` | the campaign | The brand's account | `went_well` | `editors` (`{viewerId: firstSeenAt}`, every id Claude has seen with an `editors/{id}` marker or an `activity-editors/{id}` document, never removed), `approvers` (`{viewerId: {name, gate, gates, confirmedAt}}`, the page accounts the CM confirmed as a step's approver: `gate` the first step it was confirmed for and `gates` every step since, a record with no `gates` reading as `[gate]`), `deciders` (`{viewerId: {name, confirmedAt}}`, the page accounts the CM confirmed as {brand}'s for creator decisions and cut calls), `refused` (`{"{writer}/{item}": at}`, sign offs the CM said not to record, `{writer}/fees-r{round}` for a fee approval, whose value is the refused item's `at`, so a later item from that writer isn't refused, `{writer}/decisions` for an account whose creator decisions don't count, and `{writer}/cut-calls` for one whose cut calls don't). Written in the same answer as the pull that saw something new (**Pulling decisions**, **The creator decisions**, **The cut calls**, **The fee approval** and **The brief sign off**) |
 | `ledger` | one per line, never replaced | The brand's account | `needs_improvement` | `gate`, `round`, `handle` (Gate 4b only), `daysSlipped`, `reason`, `shifted` (the gates and dates it moved) |
 
 A roster finding carries the whole row, not only what changed: copy the newest finding's
@@ -345,32 +473,51 @@ rounds were recorded is the round in its `detail.round`.
 
 **The brief's content.** Every `brief` finding carries `content`: the lane's whole brief for the
 round, so the newest finding per lane and round is the full brief on its own, the way a roster
-finding is the whole row. It takes the brief agent's data block shape (`creator-brief.md`,
+finding is the whole row. It takes the brief agent's data block shape (**Creator brief**,
 **Creator-ads mode**, **The data block**), cut to the one lane:
 
 ```json
-{"schema": 1, "version": 3, "title": "…", "summary": "…", "tone": "…", "dos": ["…"],
+{"schema": 2, "version": 3, "title": "…", "summary": "…", "tone": "…", "dos": ["…"],
  "donts": ["…"], "disclosure": "…", "fileNaming": "…", "notice": "",
  "concept": {"lane": "{lane}", "order": 1, "name": "…", "line": "…", "personas": ["…"],
    "trigger": "…", "framework": {"code": "PAS", "name": "Problem, agitate, solve"},
    "story": "…", "sellingPoints": ["…"], "problem": "…", "agitate": "…", "solve": "…",
    "beats": [{"n": 1, "name": "Hook", "seconds": "0-3", "what": "…"}],
-   "hooks": [{"n": 1, "type": "question", "line": "…", "shown": "…", "overlay": "…", "why": "…"}],
-   "ctas": [{"n": 1, "type": "direct", "line": "…", "destination": "…", "moment": "…", "why": "…"}],
+   "hooks": [{"n": 1, "type": "question", "line": "…", "shown": "…", "overlay": "…", "why": "…",
+     "promo": false}],
+   "ctas": [{"n": 1, "type": "direct", "line": "…", "destination": "…", "moment": "…", "why": "…",
+     "promo": true}],
    "body": "…", "length": "30 seconds", "runtime": {"instagram": "…", "tiktok": "…"},
    "broll": [{"n": 1, "shot": "…", "beat": "…"}],
+   "proofPoint": {"line": "…", "moment": "…"},
+   "bridges": [{"from": "hook", "to": "body", "n": 1, "line": "…"},
+     {"from": "body", "to": "cta", "n": 1, "line": "…"}],
+   "claims": [{"claim": "…", "source": "…"}],
+   "pronunciation": [{"term": "…", "say": "…"}],
    "product": {"id": "…", "name": "…", "sku": "…"},
    "coverage": {"passed": 3, "of": 3, "failed": []}},
  "variants": [{"n": 1, "framework": {"code": "PAS", "name": "…"}, "length": "30 seconds",
-   "hook": 1, "cta": 1, "vo": "…", "broll": [1, 4, 7], "note": "…"}],
+   "funnelJob": "conversion", "hook": 1, "cta": 1, "vo": "…", "broll": [1, 4, 7], "note": "…"}],
  "variantCheck": {"passed": true, "failed": []}}
 ```
 
+The schema-2 parts, each written per **Creator brief**, **Creator-ads mode**:
+
+| Part | Where | Shape | Who reads it |
+| ---- | ----- | ----- | ------------ |
+| Proof point | `concept.proofPoint` | `{line, moment}`, one per concept | Client and creator |
+| Bridges | `concept.bridges` | `[{from: "hook" or "body", to: "body" or "cta", n, line}]`, `n` the hook's or CTA's number | Client and creator |
+| Promo flag | `concept.hooks[].promo`, `concept.ctas[].promo` | `true` when the line names a price, a code or an offer | Client and creator |
+| Claims | `concept.claims` | `[{claim, source}]`, `source` the product-page line the claim came from | `claim` for the client and creator; `source` for the agency only |
+| Pronunciation | `concept.pronunciation` | `[{term, say}]` | Client and creator |
+| Funnel job | `variants[].funnelJob` | `reach`, `consideration` or `conversion` | With the variant plan: the client sees it when `variantPlanToClient` is on |
+| Length | `variants[].length` | Required on every variant | With the variant plan: the client sees it when `variantPlanToClient` is on |
+
 - **What it holds.** The brief as its writer last saw it: the brief agent's data block for its
-  run (`creator-brief.md`, **Writes**), the page's parts after the edits a pull records (**Pulling
+  run (**Creator brief**, **Writes**), the page's parts after the edits a pull records (**Pulling
   decisions**), the import's parts for an import, and the locked version's copy for a sign off
   (**Gate 4**). When loading the agent's block keeps a part someone edited on the page since the
-  last pull (`cas-campaign-page-brief.md`, **Loading the brief**), that edit's stamp is newer than
+  last pull (**Master Brief**, **Loading the brief**), that edit's stamp is newer than
   the pull, so the next pull records it with the lane's `content` as the page holds it. `version` is the finding's own `version`. The round's parts (`title`
   to `notice`) are the same on every lane's finding for the round. `variants` is the variant build
   (`agency/brief-{lane}-r{round}`) and `variantCheck` its check. The shapes are the page's, not
@@ -379,7 +526,7 @@ finding is the whole row. It takes the brief agent's data block shape (`creator-
   to `frameworks`), and `product` carries its `id` (matched as **Loading the brief** matches it,
   empty when not in scope).
 - **How it is written.** Long text is plain text by the data block's own text rule
-  (`creator-brief.md`, **The data block**: a blank line between paragraphs, "- " or "1. " at the
+  (**Creator brief**, **The data block**: a blank line between paragraphs, "- " or "1. " at the
   start of a list line), with two spaces per list level and a link as "text (address)", so no
   reader parses HTML and every writer uses the same list marks. Every part is kept, a hook's or
   CTA's `why` and the coverage included, unlike **Copy creator brief**.
@@ -391,6 +538,10 @@ finding is the whole row. It takes the brief agent's data block shape (`creator-
   brief doesn't have yet is an empty string or an empty list, never left out. A removed or
   deferred concept keeps the content it had. The **Casting** part and the `change-r{n}-{id}` notes
   are not parts of the brief and stay out, as they stay out of the data block.
+- **A schema-1 brief.** `content` with `schema` 1 was written before the schema-2 parts: every
+  reader takes those parts as empty (no proof point, no bridges, claims or pronunciation, every
+  promo flag `false`, no funnel job), never as an error. The next `brief` finding for that lane
+  and round is written as schema 2, with a bracketed blank where the brief has no value yet.
 - **A finding from before.** A `brief` finding with no `content` was written before this field:
   a reader takes the full brief from its `briefPage`, read with the Artifact tool's `read`, and
   the next `brief` finding for that lane and round carries `content`.
@@ -406,15 +557,15 @@ call whose account the CM refused each write a new finding with every field.
 
 **Who reads which field.** These names are the contract the Atlas server's campaign read and its
 widgets use, so a field is renamed only here and in the same change on the server. The page's
-**Who sees what** (`cas-campaign-page.md`) decides what a client caller gets:
+**Who sees what** (**1d**) decides what a client caller gets:
 
 | Record | Fields the agency only reads | A client caller gets |
 | ------ | ---------------------------- | -------------------- |
-| `brief` | `briefPage`, `content.variants`, `content.variantCheck`, `agencyEdits`, `agencyFromResults`, `importedFrom`; and on a finding with no `content` (written before these fields), `edits` and `fromResults` too, since those could hold agency lines | Every other field |
-| `cut` | `verdictBy.writer` (a page account id) and `verdictBy.confirmed` (the agency's "Aspire to confirm") | Every other field, `verdictBy.name` and `verdictBy.at` included. A version in Aspire QA is a view, not a secret (`cas-campaign-page-creators.md`, **Content Review**), so `latestVersion` reads as "Aspire is checking version {k}"; a cut with no version sent has no file to show |
+| `brief` | `briefPage`, `content.variants` (each variant's framework, `funnelJob` and `length` included) while `variantPlanToClient` is off (on, a client gets only each variant's `n`, framework, length, funnel job, hook and CTA, never VO, B-roll or note), `content.variantCheck`, `content.concept.claims[].source`, `agencyEdits`, `agencyFromResults`, `importedFrom`; and on a finding with no `content` (written before these fields), `edits` and `fromResults` too, since those could hold agency lines | Every other field |
+| `cut` | `verdictBy.writer` (a page account id) and `verdictBy.confirmed` (the agency's "Aspire to confirm") | Every other field, `verdictBy.name` and `verdictBy.at` included. A version in Aspire QA is a view, not a secret (**1d**, **Content Review**), so `latestVersion` reads as "Aspire is checking version {k}"; a cut with no version sent has no file to show |
 
 Every other record type (`round`, `gate`, `roster`, `draft`, `reply`, `brief-revision`, `hook`,
-`hook-review`, `page-sides`, `ledger`) and any field not named here is agency only for a client
+`hook-review`, `baseline`, `page-sides`, `ledger`) and any field not named here is agency only for a client
 caller until a row here says otherwise, so a server read fails closed.
 
 ### Rounds
@@ -635,7 +786,7 @@ them from where they are instead of asking the CM to type them again.
 
 | Option | What the Campaign Manager does |
 | ------ | ------------------------------ |
-| The pitch saved in Atlas (first, and Recommended, when a pitch exists) | Reads the saved pitch (`ppa-pitch.md`, **State written to Atlas**: the newest `summary` on the `ppa-pitch-{profile}` prefix and its `cast` findings) and pulls the lanes out of it. |
+| The pitch saved in Atlas (first, and Recommended, when a pitch exists) | Reads the saved pitch (**PPA pitch**, **State written to Atlas**: the newest `summary` on the `ppa-pitch-{profile}` prefix and its `cast` findings) and pulls the lanes out of it. |
 | A link to the deck as a Claude artifact | Reads the artifact with the Artifact tool and pulls the lanes out the same way. |
 | A link to the deck in Google Slides | Reads the deck only when this session already has a way to read it. Otherwise asks the CM to paste the concept slides as text. Never asks the CM to connect anything. |
 | Paste the concepts as text | Reads the pasted text. |
@@ -672,11 +823,11 @@ answer is the first option, marked "(from the pitch, Recommended)", and only wha
 - **C1**: the package as the pitch's cast count times its variants (G1), and the usage term from
   its term with its whitelisting days (G3), for example "{Brand} spring launch, 9 creators x 5
   variants, 90-day term (from the pitch)".
-- **Terms** (`rates-and-terms.md`, **Terms, asked once per campaign**): T1 offers the pitch's
+- **Terms** (**Rates and terms**, **Terms, asked once per campaign**): T1 offers the pitch's
   organic posts (G4) as its first option.
 - **Pools**: each concept's cast creators from the pitch's `cast` findings go into that
   concept's pool as undecided candidates, `tier` `manual` and `source` `pitch`
-  (`creator-discovery.md`, **Added by the team**), never a creator the brand rejected since. Row
+  (**Creator discovery**, **Added by the team**), never a creator the brand rejected since. Row
   2's discovery then tops each pool up instead of starting over.
 
 **Files found in setup.** Every document setup reads or is given a link to becomes a program
@@ -694,7 +845,7 @@ publish. No new question asks for files.
 
 C0 writes, at C7: `campaign:{slug}-lane-{lane}` per concept with its `source`, the pool targets,
 the pitch's creators as candidates (one discovery finding each, with `detail.lane`, per
-`creator-discovery.md`, **State written to Atlas**), and a Gate 1 finding: `gate` 1, `status`
+**Creator discovery**, **State written to Atlas**), and a Gate 1 finding: `gate` 1, `status`
 cleared, `clearedBy`, `clearedAt`, `source`.
 
 ### The setup widget
@@ -710,7 +861,8 @@ or the SOW per **Carrying the pitch forward**), `criteria` (the shared criteria,
 - **Where the host draws the widget** (the result shows the form), the form asks C1 and C3 to C7
   itself, with the same choices, and saves the records with `append_calibration` once the person
   presses Save after its review. Ask none of those questions in chat and build no summary beside
-  it; say one line ("Fill in the campaign setup above and press Save.") and wait. Save sends a
+  it; say its line from **Atlas tools**, **After a widget**, and end the turn: the form needs a
+  click, so start no other work. Save sends a
   message back to the chat, and the form's hand-off (in the model's context) lists each record
   with what `append_calibration` did, the approver and date, the planned send dates and the
   concepts' source. Then:
@@ -760,8 +912,7 @@ Rules:
   all the concepts".
 - **The shared criteria** come from the lanes and the brand's records, not a new question:
   networks are Instagram and TikTok unless a casting filter names one, market comes from
-  `brand:business-context`, and exclusions fold in every `competitor` and `red_line` record
-  (not `review:` keys). Show them in the C7 summary so the user can correct them.
+  `brand:business-context`, and exclusions fold in every `competitor` record and brand red line (**Atlas tools**, Calibration kinds). Show them in the C7 summary so the user can correct them.
 - **C5 is the standing approval to deliver.** Say so plainly: "Step updates, reminders and the
   weekly call agenda will post to {channel} and email {recipients} without asking each time."
   The page and chat summary always ship.
@@ -783,7 +934,7 @@ Rules:
   Profile, said back in the C7 summary, and when none is linked, or the linked ones use more than
   one currency, it is asked again with the currency. "Not
   known yet" leaves both out, and row 17 asks again once the round is close to going live.
-- The brand theme is read the way every page reads it (`theme.md`). Setup never asks about it.
+- The brand theme is read the way every page reads it (**Theme**). Setup never asks about it.
 
 ## 1c. Dispatch table
 
@@ -798,8 +949,8 @@ vocabulary and start with the round once the campaign has more than one: "Round 
 | - | --------- | ---------------------- | ----------------- | ------- | ----------- | -------- |
 | 1 | No lanes saved | "No concepts yet." | Set up the campaign | **CAS campaign**, Setup | The setup records, Gate 1 cleared | None. After setup, offer the weekly call. |
 | 2 | Lanes saved, pool empty | "{n} concepts ready. No creators yet." | Find creators for every concept | `atlas-creator-discovery`, creator-ads mode | Discovery's undecided findings, one pool per lane | None |
-| 3 | Pool below target on any lane | "{concept}: {n} of {target} creators." One line per concept. | Find more creators for {concept} (the emptiest first) | `atlas-creator-discovery`, creator-ads mode | Same as row 2 | None |
-| 4 | Pool at target, Gate 2 not sent | "Every concept has enough creators to screen." or "Screened. Ready for the client." | Screen the {concept} creators, until every concept is screened; then send the creators for approval | `atlas-creator-vetting` with the lane as criteria; then **Gate 2 packet** below | Vetting's findings; then a `roster` candidate per slate creator and Gate 2 `open` | Reminder at its due time |
+| 3 | Pool below target on any lane (a candidate with `detail.excluded` counts toward none) | "{concept}: {n} of {target} creators." One line per concept. | Find more creators for {concept} (the emptiest first) | `atlas-creator-discovery`, creator-ads mode | Same as row 2 | None |
+| 4 | Pool at target, Gate 2 not sent | "Every concept has enough creators to screen." or "Screened. Ready for the client." | Screen the {concept} creators, until every concept is screened and has its options (two, or as many as qualify); then send the creators for approval | `atlas-camera-screen`, then `atlas-creator-vetting` with the lane as criteria; then **Gate 2 packet** below | Both agents' findings; then a `roster` candidate per slate creator and Gate 2 `open` | Reminder at its due time |
 | 5 | Gate 2 open | "Creators with {approver} since {sent}. Due {due}." Past due: "{n} days late." | Pull the client's decisions. Past due: log the delay, or chase the backup. | **CAS campaign**, Run, **Pulling decisions** | `roster` approved (with `priority` for a Priority Yes), maybe, or rejected (with `rejectReason` when given), discovery verdicts, Gate 2 `cleared` once no creator awaits a decision; a `ledger` line when late | Removes the reminder |
 | 6 | Gate 2 cleared, no rates | "{n} creators approved. No fees yet." | Draft the fees and the offer emails | **Rates and terms** | `roster` rate `offered` with the offer; an offer `draft` per creator | None |
 | 7 | Rates drafted, Gate 3 not sent | "Offers out to {n} creators. {c} countered. {r} with no reply yet." | Record a reply. When every creator has agreed or declined: send the fees for approval. | **Rates and terms**, Replies; then **Gate 3 packet** below | `reply`, `roster`, the next `draft`; then Gate 3 `open` | Reminder at its due time |
@@ -811,34 +962,31 @@ vocabulary and start with the round once the campaign has more than one: "Round 
 | 13 | Gate 4 cleared, briefs not sent to creators | "Briefs approved. Not sent to creators yet." | Send the briefs to creators | **1g. The creator's turn on the brief** | A `brief` draft per creator, roster `briefState` sent | None |
 | 14 | Briefs sent, replies waiting | "{a} accepted, {c} changed, {w} waiting." | Record a reply | **1g**, Replies | `reply`, roster `briefState` accepted, or a `brief-revision` and Gate 4b `open` for that creator | Reminder at that creator's Gate 4b due time |
 | 15 | A Gate 4b open for any creator | "{n} creator changes with {approver}." | Pull the client's decisions | **CAS campaign**, Run, **Pulling decisions** | `brief-revision` approved and locked, or a `brief-notes` draft; Gate 4b `cleared` per creator | Removes that creator's reminder |
-| 16 | Every creator's brief accepted or locked | "In production. Hands to the content review flow." | Review a creator's draft. Once creators have posted: review the round's hooks. | **Content review**, with the creator ad campaign brief as P1's source (`content-review.md`, **Normalizing the brief**: the concept's locked `brief`, or the creator's approved `brief-revision`); the hook review in `hooks-and-ctas.md` | Content review's own findings; `hook-review` findings | None. Offer once to keep or stop the weekly call. |
+| 16 | Every creator's brief accepted or locked | "In production. Hands to the content review flow." | Review a creator's draft. Once creators have posted: review the round's hooks. | **Content review**, with the creator ad campaign brief as P1's source (its **Normalizing the brief**: the concept's locked `brief`, or the creator's approved `brief-revision`); the hook review in **Hooks and CTAs** | Content review's own findings; `hook-review` findings | None. Offer once to keep or stop the weekly call. |
 | 17 | Row 16's condition holds (every creator's brief accepted or locked), and the round is in market or launches within 7 days | "In market: cost per sale {x} against a {t} target · {w} of {a} ads won · {r} to retire or refresh." Before results: "Ads go live {launch}." With no target: "No cost per sale target saved." | With no target saved, save {brand}'s cost per sale target (C6a's question, through the supersede rule). Otherwise, with variants to retire or refresh, go over them; else the next step of row 16 | **CAS campaign**, Status; the results are read at every publish (**1d**, **Ad Performance**, **Reading the results**) | `campaign:{slug}-decision-defaults` superseded when the target is saved | The daily results refresh (**Reminders and the weekly call**, **Results refresh**, which says when the status screen creates and removes it, whatever row the round is on) |
 
 Rules:
 
-- **One next step.** The status screen offers one step as the first option: the step of the
-  live round whose next due date comes first, else the oldest live round's. Then at most two
-  others that always apply: "Log a delay", "Change setup". Never a menu of every step. When a
-  pasted reply is waiting in the chat, "Record a reply" replaces "Change setup" for that turn.
-  Otherwise, when a round can be started (**Rounds**, **Starting the next round**), "Start round
-  {n+1}" replaces "Change setup"; "Change setup" still runs when the CM asks for it.
-- **Slips.** A gate is slipped when it is open past its due time. Logging the delay writes the
+- **One next step.** The status screen offers one step first: the step of the live round due
+  first, else the oldest live round's. Then at most two others that always apply: "Log a delay",
+  "Change setup"; never a menu of every step. A pasted reply waiting puts "Record a reply" in
+  place of "Change setup" for that turn; otherwise a round that can be started (**Rounds**,
+  **Starting the next round**) puts "Start round {n+1}" there. The CM can still ask for setup.
+- **Slips.** A gate open past its due time is slipped. Logging the delay writes the
   gate as `slipped` with the days, writes one `ledger` line (with its round, and the creator for Gate 4b), writes a new finding for every
   later gate with a planned or due date, moved by the same days, and moves the round's dates and
   every later round's the same way (**Rounds**). Closing a slipped gate writes
   the final days slipped; any days not yet logged get their own ledger line and move the later
   dates the same way.
-- **Closing a gate removes its reminder.** Delete the gate's scheduled task by the name saved
-  in `reminderTask`, after the close is written.
-- **Next round.** "Start round {n+1}" runs **Rounds**, **Starting the next round**. A round
-  started on the page is recorded by **Pulling decisions**. The next round is usually started
-  before the last one has posted, so the hook review (`hooks-and-ctas.md`, **The hook review**)
-  of round {n} runs once its posts are measurable, and feeds the first brief run after that,
-  usually round {n+2}'s. Offer it before a brief run when an earlier round has measurable posts
-  and no `hook-review` findings yet.
-- **Past rounds.** A done round has no next step and no reminder. Its open gates, if any, are
-  named on the status screen as "left open when round {n} ended", never written, and their
-  reminders are removed.
+- **Closing a gate removes its reminder**: delete the task named in `reminderTask` after the
+  close.
+- **Next round.** "Start round {n+1}" runs **Rounds**, **Starting the next round**; one started
+  on the page is recorded by **Pulling decisions**. Round {n}'s hook review (**Hooks and CTAs**,
+  **The hook review**) runs once its posts are measurable and feeds the next brief run, usually
+  round {n+2}'s: offer it before a brief run when an earlier round has measurable posts and no
+  `hook-review` findings yet.
+- **Past rounds.** A done round has no next step or reminder; its open gates show as "left open
+  when round {n} ended", never written, reminders removed.
 
 ## The main thread's steps
 
@@ -867,8 +1015,9 @@ what**), so never add an agency only value beside a widget.
 The rule for every one:
 
 - **Where the host draws the widget** (the result shows it), it is the step's screen. Build no
-  page, card or table beside it and repeat none of its numbers; say one line with the next step,
-  then ask the step's own `AskUserQuestion` as this reference words it.
+  page, card or table beside it and repeat none of its numbers. Every one but the setup form is
+  for reference: say its line from **Atlas tools**, **After a widget**, then ask the step's own
+  `AskUserQuestion` as this reference words it.
 - **Where it draws none** (Claude Code's terminal, a plain-text host, or you cannot tell), show
   the step in chat as this reference says, from the same result: its text is the fallback.
 - **When the tool is not among the Atlas tools** (an older server), or fails with
@@ -892,8 +1041,8 @@ Call `get_cas_campaign` with `campaignId` and `asProfileId`. It returns the roun
 dispatch row (**1c**) with its status line and one next step, the gates and the roster: take the
 row from it rather than working it out again. The server reads Atlas only, so when the page
 holds what Atlas doesn't yet (a send for sign off on the page not yet recorded, step edits not yet
-pulled, **Pulling decisions**), offer the pull as the next step instead of the server's. Where the host draws the widget, it is the status
-screen: say one line with the next step and go to the `AskUserQuestion` below. When **Widgets**
+pulled, **Pulling decisions**), offer the pull as the next step instead of the server's. Where the host draws the widget, it is the campaign
+dashboard: say its line from **Atlas tools**, **After a widget**, and go to the `AskUserQuestion` below. When **Widgets**
 says to read the records yourself, read the setup records and the working state
 (`search_insights` on the campaign's prefix, paged), find each round that is not done (**Rounds**,
 **Which round**) and its row in the dispatch table (**1c**), reading from the bottom up. Without
@@ -927,12 +1076,11 @@ Performance**, **Reading the results**).
 
 - **Discovery** (rows 2 and 3): `atlas-creator-discovery` with the campaign slug, run mode
   `interactive`, `campaign_type` `creator-ads`, the lane to fill, and `recipient` (`campaign`).
-- **Vetting** (row 4): `atlas-creator-vetting` with the lane's pool as the list (the lane's
-  undecided candidates from discovery), the lane as the criteria source, and `recipient`
-  (`campaign`, then `brand`). The Run picker is the write confirmation: "Screen the {concept}
-  creators and save the results to Atlas?" If `vetting:thresholds` is missing, the run uses the
-  defaults (70 and 50), labelled as defaults; you may offer V2 from `creator-vetting.md` first
-  and write it with its own confirmation, but it is not required.
+- **Vetting** (row 4): `atlas-camera-screen` (**Camera screen**), then `atlas-creator-vetting` with the lane's pool as the list (the lane's
+  undecided candidates from discovery, less any with `detail.excluded`), the lane as the criteria source, and `recipient`
+  (`campaign`, then `brand`). The Run picker confirms both saves: "Screen the {concept} creators and save the results to Atlas?" Without
+  `vetting:thresholds`, you may offer V2 from **Creator vetting** first, with its own
+  confirmation.
 - **Sending a step for approval** (rows 4, 7, 11): per **Gate packets**. The campaign page is the
   approval page, linked to Creator Selection, Selected Creators or Master Brief; the CM shares it
   with the client as Contributor. The briefs can also be sent from the page's Send for sign off;
@@ -955,17 +1103,11 @@ Performance**, **Reading the results**).
   outside it; record that only as their word, with how it was given, per **Gate 4**. Priority Yes
   and Yes record as approved, No as rejected. A Maybe stays open on the page with a question
   back to the client. A surprise reason the client picked ("Why pass: Too expensive") is named
-  in their words and recorded on the creator. When an Editor applied a tuned match score on the
-  page since the last pull, offer it after the batch, in one picker of its own: "Save the tuned
-  match score for {campaign}?" with the weights before and after, how many client decisions it
-  learned from and the agreement before and after, and "Save it (Recommended)" or "Keep it on
-  the page only". Saving supersedes `match` in `campaign:{slug}-cas`, so discovery and vetting
-  for this campaign score with the same weights. It is the campaign's calibration, never a
-  brand-wide one, and the page never writes it itself.
-- **Record a reply** (rows 7, 10, 14, or whenever the CM pastes one): per `rates-and-terms.md`,
+  in their words and recorded on the creator. Tuned match score weights and settings are offered per **Match score weights** below.
+- **Record a reply** (rows 7, 10, 14, or whenever the CM pastes one): per **Rates and terms**,
   **Replies**. One picker proposes the record and the next move; a reply that changes what the
   client approved becomes "your call needed" for the client.
-- **Rates** (row 6): the **Rates and terms** section of SKILL.md (`rates-and-terms.md`).
+- **Rates** (row 6): the **Rates and terms** section of SKILL.md.
 - **Send the details emails** (row 9): per **1f**. One draft per contracted creator, shown ready
   to copy; the CM sends them and says when they went.
 - **Brief** (row 10): `atlas-creator-brief` with `brief_mode` `creator-ads`, the campaign slug,
@@ -994,7 +1136,7 @@ Performance**, **Reading the results**).
   **1d**, **Ad Performance**, **Reading the results**; nothing about them is written to Atlas,
   and retiring an ad is done in Meta Ads Manager.
 - **Production** (row 16): the **Content review** section of SKILL.md for each draft. Once
-  creators have posted, the hook review from `hooks-and-ctas.md`, run here in the main thread:
+  creators have posted, the hook review from **Hooks and CTAs**, run here in the main thread:
   it matches the creators' posts to the briefed hooks, shows which led, and saves the results
   after one confirmation, so the next round's briefs lead with what worked.
 - **Post the tags** (whenever **Status** shows new tags for the client): per **Delivering
@@ -1003,7 +1145,7 @@ Performance**, **Reading the results**).
   never posted, and unattended runs never list or post tags.
 
 After each step, write the outcome per this reference, republish the campaign page with its page
-data, run **Checking the roles** and **Checking the edits** (`cas-campaign-data.md`) when they
+data, run **Checking the roles** and **Checking the edits** (**1e**) when they
 apply (the first stops a send that would show the client an agency only value), post the step
 line when a step moved, and show the new status in one line.
 
@@ -1013,10 +1155,8 @@ Follow **Readouts**, Schedule, in SKILL.md for the mechanics, and **Reminders an
 call** below for names and prompts. After setup, offer the weekly call once with
 `AskUserQuestion` ("Set up the weekly call agenda for {campaign} at {slot}?" Options: "Yes
 (Recommended)" / "Not now"). Approval reminders need no offer: C6 approved them, so sending a
-step creates its reminder and closing it removes it. C6 also approved the daily results refresh,
-which the status screen creates once a round is in market or launches within 7 days, and
-removes once no round is in market or ended in the last 14 days and none launches within 7
-days; it republishes the page to the same link and posts nothing. If the scheduled-task tools
+step creates its reminder and closing it removes it. C6 also approved the daily results refresh
+(**Reminders and the weekly call**, **Results refresh**). If the scheduled-task tools
 are missing, say so and stop; never fake a schedule. Unattended runs follow **Unattended runs**.
 
 ## Gate packets
@@ -1044,15 +1184,17 @@ Composed from the newest vetting run per lane (`creator-vetting-{profile}` prefi
   **Summary**, and the Concept filter to show one concept at a time.
 - One card or table row per creator, with every field whose Tab in **1d**, **Who sees what**,
   includes Creator Selection. The recommendation shows only to the agency, under the "Agency
-  only" rule; the client starts at "Unreviewed".
+  only" rule; the client starts at "Unreviewed". Each concept's two options (`detail.option`,
+  **Creator vetting**, **Creator-ads lanes**) come first, labelled "Option {n} · {step}" with the
+  weakness line (agency only), or "Only {n} option for {concept}".
 - Before send, ask the CM once for **Why we picked them** per creator in one message ("One line
   per creator for the client, for example '@a lives the concept: early shifts, bikes to work'").
-  A blank line keeps vetting's reason, rewritten in plain words.
+  A blank line keeps vetting's reason, in plain words.
 - On send, also write a `roster` candidate for every creator on the slate, with `pickNote`, and
   `lane` and `persona` as **The match score**'s **Concept and persona** sets them, and `vetting`
-  (the four figures and the recommendation) from the lane's vetting run. `get_cas_selection` reads
+  (the four figures, the recommendation, and `option`) from the lane's vetting run. `get_cas_selection` reads
   the recommendation from the roster only, never from vetting's own findings, so a slate creator
-  without `vetting` shows no recommendation in the widget.
+  without `vetting` shows none.
 - **The selection widget.** At rows 2 to 5, call `get_cas_selection` with `campaignId`,
   `asProfileId` and, for a round other than the current one, `round`, per **Widgets**: it shows
   each concept's pool against its target and the slate with the ad figures. Where it draws, it is
@@ -1078,17 +1220,17 @@ After the picker, write in this order:
    a Priority Yes, and `clientReason` when one was given), `maybe` with `clientQuestion`, or
    `rejected` for No, with `rejectReason` when one was given.
 2. The discovery verdicts for the approved and rejected creators (`went_well` or
-   `needs_improvement`), per `creator-discovery.md`, **Decisions**, so a rejected creator never
+   `needs_improvement`), per **Creator discovery**, **Decisions**, so a rejected creator never
    comes back.
 3. Gate 2 `cleared` with `clearedAt` and `clearedBy`, and a ledger line when it was late.
 4. Remove the reminder, post the step line, republish the page.
 
-A concept with fewer approved creators than it needs is named on the status screen, and the
-next step becomes "Find more creators for {concept}" (row 3) before fees.
+A concept short of approved creators is named on the status screen, and the next step is "Find
+more creators for {concept}" (row 3) before fees.
 
 ### Gate 3: the fees
 
-The packet is Selected Creators, **Contract and rates** (`rates-and-terms.md`, **Contract and
+The packet is Selected Creators, **Contract and rates** (**Rates and terms**, **Contract and
 rates**). Sending it shows the client what each creator makes, the usage, the exclusivity and the agreed fee. Closing it runs
 through **Pulling decisions**: the client's **Approve fees** on the section, saved under their own
 id with a copy of the fees they saw, is the approval (**Pulling decisions**, **The fee
@@ -1111,7 +1253,7 @@ approved by {name} {by email, on a call, in a message}, recorded by {CM name}".
 ### Gate 4: the briefs
 
 The packet is the Master Brief tab, loaded from the data block on the round's brief page from
-`atlas-creator-brief` in creator-ads mode (**1d**, **Master Brief**, **Loading the brief**). Its hooks and CTAs follow `hooks-and-ctas.md`, each with the reason it was
+`atlas-creator-brief` in creator-ads mode (**1d**, **Master Brief**, **Loading the brief**). Its hooks and CTAs follow **Hooks and CTAs**, each with the reason it was
 recommended. The client signs off the round's brief as a whole (**1d**, **Master Brief**,
 **Comments and sign off**). A publish that finds Gate 4 open with no `send-{id}` on the page (a
 round sent before the page had sign offs) writes that stamp the same way, so the client's sign off
@@ -1305,7 +1447,7 @@ rules enforce, and what they can't**). Before it is offered:
    items at or before that `at`: a later approval from the same account is checked again.
 
 The picker line: "{name} approved the round {n} fees on {date}: @a ($1,200), @b ($900), @c
-($2,100). This clears step 3." On the answer, run **Closing Gate 3** (`rates-and-terms.md`) with
+($2,100). This clears step 3." On the answer, run **Closing Gate 3** (**Rates and terms**) with
 Gate 3's `approval` `{approver, name, at, item, via: "page"}`. A request for changes is named in
 the batch ("{name} asked for changes to the round {n} fees: {note}") and writes nothing: step 3
 stays open. A fee approval a page from before kept in `client/fees-r{round}` is never recorded,
@@ -1319,8 +1461,7 @@ writer, and the campaign's newest `page-sides` finding (**1a**). An item whose i
 `signoff.item` is already recorded and is skipped, and so is one in `page-sides` `refused`. Of the rest, only the newest item for the round
 is checked and named; older ones are left as they are and never named, since a newer send, sign off
 or reopen already replaced them. Its writer is the id in its path,
-which the rules let only that person or the page's owner write (**1e**, **What the rules enforce,
-and what they can't**). Before it is offered:
+which the rules let only that person or the page's owner write (**1e**). Before it is offered:
 
 1. **The writer is on the client's side.** An item whose writer has an `editors/{id}` marker now,
    or is in `page-sides` `editors`, is dropped and named: "Sign off by {name}, from an Aspire
@@ -1475,16 +1616,17 @@ the client's calls, each named with who made it. The `send-` and `reopen-` stamp
   variants for the round is dropped and named. One made for a concept that isn't theirs now is
   left out of `variantPlan` and named, and its page stamp stays as it is, listed on the card as
   "Made for {concept}" until an Editor clears it.
-- **Match score weights.** The weights an Editor applied on the page (**1d**, **Creator
+- **Match score weights.** The weights and settings an Editor saved on the page (**1d**, **Creator
   Selection**, **Match score tuning**) are saved to Atlas only here, in the chat, so discovery and
-  vetting score with the same weights. A `weight-*` stamp on `agency/match-score` counts when it
+  vetting score with them. A `setting-*` stamp follows the same rule as a weight, named in plain
+  words ("Bands 70 / 55 / 42 to 75 / 60 / 45"), and `setting-variant-plan` saves
+  `variantPlanToClient` beside `match`. A `weight-*` stamp on `agency/match-score` counts when it
   is newer than that factor's `tuned` time in `match` and its value differs from the weight `match`
   holds (the default when `match` has none), whatever the time of the last pull, so weights left
-  unanswered are offered again. A stamp older than its factor's `tuned` time is left as it is: the
-  CM changed that weight in the chat since, and the page already scores with the newer one. When
+  unanswered are offered again. An older stamp is left as it is, since the chat's newer weight already wins. When
   any counts, and they are newer than `matchDeclinedAt` on `agency/pull`, the pull offers them after the batch picker, in one picker of their own:
   "Save the tuned match score for {campaign}? {name} applied it on the page {time}, from {n}
-  client decisions: Performance 0.30 to 0.26, Brief fit 0.25 to 0.33, the rest unchanged.
+  client decisions: Performance 0.30 to 0.26, Brief fit 0.08 to 0.12, the rest unchanged.
   Agreement on Aspire's score for those decisions went from {b}% to {c}%. Discovery and vetting for {campaign} then
   score with it." (each "from" is the weight `match` holds in Atlas now, or the default, never `stats:` `before`; the decisions and agreement come from `stats:` on `agency/match-score`; a reset reads "Go back to the default match
   score for {campaign}? {name} set it back on the page {time}."), with "Save it (Recommended)" and
@@ -1494,14 +1636,10 @@ the client's calls, each named with who made it. The `send-` and `reopen-` stamp
   `stats:` (**1a**). **Keep it on the page only** writes nothing to Atlas and saves
   `matchDeclinedAt` on `agency/pull` as the newest counted stamp's `at`, so the same weights aren't
   offered again; the page keeps scoring with them, and discovery's and vetting's pages name them as
-  "weights tuned on the page and not yet pulled". New weights applied later are offered at the next
-  pull.
+  "weights tuned on the page and not yet pulled".
 
-  This is the campaign's own calibration, not a brand-wide one: `match` lives on
-  `campaign:{slug}-cas`, the setup record discovery and vetting already read in creator-ads mode for
-  this campaign. The weights come from one client's calls on one campaign's concepts and target
-  rate, so they never become the brand's default for another campaign or for discovery and vetting
-  outside creator-ads mode. There is no second key for them (`atlas-tools.md`, **CAS campaign
+  This is the campaign's own calibration: the brand's next CAS campaign starts from it (**1a**),
+  and discovery and vetting outside creator-ads mode never read it. There is no second key for them (**Atlas tools**, **CAS campaign
   records**).
 - **What stays on the page.** Notes, comments, files, the brief check and review versions,
   the proposed change lines and the calls on them,
@@ -1549,23 +1687,19 @@ logged**), so it puts no item in anyone's inbox. Nothing about tags reaches Atla
 ## 1d. The campaign page
 
 The campaign page has its own reference files, split so each stays small enough to read whole.
-Read the one the step needs. Every part follows the artifact standard (`artifact-standard.md`).
-
-| File | Holds |
-| ---- | ----- |
-| `cas-campaign-page.md` | **1d** itself: who sees what, the header and tabs, the round switcher, collapsing sections, and the **Home** tab |
-| `cas-campaign-page-brief.md` | The **Master Brief** tab (with **Loading the brief**) and the **Creator Selection** tab (with **The creator viewer** and **The match score**) |
-| `cas-campaign-page-creators.md` | The **Selected Creators** tab (with **Creator records**, **Contract and rates** and **The fee approval**) and the **Content Review** tab |
-| `cas-campaign-page-results.md` | The **Ad Performance** tab (with **Compare** and **Changes for round {t}**), **Inbox**, **Tagging**, **History**, **Export**, the footer, **Where each part lives**, **Page mechanics**, **Editing in place**, and **Design standards** |
-| `cas-campaign-data.md` | **1e**, the page data: what the page keeps and how it is read back, program files and the scan, **The activity log**, tags and the inbox, reset decisions, brief versions, what the rules enforce, and the role and edit checks |
+`SKILL.md` **Sections** maps each part (the layout and **Home**, each tab, and the parts from
+**Inbox** to **Design standards**) to its file. Read the one the step needs. Every part follows
+the artifact standard (**Artifact standard**).
 
 ## 1e. Page data
 
-In `cas-campaign-data.md` (see the map under **1d**).
+In its own file, which `SKILL.md` **Sections** names: what the page keeps and how it is read
+back, program files and the scan, **The activity log**, tags and the inbox, reset decisions,
+brief versions, what the rules enforce, and the role and edit checks.
 
 ## 1f. Creator details and product shipping
 
-After Gate 3 clears, one details email draft per contracted creator (`rates-and-terms.md`,
+After Gate 3 clears, one details email draft per contracted creator (**Rates and terms**,
 **Drafts**, the details template): shipping address or preferred pickup, product and options
 (size, color), availability, and the brief date.
 
@@ -1578,7 +1712,7 @@ After Gate 3 clears, one details email draft per contracted creator (`rates-and-
    shipping to {city}?"), never the street.
 2. **Record a details reply.** The CM pastes the reply. Show what it says in one line, with the
    city and region only, never the street, ZIP or phone ("@a: ships to home, {city}, size M, free
-   from the 10th") and confirm it with the reply picker (`rates-and-terms.md`, **Replies**). The
+   from the 10th") and confirm it with the reply picker (**Rates and terms**, **Replies**). The
    confirm writes `details` (`status` received, address or pickup, visit date, product, options,
    availability, delivery note) and any phone as `contact.phone` to the roster, appends the reply
    log, and republishes. The publish writes the profile's address, delivery note and phone, the
@@ -1602,14 +1736,14 @@ full address lives in Atlas's roster and the page's agency data, and the CM copi
 the card (**Copy shipping label**).
 
 A details reply that asks for a different product, or a creator who drops out, follows the your
-call rule in `rates-and-terms.md`, **Replies**. Contracts and the shipment itself stay in the
+call rule in **Rates and terms**, **Replies**. Contracts and the shipment itself stay in the
 core Aspire platform.
 
 ## 1g. The creator's turn on the brief
 
 After Gate 4 clears, each creator gets their concept's locked brief.
 
-1. **Send the briefs to creators.** One `brief` draft per creator (`rates-and-terms.md`,
+1. **Send the briefs to creators.** One `brief` draft per creator (**Rates and terms**,
    **Drafts**, the brief template) carrying their creator copy as text in its `{brief text}` slot: their
    concept's locked version (**1e**, **Brief versions and Reset to original**), in the shape
    **Copy creator brief** gives it (**1d**, **Master Brief**, **Comments and sign off**), with the
@@ -1715,7 +1849,7 @@ saved in the campaign routing."
 
 ## Unattended runs
 
-Follow the readout rules (`readout.md`, **Scheduled (unattended) runs**):
+Follow the readout rules (**Readouts**, **Scheduled (unattended) runs**):
 
 - Never ask a question. Never decide: no gate close, no slate call, no rate change, no ledger
   line, and no pull of the page data into Atlas. Publish and post only.

@@ -5,21 +5,78 @@ Holds the setup interview, getting the list, the per-run questions, the checks, 
 recommendation rule, the feedback loop that saves what the team says about each creator, the
 state written to Atlas, and the page.
 
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+**Reading the review Sheet**, **Applicant reviews**, and **Scheduled screening** are in **Applicant
+screening**.
+
+## Contents
+
+- [Creator vetting (approve, maybe, or reject a list of creators)](#creator-vetting-approve-maybe-or-reject-a-list-of-creators)
+- [Why the vetting agent exists](#why-the-vetting-agent-exists)
+- [Setup: define what fit means, once, for everyone](#setup-define-what-fit-means-once-for-everyone)
+- [Getting the list](#getting-the-list)
+- [Per-run questions](#per-run-questions)
+- [Main thread: the run](#main-thread-the-run)
+- [The checks](#the-checks)
+- [The findings behind the checks](#the-findings-behind-the-checks)
+- [The recommendation](#the-recommendation)
+- [The feedback loop](#the-feedback-loop)
+- [State written to Atlas](#state-written-to-atlas)
+- [The page](#the-page)
+- [Creator-ads lanes (CAS campaigns)](#creator-ads-lanes-cas-campaigns)
+- [Atlas quirks that apply here](#atlas-quirks-that-apply-here)
+
+## Creator vetting (approve, maybe, or reject a list of creators)
+
+Trigger when the user has a list of creators to decide on: a CSV export from Aspire, pasted
+handles, or "the creators in our Aspire program" ("vet these creators", "which of these should we
+approve", "screen these applicants"). Requires a brand profile. Interactive only, except the
+**Scheduled screening** of an applicant review's new applicants: never schedule anything else, and
+without `AskUserQuestion` outside that, say vetting needs a person to supply the list and make the
+call, and stop. One creator in depth is **Creator profile**; new creators, **Creator discovery**.
+Before anything, read this file (**Setup**, **Getting the list**,
+**Per-run questions**, **Main thread: the run**, **The feedback loop**) and follow it.
+
+### Setup
+
+V1 to V4, one at a time, one batch confirmation. A campaign's criteria need no setup, and nor does
+an applicant review, which replaces V1 to V4 (**R2 options** below). When vetting setup is missing,
+get the list (R1) first, so a campaign's applicants are known before V1 to V4 are offered. Every
+question is asked exactly as worded in the reference, at most four per call (**Guardrails**). An
+interactive run's reader and save choice go on `lastrun:creator-vetting`, or
+`lastrun:creator-vetting-{slug}` for a campaign (**Orchestration contract**, **2**, Saved
+answers).
+
+### Run
+
+Per **Main thread: the run**: the list (R1), what Atlas holds, R2 to R4 in one call, R5 once the
+criteria source is settled, then `atlas-creator-vetting` in batches of 100 (25 with a visual
+check). Relay the page and counts in text (cards only on request); offer the shortlist add.
+
+### Feedback: save the team's call on each creator
+
+Every run ends with F1 to F3 (the agent's or yours, before anything else), and F4 after a free-text
+visual check's last batch. F1 confirms its own write; notes are shown worded before saving.
+Supersedes and retractions are the main thread's, one Destructive tools confirmation each. Feedback
+outside a run: "Save this about @handle for future vetting and discovery?"
+
+### Scheduled screening of applicants
+
+A scheduled task screens an applicant review's new applicants, 100 at a time, under the standing
+approval **Applicant review**, **Scheduled screening setup** saves: an unattended run naming a
+review goes to **Scheduled screening**, any other stops. It never asks; an open decision becomes
+a Maybe with its question.
+
 ## Why the vetting agent exists
 
-Creator discovery finds creators. Vetting starts from a list the team already has: applicants
-to a program, creators a teammate exported from the Aspire app, a list an agency sent over.
-Each creator on it needs a call, fast: approve, reject, or look closer. The agent checks every
-handle for brand fit and brand safety against the brand's saved calibrations, recommends
-**Approve**, **Maybe**, or **Reject** with the evidence behind it, and asks the team for its
-own call. What the team says about a creator is saved as a calibration, so the next vetting
-run, creator discovery, and every teammate start from it. The recommendations are saved as
-insights, so a creator vetted once is never vetted blind again.
-
-Vetting is interactive only. A person supplies the list and a person makes the final call.
-Never schedule it; if `AskUserQuestion` is unavailable, say in one line that vetting needs a
-person to supply the list and make the call, and stop. For one creator in depth, use
-**Creator profile** in SKILL.md; to find new creators, **Creator discovery**.
+Vetting starts from a list the team already has (applicants, an Aspire export, an agency's list)
+and checks every handle for brand fit and brand safety against the saved calibrations, recommends
+**Approve**, **Maybe**, or **Reject** with the evidence, and asks for the team's own call. The
+team's calls are saved as calibrations and the recommendations as insights, so no creator is
+vetted blind twice. A person supplies the list and makes the call; the one scheduled run is
+**Scheduled screening** above. Anywhere else, without `AskUserQuestion`, say in one line that
+vetting needs a person to supply the list and make the call, and stop.
 
 ## Setup: define what fit means, once, for everyone
 
@@ -45,7 +102,7 @@ Rules:
 - V3: call `get_brand_instruction` with `agentType: "brand_safety"` first. If an instruction
   exists, quote its first line in the question text and make option 1 "Use the saved brand
   safety instruction (Recommended)". Never call `set_brand_instruction` from this flow.
-- Name the saved `red_line` and `competitor` records in V3's and V4's question text, so the
+- Name the brand red lines (**Atlas tools**, Calibration kinds) and saved `competitor` records in V3's and V4's question text, so the
   user sees they already apply and only adds to them.
 - Confirm the batch once with `AskUserQuestion` ("Save this vetting setup for {brand}? Every
   teammate's vetting will use it."), then write the records. A `key-exists` follows the
@@ -60,20 +117,25 @@ main thread may offer V2 alone; it is not required. Otherwise it asks the missin
 to V4, one `AskUserQuestion` each, in order, then confirms the batch once and writes the records.
 
 **Keys starting `vetting:` belong to creator vetting only**, like `review:` keys belong to
-content review. Every other flow drops them.
+content review. Every other flow drops them. Keys starting `applicantreview:` belong to the
+applicant review; vetting reads them only for the review R2 named (**Applicant reviews**).
 
 ## Getting the list
 
-The main thread gets the list; the agent never asks for it. Three sources, offered in R1:
+The main thread gets the list; the agent never asks for it. The sources, offered in R1:
 
 1. **Upload a CSV export from Aspire** (Recommended). The user attaches the file, or gives its
-   path. Read it with the `Read` tool. Find the handle columns by header, case-insensitive:
+   path. Read it with the **Applicant CSV snippet**, which cuts no
+   long line and leaves out payment and tax data; the import reuses its rows. With no Python, read
+   it with the `Read` tool, and an applicant export is not imported. Find the handle columns by header, case-insensitive:
    `instagram`, `instagram handle`, `instagram username`, `tiktok`, `tiktok handle`,
    `tiktok username`, `handle`, `username`, `social`, `profile url`, or a column whose values
-   are profile URLs. Take the name column (`name`, `creator`, `full name`) for display only.
-   An Excel file: ask for it saved as CSV. Show what was found before going on ("42 rows:
-   38 Instagram handles, 11 TikTok handles, 3 rows with no handle") and which columns were
-   used.
+   are profile URLs. Take the name column (`name`, `creator`, `full name`) for display. Keep
+   the file and every other column: when the list is a campaign's applicants (**Applicant
+   reviews**), the contact details and form answers are imported with each applicant (**Applicant
+   review**, **Importing applicants**). An Excel file: ask for it saved as CSV. Show what was found
+   before going on ("42 rows: 38 Instagram handles, 11 TikTok handles, 3 rows with no handle") and
+   which columns were used; an applicant export's full found-and-missing report comes at the import.
 2. **Paste handles.** One per line or comma separated, `@handle`, a bare handle, or a profile
    URL. A bare handle with no network asks the network once for the whole list (Instagram /
    TikTok / Both).
@@ -85,6 +147,8 @@ The main thread gets the list; the agent never asks for it. Three sources, offer
    off the table, page by page. Read only: never change a creator's status, send a message, or
    click anything that writes. No browser tool, or the sign in fails: say so in one line and
    offer options 1 and 2, with the steps to export the list as CSV from the Aspire app.
+4. **The applicant review's Sheet.** Offered, read, and turned into the list per **Reading the
+   review Sheet**.
 
 Normalizing, for every source:
 
@@ -95,10 +159,13 @@ Normalizing, for every source:
   channels, vetted on each and recommended once (the weaker channel's safety counts).
 - Drop the brand's own handles and say so. A saved `competitor` handle is recommended Reject
   without further checks.
-- At most 100 creators per run, the Atlas lookup cap. A longer list is split into runs of
-  100 in file order; say how many runs it will take, and run one at a time.
+- At most 100 creators per run, the Atlas lookup cap, and 25 when a visual check runs. A longer list
+  is split into runs of that size in file order, each with its own page; say how many runs it will
+  take, and run one at a time. Each part of a split list gets its own name and slug, "{list name}
+  (part {n} of {k})" and `{slug}-part-{n}`, so each run has its own `runKey`, idempotency keys, page
+  title, and `listName`.
 - Give the list a short name for the run and the page (the file name, the Aspire list name,
-  or "pasted list"), and a slug from it, lowercase and hyphenated.
+  the review Sheet's title, or "pasted list"), and a slug from it, lowercase and hyphenated.
 
 ## Per-run questions
 
@@ -107,16 +174,66 @@ takes up to four questions), skipping any the user already answered.
 
 | # | Question | Options |
 | - | -------- | ------- |
-| R1 | Where's the list of creators? | 1) Upload a CSV export from Aspire (Recommended); 2) Paste the handles; 3) Pull it from the Aspire app (you'll sign in yourself) (only when a browser tool is available) |
-| R2 | Vet them against what? | 1) {brand}'s vetting criteria (Recommended); 2) The {campaign} campaign's criteria (one option per saved `campaign:*-criteria`, up to two) |
+| R1 | Where's the list of creators? | 1) Upload a CSV export from Aspire (Recommended); 2) Paste the handles; 3) Pull it from the Aspire app (you'll sign in yourself) (only when a browser tool is available); 4) The applicant review's Sheet (only when the review's Sheet has applicant rows, and then Recommended in place of option 1) |
+| R2 | Vet them against what? | 1) {brand}'s vetting criteria (Recommended); 2) The {campaign} campaign's criteria (one option per saved `campaign:*-criteria`, up to two); 3) The {campaign} applicant review (one option per applicant review saved for this profile). Ordered per **R2 options** |
 | R3 | {n} of these creators aren't in Atlas yet. Fetch them? | 1) Fetch them (Recommended) (description: "Atlas looks up each account and its recent posts. A TikTok account Atlas doesn't hold costs one paid lookup; {t} are TikTok."); 2) Only vet the creators Atlas already holds |
 | R4 | Save the recommendations to {brand}'s Atlas insights? | 1) Save (Recommended); 2) Page only |
+| R5 | Run a visual check on each creator's videos? Type what to look for, or pick a saved check. (Over 25 creators, the question adds: "A visual check splits this list into {k} runs of 25, each with its own page.") | 1) No visual check (Recommended); 2) Product on screen (description: "{product} from the criteria you pick, visible in frame"); 3) and 4) the two newest active `vetting:visual-*` checks, each labelled with its name and described with its "look for" line. Every check option's description ends "Adds a few minutes to each run of 25." |
+
+**R2 options.** Four at most, two at least:
+
+1. When vetting setup is missing and R2 has anything besides {brand}'s vetting criteria to offer
+   (a saved `campaign:*-criteria`, an applicant review, or a list read at R1 that is a campaign's
+   applicants, **Applicant reviews**), ask R2 before V1 to V4, and run V1 to V4 only if R2 picks
+   {brand}'s vetting criteria.
+2. When the list is a campaign's applicants, that campaign's review comes first, marked
+   (Recommended), the other reviews follow, and option 1 is left out.
+3. When that campaign has no review yet, "Set up an applicant review for {campaign} first
+   (Recommended)" takes the first place; picking it runs **Applicant review**, then this run goes
+   on with the new review as the criteria source.
+4. When nothing else is left to offer, option 1 stays as the second option.
+5. When the reviews do not fit, the last option is "An applicant review (pick which next)", listed
+   per **Applicant review**, Reading the setup back, step 1.
 
 R3 is asked only after the main thread has checked which handles Atlas holds
-(`search_creators` filtered on the username field, one call per network with a `terms`
-filter on the whole list), and only when some are missing. R3 option 1 is the approval for
-`lookup_creators` on exactly those handles, and the agent does not ask again. R4 is the write
+(**Main thread: the run**, step 2), and only when some on the list are missing. R3 option 1 is the approval for
+`lookup_creators` on exactly those handles, and the agent does not ask again. When the setup
+reply asks the Credits question (**Orchestration contract** **2**), Credits is R3: R3 is not asked
+again, and its cap is the approval. R4 is the write
 confirmation for the recommendation findings; the feedback answers carry their own.
+
+R5 picks the visual check (**4. Visual check**). An option picked is a **named** check; words typed
+in the tool's free text field are a **free-text** check, unless they match a saved check's name,
+which then runs as that named check. When the user's ask already names something to look for
+("which of these have an overweight dog"), skip R5 and use that, matched the same way and held to
+the same limits as a typed check (**What a visual check may look for**). R5 is never
+asked for a creator-ads lane run, which runs no visual check.
+
+**What a visual check may look for.** Things on screen (a product, a pet, a setting, a prop), and a
+person's appearance only when the look is one the casting needs, named in the criteria the run uses
+(`vetting:criteria`, the campaign's `-criteria` or `-brief`, or an applicant review's criteria) or in the user's own ask (grey hair
+for a campaign cast for older adults). Never a protected or sensitive trait: race or ethnicity,
+national origin, religion, sex or gender, sexuality, health or disability, pregnancy, body size or
+weight, or any other trait the law protects. Age itself is never judged, only a visible feature the
+casting names, such as grey hair. When a check asks for one of these, say in one line that vetting
+doesn't screen people on it. When it asks for a person's look that neither the criteria nor the ask
+names as needed for the casting, say in one line that vetting looks at a person's appearance only
+for a look the casting needs. The limit is checked in every run: picking a saved appearance check at
+R5 does not count as the ask, so it runs only when that run's criteria or ask name its look. Either
+way, the run goes ahead with no visual check, as if R5 were "No visual check": its size, its reads
+and its storyline stay as they are. The main thread gives the one-line answer in its next message
+(the storyline call, or, on a run with no storyline, the line that tells the user the run started),
+adding, when R5 had announced a split, that the split into runs of 25 no longer applies, and the
+page's **Next steps** offers an on-screen check (Product on screen, or a saved check that looks at
+things on screen) as a follow-up vetting run on the same list. A check about a person's appearance
+has its per-creator results shown on the page and never written to Atlas: its findings leave out
+`visualCheck`, and the run summary names the check but leaves out its counts. F1's `feedback`
+findings and F2's creator notes leave out anything about an appearance check's result too, including
+the user's own words about it; the rest of what the user says is saved as usual. Its definition may
+still be saved as a named check (F4), since that describes what to look for, not anyone's result.
+The main thread decides once, before the first launch, whether a check is about a person's
+appearance, and passes it as `appearance` in `visual_check`; a saved check carries it in its body,
+so every batch and every later run treats the check the same way.
 
 ## Main thread: the run
 
@@ -125,23 +242,63 @@ What the **Creator vetting** section of SKILL.md does around the agent.
 1. **Get the list** per **Getting the list**, from the R1 answer (skip R1 when the user already
    attached a file or pasted handles). Show what was found and the list name.
 2. **Check what Atlas holds**: `search_creators` with a `terms` filter on the username field,
-   one call per network.
-3. Ask R2 to R4 in one `AskUserQuestion` call with the **Reading the ask** confirmation (SKILL.md)
-   when it applies (`team` by default; `brand` for "are these safe"; `campaign` when the list is
-   a launch lineup). Skip R3 when Atlas holds every creator.
-4. Launch `atlas-creator-vetting` with: tool prefix, `profile_id`, `profile_slug`, brand handles
-   and networks, the normalized list, the list name, slug and source, the criteria source, the
-   approved fetches, the R4 answer, and `recipient`. A list over 100 creators runs in batches of
-   100; say how many and launch them one at a time.
-5. Relay the page link, the counts, and the approved creators and top maybes inline as creator
-   cards from the agent's `creator-cards` block, badged with their page numbers. When R2 named a
+   per network, at most 100 handles per call (a review Sheet's decided rows count toward the
+   handles). For a review Sheet, also read the saved findings per **Reading it back** (**State
+   written to Atlas**), then finish the list: the findings settle a duplicate creator's applicant
+   id, which blank rows stay off the list, which Sheet calls are new, which rows are reopened,
+   and each Sheet call's `agentVerdict`. A review Sheet that leaves the list empty goes from here to
+   **Reading the review Sheet**, When the list is empty.
+2b. **Vetting setup missing:** when R2 has nothing but {brand}'s vetting criteria to offer, ask V1
+   to V4 now (**Setup**). Otherwise (rule 1 of **R2 options**) ask them only once R2 picks
+   {brand}'s vetting criteria, before 3c; a campaign or a review picked at R2 needs no vetting
+   setup.
+3. Ask R2 to R4 in one `AskUserQuestion` call with the **Reading the ask** confirmation (SKILL.md).
+   R2 and R3 change what the agent reads, so they go with that confirmation, before the storyline
+   draft. On a new page, R4 is answered by the storyline call's Save (**Orchestration contract**,
+   **2**); on a rerun to a page already published, it joins this call when there is room. The
+   confirmation sets the recipient (`team` by default; `brand` for "are these safe"; `campaign` when
+   the list is a launch lineup). Skip R3 when Atlas holds every creator.
+3b. **An applicant review named in R2** is read back before the launch, per **Applicant
+   reviews**, Before the launch.
+3c. **Ask R5 once, in its own call, after the criteria source is settled** (after R2, and after 3b
+   for a review), still before the storyline draft, so its options come from the source the run
+   uses: a review's saved visual checks (**Applicant review**, **How screening applies a review**), otherwise R5's own options.
+3d. **Import a campaign's applicant export** when R2 named an applicant review and the list came
+   from a CSV, per **Applicant reviews**, Before the launch.
+4. Launch `atlas-creator-vetting` with: tool prefix, `profile_id`, `profile_slug`, brand handles and
+   networks, the normalized list, the list name, slug and source, the criteria source, the approved
+   fetches, the R4 answer, `visual_check` (from R5 or the ask: `none`, or `{name, kind: "named" |
+   "free-text", key, definition, appearance}`, `appearance` true for a check about a person's
+   appearance and false otherwise, with `key` and `definition` from the saved record (`key` null for
+   Product on screen and for a free-text check), the built-in definition for Product on screen, or,
+   for a free-text check, the definition the main thread words once from the user's words before the
+   first launch: what to look for, what counts, what does not), `visual_check_refused` (the one-line
+   reason for a refused check), `sheet_calls` (**Reading the review Sheet**; else none), `screened_earlier`
+   (first batch only; else none), and `recipient`. A list over 100 creators runs in batches of
+   100, and a run with a visual check in batches of 25, since frames fill the
+   agent's context; say how many and launch them one at a time, every batch with the same
+   `visual_check`, and every batch after the first with the `fit_map` the first one returned
+   (**How criteria become points**). A run on an applicant review passes the review's saved map,
+   when step 3b finds one, to every batch, the first included.
+5. Answer in text: the counts, up to three points naming the approved creators and top maybes
+   with their page numbers, the next step, and the page link. Keep the agent's `creator-cards`
+   block; the cards appear only when the user asks to see them (**Creator card**, **Cards in
+   chat**). When R2 named a
    campaign, offer to add the approved creators to its shortlist per SKILL.md **Creator card
    actions**, "Add @handle on {network} to a campaign shortlist", with one confirmation for the
    batch.
+5b. **Brand-wide brand-safety rejects**, for an applicant review: after the last batch's F1 to F4,
+   ask B1 and the override questions per **Brand-wide brand-safety rejects**.
+6. **Write the review Sheet**, when R2 named an applicant review and R4 was "Save": after the last
+   batch's feedback (F1 to F4) and step 5b, per **Applicant review**, **Writing the review Sheet**, with its own
+   confirmation. It writes what Atlas now holds for the review's applicants (each applicant's
+   status record, **Applicant review**, **Applicant status**), so it covers every batch of the run
+   at once and any row an earlier run left.
 
 ## The checks
 
-Every check returns **Pass**, **Flag**, **Fail**, or **Can't check**, with the evidence it
+Checks 1 to 3 return **Pass**, **Flag**, **Fail**, or **Can't check** (the visual check has its
+own results, **4. Visual check**), with the evidence it
 rests on: a permalink with a quoted caption line, a transcript line, or a field and its
 value. "Can't check" says what would make it checkable. Never guess from a bio alone what a
 creator's posts show.
@@ -154,19 +311,26 @@ theme, not a keyword: count the posts that are about it, whatever words they use
 posts that contain its name.
 
 **What to read per creator.** `search_creators` for the account (followers, bio, country,
-verification, contact fields, `analysis` fields the creator census lists).
-`search_posts` filtered on the author username field, the last 90 days, sorted by posted
-date desc, limit 50, projecting `postedAt`, `text`, `url`, `mediaKind`,
-`instagram.mediaProductType`, the metrics, the partnership marker, `media` (container), the
-network's `account` container, and `analysis.brandSafety`,
-`analysis.commentSentimentBreakdown`, `analysis.transcript`, `analysis.overlayText` when the
-census lists them. Fewer than 5 indexed posts in 90 days: widen to 180 days once.
+verification, contact fields, the fields **Atlas search** lists). `search_posts` filtered
+on the author username field, the last 90 days, sorted by posted date desc, limit 50, projecting
+`postedAt`, `text`, `url`, `mediaKind`, `instagram.mediaProductType`, the metrics, `media` (container), the network's `account` container, and `analysis.brandSafety`,
+`analysis.commentSentimentBreakdown`, `analysis.transcript`, `analysis.overlayText`, and `analysis.narration` too when a visual check runs. Fewer than 5 indexed posts in 90
+days: widen to 180 days once.
+
+**The creator's usual views.** The median `viewCount` of the 90-day posts read above that carry
+one. It needs at least 5 such posts; with fewer, the usual is "not available: {n} posts with a view
+count in 90 days" and the creator's lifts are not measured. A post's **lift** is its views divided
+by its author's usual ("3.6× usual views"). Work both out from the posts already read, never from a
+new search. A creator whose read was widened to 180 days had too few posts for a usual, so has none.
+The read stops at 50 posts, so for a creator who posts more than that in 90 days the usual covers
+their newest 50; the page's method notes say so.
 
 ### 1. Brand fit (the fit score, out of 100)
 
-Scored against `vetting:criteria`, or the chosen campaign's `campaign:{slug}-brief` and
-`-criteria` when R2 named one. Weights follow creator discovery's **Scoring** so a creator
-scores the same in both flows:
+Scored against `vetting:criteria`, the chosen campaign's `campaign:{slug}-brief` and
+`-criteria` when R2 named one, or the applicant review's resolved criteria when R2 named a review. Creator discovery
+(**Scoring**) uses the same weights and the same criteria map below, over the same posts, so a
+creator gets the same fit score in both flows:
 
 | Component | Weight | Source |
 | --------- | ------ | ------ |
@@ -177,9 +341,140 @@ scores the same in both flows:
 | Format match | 10 | `mediaKind` / `instagram.mediaProductType` mix vs. the formats the criteria name |
 | Market fit | 5 | Country and language against the criteria |
 
-A component with no data scores zero and is listed as missing. Also report, unscored: posts
-that mention the brand (a warm lead), the estimated fee per `fees.md`, **Applying the rates**,
+A component with no data scores zero and is listed as missing; the page shows it as "not
+available: {reason}", never as 0 (**Page standard**, section 8). Also report, unscored: posts
+that mention the brand (a warm lead), the estimated fee per **Fee calculator**, **Applying the rates**,
 and the contact route Atlas holds.
+
+The points come from **How criteria become points** below, never from a split worked out per
+creator, so two runs on the same creators and the same Atlas data give the same score. A creator-ads
+lane scores with the campaign's match score instead (**Creator-ads lanes**).
+
+#### How criteria become points
+
+**1. The criteria map, built once per run.** Before vetting any creator, split the criteria
+record (the one this section names above) into numbered criteria, `c1`, `c2`, …, in the order the
+record states them, each quoting the record's own words. Split at line breaks and semicolons, and
+within a line wherever "and", "who", "whose", or a comma joins two things that would be checked
+apart ("dog owners whose dog is overweight" is two: owns a dog, the dog is overweight). Never add a
+criterion the record does not state, and never drop one. A criterion that restates an earlier one,
+the same thing to check in other words or as a must ("must own and live with a dog" after "dog
+owners"), is listed as a repeat of it (`c4 = c1`) and scored once, so one post can't count twice. Give each criterion one
+component and one measure:
+
+| The criterion is about | Component | Measure |
+| ---------------------- | --------- | ------- |
+| Who the creator is or what their life shows (owns a dog, is a parent, cooks at home) | Audience and archetype fit | `trait` |
+| Who follows them (an age, gender, or audience country) | Audience and archetype fit | `audience` |
+| A follower range | Audience and archetype fit | `followers` |
+| What their posts are about (features the dog, teaches recipes) | Topic evidence | `topic` |
+| An engagement bar | Engagement quality | `engagement` |
+| How often they post | Cadence and recency | `cadence` |
+| Formats (Reels, TikTok videos, carousels) | Format match | `format` |
+| A country | Market fit | `country` |
+| A language | Market fit | `language` |
+
+Two kinds of criterion carry no points, and the map lists them apart: an **exclusion** ("no dog
+food ads in 6 months", "never promoted a competitor") is checked under **2. Brand safety**,
+**Criteria exclusions**; a criterion posts cannot show (**not from posts**: willing to do a 60-day
+challenge, available in March) is listed on the page under what posts can't tell, and an applicant
+review run's form answers speak to it. Neither changes a score.
+
+The map is the same for every creator in the run. A run in several batches builds it in the first
+batch and returns it in the `fit-map` output line; the main thread passes it unchanged to every
+later batch as `fit_map`, which the agent uses as given. A run on an applicant review, interactive
+or scheduled, reuses the map of the review's last run for every batch, the first included, until
+the criteria change, so applicants screened in different runs are scored alike: the main thread
+finds it as **Scheduled screening**, step 1, says, before the launch.
+
+**2. Each component's weight splits evenly across its criteria.** A component with n scored
+criteria gives each one its weight ÷ n. A criterion earns that share times its credit: **Met** 1,
+**Partly met** ½, **Not met** 0. A criterion with no data is "not available", earns 0, and is listed
+as missing. Criterion points are kept to one decimal; a component's points are its weight × (the sum
+of its credits ÷ n), rounded to the nearest whole point, a half rounding up; the fit score is the
+sum of the components' points, then the dormant cap. When a component is not available for the
+whole run because the criteria name nothing for it and it has no default (Audience and archetype
+fit, step 4), the fit score is that sum × 100 ÷ the weight left (70 without Audience and archetype
+fit), rounded the same way, so every threshold stays reachable; the page says so ("scored out of 70,
+scaled to 100: the criteria name no audience or archetype"). A component that is not available for
+one creator only (no audience census, too few posts with a like count) still earns 0 for that
+creator. The dormant cap applies in every run, whether cadence comes from the criteria or the
+default: a creator with no post in the last 30 days is dormant, and the fit score is capped at 50
+after any scaling. Example: Audience and archetype fit (30) with
+`c1` owns a dog (Met) and `c2` the dog is overweight (Partly met) scores 15 + 7.5 = 22.5, so 23.
+
+**3. Credit by measure.** Counts are over the posts read for the creator (**What to read per
+creator**: the last 90 days, newest 50, or 180 days when widened), never a new search. The page and
+the finding name the window and the count ("4 of 31 posts, 90 days").
+
+| Measure | Met | Partly met | Not met |
+| ------- | --- | ---------- | ------- |
+| `trait` | 3 or more posts show it | 1 or 2 posts show it | No post shows it (a bio claim alone is a lead, never a match) |
+| `topic` | 3 or more matching posts, and at least 20% of the posts read | 2 or more matching posts, short of Met | 0 or 1 matching post |
+| `audience` | The named group is the largest in the audience fields the census lists | The named group is 25% or more, but not the largest | Under 25% |
+| `followers` | Inside the range | Within 20% outside it (a 10K floor: 8,000 to 9,999) | Further outside |
+| `engagement` | At or above the bar | Half the bar or more | Under half the bar |
+| `cadence` | At or above the named rate over the last 30 days | Half the rate or more | Under half |
+| `format` | 50% or more of the posts read are in the named formats | 20% to 49% | Under 20% |
+| `country` | The country on record is a named one | n/a | The country on record is another (none on record: not available) |
+| `language` | More than half the posts read are in it | Some, but half or fewer | None |
+
+**The engagement rate** for an `engagement` criterion is the one step 4 defines: the median of
+(likes + comments) ÷ followers over the posts read with a like count. When the criterion names its
+own basis ("6% of views"), views replace followers; the finding names the basis either way.
+
+**What counts as a match.** A post counts for a `trait` or `topic` criterion only when its words
+(caption, hashtags, transcript, or overlay text) show it on their own, with nothing guessed. It
+counts when the words:
+
+- state it about the creator in a sentence of their own ("my dog Milo is 12 pounds over", "our pup's
+  breakfast"), even inside a post about something else ("we have two dogs" in a grocery-budget
+  video counts for owning a dog), or
+- are mostly about it: the post's main subject is the thing the criterion names.
+
+It does not count when:
+
+- the thing is only implied, never said: a photobomb, a background, a tag among many, or a line
+  that names it without saying what it is ("…and Milo turned 9" in a monthly recap);
+- a name or an emoji stands alone, with no word saying what it is ("Louie", "🐶", "squish 🐶");
+- only the bio says it (a lead, never a match).
+
+A word whose everyday meaning is the criterion says it, in a joke or caption alike ("chonky",
+"chubby", or "needs to lose a few pounds" about the creator's dog says the dog is overweight); a
+word that only might ("big boy", "fluffy") does not. When in doubt, it does not count. A niche fandom or subculture is a
+theme, not a keyword (**The checks**). A visual check never adds a match. One post may count for
+several criteria, and once per criterion.
+
+**An application answer** (a run that reads applicants' answers, **Applicant review**) counts only
+for the criteria its question names in its own words: "How many pounds overweight is your dog?"
+speaks to "the dog is overweight", not to "owns a dog". Where the posts don't show that criterion
+either way, an answer that says it is met earns Partly met, never Met; one that says it is not met
+earns Not met. The finding marks the credit as from the answer (`count: "answer"`).
+
+**4. The defaults when the criteria are silent.** A component with no scored criterion uses one
+default criterion, so it scores the same way every run:
+
+- **Audience and archetype fit**: none; the component is "not available: the criteria name no
+  audience or archetype".
+- **Topic evidence**: the brand's subject as `brand:summary` states it, as one `topic` criterion.
+- **Engagement quality**: the creator's median engagement rate, (likes + comments) ÷ followers over
+  the posts read with a like count (at least 5, else not available), against the bar for their size
+  band. Bars, Instagram / TikTok: under 10K followers 3.0% / 6.0%; 10K to under 50K 2.0% / 5.0%; 50K
+  to under 250K 1.5% / 4.0%; 250K to under 1M 1.0% / 3.0%; 1M and up 0.7% / 2.0%. A creator at exactly
+  50K, 250K, or 1M is in the higher band.
+- **Cadence and recency**: posts in the last 30 days: 8 or more Met, 2 to 7 Partly met, 0 or 1 Not
+  met. The dormant cap (step 2) applies here too. "The last 30 days", here and in the dormant cap
+  and a `cadence` criterion, is posts whose `postedAt` is on or after midnight UTC 30 days before
+  today's UTC date from the shell clock, so a post on the boundary counts the same in every run.
+- **Format match**: Met for every creator ("no format named").
+- **Market fit**: Met for every creator ("no market named").
+
+**5. What each finding records.** Every creator's `fitBreakdown` (**State written to Atlas**)
+holds each component's weight, points, basis (`criteria`, `default`, or `not-available` with the
+reason), and each criterion's id, credit, points, count, and the permalinks it rests on. The run
+summary holds the criteria map. Compare two runs line by line: the same map, then per creator the
+same credit per criterion. With the same data the scores match exactly; a post read differently on
+a borderline match moves one criterion by one step, which the line-by-line view shows.
 
 ### 2. Brand safety (every creator, every run)
 
@@ -187,11 +482,13 @@ and the contact route Atlas holds.
   crime and harmful acts; death, injury, and military conflict; online piracy; hate speech
   and aggression; obscenity and profanity; drugs, tobacco, vaping, and alcohol; spam and
   harmful content; terrorism; debated sensitive social issues; misinformation. Use
-  `analysis.brandSafety` as Atlas names the categories: a category rated anything but low risk
-  on one post is a Flag, on three or more posts a Fail. Add your own read of captions and
+  `analysis.brandSafety`, saving each category by its key there (`Flag: obscenity_profanity
+  Medium on 1 post`), never your own word: a category rated anything but low risk
+  on one post is a Flag, on three or more posts a Fail. Add your read of captions and
   transcripts; cite the post. Fewer than 3 analyzed posts: the category screen is "Can't
-  check" and says so.
-- **Red lines.** Every `red_line` calibration, except `review:` keys, with its `action`:
+  check".
+- **Red lines.** Every brand red line (an applicant review run adds its own review's red lines
+  from the launch), with its `action`:
   `block` fails the creator, `flag` flags it, `escalate` flags it and names the primary
   contact (`user:primary-contact`). One `search_posts` over the 90 days with `queryText` set
   to each `block` or `escalate` red line's body, limit 5, filtered to the creator. Each red
@@ -200,16 +497,23 @@ and the contact route Atlas holds.
   present, each line its own check.
 - **Competitors.** Every `competitor` handle and its `spellingVariants` in captions and
   mentions. A paid partnership with a competitor in the last 90 days is a Fail when
-  `vetting:hard-rejects` lists it, a Flag otherwise; an organic mention is a note.
-- **Disclosure habits.** Posts with the partnership marker, or that tag a brand with
-  `#ad`, `#sponsored`, or "paid partnership", against posts that read as paid without one. A
-  paid post without disclosure is a Flag (a Fail when `vetting:hard-rejects` lists it).
+  `vetting:hard-rejects` lists it, or, in an applicant review run, the review's `reject:` line
+  does; a Flag otherwise. A mention with no paid label is a note.
+- **Disclosure habits.** Posts tagging a brand with
+  `#ad`, `#sponsored`, or "paid partnership", against paid-looking posts without one. A
+  paid post without disclosure is a Flag (a Fail when `vetting:hard-rejects` lists it, or, in an
+  applicant review run, the review's `reject:` line does).
 - **Audience signals.** A negative comment share over 30% across analyzed posts is a Flag.
   A follower-to-engagement pattern that looks bought (a large account with engagement far
   under its size band, or sudden follower jumps the census shows) is a Flag, a Fail when
   `vetting:hard-rejects` lists it.
+- **Criteria exclusions.** Each exclusion in the criteria map (**How criteria become points**) is
+  its own check over the posts read: a post that shows what it rules out (a paid post for the
+  category it names, a partnership it names) is a Flag citing the post. None in a window at least
+  as long as the criterion asks for is a Pass. None in a shorter window is a Pass that says how much
+  was checked ("checked 90 of 180 days"), never a plain Pass. Never points.
 - **Earlier verdicts.** `search_insights` for `brand_safety` role findings on the creator's
-  posts, and earlier content reviews of the creator (`content-review-{profile}` prefix,
+  posts, and their earlier content reviews (`content-review-{profile}` prefix,
   `detail.creator`). Cite them; never contradict one silently.
 
 ### 3. What the team already said
@@ -219,30 +523,186 @@ and the contact route Atlas holds.
 - Every `vetting:lesson-*` record.
 - The creator's newest earlier vetting (`creator-vetting-{profile}` prefix, newest record per
   `entityId`), with the team's call when a `feedback` finding holds one, and the creator's
-  newest state in any discovery campaign (`creator-discovery-{profile}` prefix).
+  newest state in any discovery campaign (`creator-discovery-{profile}` prefix). An applicant
+  review run reads only its own review's (**Team calls on a review**), plus a brand-safety record's
+  source review's Team calls for its state.
+
+### 4. Visual check (when the run has one)
+
+A look at each creator's videos for one thing the brief cares about that captions and transcripts
+don't show reliably: a product on screen, an overweight dog, grey hair. The run has one check. It
+runs on every creator the run vets (the Approve, Maybe, and Reject cards and rows), and not on a
+creator rejected as a saved competitor without further checks or one that is Can't vet; those show
+"Not checked" on the page. A creator it runs on is **screened** once at least one video, or a cover
+when no frame extractor is installed, was read; every screened creator gets a result, a confidence
+word, and an evidence frame. These reads are approximate, and the page says so.
+
+**Named and free-text checks.**
+
+- A **named** check has a written definition, so two runs judge it the same way: what to look for,
+  what counts as seen, and what does not. **Product on screen** is built in: {product} visible in
+  frame, as packaging, its logo, or in use, where {product} is the product the criteria name, or,
+  when they name none, any product carrying the brand's name or logo. A competitor's product, or the
+  product only named in on-screen text, does not count. Every other named check is a saved
+  `vetting:visual-{slug}` record (**Visual check records**).
+- A **free-text** check is what the user typed at R5, with no saved definition. The main thread
+  words one from the words before the first launch (what to look for, what counts, what does not)
+  and passes it to every batch, so every creator is judged the same way. It is the fallback: its
+  confidence is never above Medium, and the page marks it "Free-text check: less reliable". F4
+  offers to save it as a named check.
+
+**Which pass.** The check runs in the pass that builds the page (`build` or `state`, or a run with
+no storyline), never in a storyline `draft`: it never changes a call, so no storyline bullet rests
+on it.
+
+**Which videos.** Up to three video posts per creator, from the posts already read (**What to read
+per creator**): a `mediaKind` of video, or an Instagram Reel. Rank them by how likely each is to
+show the subject: a caption, transcript, overlay text, or `analysis.narration` that mentions it
+first (narration only picks videos here; it never decides the result), then the most viewed, then
+the newest. A creator with no video posts is **Can't check (no videos in the posts read)**.
+
+**Frames.** Follow **Content review**, **Media: what the agent can and cannot see**, for getting
+each video, the frame extractor (ffmpeg, then AVFoundation, then OpenCV; never install one), and
+resizing, with these changes:
+
+- **Sampling.** Per video, start at 0.5 seconds and take one frame every 3 seconds, at most 10
+  frames (a longer clip widens the step to duration ÷ 10).
+- **Contact sheets.** Tile each video's frames into one sheet of at most 10, with the post
+  number and timestamps, as **Post analysis**, **Video: frames, shots, and audio**, does, and
+  view every sheet. With no tiling tool, view the frames one by one.
+- **Confirming.** Where the sheet shows a possible match, take full-size frames at ±1 second and
+  view them. A Seen rests only on a full-size frame the agent viewed.
+- **No extractor.** Read the three cover images only (`frame.at` is `"cover"`). The result's
+  confidence is Low at most, it says "covers only", and the run's summary names the tool that would
+  fix it.
+- A video that won't download is skipped and named; the next ranked video takes its place.
+
+Keep every file in the run's working folder, in a subfolder per creator, so batches never share
+files.
+
+**The result.** One per creator: **Seen**, **Not seen**, or **Can't check**, with a confidence
+word, an evidence frame, and what was read ("3 videos, 28 frames").
+
+| Result | High | Medium | Low |
+| ------ | ---- | ------ | --- |
+| Seen | Clearly in frame, matching the definition, in 2 or more of the videos | Clearly in one video only, or in 2 or more but small, partly covered, or at a distance | Possibly: blurred, mostly covered, or matches only part of the definition |
+| Not seen | Three videos read, frames across each whole clip, no match, and the frames where the subject would most likely be viewed full size | Fewer than three videos, a clip longer than 30 seconds sampled at a widened step, or a miss read from contact sheets alone | Covers only, or every frame dark or blurred |
+
+A free-text check takes one step down from High to Medium. **Can't check** names its reason (no
+videos, no video would download) and carries no confidence word or frame: the creator was not
+screened, and the page and the run summary count them apart from the screened creators.
+
+**The evidence frame.** For Seen, the clearest full-size frame that shows it. For Not seen, the
+frame that shows the most of the scene the subject would be in (for a dog, the room or walk where
+pets appear), so the reader can judge the miss. Each carries the post's permalink and the timestamp
+("Reel of 14 Oct, 0:07"). The page shows no stills: the creator's card names the post and the
+timestamp in its `details`, linked to the post. Atlas keeps only the link and the time, never the
+image.
+
+**It never decides the call.** The visual check adds no points to the fit score and changes no
+recommendation. It shows on each card's `details` and as one tally line in the page's `evidence`, and
+a Seen or Not seen at Low confidence is listed in Decisions for a person to confirm. When no frame
+extractor ran, Decisions carries one line instead ("No video frames were read, only covers; install
+ffmpeg to read them") rather than one entry per creator. When the brief makes the subject a must,
+say so in the Maybe's "what would settle it", never as a Reject.
+
+## The findings behind the checks
+
+The reader needs to see why the checks matter for this product before the list. So the run works
+out what people are doing well with the brand's product, where they get stuck, and what that
+means for picking creators, then ties every check to one of those findings. All of it comes from
+the posts and comments already read for the list; it adds no search.
+
+**The product posts.** The posts read for the list that mention the brand or the product the
+criteria name, in the caption, hashtags, transcript, or overlay text. A topic evidence post counts
+only when it does: a post about the campaign's broader subject ("home cooking" for a cookware
+brand) is not about the product. The
+comparisons of views use only the product posts whose author has a usual (**What to read per
+creator**) and that have 5,000 or more views, so one small account's swing doesn't lead. The page
+states that floor and how many posts passed it. With fewer than 5 posts that pass, What's working
+and the reach part of item 3 say so in one line ("No pattern this run: 3 posts about {product} is
+too few to compare"), and the checks they would feed are tagged "Brief". Where people get stuck and
+the supply part of item 3 use every product post and need no floor; with no product posts at all,
+all three say so and every check is tagged "Brief".
+
+1. **What's working.** Sort each product post by what it does, one label per post, read from the
+   caption, transcript, and overlay text: built something real with the product, a tutorial or
+   tips, a prototype to sell or test an idea, a head-to-head comparison, career or workflow
+   advice, feature news or an event recap. The labels come from the posts, so a run may name
+   others. For each label: the median lift, "{n} of {m} measured", and up to three example posts,
+   named and linked. A label with fewer than 2 measured posts is listed but not charted. Add any
+   comment pattern that recurs across the measured posts with the posts it comes from, for example
+   most comments asking for the link to try what was built.
+2. **Where people get stuck.** The comment sentiment counts across the product posts that carry
+   `analysis.commentSentimentBreakdown` ("28 positive, 7 neutral, 6 mixed and 2 negative across 43
+   posts"). Then up to four challenges, numbered Challenge 1 to 4, each read from the mixed and
+   negative threads and from creators' own captions and transcripts: what goes wrong, quoted and
+   linked to the post it comes from. Count the other brands each product post names (the brand
+   itself left out) and mark the saved `competitor` handles apart from the other tools named. No
+   analyzed comments: the counts line says "Atlas holds no comment analysis for these posts" and
+   the challenges come from the posts alone.
+3. **What this means for picking.** Two numbers. **Reach:** how concentrated the views of the
+   product posts are: the total, the top post's share of it, how many are paid partner posts (paid as
+   **Disclosure habits** reads it), and the average of the rest without
+   the top post ("One TikTok has 8.3M of the 10.8M views; the other 54 average 46K"). **Supply:**
+   when the criteria name a market, how many product posts and authors have that market on record
+   against the total ("4 of 55 posts come from US accounts"). When the list came up short of the
+   number asked or the campaign's target, this finding says why with these numbers; the page
+   never pads the list.
+
+**The checks tied to the findings ("What we look for").** One check per component of the fit
+score, worded in the brand's terms from the saved criteria ("Builds with {product} on camera",
+not "Topic evidence"). Each names the finding it comes from as a tag: "Doing well", "Challenge
+{n}", "Reach", "{market} supply", or "Brief" when the saved criteria alone set it, and gives that
+finding's number in one line. Per creator, each check is a pass, a partial pass, or a miss, scored
+1, ½, or 0 from the component's points: a pass at 70% or more of its weight, a partial pass at 35%
+or more, a miss below that. A component with no data carries no mark, shows "not available:
+{reason}" as the fit score does, and stays listed as missing. The bar for Approve is stated in plain words from `vetting:thresholds` and the
+hard stops ("Approve at a fit score of 70 or more with no safety cap").
+
+**The saved criteria still decide.** The fit score, its weights, and the recommendation come from
+the saved criteria only, exactly as **The checks** and **The recommendation** say. The findings
+explain the criteria; they never change a score. When a finding suggests a criterion the brand has
+not saved (a lift bar on product posts, fluency in a tool people compare the product with, a
+market the supply numbers point to), it is a **proposed change to the criteria**: it goes in the
+page's Decisions as a question with the finding behind it, and in the result's "Needs the main
+thread" under the criteria record the run used (`vetting:criteria`, or the campaign's
+`campaign:{slug}-criteria`), with that record's current wording. It is never applied in the run,
+and the agent never writes it.
 
 ## The recommendation
 
 In this order; the first rule that applies decides, and the page names it:
 
-1. **Saved team call.** A `creator:*` record with stance `reject` → **Reject** ("Rejected
-   under the team's saved call: …"). Stance `approve` → **Approve**, unless a check below
-   fails that the saved call predates: then **Maybe**, naming what is new since.
-2. **Hard stops.** A saved `competitor` handle, a `block` red line that fails, or a
-   `vetting:hard-rejects` rule that fails → **Reject**.
+1. **Saved team call.** A `creator:*` record that applies to this brand (**Creator
+   calibrations**) with stance `reject` → **Reject** ("Rejected under the team's saved call: …").
+   Stance `approve` → **Approve**, unless a check below fails that the saved call predates: then
+   **Maybe**, naming what is new since. A brand-safety reject decides by its state, per
+   **Brand-wide brand-safety rejects**.
+2. **Hard stops.** A saved `competitor` handle, a `block` red line that fails, a
+   `vetting:hard-rejects` rule that fails, or, in an applicant review run, a check the review's
+   `reject:` line lists that fails, a form `stop:` rule that matches, or an application answer
+   that plainly says the applicant fails a criterion worded as a must → **Reject**, naming the
+   rule or quoting the answer.
 3. **Not enough to go on.** The handle could not be resolved, or fewer than 5 posts in 180
    days → **Can't vet**, with the reason. Never reject a creator for missing data.
 4. **Safety caps.** Any other Fail, a `flag` or `escalate` red line, or two or more Flags →
-   at most **Maybe**.
+   at most **Maybe**. In an applicant review run, so does a `required:` form rule that is not
+   met, or an application answer too unclear to tell whether a must criterion is met.
 5. **Fit score** against `vetting:thresholds` (default 70 and 50): **Approve** at or above
    the approve line, **Maybe** at or above the maybe line, **Reject** under it. In a creator-ads
-   lane this is the score without Budget vs target (**Creator-ads lanes**).
+   lane this is the score without Budget vs target (**Creator-ads lanes**). In an applicant review
+   run, a matched `boost:` form rule can lift a Maybe.
 
-A `vetting:lesson-*` record can change how a check is judged; mark every call a lesson
-changed ("Passed under saved lesson: …"). A lesson never relaxes a red line, a competitor, a
-hard reject, or a saved team call on another creator. Every recommendation carries its top
-two reasons in plain words, and every Maybe says what would settle it ("check their last 3
-Reels for alcohol before approving").
+What each form rule does in rules 2, 4, and 5, exactly, is set out once in **Applicant review**,
+**Applying the form rules**, step 3.
+
+A visual check (**4. Visual check**) is not one of these rules: it never changes a recommendation. A
+`vetting:lesson-*` record can change how a check is judged; mark every call a lesson changed
+("Passed under saved lesson: …"). A lesson never relaxes a red line, a competitor, a hard reject, or
+a saved team call on another creator. Every recommendation carries its top two reasons in plain
+words, and every Maybe says what would settle it ("check their last 3 Reels for alcohol before
+approving").
 
 **Near-misses when the rules loosen.** When a `vetting:thresholds` or `vetting:criteria` record
 (or the campaign's `-criteria`) was superseded by a looser one since an earlier vetting run (a
@@ -264,6 +724,7 @@ thread asks, before anything else happens in the conversation.
 | F1 | What's your call on these {n} recommendations? Your answers are saved to Atlas. | 1) Agree with all of them (Recommended); 2) Change some (type them, for example "approve 4, reject 9: too much alcohol, maybe 12"); 3) Decide later (nothing is saved as the team's call) |
 | F2 | Save these notes about creators for future vetting and discovery? (multiSelect; up to four per call, repeated until every note is covered) | One option per note, labelled "@handle: {stance}", the description giving the full note as it will be saved. |
 | F3 | Save this for every future vetting: *"{lesson}"*? (only when a change generalizes) | 1) Save as a vetting lesson (Recommended); 2) Just these creators |
+| F4 | Save "{check}" as a named visual check for future runs? (only after a free-text check) | 1) Save it as worded (Recommended) (description: the definition as it will be saved); 2) Not now |
 
 Rules:
 
@@ -271,16 +732,29 @@ Rules:
   so. Write one `feedback` finding per creator the user ruled on (option 1 rules on every
   creator with a recommendation; option 2 on the ones typed plus, when the user says so, the
   rest as recommended). Resolve the numbers against this run's page.
-- **Creator notes.** Every creator the user overturned, and every reason the user gave about
+- **Sheet calls.** When the list came from a review Sheet, F1 also offers its new Sheet calls, per
+  **Reading the review Sheet**, F1 with Sheet calls.
+- **An applicant review run** saves F1's calls as the review's Team calls, and its main thread
+  asks B1 and the override questions after F4 (**Brand-wide brand-safety rejects**).
+- **Creator notes.** Every creator the user overturned (a Sheet call whose `agentVerdict` is
+  `none` overturns nothing), and every reason the user gave about
   a creator ("never again, they deleted our post", "great, but only for Reels"), becomes a
   note. Word it yourself: the stance and the reason in one sentence, with the date. Show it in
-  F2 before it is saved. Never save a note the user has not seen.
+  F2 before it is saved. Never save a note the user has not seen. An applicant review run limits
+  F2 per **Team calls on a review**.
 - **Lessons.** When a correction says "always", "never", "any creator", or the same kind of
   call is overturned for two or more creators in one run, word one lesson that generalizes it
   ("Mild profanity in comedy content is fine; flag it only in family content") and ask F3.
   If the correction targets a red line, a competitor, or a hard reject, write no lesson: say
   the rule itself would have to change, and list it under "Needs the main thread".
-- Skip F2 and F3 when F1 is "Agree" with no reasons given, or "Decide later".
+- Skip F2 and F3 when F1 is "Agree" (or the Sheet-only F1's "Save them") with no reasons given
+  (a Sheet call's Note is a reason given), or "Decide later".
+- **F4** is asked once after a free-text check, by the main thread after the last batch (never by
+  the agent), whatever F1 was, and is its own write confirmation. The definition saved is the one
+  the run used, worded per **Visual check records**, with any correction the user typed. When a
+  saved check has the same name, the main thread offers a supersede instead, with its own
+  Destructive tools confirmation. Its gate id is `approve-visual-check`; the main thread sends its
+  `feedback` checkpoint (SKILL.md, **Running agents**).
 - **Changes to saved records belong to the main thread.** A note for a creator who already has
   a `creator:*` record, a lesson that contradicts a saved `vetting:lesson-*`, and any change to
   a red line, competitor, or setup answer go through `supersede_calibration` or
@@ -288,10 +762,23 @@ Rules:
   calls either; it lists each under "Needs the main thread" (`key | current wording | proposed
   wording or "retract" | why`).
 
-**In the main thread.** When the agent reports "asked", relay what the user decided and what
-was saved. When it returns a feedback packet, run F1 to F3 yourself, before anything else in the
-conversation, and offer each "Needs the main thread" change through its own Destructive tools
-confirmation (`supersede_calibration` or `retract_calibration`), one per call.
+**In the main thread.** When the agent reports "asked", relay what the user decided and what was
+saved. When it returns a feedback packet, run F1 to F3 yourself, before anything else in the
+conversation. Either way, after the last batch of a free-text check, ask F4 with the definition you
+worded before the first launch, and offer each "Needs the main thread" change, the proposed changes
+to the criteria among them, through its own Destructive tools confirmation (`supersede_calibration`
+or `retract_calibration`), one per call. A proposal the user declines stays unsaved.
+
+**Copy decisions.** The team's calls for this list as text the user can copy: one **call line**
+(**Reading the review Sheet**) per creator, without notes, grouped Approve, Maybe, Reject. Each
+creator's call is the team's call (**Reading it back**); a Sheet call is used only where Atlas holds
+none. It leaves out creators left to decide in the Sheet, Sheet calls on creators Atlas doesn't
+hold yet, and a reopened creator (**Reading the review Sheet**) until F1 saves a new call for
+them. With no team call in Atlas and no Sheet call
+for any creator, it is the recommendations, headed "Recommendations, not yet the team's calls". The main thread gives it in
+chat after the last batch's F1, covering the whole list and, for a review Sheet, every row with
+a call (in the Sheet or in Atlas), with "(Sheet only)" after a Sheet call Atlas
+holds no call for and **Rows to fix** under it. The page carries none of it.
 
 **Feedback outside a run.** Feedback about a creator outside a run ("never use @handle again",
 "@handle was great to work with") is saved the same way: word the note, confirm it with
@@ -303,7 +790,8 @@ confirmation (`supersede_calibration` or `retract_calibration`), one per call.
 One record per creator per network, organization-wide, read by vetting and creator discovery.
 
 - kind `guideline`, key `creator:{ig|tt}-{handle}`: the handle lowercase with every
-  character outside `a-z0-9` turned into `-`, the whole slug 48 characters at most. The exact
+  character outside `a-z0-9` turned into `-`, the whole slug (`ig-` or `tt-` and the handle) 45
+  characters at most before any `-2` suffix, so a suffix up to `-99` still fits in 48. The exact
   handle is always in `statement` and `body`, because two handles can share a slug; on a
   `key-exists` whose body names a different handle, add `-2`.
 - `statement`: "@{handle} ({network}): {stance}. {reason}", under 280 characters.
@@ -314,9 +802,31 @@ One record per creator per network, organization-wide, read by vetting and creat
   for maybe and note (they inform it).
 - `provenance: "interview"`.
 
-Creator discovery reads these: a creator with stance `reject` is never surfaced, as if the
-campaign had rejected them, and any other stance is shown on the creator's card under
-"Notes".
+A record whose body names a brand profile (an applicant review's brand-safety reject, **Brand-wide
+brand-safety rejects**) applies only to that brand; any other applies across the organization.
+
+Creator discovery reads these: a creator with stance `reject` that applies to the campaign's brand
+is never surfaced, as if the campaign had rejected them, and any other stance is shown on the
+creator's card under "Notes".
+
+### Visual check records
+
+One record per named visual check, organization-wide, read only by creator vetting.
+
+- kind `guideline`, key `vetting:visual-{slug}`, the slug from the check's name (lowercase,
+  hyphenated, 40 characters at most).
+- `statement`: "Visual check: {name}. Look for {what}", under 280 characters.
+- `detail`: `{concern: "preference", appliesTo: ["creator-vetting"], body: "name: {name}; look for:
+  <what>; counts as seen: <what counts>; not seen when: <what does not count>; appearance: <true |
+  false>; runKey: <originating runKey>; saved: <YYYY-MM-DD>"}`.
+- `provenance: "interview"`.
+
+Saved through F4, or outside a run when the user asks ("add a grey hair check for our older-adults
+casting"), held to **What a visual check may look for**: a check those limits rule out is not saved,
+and an appearance check is saved only when the criteria or the ask name its look as a casting need.
+Word the definition, confirm it with `AskUserQuestion` ("Save this visual check for {brand}'s
+vetting?" with the definition in the description), then write the record. Changing or removing one
+is a supersede or retraction with its own Destructive tools confirmation.
 
 Lessons: kind `guideline`, key `vetting:lesson-{slug}`, `concern: "preference"` when it
 relaxes a check and `"requirement"` when it tightens one, `appliesTo: ["creator-vetting"]`,
@@ -327,7 +837,8 @@ relaxes a check and `"requirement"` when it tightens one, `appliesTo: ["creator-
 `append_insights`, `runKey` `creator-vetting-{profile}-{YYYY-MM-DD}-{list-slug}`, role
 `account_review`, `schema` = network, `entityKind` = `account`, `entityId` = the network's own
 account id from the search hit (never a handle or uuid). Written only on R4 "Save", except the
-F1 feedback findings, which F1 confirms. Instagram and TikTok only.
+F1 feedback findings, which F1 confirms (in an applicant review run, the review's Team calls).
+Instagram and TikTok only.
 
 | Finding | Kind | `priority` | `findingType` |
 | ------- | ---- | ---------- | ------------- |
@@ -337,172 +848,283 @@ F1 feedback findings, which F1 confirms. Instagram and TikTok only.
 | Can't vet, account held | `action_item` | `low` | `recommendation` |
 | The team's call (F1) | `went_well` for approve, `needs_improvement` for reject, `action_item` `medium` for maybe | as the kind needs | `feedback` |
 | Run summary | `action_item` | `low` | `summary` |
+| B1's marker, `runKey` `applicant-brandwide-{slug}` | `action_item` | `low` | `brand-wide-kept` |
 
-The run summary is anchored to the brand's own account on the first linked network and
+The run summary is anchored to the brand's own account on the first linked network, or, when the
+profile has no linked channel, to the account of the first creator on the list Atlas holds, so it
+is saved either way (with neither, the applicant statuses and the page are the record). It
 carries the list name and source, the counts per recommendation, the handles that could not
-be resolved or were not vetted, and the page link, so a run with unresolvable handles is
-still on record.
+be resolved or were not vetted, the visual check run (name, kind, and the count per result and
+confidence, with no counts for a check on a person's appearance, **What a visual check may look
+for**) when there was one, and the page link, so a run with unresolvable handles is
+still on record. It also carries `detail.findings` (**The findings behind the checks**):
+`{viewFloor, measured, working: [{label, medianLift, measured, total, examples[]}], sentiment:
+{positive, neutral, mixed, negative, posts}, challenges: [{n, title, evidence[]}], brandsNamed:
+[{brand, posts, competitor}], reach: {totalViews, topPostShare, paidPosts, restAverage}, supply:
+{market, posts, authors, total}, checks: [{component, label, finding}], proposedCriteria[]}`,
+`detail.brandSafety` in a review run (**Brand-wide brand-safety rejects**), and
+`detail.criteriaMap` (**How criteria become points**): `{source, criteria: [{id, text, component,
+measure, share}], unscored: [{id, text, why: "exclusion" | "not-from-posts"}], defaults:
+[component]}`, where `source` is the criteria record's key and `share` the criterion's points at Met.
 
-`detail` carries `findingType`, `vettedAt` (full UTC timestamp from the shell clock, the same
-on every finding of one run), `handle`, `network`, `name` (from the list, when given),
-`recommendation`, `rule` (which rule of **The recommendation** decided it), `fitScore`, the
-component breakdown, `safety` (`{category: result}` plus red line, scope, competitor,
-disclosure, and audience checks), `redLineHits[]`, `hardRejectHits[]`, `riskFlags[]`,
-`calibrationsApplied[]` (the keys that shaped the call), `lessonsApplied[]`, `evidence[]`,
-`estFee` when the calculator gives one, `listName`, `listSource` (`csv`, `pasted`,
-`aspire-app`, or `cas-lane`), `campaign` when R2 named one, `reviewPage`, and `recipient`
-(`recipient-lens.md`). A `feedback` finding adds `userVerdict`, `agentVerdict`, and the user's
-words verbatim. Supply an `idempotencyKey` per finding (`vet-{list-slug}-{entityId}-{findingType}`).
+In an applicant review run, the same `append_insights` call that holds an applicant's
+recommendation finding also holds its `applicant_screening` record (**Applicant review**,
+**Applicant status**), so the applicant's status moves on with the call and the review Sheet can
+show it.
+
+`detail` carries `findingType`, `vettedAt` (full UTC timestamp from the shell clock, the same on
+every finding of one run), `handle`, `network`, `name` (from the list, when given),
+`recommendation`, `rule` (which rule of **The recommendation** decided it), `fitScore`,
+`fitBreakdown` (**How criteria become points**: `[{component, weight, points, basis: "criteria" |
+"default" | "not-available", reason, criteria: [{id, credit: 1 | 0.5 | 0 | null, points, count,
+evidence[]}]}]`, `credit` null for a criterion with no data), `safety` (`{check: result}`;
+`categories`: `Pass (25 analyzed posts, all low risk)`), `redLineHits[]`, `hardRejectHits[]`, `riskFlags[]`, `calibrationsApplied[]`
+(the keys that shaped the call), `lessonsApplied[]`, `evidence[]`, `estFee` when the calculator
+gives one, `visualCheck` when the run had a visual check and it ran on the creator (left out for a
+"Not checked" creator and for a check on a person's appearance) (`{name, kind: "named" |
+"free-text", key, result: "seen" | "not-seen" | "cant-check", confidence: "high" | "medium" | "low"
+| null, frame: {postUrl, at}, videosRead, framesViewed, coversOnly, reason}`, `frame` and
+`confidence` null for Can't check), `usualViews` (or the reason it is not available), `checks`
+(`{component: 1 | 0.5 | 0 | null}`, `null` for a component with no data; the finding each check
+comes from is on the run summary), `listName`, `listSource` (`csv`, `pasted`,
+`aspire-app`, `review-sheet`, `cas-lane`, or `schedule`), `campaign` when R2 named one, `applicantReview`
+when the criteria source is an applicant review (**Applicant reviews**), and with it
+`aspireApplicantId`, `formRules[]`, `responsesUsed[]`, and `priorityKeys` (**Applicant review**,
+**Applying the form rules**), `brandSafetyReject` (**Brand-wide brand-safety rejects**), `scheduleRun` (scheduled runs: their
+`{run}`),
+`reviewPage`, and `recipient` (**Recipient lens**). A
+`feedback` finding adds `userVerdict` (`approve`, `maybe`, or `reject`), `agentVerdict`, and the
+user's words verbatim; one for a creator whose list came from a review Sheet also adds
+the row's `applicantId`. One saved from an offered Sheet call also adds `sheetValue`, the Sheet's
+call at that moment. Its `agentVerdict` is the row's Recommendation, or else the newest saved
+`recommendation` finding for the creator, or else `none` when there is neither (a row the team
+added by hand to a creator never vetted). Its words are the row's Note when the call saved is that Sheet call as it
+stands (`userVerdict` equals `sheetValue`), and the user's own when they changed it in F1 option 2. Supply an
+`idempotencyKey` per finding, `vet-{list-slug}-{entityId}-{findingType}-{vettedAt}`, so a retry
+in one run is written once and a later run on the same list (a review Sheet is read again every
+run) is still written. Whoever writes the F1 findings uses the run's `vettedAt`: the agent's
+own, or the one its feedback packet carries.
 
 **Reading it back.** `search_insights` with a `prefix` filter on
 `detail.account_review.runKey` = `creator-vetting-{profile}`, newest first, paged; the newest
 record per `entityId` wins, and a `feedback` finding outranks a `recommendation` from the same
-run.
+run. The newest `feedback` finding per `entityId` is the team's call on that creator; in an
+applicant review run, the review's Team call is instead. For a review Sheet row vetted on two channels,
+the team's call is under the row's account id (**Reading the review Sheet**); the other channel's
+id holds only its recommendation.
 
 ## The page
 
 When the launch block's `question` is **I1** ("Which creators should we contact for this launch,
 and why?"), the page must match the evidence of its approved example
-(`skills/page-standard/examples.md`, I1). Every vetting page has the sections below; the ones
-that need a campaign (audience groups, the launch clock) appear only when the criteria give what
-they need. Build it from the page blocks
-(`skills/page-standard/blocks.md`); the block numbers below are that file's.
+(`skills/page-standard/examples.md`, I1). One page per list, published to a new path per run; a
+re-run of the same list republishes to the same path. The file name is "<Brand> Creator Vetting:
+{list name}". {product} is the product the criteria name, or the brand when they name none.
 
-One page per list, published to a new path per run; a re-run of the same list republishes to
-the same path. Title "<Brand> Creator Vetting: {list name}". Sections:
+The page uses the **Shortlist** template. Return its page data and fill it per
+`skills/page-standard/templates.md`; write no HTML. The template sets the order, the blocks, the
+mark and the footer (**Artifact standard**), and the tally of creators by verdict under the answer.
+What goes in each field:
 
-1. **Header** (3.1, 3.2) with the "Prepared for" chip, the animated mark at the top right, the
-   list name and source, the criteria used (brand or campaign) with the launch, its audiences,
-   and its goal when the criteria name them, and the creators and posts read per platform.
-2. **Answer** (3.3), written last: how many were reviewed and how many to contact, and by when
-   ("49 creators reviewed. Contact 11 this week."), and the one thing that decided the most
-   rejects. Under it, the verdict tally: a bar of Approve, Maybe, Reject, and Can't vet, then a
-   column per verdict with its count and the reasons behind it as chips. When the user asked for
-   a number and the list came up short, the answer says so ("11 of the 20 asked for") and the
-   page never pads it.
-3. **Decisions** (3.5): approving the creators to contact, with the date outreach should start,
-   and any brand rule the team must settle before a verdict holds (for example, a red line a
-   creator sits on the edge of). Questions that settle one creator stay on that creator's card.
-4. **Next steps** (3.6): in order, each with its week, the creators it covers by number, and
-   what it should change: contact the approvals, settle the Maybes, line up the backups.
-5. **Up to three insights** (3.4): what shaped the verdicts across the list, each with its
-   comparison and a "So:" line.
-6. **Approve**, **Maybe**, **Reject**, **Can't vet**, in that order, each a grid of creator
-   cards (3.7; `creator-card.md`, page mode, no actions) ranked by fit score, numbered from 1
-   across the whole page in the order shown, because those numbers are what the user replies
-   with. When the
-   criteria name audiences, the Approve grid is grouped by audience with a subtotal per group;
-   when they also set how many creators each audience needs, a group short of it names the open
-   slot. On each card: the fit score in the ring; flow chips `#{number}` and
-   the recommendation; safety results in the brand safety tile per the card's **Brand safety**
-   rule; three proof posts in the thumbnails; `{DETAILS}` with the two reasons, a watch line
-   (the one thing to keep an eye on), what would settle a Maybe (a Maybe that only fills a gap
-   says "Backup: take if {creator} declines" instead; it stays a Maybe in the findings), the calibrations and lessons applied, an earlier vetting or discovery state, the
-   contact route, "Est. fee {open} to {max}, target {target}" when the calculator gives one
-   with where the rates came from, and the expected return when the fee has one: the bundled
-   median views the fee is priced on (`fees.md`, **How a fee is calculated**). Never show a
-   return the run did not work out.
-   Reject and Can't vet are grouped by reason (3.16), one row per creator with its `#{number}`
-   and why not, rather than full cards. A Reject row carries its score; a Can't vet row carries
-   no score, only what would make it checkable. In a creator-ads lane each row
-   also carries the four ad figures.
-7. **Safety summary**: a table of creators by category, only the rows with a Flag or Fail.
-8. **Launch clock** (3.17), when the criteria name a launch date: the weeks from today to that
-   date, with each next step placed in its week and the launch marked. No stage gets a date the
-   next steps did not set.
-9. **How the verdict was made** (3.11): the fit score's components and weights, the safety
-   results, the recommendation order and the thresholds, the hard rejects, every saved call or
-   lesson that changed a verdict, and the platform counts again.
-10. **What's missing** (3.12): creators Atlas could not read, networks not covered, and data a
-    verdict would firm up with (for example, audience demographics).
-11. **Not vetted**: handles on other networks and the brand's own handles, with the reason for
-    each. A handle that could not be resolved is listed once, under Can't vet.
-12. **Atlas can draft next** (3.13): first messages to the approvals, offers at the fee
-    calculator's open rate, and the questions to the Maybes.
-13. **Footer**: sources, the fee rate label once, a note that images are a snapshot, and
-    "numbers come from Atlas as of {timestamp}", then the artifact-standard footnote. The mark and the footnote follow [artifact-standard.md](artifact-standard.md).
-
-More than 12 creators: a chart sits under the verdict tally (fit score against the recommendation lines, in a
-creator-ads lane the score without Budget vs target, which is what the lines decide,
-or follower count against engagement rate, colored by recommendation). Images follow
-`creator-card.md`, **Images**, page profile, cutting thumbnails per card before quality on a
-large list. Load `artifact-design`, and `dataviz` for any chart, and apply `theme:brand` per
-`theme.md`, **Applying the theme**. Approve, Maybe, and Reject keep their status colors under
-any theme.
+- **`scope`**: `reader` from `recipient`, the list name and source, the criteria used (brand or
+  campaign) with the launch, its audiences, and its goal when the criteria name them, and the
+  creators and posts read per platform. Handles on other networks and the brand's own handles
+  are not vetted; name them with the reason in `evidence`.
+- **`answer`**, written last: how many were reviewed and how many to contact, and by when ("49
+  creators reviewed. Contact 11 this week."). When the user asked for a number and the list came
+  up short, it says so ("11 of the 20 asked for"); the page never pads it. **`takeaway`**: the one
+  thing that decided the most rejects, or the strongest finding behind the checks.
+- **`figures`**: the counts to contact, Maybe, and left out, each against the number asked for or
+  the list's size, and each `comparison` naming the top reasons behind that verdict ("14 outside
+  the US, 4 competitor deals"). When any creator is Can't vet, `sections.kpis` gets a "Can't vet"
+  tile with its count against the left-out count, so a thin creator is never read as a reject.
+- **`insights`**, from **The findings behind the checks**:
+  1. **What people are doing well with {product}**: the claim, and its chart, the median lift by
+     what the post does, one bar per label ("{label} · {n} of {m}"). The "So:" line says which
+     check it feeds.
+  2. **Where people are having challenges**: the comment sentiment counts and each challenge,
+     numbered, with its quoted, linked post as evidence. The other brands named in the product
+     posts, saved competitors marked apart, are one `evidence` line with their counts.
+  3. **What this means for picking creators**: the reach finding and the supply finding. When the
+     list is short of what was asked, this insight is the explanation, with the numbers.
+- **`actions`**, in order, each with its week as `due` and the creators it covers by number:
+  contact the approvals (`job` `creator-outreach`), settle the Maybes, line up the backups, and,
+  when the list came up short, where a second search should look (`job` `creator-discovery`).
+  When `visual_check_refused` is set, an on-screen check as a follow-up vetting run on the same
+  list, with the reason. When the criteria name a launch date, `sections.kpis` gets one tile for
+  the weeks left to it, and `evidence` has the launch clock: one line with each dated milestone
+  from offers out to the first read of results. No stage gets a date the actions did not set.
+- **`sections.kpis`**, when the criteria name audiences: one tile per audience with the creators
+  to contact in it and their fees at target, against how many that audience needs when the
+  criteria set it, naming any open slot ("sixth slot waits on a maybe").
+- **`decisions`**: approving the creators to contact, with the date outreach should start; any
+  brand rule the team must settle before a verdict holds (for example, a red line a creator sits
+  on the edge of); each proposed change to the criteria with the finding behind it; and, after a
+  visual check, the creators whose read is Low confidence, to confirm by eye. A question that
+  settles one creator stays on that creator's card. The Copy decisions text (**The feedback
+  loop**) is given in chat, never on the page.
+- **`sections.creators`**, one card per creator (**Creator card**, **Data: what fills each
+  section**), ranked by fit score inside its verdict and numbered from 1 across the whole page in
+  the order shown, because those numbers are what the user replies with. A run vets at most 100
+  creators and the page holds 100 cards, so every creator vetted is a card:
+  - Approve is `verdict` `yes`, Maybe `maybe`, and Reject and Can't vet are `no`. `group` is
+    "#{number}", then the audience when the criteria name audiences, then "Can't vet" for a
+    creator too thin to check. A Maybe that only fills a gap has `reason` "Backup: take if
+    {creator} declines".
+  - `score` is the fit score (`label` "Fit"; in a creator-ads lane the score without Budget vs
+    target, **Creator-ads lanes**). A Can't vet card has no score, and its `reason` says what
+    would make it checkable.
+  - `reason` holds the two reasons. `checks` gives each check's pass, partial, or miss mark, or
+    "not available" for a check without data. A Maybe's `settle` is what would settle it.
+  - `stats` holds followers, the usual (median) views, and engagement rate. In a creator-ads lane
+    it also holds the four ad figures.
+  - `details` holds, in this order: the team's call ("Team: {call}", **Reading it back**, or
+    "Team: reopened" for a reopened review Sheet row, **Reading the review Sheet**); the brand
+    safety result per the card's **Brand safety** rule; each check's post or number (a lift as
+    "3.0× usual views"); the points per criterion as `c1 Met 15 · c2 Partly 7.5 (2 of 31 posts)`;
+    the visual check's result, confidence word, and post and timestamp, when one ran (it never
+    counts toward the score); a watch line, the one thing to keep an eye on; the calibrations and
+    lessons applied; an earlier vetting or discovery state; the contact route; and "Est. fee
+    {open} to {max}, target {target}" with where the rates came from, and the expected return,
+    when the calculator gives a fee (**Fee calculator**, **How a fee is calculated**). Never show
+    a return the run did not work out.
+  - `image` and `thumbs`: the profile picture and three proof posts, embedded per **Creator
+    card**, **Images**, page profile, thumbnails as `thumb@80x80`. A Reject or Can't vet card carries neither. On a large list
+    cut thumbnails per card before quality. Visual check stills are not repeated on the page.
+- **`sections.posts`**: the example posts the insights name, linked, with their thumbnails.
+- **`evidence`** holds at most ten lines of up to 200 characters, so each kind of evidence is one
+  line that counts and names up to five handles across the line (fewer when long handles would
+  pass 200), then "+N more" (the full list goes in the run summary), never one line per creator:
+  - the safety summary: each category with a Flag or Fail and its counts by kind, then up to five
+    distinct handles across the whole line and "+N more", where N counts the distinct handles
+    left ("Alcohol 2 flags, Profanity 1 fail, 3 flags: @a, @b, @c, @d, @e +1 more");
+  - the handles not vetted, with their count and reasons in one line (a handle that could not be
+    resolved is a Can't vet card instead);
+  - the other brands named in the product posts (see the second insight);
+  - the launch clock, one line with each dated milestone (see `actions`);
+  - after a visual check, one tally line (Seen, Not seen, and Can't check counts, each Can't check
+    with its reason), and one line saying the reads are approximate: "the agent looked at frames
+    from up to three videos per creator. Confirm by eye before you rely on one", with the
+    definition used and, for a free-text check, that it is less reliable and why.
+- **`method`**: the fit score's components and weights as `weights`, and at most six `notes` of up
+  to 600 characters each:
+  1. what we look for in a {product} creator: each check with the finding it comes from, and any
+     check tagged "Brief" and why;
+  2. the criteria map and the credit rules ("Met 1, Partly met ½, Not met 0; posts counted over
+     the posts read");
+  3. the recommendation order and thresholds, and the hard rejects;
+  4. every saved call or lesson that changed a verdict, by count and handle;
+  5. how a lift is worked out (the post's views divided by the creator's 90-day median, at most 50
+     newest posts), the view floor, and that a creator who posts more than 50 times in 90 days
+     has a usual from their newest 50;
+  6. after a visual check, how the videos were picked, the frames per video, the frame extractor
+     that ran, and the confidence rule.
+- **`gaps`**: at most three lines, the three that would change the most verdicts, each "{gap}:
+  {what connecting or reading it would add}". Pick from creators Atlas could not read, networks
+  not covered, data a verdict would firm up with (for example, audience demographics), how small
+  each finding's groups are ("lifts rest on 2 to 9 posts each"), and, after a visual check, the
+  creators it couldn't check or "covers only" when no frame extractor was installed. The rest go
+  in the run summary for the main thread.
+- **`drafts`**: first messages to the approvals, offers at the fee calculator's open rate, and the
+  questions to the Maybes.
+- **`footer`**: the fee rate label once in `notes`, and that images are a snapshot.
+- **`theme`**: `theme:brand` per **Theme**, **Applying the theme**. Verdict colors stay as the
+  template sets them under any theme.
 
 ## Creator-ads lanes (CAS campaigns)
 
-Inside a CAS campaign (`cas-campaign.md`), the main thread launches vetting on one lane's
+Inside a CAS campaign (**CAS campaign**), the main thread launches vetting on one lane's
 discovery pool, with the lane as the criteria source. This is step 12's two paid screens:
 persona fit, and paid track record. Everything above applies, with these changes.
 
 **Criteria source.** `campaign:{slug}-lane-{lane}` plus `campaign:{slug}-criteria`. The list
-is the lane's undecided candidates from discovery (`creator-discovery-{profile}-{slug}` prefix,
-`detail.lane`); the list name is "{campaign}: {lane}" and its slug `{slug}-{lane}`. R1 and R2
+is the lane's undecided candidates from discovery (`creator-discovery-{profile}-{slug}-{date}` records,
+`detail.lane`), less any with `detail.excluded`; the list name is "{campaign}: {lane}" and its slug `{slug}-{lane}`. R1 and R2
 are answered by the launch. R3 is skipped: the campaign's saved cadence approves lookups for its
-lanes (SKILL.md, **Guardrails**). R4 is answered by the CAS Run picker.
+lanes (SKILL.md, **Guardrails**). R4 is answered by the CAS Run picker. R5 is skipped, and no
+visual check runs.
 
-**Fit score for a creator-ads lane** is the campaign's match score, out of 100: the one procedure
-in `cas-campaign-page-brief.md`, **Creator Selection**, **The match score**, with the lane's concept,
-the round's casting keywords and target cities, and the weights saved in `match` in
-`campaign:{slug}-cas` (the defaults there without it). Vetting runs it so its page and the
-campaign page show the same number for the same inputs. When `match` has a `basis`, the page says
-"Weights tuned {date} from {n} client decisions" in its About this data, else "Default weights". The two paid screens are two of its
-factors:
+**Fit score for a creator-ads lane** is the campaign's match score, out of 100, by **CAS
+campaign**, **Creator Selection**, **The match score**, with the lane's concept and the settings
+in `match` in `campaign:{slug}-cas`. About this data says "Weights tuned {date} from {n} client
+decisions" when `match` has a `basis`, else "Default weights". The two paid screens are factors:
 
-- **Persona fit is Brief fit.** Read the concept's casting keywords and target cities from
-  `casting` in the lane record, which the campaign page's edits are pulled into. Only when it
-  holds none, derive them from the lane's persona and casting
-  filter, and say on the page that they are derived, not saved. Judge each keyword
-  against the bio, recent post topics and who appears on camera and in what setting, and cite the
-  bio or the post for every match.
+- **Persona fit is Brief fit.** The casting keywords and target cities are `casting` in the lane
+  record, else derived from the persona and casting filter and named as derived. Judge each
+  keyword against the last 90 days' captions only, citing the post for every match.
 - **Paid track record is Paid history**, with the partners part read by category:
   `instagram.pastBrandPartnershipPartners` and partnership marked posts give 1 for two or more
   partners in the brand's category, 0.6 for one in it or two or more near it, 0.3 for paid
-  partners outside it, and 0 for none. The campaign page uses this read in place of the plain
-  count for every creator vetting screened, so the two never disagree.
+  partners outside it, and 0 for none. The campaign page uses this read for every creator
+  vetting screened.
 - The category comes from `brand:summary` and `brand:business-context`, as in the creator
   brief's **Fit rubric**. "Near" means a category the same buyer shops in.
+- **Talks to camera** is the discovery finding's `detail.adFigures.talksToCamera`; none, or
+  under the minimum, is left out and named.
 - Performance, Budget vs target and Content reach are worked out exactly as that section says,
-  Budget vs target from `rates-and-terms.md`, **Expected cost** (before step 3, the calculator's
+  Budget vs target from **Rates and terms**, **Expected cost** (before step 3, the calculator's
   target plus the uplift, unless a roster finding holds an offer, counter or agreed fee) and
   **Target rate**, which reads `-cas` and `-terms`.
-- **The recommendation uses the score without Budget vs target**, the client's score in that
-  section, against `vetting:thresholds`, so price never decides Approve, Maybe or Reject, and no
-  reason ever cites price, cost or the target rate. The thresholds decide the recommendation and
-  the bands (75, 60, 45) only label the score; the two are separate.
-- An input Atlas holds no data for is left out and named, as that section says, never scored as
-  zero. On TikTok that is hook rate, engaged accounts, past paid partners and badges; say so on the
+- **The recommendation uses the score without Budget vs target**, the client's score, against
+  `vetting:thresholds`, so price never decides it or appears in a reason. The thresholds decide the recommendation and
+  the bands (70, 55, 42, or `bands` in `match`) only label the score; the two are separate.
+- An input with no data is left out and named, never scored as zero. On TikTok that is hook rate, engaged accounts, past paid partners and badges; say so on the
   card ("Scored without hook rate, which TikTok doesn't report").
-- A bio that names a saved competitor halves the score, as that section says. It is also a hard
-  stop below when it is a saved competitor's own handle.
-- Partnership readiness isn't scored. It stays one of the figures on every row.
-- For the paid track record, read the discovery finding's `detail.recommendationTypes` when
-  present. It is supporting evidence, never points: cite it in plain words, for example "Meta
-  ranks this creator under high ad performance".
+- Competitor work never changes the score. With `competitors` `"exclude"`, a creator whose bio, paid
+  partners or a partnership marked post names a saved competitor is recommended Reject with "Works with {competitor}";
+  with `"flag"` the card shows that Badge. A saved competitor's own handle is still a hard stop.
+- Partnership readiness is never scored.
+- The discovery finding's `detail.recommendationTypes` is evidence for the paid track record,
+  never points ("Meta ranks this creator under high ad performance").
 - Write the result in `detail.match`: `{score, client, band, factors, paidPartners, without, conflict,
   pastDeals, weights, scoredAt}`, `paidPartners` being the partners part by category
   (`{value, partners: [{name, category}]}`, `category` in, near or outside), which the campaign page
-  takes as it is, `score` being the five factor score and `client` the one without
-  Budget vs target, with `fitScore` equal to `score`. The page shows the date of the run, and names
+  takes as it is, `score` the six factor score, `client` the one without Budget vs target, and
+  `fitScore` = `score`. The page shows the date of the run, and names
   the inputs that can differ from the campaign page's as that section lists them.
-- Brand safety runs exactly as today, and every hard stop still decides first.
+- Brand safety runs as above; every hard stop decides first.
+- **The checks in "What we look for"** are the client score's factors, so no check shows price,
+  and the score beside them, in the table and on the cards, is `client`, never `score`. A factor
+  passes at 0.7, partly passes at 0.35, and misses below; one left out for missing data has no mark.
 
 **The recommendation is the slate call.** Approve, Maybe, or Reject, by **The recommendation**
 above against `vetting:thresholds`. A creator who would be Can't vet appears on the slate as
-Maybe, with "not enough data to judge" as what would settle it. Every Reject carries its reason
-in plain words, never price, because the CM may pass it on to the client; the Gate 2 packet itself
-shows the recommendation to the agency only (`cas-campaign.md`, **Gate 2**).
+Maybe, with "not enough data to judge" as what would settle it. Every Reject's reason is in
+plain words, never price, since the CM may pass it on; Gate 2 shows the recommendation to the
+agency only (**CAS campaign**, **Gate 2**).
 
-**Output rows carry the four figures**: hook rate, Reels interaction rate, past paid partners,
-and partnership readiness, in each finding's `detail.adFigures` (with the key names
-`creator-discovery.md`, **Ad figures on every card**, pins) and on each card, beside the
-recommendation. Findings also carry `detail.campaign` and `detail.lane`. The CAS campaign
-composes the Gate 2 packet from them.
+**Two options per concept.** After the score and the recommendation, each lane picks its two
+options, the creators the strategy deck casts:
 
-**The feedback loop still runs**, but the client's slate decisions are not F1: they come back
-at Gate 2 and are written by the main thread. F1 here is the agency team's own call before the
-packet goes out.
+1. **Who can be one:** not recommended Reject and not marked "No Instagram"
+   (`detail.noInstagram`), since an option runs as a partnership ad from the creator's Instagram
+   account.
+2. **Hook-rate steps**, `hookRate.steps` in `match` (default `[45, 35]`): those at or above the
+   first step; fewer than two, the next step, and so on; after the last, those below it, then
+   those with no hook rate.
+3. **Rank** that group by `client`; a tie goes to the higher talks to camera score. The top two
+   are options 1 and 2. Fewer qualify: the lane takes what it has and the page says "Only {n}
+   option for {concept}".
+
+A step down only widens who can be an option; it removes no one.
+Each option's finding carries `detail.option`: `{rank, step, weakness}`. `step` is "found at
+{step}%" for the step it came from, "found below {last step}%" or "no hook rate on file",
+with the campaign's own numbers.
+`weakness` is one line from the option's own data, never opinion, the first that applies:
+"Weakness: Works with {competitor}"; a missing figure, hook rate first ("Weakness: No hook rate
+on file", "Weakness: Not enough analysed videos to score talks to camera"); else its lowest client
+factor with the figure its card shows ("Weakness: Talks to camera 38/100", "Weakness: Hook rate
+41%"). The page leads with them: the `answer` names both, and their cards are numbered 1 and 2,
+first in their verdict group, with `group` "Option {n} · {step}" and the weakness line first in
+`details`; the rest of the slate follows as before.
+
+**Output rows carry the four figures** (hook rate, Reels interaction rate, past paid partners,
+partnership readiness) in `detail.adFigures` (keys per **Creator discovery**, **Ad figures on
+every card**) and on each card. Findings also carry `detail.campaign` and `detail.lane`; Gate 2
+is composed from them.
+
+**The feedback loop still runs**: F1 is the agency team's call before the packet goes out; the
+client's decisions come back at Gate 2, written by the main thread.
 
 ## Atlas quirks that apply here
 

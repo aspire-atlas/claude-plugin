@@ -4,6 +4,56 @@ Shared by the `atlas-content-review` agent and the **Content review** section of
 Holds the setup interview, the per-review questions, the checks, the verdict rule, the
 feedback loop that teaches future reviews, the state written to Atlas, and the page.
 
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [Content review (one post against its brief)](#content-review-one-post-against-its-brief)
+- [Why the content review agent exists](#why-the-content-review-agent-exists)
+- [Setup: calibrate the reviewer once, for everyone](#setup-calibrate-the-reviewer-once-for-everyone)
+- [Per-review questions](#per-review-questions)
+- [Main thread: the review](#main-thread-the-review)
+- [The checks](#the-checks)
+- [Verdict](#verdict)
+- [The feedback loop](#the-feedback-loop)
+- [Hard rules for every review](#hard-rules-for-every-review)
+- [State written to Atlas](#state-written-to-atlas)
+- [Feeding the readouts](#feeding-the-readouts)
+- [The page](#the-page)
+- [Atlas quirks that apply here](#atlas-quirks-that-apply-here)
+
+## Content review (one post against its brief)
+
+Trigger when the user asks to review a post or a creator's draft, check content against a brief,
+check whether a post is on brief, run a brand safety check on a post, or approve a draft. An
+edited cut of a CAS campaign's variant goes to **CAS creative review** (P11) instead. Requires
+a brand profile. Interactive only: never schedule it and never run it unattended; without
+`AskUserQuestion`, say content review needs a person to supply the post, and stop. Saved reviews
+still reach the readouts. Before anything, read this file (**Setup**,
+**Per-review questions**, **Main thread: the review**, **The feedback loop**, **Hard rules for
+every review**) and follow it.
+
+### Setup
+
+C1 to C4, one at a time (C3 and C4 may be declined), one batch confirmation. Every question is
+asked exactly as worded in the reference, at most four per call (**Guardrails**). P4, F1, F3 and F4
+confirm writes. An interactive run's reader and save choice go on `lastrun:content-review`
+(**Orchestration contract**, **2**, Saved answers).
+
+### Review
+
+P1 to P3, then P4 (the write confirmation; run only on "Run the review"). Launch
+`atlas-content-review` with `stage`, the normalized deliverable, brief source, post inputs, and
+`recipient` (`performance` or `creative` adds the ad reuse check). Relay the verdict, edits, page
+link, and gaps; offer to draft the edit notes for the creator.
+
+### Feedback: teach the next review
+
+Every review ends with F1 to F4 (the agent's or yours, before anything else). F4 saves hard rules
+as `review:rule-*` red lines. Changes to saved rules are the main thread's, one Destructive tools
+confirmation each. Never save a lesson or rule the user has not seen worded.
+
 ## Why the content review agent exists
 
 The creator brief says what a piece of content must do. Content review checks one post
@@ -47,9 +97,9 @@ Rules:
   the agent needs both to reach a verdict. To answer a declined question later, retract the
   `decline` record through its Destructive tools confirmation, then ask the question again as
   a fresh setup item.
-- Write C1's options from the brand's context. If no `red_line` is saved, say so in C1's
+- Write C1's options from the brand's context. If no brand red line (**Atlas tools**, Calibration kinds) or `review:rule-*` record is saved, say so in C1's
   question text ("No red lines are saved yet, so option 2 blocks nothing").
-- C3's option list starts from what exists: when `guideline` records or the
+- C3's option list starts from what exists: when `guideline` records (never `applicantreview:` or `lastrun:` keys) or the
   `voice_and_content_ops` brand fact are saved, summarize them in one line in the question
   text so the user sees what "saved guidelines" means.
 - C4: call `get_brand_instruction` with `agentType: "brand_safety"` first. If an instruction
@@ -92,11 +142,11 @@ text, whatever the source:
   finding. If the user has the brief's page link, read it with the Artifact tool's `read`
   action for the full spec grid.
 - **Campaign brief:** `campaign:{slug}-brief` plus `campaign:{slug}-criteria`.
-- **Creator ad campaign brief:** on the `cas-campaign-{profile}-{slug}` prefix (`cas-campaign.md`,
+- **Creator ad campaign brief:** on the `cas-campaign-{profile}-{slug}` prefix (**CAS campaign**,
   **Working state**), the creator's concept from their newest `roster` finding, then the newest
   `brief` finding for that concept with `locked: true`. When the creator's newest
   `brief-revision` is approved and `locked`, it replaces the concept's brief for that creator.
-  The finding's `content` is the full brief (`cas-campaign.md`, **Working state**, **The brief's
+  The finding's `content` is the full brief (**CAS campaign**, **Working state**, **The brief's
   content**); only a finding with no `content` sends you to the brief page (`briefPage`), read
   with the Artifact tool's `read` action.
   Never treat `campaign:{slug}-cas`, `-lane-*`, `-terms` or `-decision-defaults` as guidelines.
@@ -167,7 +217,7 @@ One check per brief field that is specified:
 
 ### 3. Brand safety
 
-- Every `red_line` calibration, with its `action`: `block` fails the post, `flag` flags it,
+- Every brand red line and every `review:rule-*` hard rule, with its `action`: `block` fails the post, `flag` flags it,
   `escalate` flags it and names the primary contact (`user:primary-contact`) in the verdict.
   This includes the review hard rules (`review:rule-*`, see **Hard rules for every review**).
   Each one is its own check, and the page names the rule.
@@ -232,7 +282,7 @@ frames. Report the ratio ("legible in 14 of 23 content frames") and the timestam
 fails. Something that covers the required item counts against it: burned-in captions,
 graphics, a cut-out, a hand, or a crop. Name what covered it.
 
-**Atlas analysis fields.** Project `analysis` on the post and use what the census exposes:
+**Atlas analysis fields.** Project `analysis` on the post and use the fields **Atlas search** lists:
 
 - **`analysis.transcript`: spoken content.** It is Atlas's AI transcript, not a recording
   the user checked. Spoken checks may Pass or Fail on it, and the evidence says "per Atlas
@@ -262,7 +312,7 @@ Apply `review:verdict-rule` (C1). With no saved rule, use option 1.
 
 **Go or no-go.** Every verdict maps to one call the brand reviewer can act on: **Approve** is
 Go; **Approve with edits** is Go once the edits are made; **Revise and resubmit** and **Do not
-post** are No-go. The verdict banner, the summary, and the verdict finding (`detail.goNoGo`)
+post** are No-go. The page's verdict, the summary, and the verdict finding (`detail.goNoGo`)
 carry it.
 
 **Severity.** Every Flag, Fail, and Can't check carries one, so a reviewer reads the risk at a
@@ -347,12 +397,12 @@ seen worded.
 
 A lesson is a soft rule: it changes how a check is judged. A hard rule is a check that runs on
 every future review for every brand in the organization, whatever the brief says, and it can
-block a post. Hard rules are `red_line` calibrations scoped to content review.
+block a post. Hard rules are `red_line` calibrations scoped to content review. <!-- red-line-check: defines content review's own hard rules -->
 
 **Only content review applies them.** A `red_line` whose key starts with `review:` is a hard
 rule for reviews. The readouts' red-line scan, creator discovery, the creator brief, and the
-account analyst skip it (see `atlas-tools.md`, calibration kinds). A rule the brand wants
-everywhere is saved as an ordinary `redline:*` record instead, through onboarding.
+account analyst skip it (see **Atlas tools**, calibration kinds). A rule the brand wants
+everywhere is saved as an ordinary `redline:*` record instead, through onboarding. <!-- red-line-check: defines which flow owns review: keys -->
 
 **Where proposals come from.** After each review the agent proposes up to four candidate hard
 rules, from these sources only:
@@ -368,8 +418,8 @@ rules, from these sources only:
 4. **F3 option 3.** A lesson the user chose to propose as a hard rule. It goes through the
    same duplicate check as the others.
 
-Never propose a rule already saved: compare against every active `review:rule-*` and
-`red_line` record. Never propose a rule that only restates a setup answer (C1 to C4). Word
+Never propose a rule already saved: compare against every active `review:rule-*` record and
+brand red line. Never propose a rule that only restates a setup answer (C1 to C4). Word
 each rule so it can be checked from a post: what must or must not appear, and where.
 
 **Asking.** F4, one multiSelect, after F1 to F3. The question text says: "Hard rules apply to
@@ -380,7 +430,7 @@ a legal requirement, and `flag` otherwise. The free text field lets the user cha
 **Writing.** One `append_calibration` per selected rule. The F4 answer is the confirmation for
 that batch, because its question text says the rules will be saved.
 
-- kind `red_line`, key `review:rule-{slug}` (from the rule, lowercase, hyphenated, 48
+- kind `red_line`, key `review:rule-{slug}` (from the rule, lowercase, hyphenated, 48 <!-- red-line-check: writes content review's own record -->
   characters at most)
 - `statement`: the rule in one line, under 280 characters
 - `detail`: `{action: "block" | "flag", severity: "hard", appliesTo: ["content-review"], body:
@@ -433,15 +483,15 @@ summarizes them.
 these keys, stored verbatim: `findingType` (from the table), `reviewedAt` (full UTC timestamp
 from the shell clock, `date -u +%FT%TZ`, the same value on every finding of one review), `verdict`, `dimension`,
 `check`, `result`, `severity`, `stage` (`draft` or `published`), `creator` (the handle),
-`deliverable`, `lessonsApplied[]`, and `recipient` (`recipient-lens.md`). An Ad reuse result is
+`deliverable`, `lessonsApplied[]`, and `recipient` (**Recipient lens**). An Ad reuse result is
 one `went_well` or `needs_improvement` finding with `findingType: "check"`, `dimension:
-"ad-reuse"`, and the hook score, pattern, cuts, and the retention keys from `ad-reuse.md`, **Findings**, in `detail`; it is never an edit. Supply an `idempotencyKey` per finding.
+"ad-reuse"`, and the hook score, pattern, cuts, and the retention keys from **Ad reuse**, **Findings**, in `detail`; it is never an edit. Supply an `idempotencyKey` per finding.
 
 The verdict finding also carries what the readouts need, so they never have to re-derive a
 review: `postedAt` and `permalink` (the post's own URL) for a published post, `reviewPage`
 (the review page's link from step 9), `briefRef` (the brief and deliverable), `counts`
 (`{pass, flag, fail, cantCheck}` per dimension), `openEdits` (the number of required edits),
-and `hardRuleHits[]` (the `review:rule-*` and `red_line` keys that failed). The user's own
+and `hardRuleHits[]` (the `review:rule-*` and brand red line keys that failed). The user's own
 call is not on it: it is on the `feedback` finding of the same `runKey`.
 
 **Closing edits.** When a resubmitted draft or a corrected post passes a check that an earlier
@@ -484,54 +534,51 @@ the judging pipeline's own schema, and this agent does not produce that.
 ## The page
 
 One page per review, with a new path each time so earlier reviews stay linkable. Title:
-"<Brand> Content Review: @<creator>, <date>". Sections in order:
+"<Brand> Content Review: @<creator>, <date>". The page is the Verdict template, filled from data
+and rendered with the fill script (`skills/page-standard/templates.md`, sections 1, 2 and 7); it
+writes no HTML, and the template sets the layout. Its argument fits two screens:
 
-1. **Verdict banner.** Verdict with its go or no-go, one-line reason, the highest severity,
-   counts of Pass / Flag / Fail / Can't check per dimension, stage chip (draft or published),
-   brief and deliverable name, and the "Prepared for" chip (`recipient-lens.md`). For the
-   `brand` lens the go or no-go is the largest element on the banner. The banner is the page's top
-   element, so the animated Aspire Atlas mark (`artifact-standard.md`) sits at the far right of the
-   banner row and never shrinks the go or no-go.
-2. **The brief.** The brief's title, brand, creator and deliverable, then a two-column table
-   with every field of the normalized deliverable in the brief's own words. Number the
-   must-include and avoid items the way the checks refer to them. Say where the brief came
-   from.
-3. **The post.** Media, caption, handle with profile picture, and the post link when
-   published. For video: a strip of every frame viewed, each labelled with its timestamp,
-   targeted frames marked. Then one line naming the extraction tool, the sampling step, and
-   the frame count.
-4. **Required edits.** Numbered, in priority order. Written as notes the team can forward to
-   the creator: plain, specific, polite, one fix each. If a `red_line` blocks AI-generated
-   copy, describe what to change and never write replacement caption text.
-5. **Brief adherence**, **Brand guidelines**, **Brand safety.** One row per check: result
-   chip, severity, check name, evidence, fix. Fails first, then Flags, then Can't check, then
-   Passes collapsed.
-5b. **Ad reuse**, only when the check ran (`ad-reuse.md`): the hook score, the pattern, the
-   first-three-seconds frame strip, and the cut list rows with rights. Labelled as advice that
-   does not affect the verdict. For the `performance` or `creative` lens it moves up to follow
-   the verdict banner.
-6. **Lessons applied.** Each saved lesson that changed a call, and any candidate lesson from
-   repeated overturns.
-7. **Footer.** The brief source, "numbers come from Atlas as of {timestamp}", what was not
-   checkable and why, and a note that images are a snapshot. After these, the page ends with the
-   artifact-standard footnote (`artifact-standard.md`).
+- `title`: "Is @{creator}'s {deliverable} ready to post?". `answer`: the verdict with its go or
+  no-go and the one-line reason, naming the highest severity ("No-go: the paid post has no
+  disclosure, a critical fail").
+- `sections.verdict`: `call` is the verdict word with its go or no-go ("Revise and resubmit:
+  no-go"); `status` `bad` for no-go, `warn` for Go once the edits are made, `ok` for Go; `reason`
+  is the one-line reason with the counts of Pass, Flag, Fail, and Can't check; `checks` is one row
+  per check, Fails first, then Flags, then Can't check, then Passes, each `note` holding the
+  severity, the evidence, and the fix (Fail `bad`, Flag `warn`, Pass `ok`, Can't check `flat`).
+  Past twelve checks, keep the eleven worst and count the rest by status in the twelfth
+  (`templates.md`, section 7, **Lists past their limit**).
+- `figures`: the stage (draft or published) against the brief's due date, and for a published
+  post its lead metric against the creator's own median when Atlas holds it.
+- `insights`: up to three, the calls that most change what the reviewer does: a red-line or
+  hard-rule hit, a brief miss, a lesson that changed a call. For the `performance` or `creative`
+  lens, the ad reuse check (the hook score and pattern), labelled as advice that does not affect
+  the verdict.
+- `actions`: the required edits, numbered in priority order, each written as a note the team can
+  forward to the creator: plain, specific, polite, one fix each (owner: the creator; job
+  `creator-outreach` when the team sends it). If a brand red line blocks AI-generated copy,
+  describe what to change and never write replacement caption text. An Approve with no edits
+  has one action: post it as reviewed (owner: the creator). `decisions`: approving the
+  post once the edits are in, by the reviewer.
+- `sections.posts`: a published post under review, with its metrics or the reason they are
+  missing, and the caption as `quote`. For video, the frames viewed are named by timestamp in its
+  `why`. A draft has no link or post time, so it is not a post entry: describe it (its file, the
+  caption, and the frames viewed by timestamp) in the first evidence line.
+- `evidence`: the brief's source and the must-include and avoid items, numbered as the checks
+  refer to them; each saved lesson that changed a call, and any candidate lesson from repeated
+  overturns; when the ad reuse check ran, its cut list rows with rights.
+- `method`: the extraction tool, the sampling step, and the frame count. `gaps`: what was not
+  checkable and why.
+- `footer.notes`: that images are a snapshot. `footer.source`: the source line
+  per **Artifact standard**.
 
-Page mechanics: every image follows `creator-card.md`, **Images**: sized to its rendered box
-at 2x, never upscaled, LANCZOS, WebP or JPEG at quality 85 or more, and placed with `width` and
-`height` at half its pixels. The post under review is the page's main image: for a published
-post, embed it with the snippet, page profile, as `detail@{W}x{H}` for its panel
-(`detail+text@…` when it is mostly text or graphics), passing `media.mediaUrl` then
-`media.thumbnailUrl`. Frames in the strip and draft media come from the local files under
-**Media**; resize them with the first tool on the **Resizing** list to twice their CSS width
-(a 160px frame is 320px wide, a 480px draft panel 960px), never past the file's own size, and
-encode them at the same settings. The creator card's images use the snippet's `avatar` and
-`thumb` kinds. Keep the images under 8MB and the page under 10MB; past that, embed every other
-frame of a long strip before lowering quality. Load `artifact-design` before building. Apply the saved brand theme (`theme:brand`) per `theme.md`, **Applying the theme**; without one, the design here stands. The
-verdict banner and the result chips keep their semantic colors.
+A published post's image is encoded per templates.md, section 7; a draft's frames come from the
+local files under **Media** and are named, not embedded. The verdict and the check
+rows keep their semantic colors when a theme is saved.
 
 ## Atlas quirks that apply here
 
-Inherited from `creator-brief.md`: project the `media` and `instagram.account` containers,
+Inherited from **Creator brief**: project the `media` and `instagram.account` containers,
 not leaf URLs. Published pages cannot load `cdn.aspire.io` images, so embed them. New for content
 review:
 

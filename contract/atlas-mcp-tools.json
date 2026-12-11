@@ -1,6 +1,7 @@
 {
-  "generated": "2026-11-03",
+  "generated": "2026-12-07",
   "source": "apps/api/lib/mcp/tools-list.golden.json",
+  "calibrationKeyPattern": "^[a-z0-9]+:[a-z0-9-]{1,48}$",
   "surfaces": {
     "/mcp": {
       "add_hashtags": {
@@ -67,7 +68,8 @@
           "elicitationId",
           "replace",
           "returnUrl",
-          "share"
+          "share",
+          "skipHeldAccounts"
         ]
       },
       "create_profile": {
@@ -76,7 +78,8 @@
         ],
         "paths": [
           "asOrganizationId",
-          "name"
+          "name",
+          "website"
         ]
       },
       "delete_profile": {
@@ -114,6 +117,14 @@
         "paths": [
           "asOrganizationId",
           "asProfileId"
+        ]
+      },
+      "get_card_images": {
+        "required": [
+          "images"
+        ],
+        "paths": [
+          "images"
         ]
       },
       "get_cas_briefs": {
@@ -229,15 +240,19 @@
           "jobId"
         ]
       },
-      "get_more_tools": {
-        "required": [],
-        "paths": []
-      },
       "get_onboarding_form": {
         "required": [],
         "paths": [
           "asOrganizationId",
           "asProfileId"
+        ]
+      },
+      "get_onboarding_report": {
+        "required": [],
+        "paths": [
+          "asOrganizationId",
+          "asProfileId",
+          "reportId"
         ]
       },
       "get_profile": {
@@ -276,6 +291,19 @@
       "list_ad_search_fields": {
         "required": [],
         "paths": []
+      },
+      "list_applicants": {
+        "required": [
+          "reviewId"
+        ],
+        "paths": [
+          "asOrganizationId",
+          "asProfileId",
+          "cursor",
+          "limit",
+          "reviewId",
+          "statuses"
+        ]
       },
       "list_available_hashtags": {
         "required": [
@@ -455,6 +483,7 @@
           "campaignEffectiveStatuses",
           "campaignIds",
           "campaignStatuses",
+          "compare",
           "creatorHandles",
           "cursor",
           "dateFrom",
@@ -466,6 +495,7 @@
           "igMediaIds",
           "isPartnershipAd",
           "limit",
+          "nameContains",
           "objectives",
           "optimizationGoals",
           "primaryAttributions",
@@ -565,7 +595,8 @@
           "exclude",
           "fields",
           "limit",
-          "sort"
+          "sort",
+          "widgetExtras"
         ]
       },
       "search_insights": {
@@ -629,7 +660,23 @@
           "partnership.isRecommended",
           "partnership.permissionStatus",
           "queryText",
-          "sort"
+          "sort",
+          "widgetExtras"
+        ]
+      },
+      "send_feedback": {
+        "required": [
+          "category",
+          "feedback"
+        ],
+        "paths": [
+          "agent",
+          "asOrganizationId",
+          "asProfileId",
+          "category",
+          "feedback",
+          "rating",
+          "runId"
         ]
       },
       "set_brand_instruction": {
@@ -643,6 +690,28 @@
           "asProfileId",
           "idempotencyKey",
           "instructionText"
+        ]
+      },
+      "show_ads": {
+        "required": [
+          "adIds"
+        ],
+        "paths": [
+          "adIds",
+          "asOrganizationId",
+          "asProfileId",
+          "dateFrom",
+          "dateTo"
+        ]
+      },
+      "show_partnership_content": {
+        "required": [
+          "igMediaIds"
+        ],
+        "paths": [
+          "asOrganizationId",
+          "asProfileId",
+          "igMediaIds"
         ]
       },
       "start_business_discovery": {
@@ -707,13 +776,12 @@
         ]
       },
       "update_profile": {
-        "required": [
-          "name"
-        ],
+        "required": [],
         "paths": [
           "asOrganizationId",
           "asProfileId",
-          "name"
+          "name",
+          "website"
         ]
       }
     },
@@ -743,10 +811,6 @@
           "pendingActionId",
           "reason"
         ]
-      },
-      "get_more_tools": {
-        "required": [],
-        "paths": []
       },
       "invite_member": {
         "required": [

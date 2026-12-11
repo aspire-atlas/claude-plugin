@@ -6,17 +6,58 @@ Holds the questions the main thread asks, the platform guide, what the plan read
 readiness checklist, the step order, the catalog and content plan, the creator-to-shop plan,
 the management cadence, the risks, the packet, the records, and the page.
 
-Read `program.md` **4** (connected tools) before using a store connection. Other references
+Read **Influencer program** **4** (connected tools) before using a store connection. Other references
 this flow leans on:
 
 | What | Defined in |
 | ---- | ---------- |
-| Creator cards and images | `creator-card.md`, **Page rendering**, **Images**, **Agent hand-off** |
-| Rights on creator posts, the cleared-for-ads shelf | `content-library.md`, **Rights**; `program.md`, **Working state** (`asset`, `rights`) |
-| Hook patterns | `ad-reuse.md`, **Hook patterns** |
-| Discovery and vetting verdicts | `creator-discovery.md` and `creator-vetting.md`, **State written to Atlas** |
-| The reader | `recipient-lens.md` |
-| The page theme | `theme.md`, **Applying the theme** |
+| Creator cards and images | **Creator card**, **Page rendering**, **Images**, **Agent hand-off** |
+| Rights on creator posts, the cleared-for-ads shelf | **Content library**, **Rights**; **Influencer program**, **Working state** (`asset`, `rights`) |
+| Hook patterns | **Ad reuse**, **Hook patterns** |
+| Discovery and vetting verdicts | **Creator discovery** and **Creator vetting**, **State written to Atlas** |
+| The reader | **Recipient lens** |
+| The page theme | **Theme**, **Applying the theme** |
+
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [Shops (Instagram Shop and TikTok Shop setup and management)](#shops-instagram-shop-and-tiktok-shop-setup-and-management)
+- [Why the shops agent exists](#why-the-shops-agent-exists)
+- [Scope](#scope)
+- [Inputs](#inputs)
+- [The questions (main thread)](#the-questions-main-thread)
+- [Platform guide](#platform-guide)
+- [Checking current rules](#checking-current-rules)
+- [What the plan reads](#what-the-plan-reads)
+- [The readiness checklist](#the-readiness-checklist)
+- [The step order](#the-step-order)
+- [Catalog and content plan](#catalog-and-content-plan)
+- [The creator-to-shop plan](#the-creator-to-shop-plan)
+- [The management cadence](#the-management-cadence)
+- [Risks and policy watch-outs](#risks-and-policy-watch-outs)
+- [Your call](#your-call)
+- [The plan packet](#the-plan-packet)
+- [Records written](#records-written)
+- [The shops page](#the-shops-page)
+- [Unattended](#unattended)
+- [What the shops agent never does](#what-the-shops-agent-never-does)
+
+## Shops (Instagram Shop and TikTok Shop setup and management)
+
+Trigger when the user wants to set up, open, or run an Instagram Shop or a TikTok Shop, sell
+through Instagram or TikTok, or work out which posts and creators should drive shop sales ("set
+up Instagram Shop", "open a TikTok Shop", "sell on TikTok", "should we open a TikTok Shop", "tag
+products on Instagram", "TikTok Shop affiliates", "manage our TikTok Shop"). Requires a brand
+profile; a linked channel gives the plan posts and lets it save. Before step 1, read
+this file (**The questions (main thread)**, **Your call**) and follow it.
+
+The plan is guidance: Claude never touches Commerce Manager, Seller Center, a shop, or a store,
+and never asks for business documents, tax ids, or payout details. Interactive only: never
+schedule it. Launch `atlas-shops` in `pass: propose`, then `pass: record`, with `connections`.
+Ask W1 and W2, then W3 (four per call) and W4 exactly as worded; W4 "Save the plan" is the write
+confirmation. W5 offers hand-offs, each through its own section.
 
 ## Why the shops agent exists
 
@@ -52,7 +93,7 @@ platforms. The plan advises, orders the work, and keeps track when the team save
 | `platforms` | W1: `instagram-shop`, `tiktok-shop`, or both |
 | `stage` | W2, per platform: `not-started`, `setting-up` (applied, waiting on review, or part-built), or `selling` |
 | What the user named | A launch date, products, markets, a fulfillment model, a team owner, a commission rate: used as given and labelled "you said" |
-| `connections` | `program.md` **4**. Only `store.canReadProducts` and `store.canReadInventory` matter here |
+| `connections` | **Influencer program** **4**. Only `store.canReadProducts` and `store.canReadInventory` matter here |
 | `recipient` | **Reading the ask**. Default `team`; `leadership` for "should we open one"; `growth` for which creators or products should drive shop sales; `campaign` when a launch date is named |
 | `pass` | `propose` (default) or `record`, with the `shops-packet` and the W3 and W4 answers |
 | `run` | `interactive` only (see **Unattended**) |
@@ -81,7 +122,7 @@ Rules:
   answers and nothing is written.
 - Each W5 hand-off runs through its own section of SKILL.md and asks its own confirmations. The
   shops plan never starts discovery, drafts outreach, or requests rights itself.
-- **Connections.** Detect a store connection per `program.md` **4** and pass `connections`.
+- **Connections.** Detect a store connection per **Influencer program** **4** and pass `connections`.
   Without one, say once in one line that a connected store lets the plan check products and
   stock, and go on.
 - **No linked channel.** Say the plan will have no posts to work from and can't be saved, offer
@@ -93,7 +134,8 @@ Rules:
   markets, fulfillment, owner, commission), `connections`, and `recipient`, ending with the
   decision-audit line. No confirmation is needed: `propose` writes nothing. Then relay the page
   link, the headline, one readiness line per shop, the first three steps, and the top creators
-  as creator cards from the agent's `creator-cards` block, and ask W3 and W4. After W4, launch
+  by name, in text (keep the agent's `creator-cards` block; cards only on request, per
+  **Creator card**, **Cards in chat**), and ask W3 and W4. After W4, launch
   again with `pass: record`, the `shops-packet`, and the answers, relay what was written, and
   offer W5 once. W5's hand-offs go to **Creator discovery**, **Content sourcing**, **Ad reuse**,
   **PPA pitch**, or **Influencer program**.
@@ -199,12 +241,12 @@ the source of a platform rule.
 Read only what Atlas holds, plus a connected store's products and stock. Never call
 `lookup_posts`, `lookup_creators`, `search_creator_marketplace`, `start_business_discovery`,
 `append_calibration`, `set_brand_instruction`, or any tool in the Destructive tools table.
-Call `list_post_search_fields` and `list_creator_search_fields` once each and use only the paths
-they return.
+Take field paths from **Atlas search**; call a `list_*_search_fields` census only for a path it does not
+list.
 
 | What | How |
 | ---- | --- |
-| Brand memory | `search_calibrations` (no filter, limit 100 per page, paged to the end, `includeSuperseded: true`). Keep `brand:summary`, `brand:business-context` (website, markets, products), `competitor`, `partner`, `red_line`, `theme:brand`, `creator:*` notes, every active `program:{slug}-program`, `-terms` (affiliate commission and disclosure rule) and `-catalog`, and `campaign:*-brief` names. Drop `review:`, `vetting:`, `library:`, `orchestrator:`, `ad-reuse:`, and `fees:` keys, and a creator ad campaign's `campaign:{slug}-cas`, `-lane-*`, `-terms` and `-decision-defaults`. |
+| Brand memory | `search_calibrations` (no filter, limit 100 per page, paged to the end, `includeSuperseded: true`). Keep `brand:summary`, `brand:business-context` (website, markets, products), `competitor`, `partner`, brand red lines (**Atlas tools**, Calibration kinds), `theme:brand`, `creator:*` notes, every active `program:{slug}-program`, `-terms` (affiliate commission and disclosure rule) and `-catalog`, and `campaign:*-brief` names. Drop `review:`, `vetting:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `fees:` keys, and a creator ad campaign's `campaign:{slug}-cas`, `-lane-*`, `-terms` and `-decision-defaults`. |
 | The brand's own posts | `search_posts` per linked handle, the last 90 days, projecting `postedAt`, `text`, `url`, the metrics, `mediaKind`, `media` (container), `instagram.mediaProductType`, and when the census lists them `analysis.commercialAnalysis.featuredProducts` and `callToActions`. Engagements are likes plus comments, labelled so. |
 | Creators' posts about the brand | `search_posts` where the mentions field names a brand handle, the last 90 days, excluding the brand's handles and every `competitor`; `list_hashtags`, then `list_hashtag_posts` for tracked hashtags. |
 | Creators | `search_creators` once per candidate for followers, profile picture, and the fields the creator card needs. |
@@ -292,7 +334,7 @@ plan says the platform's review time is not in its control.
 - **Formats to make shoppable** (TikTok, and Reels on Instagram): the formats and hook patterns
   that lead among the brand's own posts (and in `ad-reuse` findings when saved), with two or
   three video ideas per lead product, each named after a real post that worked. When a
-  `red_line` blocks AI-written copy, give the angle and the post it comes from, never a script.
+  brand red line blocks AI-written copy, give the angle and the post it comes from, never a script.
 - **LIVE**: only when TikTok is in scope; one pilot idea with the product, a host from the
   creator plan or the brand's team, and "check LIVE eligibility first".
 
@@ -396,7 +438,7 @@ on every finding, an `idempotencyKey` each, `detail.recipient` on each, and `det
 | `plan` | one per run | The brand's own account on its first linked network | `action_item` `low` | `platforms`, `stage`, `headline`, checklist counts per status, the W3 answers, `pageUrl` |
 | `step` | the platform + the step key | The brand's account on that platform's network when linked, else on its first linked network | `action_item` `high` for a readiness fix, `medium` for a setup step, `low` for a running step; `went_well` when done | `platform`, `key`, `phase` (readiness, setup, catalog, content, creators, running), `step`, `where`, `owner`, `order`, `dependsOn`, `due`, `status` (open, done), `notes` |
 | `shop-creator` | the creator + the platform | The creator's account, `entityId` the network's own account id | `action_item` `medium` | `handle`, `network`, `platform`, `role`, `source`, `why`, `evidence`, `rights` |
-| `page` | key `shops` | The brand's own account on its first linked network | `went_well` `low` | `key`, `url`, `title` |
+| `page` | key `shops` | The brand's own account on its first linked network | `went_well` | `key`, `url`, `title` |
 
 | Record | idempotencyKey |
 | ------ | -------------- |
@@ -420,9 +462,9 @@ last plan: steps done, steps still open, and new checklist gaps.
 One page per brand, title "{Brand} Shops Plan", republished to the link in the `page` finding
 with key `shops` (read it with the Artifact tool first). Without one, publish a new page and
 republish to the same file path within the session. Load `artifact-design` before building and
-`dataviz` for any chart; apply `theme:brand` per `theme.md`, **Applying the theme**; draw creators
-with the creator card (`creator-card.md`, page profile, no actions); embed post images per
-`creator-card.md`, **Images**; render for `recipient`. The page declares no page data
+`dataviz` for any chart; apply `theme:brand` per **Theme**, **Applying the theme**; draw creators
+with the creator card (**Creator card**, page profile); embed post images per
+**Creator card**, **Images**; render for `recipient`. The page declares no page data
 capability. In `propose`, the page carries a "Draft plan" chip; `record` replaces it with the
 saved or page-only state.
 
@@ -431,7 +473,7 @@ Sections, in order:
 1. **Header**: the shops covered and the stage of each, the "Prepared for" chip, when Atlas was
    read, and whether platform rules were checked (with the date) or not. The "Draft plan" or
    "Saved to Atlas" chip sits to the left of the animated Aspire Atlas mark at the top right
-   (`artifact-standard.md`).
+   (**Artifact standard**).
 2. **Headline**: the decision line for the primary lens.
 3. **What changed** since the last plan (later runs only).
 4. **Readiness**: the checklist per platform.
@@ -446,7 +488,7 @@ Sections, in order:
 12. **Footer**: "Read from Atlas as of {timestamp}", the platform pages checked with their dates,
     and "Requirements change. Commerce Manager and Seller Center show the current ones for your
     market. This plan is guidance, not legal or tax advice." The artifact-standard footnote
-    follows (`artifact-standard.md`).
+    follows (**Artifact standard**).
 
 **Lens order.** `team` keeps the order above. `leadership` leads with the headline, readiness,
 and risks on one screen, with a go, wait, or not yet per shop and the reason. `growth` leads

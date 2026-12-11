@@ -2,8 +2,71 @@
 
 Shared by the `atlas-ad-reuse` agent and by `atlas-content-review`'s
 optional **Ad reuse** check. Serves the `performance` and `creative` lenses
-(`recipient-lens.md`): Performance decides what to license and put spend behind; Creative
+(**Recipient lens**): Performance decides what to license and put spend behind; Creative
 needs exactly which moments to cut, at what length, for which placement.
+
+The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
+in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
+
+## Contents
+
+- [Ad reuse (hooks and cut lists)](#ad-reuse-hooks-and-cut-lists)
+- [Partnership content (creator posts the brand can run as partnership ads)](#partnership-content-creator-posts-the-brand-can-run-as-partnership-ads)
+- [Candidate pool (ad reuse agent)](#candidate-pool-ad-reuse-agent)
+- [What to read per candidate](#what-to-read-per-candidate)
+- [Hook score (out of 100)](#hook-score-out-of-100)
+- [Cut list](#cut-list)
+- [Output for each lens](#output-for-each-lens)
+- [Page (ad reuse agent)](#page-ad-reuse-agent)
+- [Findings (ad reuse agent)](#findings-ad-reuse-agent)
+- [Account map record](#account-map-record)
+- [Ad reuse check (content review)](#ad-reuse-check-content-review)
+- [Partnership content (main thread)](#partnership-content-main-thread)
+
+## Ad reuse (hooks and cut lists)
+
+Trigger when the user asks for the best hooks, which creator content to reuse or license as
+ads, or clips and a cut list for editors ("pull the best hooks from last month's creator
+posts", "send creative the good stuff to cut down"). Requires a brand profile with a linked
+channel. Serves the `performance` and `creative` lenses, which hand off to each other, so
+both are passed by default. Detail lives in this file. For one post, use
+**Content review**, whose ad reuse check covers the same ground.
+
+1. Ask once with `AskUserQuestion`, skipping what the user already said, in the same call as
+   the **Reading the ask** confirmation: the window (last 30 days (Recommended), last 90 days,
+   or typed), and the sources ("The brand's and creators' posts (Recommended)", "Only our own
+   posts", "Only creators' posts about us"). Add the write confirmation as the last question:
+   "Save the ranked candidates to Atlas?" (Save (Recommended) / Page only).
+2. Launch `atlas-ad-reuse` with the tool prefix, `profile_id`, `profile_slug`,
+   the linked handles and networks, `reuse_scope`, the window, any placements named,
+   `recipient`, a digest of the brand's calibrations (competitors, red lines, partners, and the
+   `adreuse:account-map` record when saved), and whether the user approved the write. It reads
+   only what Atlas holds, and returns the found and briefed paths as two lists.
+   When its result packet carries an `approve-account-map` proposal (it returns one only when the
+   user chose Save in step 1; never ask it after Page only), ask once with
+   `AskUserQuestion` whether to save it (Save the account map (Recommended) / Not now). On yes,
+   write it per this file, **Account map record**: `append_calibration` when none
+   is saved, or `supersede_calibration` with the saved record's `ifVersion` to add new accounts.
+3. Relay the page link, the top patterns, the top candidates by name in text per **Visual
+   output** (the posts are drawn only when the user asks to see them), the rights line, and the
+   agent's `off-page` block per **Page**, **What the page leaves to the chat summary**. Say plainly that usage rights for creator posts are not held
+   in Atlas unless a brief or record says otherwise. When the user asks to see the ads a
+   candidate has already run, read `search_ads` with `groupBy` ad and the candidate's
+   `igMediaIds`, then call `show_ads` with up to 12 of those rows' `ad.adId` and the same dates;
+   it shows the host's ads card (absent on an older server: give the rows as text).
+
+## Partnership content (creator posts the brand can run as partnership ads)
+
+Trigger when the user asks which creator posts the brand can run as partnership ads, which posts
+Meta recommends, whether a creator gave permission, what is ad ready, or pastes a partnership ad
+code to find its post ("what can we boost from creators", "which tagged posts can we run as
+ads"). It runs in the main thread with no agent: a read of `search_partnership_content` (and
+`search_posts` with `partnership`) on the brand's profile, plus an optional boost. Before step 1,
+read this file (**Partnership content (main thread)**) and **Atlas tools**
+(**Partnership content**) and follow them. Pass `asProfileId` explicitly, never show ids, and
+never put an ad code on a page, delivery, finding, or creator message. The boost question is the
+write confirmation, asked exactly as worded; unattended runs never boost. The boost goes through
+the Meta Ads connector, so it also follows **Meta Ads**.
 
 ## Candidate pool (ad reuse agent)
 
@@ -11,14 +74,14 @@ needs exactly which moments to cut, at what length, for which placement.
 - **Sources**, per the `reuse_scope` input:
   - `own`: the brand's linked handles.
   - `creators`: posts by other accounts that mention or tag the brand's handles, or carry a
-    tracked hashtag (`list_hashtag_posts`), excluding the brand's own handles. The partnership
-    marker the census exposes is read for the path (**Two paths**), never as a rank boost.
+    tracked hashtag (`list_hashtag_posts`), excluding the brand's own handles. Atlas holds no
+    paid-partnership field, so neither the path (**Two paths**) nor the rank rests on one.
   - **Who posted (account map).** Before ranking, sort the authors into creators and the rest:
     the brand's own and regional accounts (excluded), retailers and resellers, deal and news
     pages, team or sponsorship accounts (a sports team, league, event or venue account posting
     the brand as its sponsor), and accounts posting another brand's sponsored content. Keep only creators unless the
     person asked otherwise, and name how many of each were set aside. When an
-    `ad-reuse:account-map` record is saved (**Account map record**), follow its labels and sort
+    `adreuse:account-map` record is saved (**Account map record**), follow its labels and sort
     only the authors it doesn't list.
   - **Competitors on screen.** Judge a post that also shows a `competitor` by which brand is the
     subject, never by whether one appears: count the brand's products against all products the
@@ -66,9 +129,9 @@ needs exactly which moments to cut, at what length, for which placement.
 ## What to read per candidate
 
 Project `postedAt`, `text`, `url`, `author.username`, `author.followersCount`, the metrics,
-`mediaKind`, `media` (container), `instagram.mediaProductType`, the partnership marker, and
-`analysis.transcript`, `analysis.overlayText`, `analysis.brandSafety` when the census lists
-them. Duration comes from the census when it exposes one; otherwise from the downloaded file.
+`mediaKind`, `media` (container), `instagram.mediaProductType`, and
+`analysis.transcript`, `analysis.overlayText`, `analysis.brandSafety`.
+Duration comes from the census when it exposes one; otherwise from the downloaded file.
 
 Also project the retention fields below, each only when the census lists it. This list is what
 to look for, not a licence to skip the census.
@@ -95,24 +158,26 @@ How to read them:
 - **Creator figures** come from the Instagram creator marketplace, so they are held only for
   creators Atlas has seen there. They describe the creator's Reels on average, never this post.
 
-Frames follow `content-review.md`, **Media**: the same extractor order and working folder.
+Frames follow **Content review**, **Media**: the same extractor order and working folder.
 Sample the opening densely (0, 0.5, 1, 1.5, 2, 2.5 and 3 seconds), then every 3 seconds. For each
-recommended cut, also extract a frame at every storyboard beat's timecode (**Page**, item 7),
+recommended cut, also extract a frame at every storyboard beat's timecode (**Page**, `sections.storyboards`),
 measured from the cut's in point.
-View every frame extracted. With the cover only, score the hook components "Can't check" and
-say so; never infer the opening from a cover.
+View every frame extracted, and note what each shows with its timecode: these frames are the only
+source for each learning's frame pair (**Page**, `insights`). With the cover only, score the hook
+components "Can't check" and say so; never infer the opening from a cover.
 
 ## Hook score (out of 100)
 
 **Verdict bands.** 70 and up: **run**. 50 to 69: **cut first** (it works only as a cut of its
-strongest segment). Under 50: **leave**. One override: a `red_line` hit, or a competitor in
+strongest segment). Under 50: **leave**. One override: a hit on a brand red line (**Atlas tools**, Calibration kinds), or a competitor in
 frame on a post that isn't brand-led (**Candidate pool**, **Competitors on screen**), makes it
 **leave** at any score, with the reason. A brand-led post keeps its band. The page's method shows
 these bands as they are here.
 
 Every component names its evidence: a quoted transcript line with its timestamp, a frame with
 its timestamp, or a field and its value. A component with no data scores zero and is listed
-as missing.
+as missing; the page shows it as "not available: {reason}", never as 0 (**Page standard**,
+section 8).
 
 | Component | Weight | Full marks when |
 | --------- | ------ | --------------- |
@@ -121,7 +186,7 @@ as missing.
 | Works without sound | 15 | On-screen text or captions carry the point; `analysis.overlayText` or frames show it |
 | Retention | 20 | Scored from the first level in **Retention levels** that has data |
 | Standalone segment | 10 | A self-contained 6 to 15 second stretch that makes sense without the rest |
-| Ready for paid | 10 | Disclosure present where paid, no competitor in frame (a brand-led post's co-featured competitor doesn't count against it), no `red_line` hit, no third-party music flagged in the caption. The brand's own partnership disclosure (its partner hashtag, a paid partnership label naming the brand) is what a partnership ad needs, so it never costs points; only another brand's disclosure does |
+| Ready for paid | 10 | Disclosure present where paid, no competitor in frame (a brand-led post's co-featured competitor doesn't count against it), no brand red line hit, no third-party music flagged in the caption. The brand's own partnership disclosure (its partner hashtag, a paid partnership label naming the brand) is what a partnership ad needs, so it never costs points; only another brand's disclosure does |
 
 ### Retention levels
 
@@ -205,7 +270,7 @@ One row per recommended cut, at most three cuts per candidate:
 | Post | Permalink, author handle, posted date |
 | Pattern | From the list above |
 | In and out | Timestamps from transcript timing when present; from frames otherwise, marked "±1.5s" |
-| Moment | One line naming what happens, in plain words; never write new ad copy when a `red_line` blocks AI-written copy |
+| Moment | One line naming what happens, in plain words; never write new ad copy when a brand red line blocks AI-written copy |
 | Lengths | The cut lengths the segment supports: 6s bumper, 15s, 30s |
 | Placements and specs | 9:16 at 1080x1920 for Reels, Stories and TikTok; 4:5 at 1080x1350 for feed; 1:1 at 1080x1080 where the framing allows. Note when key text sits outside the safe zone |
 | Sound | Original audio, voiceover, or music; "music rights unknown" when music is present |
@@ -220,9 +285,9 @@ end, newest finding per identity:
 - `creator-brief-{profile}`: a deliverable for that creator that requested rights.
 - `program-{profile}-`: the post's `rights` finding (`status` granted, with `usage`, `channels`
   and `expiresAt`), and the creator's agreed `terms` (`usage`, `usageDays`, `usageChannels`,
-  `whitelisting`) for a post matched to their deal (`program.md`, **Working state**).
+  `whitelisting`) for a post matched to their deal (**Influencer program**, **Working state**).
 - `cas-campaign-{profile}-`: the creator's `roster` finding with `rate` agreed, its `usage` and
-  `adPermissions` (`cas-campaign.md`, **Working state**). Usage counts only for the clips made
+  `adPermissions` (**CAS campaign**, **Working state**). Usage counts only for the clips made
   for that campaign; ad permissions "pending" is not cleared.
 
 Show which record the rights came from and the end date when it has one. A grant past its end
@@ -230,86 +295,172 @@ date shows as expired.
 
 ## Output for each lens
 
-- **Performance** (primary): licensing candidates as two lists, found then briefed, each
-  ranked by hook score; the pattern table; and one line per candidate on why it should convert
-  as paid. Then the cut list.
-- **Creative** (primary): the storyboards and the cut list first, right after the next steps,
-  grouped by post, with frame thumbnails at the in and out points; the ranking follows.
-- Both lenses are one hand-off (Performance picks, Creative cuts), so the page always carries
-  both sections; the primary lens decides the order.
+Ranking (**Recipient lens**, Headline and rank by the reader's result), as it applies here: no
+post has sign-ups, sales, or cost per result before it runs as an ad, so the hook score is this
+flow's stand-in and both groups rank by it. The answer says so in one line. A candidate that
+already ran keeps its "already run as an ad" label and is ranked as **Counts that include paid
+delivery** says, never higher because an ad inflated its counts.
+
+Both lenses are one hand-off (Performance picks, Creative cuts), so the page always carries the
+picks, the storyboards, and the test plan, in the order the template sets. The primary lens picks
+the answer, the order of the insights, and which action ranks first:
+
+- **Performance** (primary): the answer names what to put budget behind, and the first action
+  is licensing or the first test.
+- **Creative** (primary): the answer names the cuts to make, the insights lead with the
+  patterns to reuse in the next edit, and the first action is cutting the storyboards.
 
 ## Page (ad reuse agent)
 
 The page answers question **P1**, "Which creator posts should we run as ads, and how do we cut
 them?", and must match the evidence of its approved example (`skills/page-standard/examples.md`,
-P1). Build it from the page blocks (`skills/page-standard/blocks.md`); the block numbers below are
-that file's.
+P1). It tells the reasoning: how much Atlas read, what it learned from the posts, and why each
+pick won, then how to cut each pick and how to test the cuts.
 
-Title "<Brand> Ad Reuse: {window}", republished to the same path for the same brand. One page per
-brand: a run over two brands publishes two pages. Sections, in this order for the `performance`
-lens (**Output for each lens** sets the order for `creative`):
+The page uses the **Shortlist** template. Return its page data and fill it per
+`skills/page-standard/templates.md`; write no HTML. The template sets the order, the blocks, the
+mark and the footer (**Artifact standard**). The page's file name is "<Brand> Ad Reuse: {window}",
+republished to the same path for the same brand. One page per brand: a run over two brands
+publishes two pages. What goes in each field:
 
-1. **Header** (3.1, 3.2): the "Prepared for" chip, the animated mark at the top right, the brand,
-   the window, and the posts considered per platform with the count that had measured data.
-2. **Answer** (3.3): the decision, written last ("12 posts scored. Run 4 as ads, starting with
-   @handle's demo."), and a one-line takeaway naming the top pattern.
-3. **Decisions** (3.5): what needs approval before any spend, each with its date when the test
-   plan sets one: licensing each candidate whose rights are not held, the test budget, and access
-   to the ad account or the raw files. With none, "Nothing needs approval."
-4. **Next steps** (3.6): up to four recommendations, ranked, each with who does it (performance or
-   creative), by when, and what it should change.
-5. **What the scores show** (3.4): up to three insights, each with its comparison and a "So:"
-   line. The headline insight's chart is seconds to the first product appearance by candidate;
-   the pattern table, whose "Retention" column gives the median retention score and the level
-   mix per pattern ("3 measured, 2 proxy"), is the second visual.
-6. **Every post scored** (3.16): two tables, **Found** then **Briefed**, never merged, each with
-   one row per candidate on that path considered for frame work, ranked by hook score within its
-   table: thumbnail, handle, source (brand or creator), date, length, organic traction, the score
-   bar with the
-   retention label as a small chip ("Measured", "Creator average, not this post" or "Proxy"),
-   the verdict (run, cut first, or leave), and a one-line note. The recommended candidates keep
-   their card: media, the first-3-seconds frame strip with any measured early rate cited beside
-   the opening frame, and the metric row.
-7. **Cut structure and storyboards** (3.9): the five beats every cut shares (hook 0 to 3s,
-   brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, then the end card, per the page standard) and
-   the specs from **Cut list**. On a 15-second cut the end card runs 12 to 15s. Then one storyboard per recommended ad: the badge (its rank within its path, F1, F2, B1; recommended ads follow the agent's top
-   candidates rule: up to five, at most three from a path unless the other path has fewer than
-   two),
-   the hook line, handle, date, pattern, cut length, and the tests it runs in; a still for every
-   beat, taken from the frames read at that beat's timecode, or an insert tile naming what to add
-   when the post has no usable frame there; the timecodes, a one-line description per beat, the
-   duration strip, and edit notes. A 6-second bumper has two beats: the hook 0 to 3s, then
-   the brand with the end card 3 to 6s. A 30-second cut lengthens the build to 6 to 24s, with the
-   reveal 24 to 27s and the end card 27 to 30s. The duration strip always adds up to the cut length. Timecodes from frames carry "±1.5s" and every timecode
-   stays a draft until a 1-second frame scan confirms it (`quality-review.md`, 4.15).
-8. **Cut list** table, one row per cut (**Cut list**).
-9. **Test plan** (3.15): one test per variable (hook pattern, opening line, cut length, or
-   placement), each with the ads in it, the metric it is judged on, the hypothesis, and its
-   Scale, Fix, and Stop rules. A rule's threshold comes from the brand's saved targets or the
-   account's own results; with neither, the rule names the metric and says the threshold is set
-   from the first test week. Then the test weeks as a timeline (3.17).
-10. **Rights** (3.10): one row per recommended candidate with its source and expiry, from
-    **Rights sources**.
-11. **How it was scored** (3.11): the six components with their weights, what full marks and
-    zero mean for each, the retention levels and thresholds, the hook evidence rule, the verdict
-    bands and the override (**Hook score**, **Verdict bands**), then the platform counts again. The ratings
-    matrix (every candidate by component) sits in a `details`.
-12. **What's missing** (3.12): paid results ("Paid results need a connected Meta ad account: they
-    would show which of these cuts already ran and what they cost"), boosted views where organic
-    is not held, and candidates scored on cover frames only.
-13. **Atlas can draft next** (3.13): the brief for the next creator round, built from the
-    patterns that led, and the rights requests for candidates without them.
-14. **Footer** with sources and "numbers come from Atlas as of {timestamp}", then the
-    artifact-standard footnote.
+- **`title`, `answer`, `takeaway`**: the `title` is the P1 question for the brand. The `answer`,
+  written last, is the decision ("12 posts scored. Put budget behind 3, starting with @handle's
+  launch Reel."). The `takeaway` names the top learning. `scope.question` is `P1`,
+  `scope.reader` comes from `recipient` (**Recipient lens**), and `scope.platforms` gives the
+  posts considered per platform; a platform with posts the run did not score says so in its
+  `note`.
+- **How Atlas got there, `sections.kpis`**: one tile per step, in the order the run took them,
+  which is the **Candidate pool** order, each a count and a few words, so the tiles narrow from
+  left to right. `figures` stay empty, so the steps are the only tiles.
+  - posts considered, per platform ("Instagram posts that mention or tag {brand}");
+  - creators' posts with the brand as the subject, after the account map sets aside the
+    brand's own and non-creator accounts and the competitor screen sets aside other brands'
+    posts (name both counts set aside in `method.notes`);
+  - the videos among them;
+  - posts read frame by frame (the prefilter's top 12);
+  - posts scored;
+  - posts recommended, `status` `ok`.
 
-Labels on the page are plain words only, never a field name. The mark and the footnote follow
-[artifact-standard.md](artifact-standard.md).
+  Each tile's `comparison` is the step before it ("of 1,556 considered"); the first names the
+  window. Every count is this run's own. A step the run did not take is left out, never
+  estimated: when the run framed only the scored posts, "read frame by frame" and "scored" are
+  one tile. A count taken from a sample says "about" ("about 40"), and the method says how it
+  was estimated.
+- **`decisions`**: what needs approval before any spend, each with its `by` date when the test
+  plan sets one: licensing each candidate whose rights are not held, the test budget, and access
+  to the ad account or the raw files. Empty when nothing does.
+- **`actions`**: up to four recommendations, ranked, each with its owner (performance or
+  creative), its date, and what it should change. Rights requests use `job` `content-sourcing`;
+  the next creator round uses `creator-brief`. The test weeks are the tests' actions and dates.
+- **`insights`, what Atlas learned**: up to three learnings. On a `build` or `state` storyline
+  pass they are the storyline's bullets, in their order and wording
+  (`skills/page-standard/storyline.md`).
+  - `text` is the claim. `evidence` holds 280 characters, in two parts. First the headline stat
+    in one sentence of at most 150 characters ("9 of 12 put {brand} on screen in the first
+    second"), with the number of posts behind it and no handles: the posts are the cards below. A
+    learning that rests on fewer than 3 posts says how few. Then the frame pair, in exactly this
+    form: "Works: @handle, 0:01. Misses: @handle, 0:07." Each side is one handle and one timecode,
+    with no other words, so the pair fits in 100 characters with the longest handles. Both sides
+    come from frames already extracted and viewed (**What to read per candidate**); a side no
+    frame read shows is written in place ("Misses: no frame read shows this."), never in
+    `method.notes`.
+  - `comparison` is what the stat is set against (the other posts, the median, the account's
+    own), and nothing else. It holds 140 characters.
+  - Only the first learning carries a `chart`, a stacked bar of the data behind it from this run
+    (seconds to the first brand appearance by candidate, or the median score by group). The
+    others give their measure in words in `evidence`.
+  - `so` is "So Atlas recommends": the action, naming the cut, the brief, or the test it changes
+    ("Open every cut on the product."). Hedges go here, never in the claim.
+- **`sections.posts`, the posts Atlas recommends**: one card per recommended candidate
+  (recommended candidates follow the agent's top candidates rule: up to five, at most three from
+  a path unless the other path has fewer than two). `group` is `Found` or `Briefed`, found first,
+  never mixed, and never compare organic traction across them (**Candidate pool**, **Two
+  paths**). Each card holds:
+  - `badge`, its rank within its path (F1, F2, B1); `score`, the hook score rounded to a whole
+    number (half rounds up), with `label` "Hook score, measured", "Hook score, creator average" or "Hook score, proxy";
+  - `image`, the opening frame (`thumb@96x171`), with any measured early rate in `why`;
+  - `metrics` and `missing` for the P1 row (`skills/page-standard/SKILL.md`, section 8), `usual`;
+  - `checks`, one per learning in the insights' order, no more and no fewer (the fill refuses
+    any other count, and a card with none): `ok` and how the post meets it ("{brand}
+    on screen at 0:00"), or `warn` and the fix the cut list makes ("Never names {brand}: add the
+    logo over the first seconds"). Each fix is a row or an edit note in the cut list. A miss no
+    cut can fix is `bad` and says so;
+  - `why`, one line on why it was picked: what it adds as a paid ad that the other recommended
+    posts don't.
+- **`sections.storyboards`, how to cut them**: `structure` holds the five beats every cut
+  shares (hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, then the end card +3s,
+  `end` true), and `specs` the specs from **Cut list** that every cut shares, with the "±1.5s"
+  tolerance on timecodes read from frames. Then one cut per recommended ad, in the posts' order:
+  - `title` names the cut and the post ("Cut 1: 15 seconds from @handle's unboxing"), `badge`
+    is the post's badge, `href` and `account` the post's, `length` the cut length, and `meta`
+    the hook line, date, pattern, and the tests it runs in.
+  - `beats`: one per beat, its `time` measured in the post, its `seconds`, and one line of
+    `text`. Its `image` is the frame read at that beat's timecode (`thumb@132x235`) with an `alt`
+    saying what it shows; where the post has no usable frame, an `insert` names what to add.
+    Never draw a still that wasn't extracted. On a 15-second cut the end card runs 12 to 15s. A
+    6-second bumper has two beats: the hook 0 to 3s, then the brand with the end card 3 to 6s. A
+    30-second cut lengthens the build to 6 to 24s, with the reveal 24 to 27s and the end card 27
+    to 30s. The beats add up to the cut length; the fill refuses them otherwise.
+  - `scanned` stays false, so the cut shows "Draft timecodes", until a 1-second frame scan
+    confirms every timecode (**Quality review**, 4.15).
+  - `notes`, the edit notes, including every `warn` fix from the post's `checks`.
+- **`sections.tests`, the test plan**: one row per variable (hook pattern, opening line, cut
+  length, or placement), each with the cuts in it, the measure it is judged on, the hypothesis,
+  and its `scale`, `fix`, and `stop` rules. A rule's threshold comes from the brand's saved
+  targets or the account's own results; with neither, the rule names the measure and says the
+  threshold is set from the first test week. `runs` is how long each test runs before its call,
+  and `measures` defines each measure once.
+- **`evidence`**, at most ten lines, in this order. When the lines below come to more than ten,
+  they give way in this order until ten remain: the Cut list lines fold into one ("4 more cuts,
+  with their in and out points in the chat summary"); then the Rights lines fold into one that
+  counts the candidates by status and names the soonest expiry. Held back and Every post scored
+  always keep their line. What a folded line dropped goes in the chat summary.
+  - **Held back**: one line naming every candidate with a **run** or **cut first** verdict that
+    was not picked, with its score and the reason in a few words ("@handle's torn paper tutorial
+    (88): the same format as the watercolor post, held for round two"), and the count of
+    **leave** candidates. On a page for a client, only the counts by verdict, with no handles or
+    reasons (R10: no named rejects).
+  - **Rights**: one line per recommended candidate with its source and expiry, from **Rights
+    sources** ("@handle's Reel: paid usage until Jan 31, 2027, from the program record").
+  - **Cut list**: one line per cut not shown as a storyboard (a second or third cut of a
+    candidate), with its in and out points and lengths.
+  - **Every post scored**: one line with the counts by verdict and path ("12 scored: 3 run, 2
+    cut first, 7 leave; 9 found, 3 briefed"). The full tables, ranked by hook score within each
+    path with the retention label, go in the chat summary; on a page for a client they list
+    only the recommended posts.
+- **`method`**: `weights` are the six parts of the hook score. `notes` holds exactly five, so it stays inside the six the fill allows: the counts from the
+  tiles with the counts set aside by the account map and the competitor screen; the retention
+  levels and thresholds; the hook evidence rule; the verdict bands and the override (**Hook
+  score**, **Verdict bands**); and the hook pattern table as one note, each leading pattern (three
+  at most) with its median retention score and level mix, separated by semicolons ("Product
+  first: median 81, 3 measured, 2 proxy; Question: median 64, 1 measured, 3 proxy"). Nothing else
+  goes in `notes`. The ratings matrix goes in the chat summary.
+- **`gaps`**: on a page shared outside the team (a page for a client), `gaps` stays empty, because
+  the fill refuses any, and the gaps below go in the chat summary. Otherwise: paid results ("Paid
+  results: a connected Meta ad account would show which of these cuts already ran and what they
+  cost"), boosted views where organic is not held, and candidates
+  scored on cover frames only. When `reuse_scope` includes `creators`, a fourth goes in the chat
+  summary: creator posts rarely carry measured watch time, because it comes from the account
+  owner's insights, so most creator candidates score retention on the creator average or the
+  proxy.
+- **`drafts`**: the brief for the next creator round, built from the learnings and the patterns
+  that led, and the rights requests for candidates without them.
+- **`footer`**: the sources, `updated` from the shell clock, one `freshness` entry per cited
+  account, the images-are-a-snapshot note, and the artifact-standard source line.
 
-When `reuse_scope` includes `creators`, what's missing adds one line: "Creator posts rarely
-carry measured watch time, because it comes from the account owner's insights. Most creator
-candidates score retention on the creator average or the proxy." Images follow `creator-card.md`, **Images**, page profile;
-frames follow `content-review.md`, **The page**, page mechanics. Load `artifact-design` and
-`dataviz` first, and apply `theme:brand` per `theme.md`, **Applying the theme**.
+**What the page leaves to the chat summary.** "The chat summary" above means the agent's
+`off-page` block (**Output to the main thread** in the agent file), which is not counted in its
+word limit. It holds, each under its own heading and only when the run has it: every post scored,
+as the two tables by path; the ratings matrix; what a folded evidence line dropped (the extra
+cuts with their in and out points, the rights per candidate); and the gaps the page does not
+list (every gap on a page for a client, and the creator watch-time gap). In step 3 of **Ad
+reuse**, the main thread shows the block under its summary: in full on a page for a client,
+whose gaps appear nowhere else, and otherwise as one line naming what it holds, shown when the
+user asks.
+
+Labels on the page are plain words only, never a field name. Images follow **Creator card**,
+**Images**, page profile; frames follow **Content review**, **The page**, page mechanics. Put
+`theme:brand` in the data's `theme` when saved, per **Theme**, **Applying the theme**.
 
 ## Findings (ad reuse agent)
 
@@ -351,7 +502,7 @@ result packet's `proposals` (level `write`, gate `approve-account-map`).
 | Field | Value |
 | ----- | ----- |
 | `kind` | `guideline` |
-| `key` | `ad-reuse:account-map` |
+| `key` | `adreuse:account-map` |
 | `statement` | "Who counts as a creator for {brand}'s ad reuse: {n} accounts labelled." (under 280 characters) |
 | `detail` | `{concern: "preference", appliesTo: ["ad-reuse"], accounts: [{handle, platform: instagram\|tiktok, label, evidence}], includeNonCreators: false, sourceRunKey}` |
 | `provenance` | `interview`: the person confirmed it |
@@ -360,8 +511,11 @@ result packet's `proposals` (level `write`, gate `approve-account-map`).
 `other_brand_sponsored`. `evidence` is one plain line (the caption wording or posting mix behind
 the label).
 
+An interactive run's reader, scope, and save choice go on `lastrun:ad-reuse`, apart from the
+account map (**Orchestration contract**, **2**, Saved answers).
+
 **Reading it back.** The launch digest carries it when saved; without a digest, the agent's own
-`search_calibrations` read keeps the `ad-reuse:account-map` key. Follow its labels as saved and
+`search_calibrations` read keeps the `adreuse:account-map` key. Follow its labels as saved and
 sort only authors it doesn't list. When those new authors exist, propose only them, as an update
 to the saved record; the main thread then writes the merged map with `supersede_calibration` and
 the record's `ifVersion`, never a second `append_calibration`. With nothing new, propose nothing.
@@ -387,7 +541,7 @@ published post.
 
 The **Partnership content** section of SKILL.md (creator posts the brand can run as Meta
 partnership ads) has no agent and no reference of its own; these are its steps. Inputs, output,
-the empty reasons, ad code rules, and the boost call are in `atlas-tools.md`, **Partnership
+the empty reasons, ad code rules, and the boost call are in **Atlas tools**, **Partnership
 content**.
 
 1. **Profile.** Use the brand's profile from Phase 2 + 3 and pass `asProfileId` explicitly on
@@ -398,18 +552,23 @@ content**.
    `search_posts` with the `partnership` filter when the ask also needs what Atlas holds about the
    posts (transcripts, analysis, an `esFilter`); its hits then carry `partnershipAds`.
 3. **Nothing back.** Read `empty.reason` and tell the user which link is missing (the table in
-   `atlas-tools.md`). A missing Meta Business or Instagram link offers the `meta` connection
+   **Atlas tools**). A missing Meta Business or Instagram link offers the `meta` connection
    (Phase 4.2), with the business picked under **Meta businesses**.
 4. **Show it.** One line per post: the creator's `@handle`, the post link, whether it is ad
    ready and permitted in plain words, whether Meta recommends it, whether the brand has run it,
    and organic engagement (never added to paid), with "changed on {asOf}". Never show ids.
+   When the user asks to see the posts, call `show_partnership_content` with up to 12 of their
+   `igMediaId`s and the same `asProfileId`; it shows the host's partnership content card (absent
+   on an older server: the lines above are the answer).
 5. **Ad codes.** Give a code only to the person asking, in this conversation, and only when they
    need it to run the ad. Never put a code on a page, in a delivery, in a saved finding, or in a
    message to a creator, and never repeat a pasted one back.
 6. **Run it (optional).** When the user wants to run a post, plan it with the Meta Ads
-   connector's `ads_boost_ig_post` on one of the brand's own ad accounts (`meta-ads-tools.md`,
+   connector's `ads_boost_ig_post` on one of the brand's own ad accounts (**Meta Ads**,
    **Brand scope**), `confirmed=false` first, using `igMediaId` and
    `brand.igUserId`, or the code. Show the plan, confirm with `AskUserQuestion` ("Create this ad,
    paused, from **@{creator}**'s post?" Options: Not yet (Recommended) / Create it paused), then
-   call it with `confirmed=true`. Without the Meta Ads connector, say the post can be run from
-   Meta Ads Manager.
+   call it with `confirmed=true`. That makes a new campaign and ad set. To add the post to an ad
+   set that already exists with the code, follow **Atlas tools**, **Into an existing ad set, with
+   an ad code** instead. Without the Meta Ads connector, say the post can be run from Meta Ads
+   Manager.
