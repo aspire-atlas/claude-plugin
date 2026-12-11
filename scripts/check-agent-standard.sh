@@ -281,7 +281,7 @@ PY
 fail=0
 err() { echo "FAIL $*"; fail=1; }
 ALL="description metrics freshness images words eval"
-blocking=$(for i in $ALL; do case " $ADVISORY " in *" $i "*) ;; *) printf "%s " "$i" ;; esac; done); blocking=${blocking% }
+blocking=$(for i in $ALL; do case " $ADVISORY " in (*" $i "*) ;; (*) printf "%s " "$i" ;; esac; done); blocking=${blocking% }
 
 if [ "$mode" = all ] || [ "$mode" = --fixtures ]; then
   [ -d "$FX/base" ] || err "$FX/base is missing (the repository every fixture is copied over)"
