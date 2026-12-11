@@ -541,7 +541,7 @@ write.
 One page per program, title "{Brand} {Program} Outreach", republished to the link in the
 newest `page` finding with key `outreach`; the first publish writes that finding (**State
 written to Atlas**). The page is for the brand's team, never for creators. Load
-`artifact-design` first and `dataviz` for the charts; apply `theme:brand` per **Theme**,
+`artifact-design` first and `dataviz` for the charts; apply `theme:brand-{profileId}` (else `theme:brand`) per **Theme**,
 **Applying the theme**; render for the primary `recipient` lens (**Recipient lens**). Sections, in order:
 
 1. **Header**: the "Prepared for" chip, the program name and term, type chips, and the channels.

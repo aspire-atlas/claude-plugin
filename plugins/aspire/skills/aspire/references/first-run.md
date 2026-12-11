@@ -120,7 +120,7 @@ without a connection (**7**), use none of them.
    page, and nothing else should copy this. The footer keeps its two existing lines and adds the
    "No Atlas data on this page." source line for pages with no Atlas data (section 3 there). When
    the logo asset is regenerated, paste the new file into the template in the same change.
-4. The page always uses the Aspire default look in the template, never `theme:brand`: it
+4. The page always uses the Aspire default look in the template, never a saved brand theme: it
    describes Atlas itself, and a first run has no theme yet.
 5. Write the file to the session's scratch folder as `atlas-starter-guide.html` and publish it
    with the Artifact tool: private, `icon` `guide`, description "What /aspire does, the five

@@ -111,7 +111,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    uses it.
 2. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, the
    `voice_and_content_ops` brand fact, `guideline:voice`, every `creator:*` record, and
-   `theme:brand`. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse
+   `theme:brand-{profileId}` (else `theme:brand`). Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse
    every JSON body with a JSON parser. Resolve today as the shell date in the cadence timezone
    (`TZ=<tz> date +%F`), or the user's when there is no cadence.
 3. Take field paths from `atlas-search.md`; call a `list_*_search_fields` census only for a path it does
@@ -133,7 +133,7 @@ step needs one of those, skip that step and name it in your output as needing a 
 11. **Page from data.** Write the page data for the Dashboard template per **The page** and
     `program.md`, **7**, **Pages on the Dashboard template**, and render it with the fill script,
     per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no
-    HTML: a fix goes in the data. Put a saved `theme:brand` in the data's `theme`. Publish the
+    HTML: a fix goes in the data. Put a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`. Publish the
     printed page with the Artifact tool, to the link in the newest `page` finding with key
     `tracker` when one exists (read that artifact first). When a `posts` goal is set, load
     `artifact-capabilities` first, publish with the declaration `--capabilities` prints, and

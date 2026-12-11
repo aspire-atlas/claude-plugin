@@ -97,7 +97,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    `connections`.
 3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`). Keep `program:{slug}-program`, `-terms`, `-outreach`, and
    `-cadence`, `brand:summary`, the `voice_and_content_ops` brand fact, `guideline:voice`,
-   brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `competitor`, every `creator:*` record, and `theme:brand`.
+   brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `competitor`, every `creator:*` record, and `theme:brand-{profileId}` (else `theme:brand`).
    Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `campaign:` keys and other programs' keys. Parse every
    `program:` body with a JSON parser.
 4. `search_insights` on the prefix `program-{profile}-{slug}`, newest first, paged to the end.
@@ -126,7 +126,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    `program.md`, **7**, **Pages on the Dashboard template**, every call marked proposed, and
    render it with the fill script, per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML:
-   a fix goes in the data. Put a saved `theme:brand` in the data's `theme`. Load
+   a fix goes in the data. Put a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`. Load
    `artifact-capabilities` before the first publish and publish the printed page with the
    Artifact tool and the declaration `--capabilities` prints. When a `page` finding with key
    `roster` exists, read that artifact first and republish to its link; otherwise publish a new

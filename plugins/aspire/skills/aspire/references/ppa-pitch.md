@@ -83,13 +83,13 @@ The pitch serves the brand. Two kinds of people build it:
 | Field | Values | Brand-team default |
 | ----- | ------ | ------------------ |
 | `presenter` | `aspire` (managed service) or `brand` | `brand` |
-| `look` | `aspire` (the default design below with the Aspire wordmark), `theme` (the saved `theme:brand`; only when one is saved), `neutral` (the default design with no presenter mark) | `theme` when saved, else `neutral` |
+| `look` | `aspire` (the default design below with the Aspire wordmark), `theme` (the saved `theme:brand-{profileId}` (else `theme:brand`); only when one is saved), `neutral` (the default design with no presenter mark) | `theme` when saved, else `neutral` |
 | `investment` | `packages` (service packages plus creator fees), `creator_fees` (creator fees and budget scenarios only), `none` | `creator_fees` |
 | `voice` | `agency` ("we" are the presenter, "you" are the brand), `brand_team` ("we" are the brand team, written to its approver) | `brand_team` |
 
 The `aspire` look, `packages`, and `agency` voice exist for the managed-service case, and they are
 never offered to a caller the skill has not recognized as an Aspire user. Nothing here changes what
-data the caller can read or skips any confirmation. `look: theme` without a saved `theme:brand`
+data the caller can read or skips any confirmation. `look: theme` without a saved `theme:brand-{profileId}` (else `theme:brand`)
 falls back to `neutral`; the agent never runs the theme interview or brand scan itself (that is
 **Theme** in SKILL.md, main thread only).
 
@@ -662,7 +662,7 @@ present this for {brand}." Then one call:
 | ID | Header | Question | Options |
 | -- | ------ | -------- | ------- |
 | A1 | Presenter | Who is presenting this pitch? | Aspire, as {brand}'s managed service (Recommended) / {brand}'s own team |
-| A2 | Look | Which look should the deck use? | Aspire design (Recommended for Aspire) / {brand}'s saved theme (only when `theme:brand` exists) / Neutral, no presenter mark |
+| A2 | Look | Which look should the deck use? | Aspire design (Recommended for Aspire) / {brand}'s saved theme (only when `theme:brand-{profileId}` (else `theme:brand`) exists) / Neutral, no presenter mark |
 | A3 | Investment | What should the investment slide show? | Service packages and creator fees (Recommended for Aspire) / Creator fees only / No investment slide |
 | A4 | Voice | How should the deck speak? | Aspire to {brand}: "we" and "you" (Recommended for Aspire) / As {brand}'s team to its approver |
 
@@ -826,7 +826,7 @@ recommended rates, and use the `neutral` look unless the presenter picked `aspir
 | `ppa-pitch-{profile}` | The previous round: lanes, cast, groups, screens |
 | `cas-campaign-{profile}` (newest finding per identity, per **CAS campaign**, **Working state**) | Who ran: a `roster` creator with `rate` agreed marks the lane `RAN` (B1's "who ran" question defaults to them); which hooks led: `hook` lines and `hook-review` results (`led` first, `lagged` and `not used` last) order V2 to V5 and shape tension lines |
 | `fees:rate-card` | Creator fees (H1) |
-| `theme:brand` | The `theme` look |
+| `theme:brand-{profileId}` (else `theme:brand`) | The `theme` look |
 | `decline:*` | Questions not to ask again |
 
 ## The plan pass

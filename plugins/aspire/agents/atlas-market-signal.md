@@ -69,7 +69,7 @@ findings, delivery, and the unattended rules. Follow them exactly.
    calibration read, done first (UTC for "on demand"), then `TZ=<tz> date +%F` via Bash. Resolve the window and the four-week baseline
    per the reference. Record the shell date, timezone, and window in the footer and summary.
 3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the market signal records, `brand:summary`, every `competitor`
-   (with `spellingVariants`), brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), and `theme:brand`. Drop every `review:`, `program:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:` and `lastrun:` key.
+   (with `spellingVariants`), brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), and `theme:brand-{profileId}` (else `theme:brand`). Drop every `review:`, `program:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:` and `lastrun:` key.
 4. **Duplicate-window guard** per the reference, before pulling data.
 5. Take field paths from `atlas-search.md`, with tone at `analysis.emotionalAnalysis.tone`; call
    `list_post_search_fields` only for a path it does not list. No post field marks a paid
@@ -90,7 +90,7 @@ findings, delivery, and the unattended rules. Follow them exactly.
    leadership page per **Leadership page (O3)**. Either page is the Readout template,
    `length: weekly`: write its page data and render it with the fill script, per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a fix goes in the data. Put
-   a saved `theme:brand` in the data's `theme`.
+   a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`.
 10. Deliver per **Delivery**, including per-lens destinations. Report any that failed. A
     leadership page is not delivered: return its link.
 11. Except for a leadership page, which saves none, write findings per **Findings**, 12 at most, `detail.recipient` on each, only when rule 5

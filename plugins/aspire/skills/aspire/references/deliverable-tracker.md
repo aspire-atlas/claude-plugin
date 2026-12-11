@@ -540,7 +540,7 @@ One page per program, title "{Brand} {Program}: Posts", republished to the link 
 `page` finding with key `tracker` (read that artifact with the Artifact tool first). Program
 pages are for the brand's team, never for creators. The page is the Dashboard template, filled
 from data and rendered with the fill script, per **Influencer program**, **7**, **Pages on the
-Dashboard template**; the agent writes no HTML. Put a saved `theme:brand` in the data's `theme`,
+Dashboard template**; the agent writes no HTML. Put a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`,
 and embed post images per `templates.md`, section 7.
 
 - `title`: "Did every creator in {program} post what they agreed?". `answer`: the headline in

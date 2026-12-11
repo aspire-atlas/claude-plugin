@@ -154,7 +154,7 @@ Never share it with creators."
 Read with the agent's own calls, every pass:
 
 - **Setup**: `program:{slug}-program`, `-terms`, `-catalog`, `-outreach`, `-routing`;
-  `brand:summary`, `brand:business-context`, `competitor`, brand red lines (**Atlas tools**, Calibration kinds), `theme:brand`,
+  `brand:summary`, `brand:business-context`, `competitor`, brand red lines (**Atlas tools**, Calibration kinds), `theme:brand-{profileId}` (else `theme:brand`),
   `fees:rate-card` (only for a USD reference on the team data), and `creator:*` notes. Drop every other flow's keys.
 - **Working state** on the prefix `program-{profile}-{slug}`, newest per identity: `roster`,
   `terms`, `deliverable`, `asset`, `rights`, `draft`, `reply`, and the `page` findings with keys
@@ -654,7 +654,7 @@ own account on its first linked network, `went_well`.
 One page per program, the sourcing tracker, title "{Brand} {Program}: Content Sourcing",
 republished to the link in the `page` finding with key `sourcing` (read it with the Artifact
 tool first). Load `artifact-design` and `artifact-capabilities` before building and `dataviz`
-for the charts; apply `theme:brand` per **Theme**, **Applying the theme**; draw creators with
+for the charts; apply `theme:brand-{profileId}` (else `theme:brand`) per **Theme**, **Applying the theme**; draw creators with
 the creator card (**Creator card**, page profile); post images per
 **Creator card**, **Images** (`thumb@120x150`); render for `recipient`. Rights badges keep the
 library's semantic colors.

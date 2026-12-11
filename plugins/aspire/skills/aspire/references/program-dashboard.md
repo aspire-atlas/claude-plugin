@@ -133,7 +133,7 @@ each with only the tools SKILL.md **1.6** lists on Always allow.
 `search_calibrations` (no filter, limit 100 per page, paged to the end,
 `includeSuperseded: true`). Keep `program:{slug}-program`, `-terms`, `-catalog`, `-outreach`,
 `-routing`, `-cadence`, `brand:summary`, `competitor`, brand red lines (**Atlas tools**, Calibration kinds), and
-`theme:brand`. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse every
+`theme:brand-{profileId}` (else `theme:brand`). Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse every
 `program:` body with a JSON parser. A missing or unparseable `-program` or `-terms` record means
 setup needs fixing (**Run rules** in the agent).
 
@@ -478,7 +478,7 @@ One page per program, title "{Brand} {Program}: Dashboard", republished to the l
 `page` finding with key `dashboard` (read that artifact with the Artifact tool first). Program
 pages are for the brand's team, never for creators. The page is the Dashboard template, filled
 from data and rendered with the fill script, per **Influencer program**, **7**, **Pages on the
-Dashboard template**; the agent writes no HTML. Put a saved `theme:brand` in the data's `theme`,
+Dashboard template**; the agent writes no HTML. Put a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`,
 and embed post images per `templates.md`, section 7.
 
 ### Who sees what

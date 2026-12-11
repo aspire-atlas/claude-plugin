@@ -100,7 +100,7 @@ the category read of paid partners belongs to vetting.
    campaign records, plus `brand:summary`, every `competitor`, `partner`, brand red lines, and
    `guideline`. Drop every key starting `review:` (content review only), `vetting:` (creator
    vetting only), `program:` (influencer program only), `library:` (content library only), `orchestrator:` (the orchestrator only), `adreuse:` (ad reuse only), `applicantreview:` (one campaign's applicant screening only), or `lastrun:` (a flow's saved setup answers), and the CAS keys (`-cas`, `-lane-*`, `-decision-defaults`, `-terms`) of any
-   campaign other than this one. Keep `theme:brand` for the page in step 10; it is never a guideline. Keep
+   campaign other than this one. Keep `theme:brand-{profileId}` (else `theme:brand`) for the page in step 10; it is never a guideline. Keep
    every `creator:*` record apart: it is the team's call on one creator, not a criterion. Add
    each active one (never a superseded version) with stance `reject` to the dedupe set (in creator-ads mode, one a step returns goes on the **Excluded** list, never in the pool), and show any other stance on that
    creator's card under "Notes". A record whose body has a `profile:` line (a brand-safety reject
@@ -158,7 +158,7 @@ the category read of paid partners belongs to vetting.
     living page**, and fill it with the fill script per
     `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, section 1; write no HTML, and make
     every fix in the data. It is the working list behind question I1, and the slate that answers
-    I1 is the vetting page built from this pool. Put `theme:brand` in the data's `theme` when
+    I1 is the vetting page built from this pool. Put `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme` when
     saved, per `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/theme.md`, **Applying the theme**.
     Republish the printed page to the same path, then deliver per `campaign:{slug}-routing`.
 

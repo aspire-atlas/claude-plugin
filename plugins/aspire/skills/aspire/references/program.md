@@ -537,7 +537,7 @@ collects the client's shipping edits (**CAS campaign** **1d** and **1e**).
   a pickup date, delivery notes, status (to request, requested, received, ordered, shipped,
   delivered, issue, returned), and the carrier and tracking number.
 - Publish with the Artifact tool and the page data capabilities below, which the page data
-  carries as `live.capabilities`. Put `theme:brand` in the data's `theme` per **Theme**.
+  carries as `live.capabilities`. Put `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme` per **Theme**.
 
 ```json
 {"db": {"rules": [
@@ -579,7 +579,7 @@ Every publish carries the whole object: restating capabilities replaces the set.
 
 Each program agent publishes one page, republished to the same link (its `page` finding). Except
 for the four pages under **Pages on the Dashboard template** below, load
-`artifact-design` before building and `dataviz` for any chart; apply `theme:brand` per
+`artifact-design` before building and `dataviz` for any chart; apply `theme:brand-{profileId}` (else `theme:brand`) per
 **Theme**; draw creators with the creator card (**Creator card**); render for `recipient`
 (**Recipient lens**). Program pages are for the brand's team, never for creators. Budget,
 maximums and targets live only in Editor-only page data (path `team`, read and written by

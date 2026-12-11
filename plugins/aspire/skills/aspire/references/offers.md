@@ -6,8 +6,10 @@ is published.
 
 ## Theme offer (**Theme**, Offers)
 
-Offer the theme at most once per session. Never offer it when `theme:brand` or
-`decline:theme` exists, when the user is already running the theme, or in an unattended run.
+Offer the theme at most once per session and per brand. Never offer it when `get_brand_theme`
+returns `source` `profile` or `organization` for the brand (it already has a look), when the
+brand's `decline:theme-{profileId}` or the organization's `decline:theme` exists, when the user
+is already running the theme, or in an unattended run.
 Agents never offer it.
 
 - At the end of Phase 5, before Phase 6.
@@ -17,8 +19,9 @@ Agents never offer it.
 
 Ask with `AskUserQuestion`: "Put Atlas's pages in {brand}'s colors? It takes about two
 minutes." Options: "Set it up now (Recommended)", "Not now", "Don't ask again". "Not now" goes
-on with the Aspire default. "Don't ask again" writes the `decline:theme` record, and the
-answer counts as its confirmation, as with Phase 5 declines.
+on with the Aspire default. "Don't ask again" writes the brand's `decline:theme-{profileId}`
+record (**Theme**, **The record**), and the answer counts as its confirmation, as with Phase 5
+declines. It declines the offer for this brand only.
 
 ## Fee calculator offer (**Fee calculator**, Offers)
 

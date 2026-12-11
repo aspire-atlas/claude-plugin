@@ -102,7 +102,7 @@ come from `content-library.md` (**Rights**, **Expiring rights**) and the statuse
 7. **Page from data.** Write the page data for the Dashboard template per **The page** and
    `program.md`, **7**, **Pages on the Dashboard template**, for the primary lens, and render it
    with the fill script, per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections
-   1, 7 and 8. Write no HTML: a fix goes in the data. Put a saved `theme:brand` in the data's
+   1, 7 and 8. Write no HTML: a fix goes in the data. Put a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's
    `theme`. Load `artifact-capabilities` before the first publish and publish the printed page
    with the Artifact tool and the declaration `--capabilities` prints, to the link in the newest
    `page` finding with key `dashboard` (read that artifact first) or as a new page when none

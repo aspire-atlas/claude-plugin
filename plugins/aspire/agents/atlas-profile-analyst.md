@@ -119,7 +119,7 @@ findings.
    `actions` are the ranked next steps and, in mode `own`, the three pushes (job
    `creator-brief` when a push needs creators); `sections.posts` holds the top 3 and bottom 2
    posts, each with its `why`; `sections.kpis` holds each competitor's or peer's rates. Put a
-   saved `theme:brand` in the data's `theme`, and publish the printed page with the Artifact tool,
+   saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`, and publish the printed page with the Artifact tool,
    title "{Brand or @handle} Account Review". A render-only run (above) gets here without a lookup or a write. Without `page: true`, publish
    nothing: the summary is the answer.
 

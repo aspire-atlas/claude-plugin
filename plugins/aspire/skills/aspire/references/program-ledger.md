@@ -90,7 +90,7 @@ together.
 
 Once per run: `program:{slug}-program` (term, budget, types), `program:{slug}-terms` (each
 type's block, the `rights` usage fees, `affiliate.payout`), `program:{slug}-catalog` (product
-values), `-routing`, `theme:brand`, `brand:summary`, and the `page` finding with key `ledger`.
+values), `-routing`, `theme:brand-{profileId}` (else `theme:brand`), `brand:summary`, and the `page` finding with key `ledger`.
 
 From the program's working state (`search_insights` on the prefix `program-{profile}-{slug}`,
 newest first, paged to the end):
@@ -530,7 +530,7 @@ One page per program, the ledger page, republished to the link in the `page` fin
 `ledger` (read that artifact with the Artifact tool first). Title "{Brand} {Program}: Ledger".
 The page is the Dashboard template, filled from data and rendered with the fill script, per
 **Influencer program**, **7**, **Pages on the Dashboard template**; the agent writes no HTML. Put
-a saved `theme:brand` in the data's `theme`.
+a saved `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme`.
 
 ### Who sees what
 

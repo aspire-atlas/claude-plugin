@@ -67,7 +67,7 @@ exactly, and render for the primary lens per **Rendering for a lens**.
    serve one rule: finding posts whose counts include paid delivery (`ad-reuse.md`, **Counts
    that include paid delivery**).
 2. When the launch carries no calibration digest, read `search_calibrations` (no filter, limit
-   100 per page, paged to the end) for `competitor`, `partner`, brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `theme:brand`, and
+   100 per page, paged to the end) for `competitor`, `partner`, brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `theme:brand-{profileId}` (else `theme:brand`), and
    `adreuse:account-map` before building the pool: the competitor screen needs the
    competitors, the two paths need the brand's partner tag from `partner`, "Ready for paid" and the no-AI-copy rule need the red lines, and a saved account
    map is followed, never proposed again (`ad-reuse.md`, **Account map record**). Drop every `review:`, `program:`, `library:`, `orchestrator:`, `applicantreview:` and `lastrun:` key, and a creator ad campaign's `campaign:{slug}-cas`, `-lane-*`, `-terms` and `-decision-defaults`.
@@ -102,7 +102,7 @@ exactly, and render for the primary lens per **Rendering for a lens**.
    reasons. Never draw a still you did not extract.
 9. Return the page as page data for the Shortlist template, per **Page**, and fill it with the
    fill script per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, section 1; write no
-   HTML, and make every fix in the data. Put `theme:brand` in the data's `theme` when saved, per
+   HTML, and make every fix in the data. Put `theme:brand-{profileId}` (else `theme:brand`) in the data's `theme` when saved, per
    `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/theme.md`, **Applying the theme**. The primary
    lens picks the answer, the order of the insights, and the first action per **Output for each
    lens**. Publish the printed page with the Artifact tool.

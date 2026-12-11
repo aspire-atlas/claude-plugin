@@ -2,8 +2,9 @@
 
 Used by the **Theme** section of SKILL.md, which runs the interview, and by every flow that
 publishes a page or renders a creator card, which applies the saved theme. The theme covers
-color, chart series, header style, fonts, and the logo. It is one Atlas calibration, so every
-teammate, every agent, and every scheduled run draws the same brand.
+color, chart series, header style, fonts, and the logo. It is one Atlas calibration per brand
+profile, so every teammate, every agent, and every scheduled run draws the same brand, and two
+brands in one organization can each have their own.
 
 The main thread's part of this flow, moved from `SKILL.md` (only pointers changed). A bold section name
 in it (**Readouts**, **Guardrails**, Phase 5) is found through `SKILL.md`'s **Sections** index.
@@ -24,9 +25,11 @@ colors, fonts, or logo, or says the pages don't look like their brand. Requires 
 profile. Full detail lives in this file: the interview, web discovery, the four
 palettes, the preview shown on request, the record, and how every flow applies it.
 
-The theme is brand memory, not session state. It is one `theme:brand` calibration, and every
-page, creator card, and chart uses it, for every teammate and every scheduled run. Without
-one, pages keep the Aspire default.
+The theme is brand memory, not session state. It is one calibration per brand profile, key
+`theme:brand-{profileId}`, and every page, creator card, and chart for that brand uses it, for
+every teammate and every scheduled run. A brand with no theme of its own uses the
+organization's (`theme:brand`, saved before themes were per brand) when there is one. Without
+either, pages keep the Aspire default.
 
 ### Setup
 
@@ -42,13 +45,16 @@ one, pages keep the Aspire default.
    the user asks to see the palettes ("show them"): with the comparison widget, or on a
    published page when the widget tool is missing. Presets replace the four when there is no
    website. Never offer a palette that fails its contrast checks.
-3. T5 is the write confirmation. Save with `append_calibration`, per the reference. A
+3. T5 is the write confirmation. Save with `append_calibration` on the `saveKey` that
+   `get_brand_theme` returns, per the reference: the theme then applies to this brand only. A
    `key-exists` response follows the Phase 5 supersede rule with its own confirmation. Going
-   back to the Aspire default is `retract_calibration`, with its own confirmation.
+   back to the Aspire default is `retract_calibration` on the brand's own record, with its own
+   confirmation. Never supersede or retract the organization's `theme:brand` for one brand:
+   other brands fall back to it (**The record**, Whose record).
 
 ### Applying
 
-Agents read `theme:brand` with their own calibration read and apply it. The main thread passes
+Agents read the brand's theme themselves (**Applying the theme**, **Reading**) and apply it. The main thread passes
 nothing extra. The main thread applies it too, to every page it builds
 itself, per **Applying the theme** in the reference. Semantic colors (verdicts, pass and fail,
 ok and warn, above and below the baseline) never take brand colors. The animated Aspire Atlas
@@ -79,12 +85,12 @@ The theme never changes:
 
 ## The record
 
-One active record per profile.
+One active record per brand profile.
 
 | Field | Value |
 | ----- | ----- |
 | kind | `guideline` |
-| key | `theme:brand` |
+| key | `theme:brand-{profileId}`: the `saveKey` that `get_brand_theme` returns for the brand. Never build it by hand when the tool is there. |
 | statement | Under 280 characters, for example "Brand theme: Brand-forward, from example.com. Brand #0600ff, accent #8101a9, band header, Playfair Display and Inter, site logo." |
 | provenance | `web`, with `sourceRef` set to the site URL, when the user picks the palette exactly as found on their site. `interview` for everything else: a variation, a preset, typed values, or any edit. |
 
@@ -131,21 +137,51 @@ counts as no theme, and the flow's own design applies.
   SVG on the site carries `svg` (the sanitized markup, under 12KB) instead of `url`. `tone` is
   `mono`, `dark`, `light`, or `mixed`, from **Logo embed** below. A `mono` logo draws in
   `currentColor`, so it takes the text color of whatever it sits on.
-- A user who declines the theme gets a `decline` record, key `decline:theme`, detail
-  `{topic: "brand theme", askedAt}`. It stops the offers. It never blocks an explicit request.
+- A user who declines the theme gets a `decline` record, key `decline:theme-{profileId}` (the
+  brand's `saveKey` with `theme:brand-` replaced by `decline:theme-`), detail
+  `{topic: "brand theme", askedAt}`. It stops the offers for that brand only. It never blocks an
+  explicit request. An organization's `decline:theme`, saved before themes were per brand, still
+  stops the offers for a brand with no decline of its own.
+
+### Whose record
+
+`get_brand_theme` returns `source`, which says whose theme the brand is using, and `recordId`,
+the record it read:
+
+| `source` | The theme in use | Saving for this brand | Going back to the Aspire default |
+| -------- | ---------------- | --------------------- | -------------------------------- |
+| `profile` | The brand's own record | `supersede_calibration` on `saveKey`, at the version a `key-exists` response returns | `retract_calibration` on the brand's own record |
+| `organization` | The organization's `theme:brand`, because the brand has none of its own | `append_calibration` on `saveKey`. The organization's record stays as it is. | Nothing to retract for this brand. Say that the organization's theme shows, and offer to save the Aspire default as the brand's own theme. |
+| `default` | The Aspire default | `append_calibration` on `saveKey` | Nothing to do |
+
+- With `source` `organization`, `recordId` names the organization's record. Never supersede or
+  retract it for one brand: every brand without its own theme falls back to it.
+- `source` `default` with `reason` `invalid-record` means the brand has a record of its own that
+  failed validation. `append_calibration` on `saveKey` then returns `key-exists`: supersede that
+  record, on `saveKey`, at the version the response returns.
+- An older server returns `source` `saved` and no `saveKey`. The theme is then one record for
+  the whole organization: use the key `theme:brand` and `decline:theme`, and say before T5 that
+  the theme will apply to every brand in the organization.
 
 ## The interview
 
 Main thread only. Agents never run it, and an unattended session never runs it. Every question
 goes through `AskUserQuestion`, per the question format rule in SKILL.md Phase 5.
 
-**T0. Read first.** `get_brand_theme` (its `source` says saved or default; tool absent:
+**T0. Read first.** `get_brand_theme` for the brand (its `source` says `profile`,
+`organization` or `default`, and its `saveKey` is where this brand's theme is saved; tool absent:
 `search_calibrations`, no filter, limit 100 per page, paged to the end,
-`includeSuperseded: true`). If `theme:brand` exists, describe it in one line (**Describing a
-palette**), offer "show it", and ask "Keep {brand}'s current theme?" Draw no preview unless the
-user asks (**Showing the palettes**). Options: "Keep it (Recommended)", "Change
-it", "Go back to the Aspire default". "Change it" continues at T1. "Go back to the Aspire
-default" is `retract_calibration` behind its own Destructive tools confirmation.
+`includeSuperseded: true`, taking `theme:brand-{profileId}` for this brand, else `theme:brand`).
+With `source` `profile` or `organization`, describe the theme in one line (**Describing a
+palette**), offer "show it", and ask "Keep {brand}'s current theme?" For `organization`, say
+first that this is the organization's theme, which {brand} uses because it has none of its own.
+Draw no preview unless the user asks (**Showing the palettes**). Options: "Keep it
+(Recommended)", "Change it", "Go back to the Aspire default". "Change it" continues at T1, and
+what it saves is the brand's own theme. "Go back to the Aspire default" follows **Whose
+record**: with `source` `profile`, `retract_calibration` on the brand's own record behind its own
+Destructive tools confirmation, then read `get_brand_theme` again and, if `source` is now
+`organization`, say that the organization's theme shows and offer to save the Aspire default as
+{brand}'s own theme. With `source` `organization`, retract nothing: make the same offer.
 
 **T1. Source.** "Where should {brand}'s look come from?"
 
@@ -155,7 +191,7 @@ default" is `retract_calibration` behind its own Destructive tools confirmation.
 | Paste our design tokens | Always | **Design tokens first**, on the pasted file |
 | I'll type the website | Not when this is an offer, and not when the website question was just asked (the free text field takes a domain) | Web discovery on the typed domain |
 | Start from preset directions | Always | Presets |
-| Skip for now | Only when this is an offer, not a request | `decline:theme`, stop |
+| Skip for now | Only when this is an offer, not a request | The brand's `decline:theme-{profileId}`, stop |
 
 The free text field also takes a domain, a pasted CSS or JSON token file, or hex codes. For
 hex codes, the first is the brand color and a second is the accent. Typed colors skip
@@ -277,14 +313,18 @@ name, and the reply says why.
 with the fonts and whether the logo is used, and offer "show it". Draw no preview unless the
 user asks (**Showing the palettes**). List any `notes` from the build, such as a brand color
 darkened slightly so white text reads on it. Then ask: "Save this theme for {brand}? Every page,
-creator card, and chart that the team and scheduled runs publish will use it." Options: "Save
+creator card, and chart that the team and scheduled runs publish for {brand} will use it. Other
+brands in the organization keep their own look." Options: "Save
 the theme (Recommended)", "Change something". "Change something" returns to the question the
 free text names, or to T2.
 
-On save, write the record with `append_calibration`. A `key-exists` response means a theme
-already exists: show current vs new in one line each, then run the `supersede_calibration`
-Destructive tools confirmation. After the write, say in one line that the next page any flow
-publishes will use the theme. Offer to republish a living page (the discovery shortlist, a
+On save, write the record with `append_calibration`, kind `guideline`, on the brand's `saveKey`
+(**Whose record**). A `key-exists` response means the brand already has a theme of its own: show
+current vs new in one line each, then run the `supersede_calibration` Destructive tools
+confirmation, on `saveKey` at the version the response returns. Never write to `theme:brand`
+while `get_brand_theme` returns a `saveKey`, and never supersede the record `recordId` names
+when `source` is `organization`. After the write, say in one line that the next page any flow
+publishes for {brand} will use the theme. Offer to republish a living page (the discovery shortlist, a
 readout) only when the user asks.
 
 ### Building the options
@@ -423,9 +463,12 @@ values, and say that the preview could not be drawn.
 
 ### Reading
 
-Every flow that publishes a page reads the theme with `get_brand_theme` (a validated palette,
-fonts, logo, header style and radius; `source` default means no saved theme). When the tool is
-absent, take `theme:brand` from the calibrations read the flow already made. If it returns
+Every flow that publishes a page reads the theme with `get_brand_theme` for the brand the page
+is about (a validated palette, fonts, logo, header style and radius; `source` `profile` is the
+brand's own theme, `organization` the organization's, used because the brand has none, and
+`default` means no saved theme). When the tool is absent, take the brand's own
+`theme:brand-{profileId}` from the calibrations read the flow already made, else the
+organization's `theme:brand`; never another brand's `theme:brand-` record. If it returns
 `unavailable`, stop rather than assume a default. A missing or retracted record means the flow's own design rules apply unchanged: that is
 the Aspire default, and nothing below applies. Agents never ask about the theme and never
 offer to set one up. Unattended runs apply a saved theme the same way. The theme never touches the

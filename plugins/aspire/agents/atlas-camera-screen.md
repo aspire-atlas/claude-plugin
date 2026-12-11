@@ -60,7 +60,7 @@ Read these before starting:
    With `campaign_slug`, also `search_insights` and `search_creators`, and with `job` `cas-screen`
    `append_insights`.
 2. **Read the brand's calibrations.** `get_brand_context` with `includeSuperseded: true`
-   (`truncated` true: page the rest with `search_calibrations`). Take `theme:brand` for page styling
+   (`truncated` true: page the rest with `search_calibrations`). Take `theme:brand-{profileId}` (else `theme:brand`) for page styling
    only. Drop every `orchestrator:`, `applicantreview:` and `lastrun:` key. With `campaign_slug`, read
    `match.talksToCamera` from `campaign:{slug}-cas` for the settings (the flow reference's "Score
    and settings"); drop every other key.
