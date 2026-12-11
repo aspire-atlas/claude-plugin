@@ -150,14 +150,19 @@ Instagram accepts any string. Report per-tag results, not a blanket success.
 
 TikTok tracks a hashtag only when it is in the set TikTok offers the linked account, and it
 matches the tag exactly, capitals included. Before the confirmation for a TikTok add, read
-`list_available_hashtags` with `network: tiktok` and compare each tag without its `#`. Name the
-tags that are not in the set in the question: "TikTok doesn't offer #{tag} for this account yet.
-I can save it so it starts on its own if TikTok adds it." A failed read never blocks the add.
+`list_available_hashtags` with `network: tiktok` and compare each tag with the set, without its
+`#` and ignoring capitals:
 
-When the set holds a tag with different capitals than the user typed, say so and send the set's
-spelling to TikTok only. One `add_hashtags` call sends one `hashtags` list to every network in
-`networks`, so make one call with `networks: ["tiktok"]` for the tags whose spelling changed, and
-another for the rest.
+- No spelling of the tag is in the set: name it in the question. "TikTok doesn't offer #{tag} for
+  this account yet. I can save it so it starts on its own if TikTok adds it."
+- The set holds the tag with different capitals: say so, and TikTok gets the set's spelling.
+
+A failed read never blocks the add.
+
+One `add_hashtags` call sends one `hashtags` list to every network in `networks`. When any
+spelling changed, make one call per network: `networks: ["tiktok"]` with every tag in TikTok's
+spelling, and one call for each other network with every tag as the user typed it. No tag is
+left off a network.
 
 After the add, read each row's `state` and `reason`, and say it in plain words:
 
@@ -173,15 +178,17 @@ After the add, read each row's `state` and `reason`, and say it in plain words:
 | `error`, `reason` `invalid-input` | Not saved. Atlas didn't accept this hashtag as written | Never |
 | `error`, any other `reason` | It may not have been saved | See below |
 
-For an `error` row with any other `reason`, read `list_hashtags` first:
+For an `error` row with any other `reason`, read `list_hashtags` first. The first line that
+fits wins:
 
-- The tag is not listed on that network: add it again, once.
-- The tag is listed (`pending`, `registered`, or any other state): it is saved, so do not add it
-  again. Report the state `list_hashtags` shows.
-- A TikTok tag listed as `pending` that is not in the eligible set is TikTok's refusal: report it
-  as `ineligible` and never call it an Atlas failure. When the eligible set was not read before
-  the add, read `list_available_hashtags` now; if that read fails too, say the tag is saved and
-  that Atlas could not confirm whether TikTok offers it.
+1. A TikTok tag listed as `pending` that is not in the eligible set is TikTok's refusal: report
+   it as `ineligible` and never call it an Atlas failure. When the eligible set was not read
+   before the add, read `list_available_hashtags` now; if that read fails too, say the tag is
+   saved and that Atlas could not confirm whether TikTok offers it.
+2. The tag is listed on that network in any state: it is saved, so do not add it again. Report
+   the state `list_hashtags` shows.
+3. The tag is not listed on that network: add it again, once, with `networks` set to the failed
+   row's network only and the spelling that network got the first time.
 
 ## The brand's website
 
