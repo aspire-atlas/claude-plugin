@@ -157,12 +157,18 @@ matches the tag exactly, capitals included. Before the confirmation for a TikTok
   this account yet. I can save it so it starts on its own if TikTok adds it."
 - The set holds the tag with different capitals: say so, and TikTok gets the set's spelling.
 
-A failed read never blocks the add.
+A failed read never blocks the add. When it failed and a TikTok row comes back `ineligible`
+(any other `reason`) or `pending`, read `list_available_hashtags` again before reporting the row.
+If the set holds the tag with different capitals, say so and offer to add the set's spelling,
+never that it starts on its own; if the read fails again, say Atlas could not confirm whether
+TikTok offers it.
 
 One `add_hashtags` call sends one `hashtags` list to every network in `networks`. When any
 spelling changed, make one call per network: `networks: ["tiktok"]` with every tag in TikTok's
 spelling, and one call for each other network with every tag as the user typed it. No tag is
-left off a network.
+left off a network. A call that fails as a whole, with no rows, is reported for its network only,
+never as a result for every network: treat each of its tags as an `error` row with any other
+`reason` on that network.
 
 After the add, read each row's `state` and `reason`, and say it in plain words:
 
@@ -178,7 +184,8 @@ After the add, read each row's `state` and `reason`, and say it in plain words:
 | `error`, `reason` `invalid-input` | Not saved. Atlas didn't accept this hashtag as written | Never |
 | `error`, any other `reason` | It may not have been saved | See below |
 
-For an `error` row with any other `reason`, read `list_hashtags` first. The first line that
+For an `error` row with any other `reason`, read `list_hashtags` first. Match the tag to its
+rows without the `#` and ignoring capitals, as in the compare before the add. The first line that
 fits wins:
 
 1. A TikTok tag listed as `pending` that is not in the eligible set is TikTok's refusal: report
