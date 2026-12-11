@@ -148,6 +148,55 @@ If the user names hashtags they care about during Phase 5, call `add_hashtags` w
 `networks` for the connected channels. TikTok caps at 50 active tags and gates eligibility;
 Instagram accepts any string. Report per-tag results, not a blanket success.
 
+TikTok tracks a hashtag only when it is in the set TikTok offers the linked account, and it
+matches the tag exactly, capitals included. Before the confirmation for a TikTok add, read
+`list_available_hashtags` with `network: tiktok` and compare each tag with the set, without its
+`#` and ignoring capitals:
+
+- No spelling of the tag is in the set: name it in the question. "TikTok doesn't offer #{tag} for
+  this account yet. I can save it so it starts on its own if TikTok adds it."
+- The set holds the tag with different capitals: say so, and TikTok gets the set's spelling.
+
+A failed read never blocks the add. When it failed and a TikTok row comes back `ineligible`
+(any other `reason`) or `pending`, read `list_available_hashtags` again before reporting the row.
+If the set holds the tag with different capitals, say so and offer to add the set's spelling,
+never that it starts on its own; if the read fails again, say Atlas could not confirm whether
+TikTok offers it.
+
+One `add_hashtags` call sends one `hashtags` list to every network in `networks`. When any
+spelling changed, make one call per network: `networks: ["tiktok"]` with every tag in TikTok's
+spelling, and one call for each other network with every tag as the user typed it. No tag is
+left off a network. A call that fails as a whole, with no rows, is reported for its network only,
+never as a result for every network: treat each of its tags as an `error` row with any other
+`reason` on that network.
+
+After the add, read each row's `state` and `reason`, and say it in plain words:
+
+| `state` | Say | Retry |
+|---|---|---|
+| `registered` | Tracking now | No |
+| `ineligible`, `reason` `no-creator-auth`, `no-account`, or `no-username` | Saved, but not tracked until the linked TikTok account is connected again; offer to reconnect it (4.2) | Never |
+| `ineligible`, any other `reason` | Saved. TikTok doesn't offer this hashtag for the account yet; it starts on its own if that changes | Never |
+| `cap-blocked` | Saved. The account's hashtag limit on {network} is full; it starts when a slot frees | Never |
+| `no-channel` | Saved, but not tracked until a {network} account is connected; offer to connect one (4.2) | Never |
+| `pending` | Saved; it starts on its own | Never |
+| `search-window-full` | Not saved. Instagram's weekly search limit is reached. Give the user the date in the row's `retryAfter` and say to ask again after it; nothing adds it later by itself | The user asks again after `retryAfter` |
+| `error`, `reason` `invalid-input` | Not saved. Atlas didn't accept this hashtag as written | Never |
+| `error`, any other `reason` | It may not have been saved | See below |
+
+For an `error` row with any other `reason`, read `list_hashtags` first. Match the tag to its
+rows without the `#` and ignoring capitals, as in the compare before the add. The first line that
+fits wins:
+
+1. A TikTok tag listed as `pending` that is not in the eligible set is TikTok's refusal: report
+   it as `ineligible` and never call it an Atlas failure. When the eligible set was not read
+   before the add, read `list_available_hashtags` now; if that read fails too, say the tag is
+   saved and that Atlas could not confirm whether TikTok offers it.
+2. The tag is listed on that network in any state: it is saved, so do not add it again. Report
+   the state `list_hashtags` shows.
+3. The tag is not listed on that network: add it again, once, with `networks` set to the failed
+   row's network only and the spelling that network got the first time.
+
 ## The brand's website
 
 Every flow that reads the brand's site uses that brand's own website, not the organization's. It
