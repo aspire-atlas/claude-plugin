@@ -175,7 +175,7 @@ export const HARNESS_VERSION = 2
 export const ATLAS_READS = [
   'calculate_creator_fee', 'get_brand_context', 'get_brand_instruction', 'get_brand_theme', 'get_card_images', 'get_cas_briefs',
   'get_cas_campaign', 'get_cas_rates', 'get_cas_results', 'get_cas_selection', 'get_cas_setup_form', 'get_creator',
-  'get_dashboard', 'get_fee_rate_card', 'get_job_status', 'get_more_tools', 'get_onboarding_form',
+  'get_dashboard', 'get_fee_rate_card', 'get_job_status', 'get_onboarding_form',
   'get_onboarding_report', 'get_profile', 'get_shop_analytics', 'get_status', 'list_ad_accounts',
   'list_ad_search_fields', 'list_applicants', 'list_available_hashtags', 'list_channels', 'list_creator_marketplace_labels',
   'list_creator_search_fields', 'list_hashtag_posts', 'list_hashtags', 'list_insight_search_fields',

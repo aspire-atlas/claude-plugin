@@ -151,9 +151,9 @@ default" is `retract_calibration` behind its own Destructive tools confirmation.
 
 | Option | When shown | Leads to |
 | ------ | ---------- | -------- |
-| Research {domain} (Recommended) | A domain is known: the `sourceRef` of a `web` calibration, or a site the user named this session | Web discovery |
+| Research {domain} (Recommended) | A domain is known: the brand's website per **Onboarding**, The brand's website (on a request with none on file, asked before T1; never ahead of an offer), or a site the user named this session | Web discovery |
 | Paste our design tokens | Always | **Design tokens first**, on the pasted file |
-| I'll type the website | Not when this is an offer (the free text field takes a domain) | Web discovery on the typed domain |
+| I'll type the website | Not when this is an offer, and not when the website question was just asked (the free text field takes a domain) | Web discovery on the typed domain |
 | Start from preset directions | Always | Presets |
 | Skip for now | Only when this is an offer, not a request | `decline:theme`, stop |
 
