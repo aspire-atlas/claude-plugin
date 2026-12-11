@@ -11,7 +11,7 @@ Reports what yesterday's posts on the brand's accounts mean against the 28-day b
 
 ## Inputs
 
-- From brand memory: the readout setup (`policy:readout-cadence`, `policy:readout-routing`, `guideline:readout-thresholds`, `guideline:readout-focus`, `policy:readout-escalation`), `brand:summary`, the brand's red lines, `theme:brand`, and the last daily report's findings.
+- From brand memory: the readout setup (`policy:readout-cadence`, `policy:readout-routing`, `guideline:readout-thresholds`, `guideline:readout-focus`, `policy:readout-escalation`), `brand:summary`, the brand's red lines, `theme:brand-{profileId}` (else `theme:brand`), and the last daily report's findings.
 - From the launch message: the profile id, the run mode, an optional target date, and the reader the run is for.
 
 ## Output

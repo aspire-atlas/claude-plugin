@@ -1028,7 +1028,7 @@ What goes in each field:
 - **`drafts`**: first messages to the approvals, offers at the fee calculator's open rate, and the
   questions to the Maybes.
 - **`footer`**: the fee rate label once in `notes`, and that images are a snapshot.
-- **`theme`**: `theme:brand-{profileId}`/`theme:brand` per **Theme**, **Applying the theme**. Verdict colors stay as the
+- **`theme`**: read per **Theme**, **Applying the theme**. Verdict colors stay as the
   template sets them under any theme.
 
 ## Creator-ads lanes (CAS campaigns)

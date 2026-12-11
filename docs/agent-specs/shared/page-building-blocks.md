@@ -18,7 +18,7 @@ flow and the reader set the layout.
 ## Inputs
 
 - From the launch message: the kind of page and the reader.
-- From the brand's calibrations: the saved theme (`theme:brand`), which every block takes through the page tokens.
+- From the brand's calibrations: the saved theme (`theme:brand-{profileId}` (else `theme:brand`)), which every block takes through the page tokens.
 
 ## Output
 

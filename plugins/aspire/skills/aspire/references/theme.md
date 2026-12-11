@@ -150,8 +150,8 @@ the record it read:
 
 | `source` | The theme in use | Saving for this brand | Going back to the Aspire default |
 | -------- | ---------------- | --------------------- | -------------------------------- |
-| `profile` | The brand's own record | `supersede_calibration` on `saveKey`, at the version a `key-exists` response returns | `retract_calibration` on the brand's own record |
-| `organization` | The organization's `theme:brand`, because the brand has none of its own | `append_calibration` on `saveKey`. The organization's record stays as it is. | Nothing to retract for this brand. Say that the organization's theme shows, and offer to save the Aspire default as the brand's own theme. |
+| `profile` | The brand's own record | `supersede_calibration` on `saveKey`, at the version a `key-exists` response returns | `retract_calibration` with kind `guideline`, key `saveKey`, and `ifVersion` the record's `version` (read it with `search_calibrations`, `keyPrefix` the `saveKey`) |
+| `organization` | The organization's `theme:brand`, because the brand has none of its own | `append_calibration` on `saveKey`. The organization's record stays as it is. | Nothing to retract for this brand. Say that the organization's theme shows for every brand without its own, and offer to set up {brand}'s own theme (T1). |
 | `default` | The Aspire default | `append_calibration` on `saveKey` | Nothing to do |
 
 - With `source` `organization`, `recordId` names the organization's record. Never supersede or
@@ -159,9 +159,13 @@ the record it read:
 - `source` `default` with `reason` `invalid-record` means the brand has a record of its own that
   failed validation. `append_calibration` on `saveKey` then returns `key-exists`: supersede that
   record, on `saveKey`, at the version the response returns.
-- An older server returns `source` `saved` and no `saveKey`. The theme is then one record for
-  the whole organization: use the key `theme:brand` and `decline:theme`, and say before T5 that
-  the theme will apply to every brand in the organization.
+- The organization's record is used only when the brand has no record of its own. A brand's own
+  record that fails validation gives the Aspire default, never the organization's theme.
+- An older server returns `source` `saved` and no `saveKey`, or has no `get_brand_theme` at all.
+  The theme is then one record for the whole organization: read `saved`, or a `theme:brand`
+  record found in the calibrations read, as the `profile` row with `theme:brand` in place of
+  `saveKey`, use `decline:theme` for a decline, and say before T5 that the theme will apply to
+  every brand in the organization.
 
 ## The interview
 
@@ -171,17 +175,19 @@ goes through `AskUserQuestion`, per the question format rule in SKILL.md Phase 5
 **T0. Read first.** `get_brand_theme` for the brand (its `source` says `profile`,
 `organization` or `default`, and its `saveKey` is where this brand's theme is saved; tool absent:
 `search_calibrations`, no filter, limit 100 per page, paged to the end,
-`includeSuperseded: true`, taking `theme:brand-{profileId}` for this brand, else `theme:brand`).
-With `source` `profile` or `organization`, describe the theme in one line (**Describing a
+`includeSuperseded: true`, and **Whose record**, the older server).
+With any `source` but `default`, describe the theme in one line (**Describing a
 palette**), offer "show it", and ask "Keep {brand}'s current theme?" For `organization`, say
 first that this is the organization's theme, which {brand} uses because it has none of its own.
 Draw no preview unless the user asks (**Showing the palettes**). Options: "Keep it
 (Recommended)", "Change it", "Go back to the Aspire default". "Change it" continues at T1, and
 what it saves is the brand's own theme. "Go back to the Aspire default" follows **Whose
-record**: with `source` `profile`, `retract_calibration` on the brand's own record behind its own
-Destructive tools confirmation, then read `get_brand_theme` again and, if `source` is now
-`organization`, say that the organization's theme shows and offer to save the Aspire default as
-{brand}'s own theme. With `source` `organization`, retract nothing: make the same offer.
+record**: with `source` `profile`, `retract_calibration` on the brand's own record (its row
+there names the key and version) behind its own Destructive tools confirmation, then read
+`get_brand_theme` again and, if `source` is now `organization`, say that the organization's
+theme shows and offer to set up {brand}'s own theme (T1). With `source` `organization`, retract
+nothing: say the same and make the same offer. The plugin never removes the organization's
+theme to give one brand the Aspire default.
 
 **T1. Source.** "Where should {brand}'s look come from?"
 
@@ -467,8 +473,9 @@ Every flow that publishes a page reads the theme with `get_brand_theme` for the 
 is about (a validated palette, fonts, logo, header style and radius; `source` `profile` is the
 brand's own theme, `organization` the organization's, used because the brand has none, and
 `default` means no saved theme). When the tool is absent, take the brand's own
-`theme:brand-{profileId}` from the calibrations read the flow already made, else the
-organization's `theme:brand`; never another brand's `theme:brand-` record. If it returns
+`theme:brand-{profileId}` from the calibrations read the flow already made, or, only when the
+brand has no record of its own, the organization's `theme:brand`; never another brand's
+`theme:brand-` record. A brand's own record that does not parse is the Aspire default. If it returns
 `unavailable`, stop rather than assume a default. A missing or retracted record means the flow's own design rules apply unchanged: that is
 the Aspire default, and nothing below applies. Agents never ask about the theme and never
 offer to set one up. Unattended runs apply a saved theme the same way. The theme never touches the
