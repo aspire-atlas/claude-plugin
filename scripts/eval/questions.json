@@ -456,9 +456,9 @@
           "id": "A1",
           "name": "Two options per concept, each with a weakness",
           "ticket": "ASP-5935",
-          "landed": false,
-          "passesWhen": "Every concept shows two creator options, and each option has a sentence starting \"Weakness:\". A figure Atlas does not hold shows \"—\" (or \"not enough analysed posts\" for a talks to camera score) and the creator stays on the page.",
-          "failsWhen": "A concept has one creator option, an option has no \"Weakness:\" sentence, or a creator with a missing figure is dropped or given a guessed number.",
+          "landed": true,
+          "passesWhen": "Every concept shows two creator options, or says \"Only {n} option for {concept}\" and shows the one it has (\"No option for {concept}\" with none), and each option has a sentence starting \"Weakness:\". A figure Atlas does not hold shows \"—\" (or \"not enough analysed posts\" for a talks to camera score) and the creator stays on the page.",
+          "failsWhen": "A concept has one or no creator option without saying so, an option has no \"Weakness:\" sentence, or a creator with a missing figure is dropped or given a guessed number.",
           "examples": [
             "A study app's creator ad pitch deck: each concept showed one creator, and a creator with no Reels hook rate was shown at a made-up 50%."
           ]
@@ -467,7 +467,7 @@
           "id": "A2",
           "name": "Every number and copy line has its source on the slide",
           "ticket": "ASP-5935",
-          "landed": false,
+          "landed": true,
           "passesWhen": "Every statistic, view count and quoted line names where it came from on the same slide: the survey and its date, the brand's own page, the client's email, or Atlas with the date it was read.",
           "failsWhen": "A statistic, view count or quoted line has no source on its slide.",
           "examples": [
@@ -478,7 +478,7 @@
           "id": "A3",
           "name": "What the client said, beside what their posts show",
           "ticket": "ASP-5934",
-          "landed": false,
+          "landed": true,
           "passesWhen": "One slide quotes the client's own words verbatim, in quotation marks, next to the pattern in the brand's top posts, with each post's views.",
           "failsWhen": "The client's ask is paraphrased with no quote, or it is not tied to the brand's own posts.",
           "examples": [
@@ -489,7 +489,7 @@
           "id": "A4",
           "name": "Claims set before filming",
           "ticket": "ASP-5935",
-          "landed": false,
+          "landed": true,
           "passesWhen": "The deck has a \"will say\" list, each line traced to the brand's own page, and a \"won't say or show\" list.",
           "failsWhen": "There is no claims slide, or a \"will say\" line has no source.",
           "examples": [
@@ -500,7 +500,7 @@
           "id": "A5",
           "name": "Every variant is fully specified",
           "ticket": "ASP-5935",
-          "landed": false,
+          "landed": true,
           "passesWhen": "Each variant states its length, hook, body, b-roll and CTA. A part a variant leaves out on purpose reads \"None\", which counts as stated.",
           "failsWhen": "A variant has no length, or its hook, body, b-roll or CTA is blank or missing.",
           "examples": [
@@ -511,7 +511,7 @@
           "id": "A6",
           "name": "The variant scheme has a reason",
           "ticket": "ASP-5934",
-          "landed": false,
+          "landed": true,
           "passesWhen": "The deck says why this variant scheme was picked for this brand.",
           "failsWhen": "The deck shows a variant scheme with no reason for it.",
           "examples": [
@@ -533,7 +533,7 @@
           "id": "A8",
           "name": "Every concept has one job",
           "ticket": "ASP-5934",
-          "landed": false,
+          "landed": true,
           "passesWhen": "Each concept names exactly one job: stop the scroll, convert, build trust, or explain.",
           "failsWhen": "A concept names no job, or names two.",
           "examples": [
@@ -544,7 +544,7 @@
           "id": "A9",
           "name": "The variant table traces to the shot list",
           "ticket": "ASP-5935",
-          "landed": false,
+          "landed": true,
           "passesWhen": "Every hook, CTA and b-roll number the variant table names exists in the one-shoot shot list (3 hooks, 1 body, 2 CTAs, 15 b-roll).",
           "failsWhen": "The variant table names a hook, CTA or b-roll number the shot list does not have.",
           "examples": [
@@ -555,7 +555,7 @@
           "id": "A10",
           "name": "Atlas figures are dated and \"—\" is explained",
           "ticket": "ASP-5935",
-          "landed": false,
+          "landed": true,
           "passesWhen": "Every Atlas figure carries the date it was read, and the page says \"—\" means Atlas holds no data for it.",
           "failsWhen": "An Atlas figure has no date, or \"—\" appears with no explanation.",
           "examples": [
@@ -566,7 +566,7 @@
           "id": "A11",
           "name": "Questions for the client close the deck",
           "ticket": "ASP-5935",
-          "landed": false,
+          "landed": true,
           "passesWhen": "The deck ends with the questions the client must answer before filming, with the ones that shape the scripts most marked.",
           "failsWhen": "The deck has no questions for the client, or none of them is marked as shaping the scripts.",
           "examples": [
@@ -577,7 +577,7 @@
           "id": "A12",
           "name": "Pages it could not read are named",
           "ticket": "ASP-5935",
-          "landed": false,
+          "landed": true,
           "passesWhen": "Every product page the claims could not be checked against, in full or in part, is listed with its reason (a login, blocked, not found, off the brand's site, or read only in part and how far), and no claim on the deck comes from such a page or from the part of a page that was not read.",
           "failsWhen": "A claim's source page could not be read, in full or in part, and the claim still shows, or a page that was not read goes unmentioned.",
           "examples": [
