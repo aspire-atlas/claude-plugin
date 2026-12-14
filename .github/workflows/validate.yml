@@ -16,11 +16,11 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0   # tags are needed for the version gate
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -67,7 +67,7 @@ jobs:
       - name: The six page templates render from their examples and pass the page check
         run: bash scripts/check-page-templates.sh
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
 
@@ -213,13 +213,13 @@ jobs:
       HAS_SECRETS: ${{ secrets.ANTHROPIC_API_KEY != '' && secrets.EVAL_LOCAL_JSON != '' && secrets.ATLAS_EVAL_TOKEN != '' }}
       HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           # The nightly run grades develop, whichever branch the schedule fired from.
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'develop' }}
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
 
@@ -271,7 +271,7 @@ jobs:
           # A pull request from a fork gets no secrets. A maintainer reruns it from a branch here.
           echo "::warning::ANTHROPIC_API_KEY, ATLAS_EVAL_TOKEN or EVAL_LOCAL_JSON is not set: the page eval did not run."
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.pick.outputs.codes != '' && env.HAS_SECRETS == 'true'
         with:
           node-version: 22
