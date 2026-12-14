@@ -44,7 +44,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/ppa-pitch.md` before starti
 ### 1. Load tools and context (every mode)
 
 - `ToolSearch` with `select:` for `search_calibrations`, `list_creator_search_fields`, `search_creators`, `list_post_search_fields`, `search_posts`, `search_insights`, `report_checkpoint`; `append_insights` only in `build` when I is "Save"; and, when D4 allows, `search_creator_marketplace`, `get_job_status`, `list_creator_marketplace_labels`, `lookup_creators`.
-- **With a profile:** `search_calibrations` with the profile's id, limit 100, paged to the end, `includeSuperseded: true`, and `search_insights` with a `prefix` filter on `detail.account_review.runKey`, newest first, limit 20 each, for every prefix in **Pre-fill** (`cas-campaign-{profile}` paged to the end, so every roster creator, `hook` line, and `hook-review` is read). Build the pre-fill digest, dropping the keys **Pre-fill** drops. None saved: say so in one line.
+- **With a profile:** `search_calibrations` with the profile's id, limit 100, paged to the end, `includeSuperseded: true`, and `search_insights` with a `prefix` filter on `detail.account_review.runKey`, newest first, limit 20 each, for every prefix in **Pre-fill** (`cas-campaign-{profile}` paged to the end, so every roster creator, `hook` line, and `hook-review` is read; `ppa-pitch-{profile}` paged until a `summary` that is not a CAS pitch is read). Build the pre-fill digest, dropping the keys **Pre-fill** drops. None saved: say so in one line.
 - **`profile: none`:** call neither tool (both would fall back to another profile). Follow **Pre-fill**, No brand profile.
 - Check that `python3 -c "import PIL"` works; save the **Metrics snippet** and the **Images** snippet to the scratch folder.
 
