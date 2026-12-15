@@ -15,7 +15,7 @@
 #   - connectors: each server in its .mcp.json is aspire's entry of the same name, unchanged
 #
 #   scripts/check-directory-edition.sh                 # the edition's rules, budget included
-#   scripts/check-directory-edition.sh --budget DIR... # the budget alone, on any plugin folder
+#   scripts/check-directory-edition.sh --budget DIR... # the budget alone, on any folder path on disk
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/plugins.sh
@@ -25,18 +25,18 @@ PAGE_KIB=40
 fail=0
 err() { echo "FAIL $*"; fail=1; }
 
-# Fails when a plugin folder's text is over BUDGET_KIB; prints its total either way. Counts every file git
-# would commit under it (tracked or new, ignored ones left out), images left out, a link as its target.
+# Fails when a plugin folder's text is over BUDGET_KIB; prints its total either way. Counts every file on
+# disk under it, as the directory's scan does: images left out, a link (to a file or a folder) followed.
 budget() {
   local dir=${1%/} f rows="" total=0 size
   [ -d "$dir" ] || { err "$dir is not a folder"; return; }
+  while IFS= read -r f; do err "$f is a link to nothing"; done < <(find -L "$dir" -type l)
   while IFS= read -r f; do
     case "$(tr '[:upper:]' '[:lower:]' <<<"$f")" in *.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico) continue ;; esac
-    [ -e "$f" ] || { err "$f is a link to nothing"; continue; }
     size=$(wc -c < "$f" | tr -d ' ')
     total=$((total + size)); rows+="$size $f"$'\n'
-  done < <(git -c core.quotePath=false ls-files --cached --others --exclude-standard -- "$dir")
-  [ -n "$rows" ] || { err "$dir: git lists no files under it"; return; }
+  done < <(find -L "$dir" -type f)
+  [ -n "$rows" ] || { err "$dir holds no text files"; return; }
   if [ "$total" -gt $((BUDGET_KIB * 1024)) ]; then
     err "$dir holds $((total / 1024)) KiB of text, over the $BUDGET_KIB KiB budget (the directory refuses over 500 KiB from an organization that is not Verified). Largest files:"
     sort -rn <<<"$rows" | head -5 | awk '{ printf "       %5d KiB  %s\n", $1 / 1024, $2 }'
