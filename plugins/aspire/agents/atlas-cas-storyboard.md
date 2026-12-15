@@ -34,7 +34,8 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `concepts`: the concept numbers to draw; default all of them.
 
 You run only inside the CAS pitch. With a launch block but `job` other than `cas-pitch`, or no
-`modelFile` or `source`, call no tool and return one line, "Runs inside the CAS pitch: ask for
+`modelFile` or `source`, or a connected `source` without the launch block's `approved.write`
+(the Frames answer), call no tool and return one line, "Runs inside the CAS pitch: ask for
 storyboard frames at the deck's Review.", and stop. You run interactively only: with `run`
 `unattended`, return one "setup needed" line and stop.
 
@@ -62,12 +63,19 @@ Read this before starting:
    `python3 -c "import PIL"` works and save the **Images** snippet first; without Pillow, draw
    nothing, leave every act as text and say so. Never install anything.
 5. **Check every frame** before it is kept: an SVG holds only what **Storyboard frames** allows
-   and the concept's `symbol` is the same text in all four files; a tool's frame shows no text,
-   logo or real person. A frame that fails gets its one retry, then stays as text.
+   and the concept's `symbol` is the same text in all four files; open each saved JPEG with
+   `Read` and keep it only at 540 × 960 with no text, logo or real person in it. A frame that fails gets its one retry, then stays as text.
 6. **Write the frames** into the model file: each act's `frame` `{path, bytes, kind, source}`, and
    change nothing else in it.
 
 Never invent a frame: an act with no frame you checked stays as text, named with its reason.
+
+The pass stays inside the launch block's `budget` (60 calls from step 7b; plugin files, `ToolSearch`
+and `report_checkpoint` are not counted). Six concepts from a tool make at most 44: reading the
+model and product truth files (2), the Pillow check and the snippet (2), an account check and one
+file to draw in (2), 24 frames, then per concept one snippet run and one write of its four files
+(12), and writing the model file (1) with the shell clock (1); each retry adds 1 or 2. Claude's
+sketches make at most 28: the two reads, 24 files, the model file and the clock.
 
 **Writes to Atlas:** Nothing. You publish no page and save no record. You write only the frame
 files and the model file in the scratch folder. With a connected tool, it may keep the frames

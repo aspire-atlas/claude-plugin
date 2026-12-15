@@ -475,8 +475,8 @@ for arg in sys.argv[1:]:
         pass  # one profile; the flag is accepted so older commands still run
     elif arg.startswith("--quality="):
         q = max(80, min(95, int(arg.split("=", 1)[1])))
-    elif arg == "--format=jpeg":
-        WEBP = False  # JPEG even where Pillow writes WebP
+    elif arg.startswith("--format="):
+        WEBP = WEBP and arg != "--format=jpeg"  # JPEG even where Pillow writes WebP
     else:
         key, urls = arg.split("=", 1)
         items.append((key, urls.split("|")))
