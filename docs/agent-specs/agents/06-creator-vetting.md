@@ -18,7 +18,7 @@ When I have candidates, I want each one checked for fit, brand safety, competito
 
 | Code | Question | Primary reader | Kind of page | Approved example |
 | ---- | -------- | -------------- | ------------ | ---------------- |
-| I1 | Which creators should we contact for this launch, and why? | Self | Shortlist | Validated (ASP-4527) |
+| I1 | What does Atlas show about each creator against the launch criteria? | Self | Shortlist | Validated (ASP-4527) |
 | I3 | A senior leader wants this creator. I need a point of view on why not. | The leader who asked | Verdict | None yet |
 | None | Vet a list | Self | Verdict | None yet |
 

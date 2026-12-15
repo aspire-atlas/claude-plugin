@@ -18,7 +18,7 @@ When I have a brief, I want a ranked shortlist from Atlas, my own pipeline, look
 
 | Code | Question | Primary reader | Kind of page | Approved example |
 | ---- | -------- | -------------- | ------------ | ---------------- |
-| I1 | Which creators should we contact for this launch, and why? | Self | Shortlist | Validated (ASP-4527) |
+| I1 | What does Atlas show about each creator against the launch criteria? | Self | Shortlist | Validated (ASP-4527) |
 
 ## Skills carried (5)
 

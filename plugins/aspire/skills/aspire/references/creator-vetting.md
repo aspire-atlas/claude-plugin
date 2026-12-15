@@ -857,8 +857,8 @@ channel's id holds only its evidence. A finding an older run wrote with `finding
 
 ## The page
 
-When the launch block's `question` is **I1** ("Which creators should we contact for this launch,
-and why?"), the page must match the evidence of its approved example
+When the launch block's `question` is **I1** ("What does Atlas show about each creator against the
+launch criteria?"), the page must match the evidence of its approved example
 (`skills/page-standard/examples.md`, I1). One page per list, published to a new path per run; a
 re-run of the same list republishes to the same path. The file name is "<Brand> Creator Vetting:
 {list name}". {product} is the product the criteria name, or the brand when they name none.

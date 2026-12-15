@@ -314,8 +314,8 @@ record per `entityId` wins. Every reader of a campaign's pool reads it this way.
 ## The living page
 
 One page per campaign, republished to the same path every run so the link stays stable. It is
-the working list behind question **I1** ("Which creators should we contact for this launch, and
-why?"). The page that answers I1 is the vetting slate built from this pool
+the working list behind question **I1** ("What does Atlas show about each creator against the launch
+criteria?"). The page that answers I1 is the vetting slate built from this pool
 (**Creator vetting**, **The page**), so the result packet's `next` names the vetting agent
 whenever undecided candidates are ready to vet.
 

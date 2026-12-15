@@ -414,20 +414,22 @@ around the next steps.
 - One `data-decision` item per decision. `data-by` is the deadline as `YYYY-MM-DD`, and the same
   date shows in the text. Leave `data-by` out when there is no deadline.
 - Each decision says what happens once it is approved, in the `pb-meta` line.
-- Each decision is a recommendation, so it carries `data-recommend`, its `data-cost`, and a cost
-  line (`recommendations.md` in this folder).
+- Each decision is an ask with a cost (`recommendations.md` in this folder calls every ask a
+  recommendation), so it carries `data-recommend`, its `data-cost`, and a cost line. A decision
+  about people names the choice and leaves it to the reader ("Decide which of the 49 creators to
+  contact"), never the page's answer to it ("Approve the 11 creators").
 
 <!-- block:decisions -->
 ```html
 <section class="pb-card pb-decisions" data-page="decisions" data-block="decisions">
   <h2 class="pb-h">Decisions for you</h2>
   <ol>
-    <li data-decision data-by="2026-11-04" data-recommend data-cost="none"><span>Approve the 11 creators for outreach</span><span class="pb-due">by Nov 4</span>
-      <span class="pb-meta">Approves: the VP of marketing. Then Atlas drafts the 11 first messages.</span>
+    <li data-decision data-by="2026-11-04" data-recommend data-cost="none"><span>Decide which of the 49 creators to contact</span><span class="pb-due">by Nov 4</span>
+      <span class="pb-meta">Decides: the influencer manager. Then Atlas drafts first messages to the creators you choose.</span>
       <span class="pb-meta" data-cost-line>Cost: no spend. The fees are the next decision.</span></li>
     <li data-decision data-by="2026-11-06" data-recommend data-cost="money"><span>Approve a USD 18,400 creator budget</span><span class="pb-due">by Nov 6</span>
-      <span class="pb-meta">Approves: the VP of marketing. Fees come from the brand's fee calculator.</span>
-      <span class="pb-meta" data-cost-line>Cost: USD 18,400 once, the 11 fees from the fee calculator added up.</span></li>
+      <span class="pb-meta">Approves: the VP of marketing. It covers the fees, from the brand's fee calculator, of the creators the influencer manager chooses.</span>
+      <span class="pb-meta" data-cost-line>Cost: USD 18,400 once, the most those fees can add up to.</span></li>
   </ol>
 </section>
 <!-- With no decision: <section class="pb-card pb-decisions" data-page="decisions" data-block="decisions"><h2 class="pb-h">Decisions</h2><p>Nothing needs approval.</p></section> -->
@@ -1024,7 +1026,7 @@ which elements stay the flow's own sections (section 6). "Adds" marks what the b
 the example lacked, so the rebuilt page passes a check the example did not.
 
 <!-- examples-map -->
-**I1, which creators to contact for a launch** (shortlist; the influencer manager reads it)
+**I1, what Atlas shows about each creator against a launch's criteria** (shortlist; the influencer manager reads it)
 
 | Example element | Block |
 | --------------- | ----- |

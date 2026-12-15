@@ -52,7 +52,7 @@ they go on its page. Every element that shows a post (a card, a scored row, a st
 carries the metrics the code's row in `SKILL.md`, section 8, requires, or the reason one is not
 available.
 
-### I1: which creators to contact for this launch, and why
+### I1: what Atlas shows about each creator against the launch criteria
 
 What makes it work: the headline says how many creators were reviewed against which criteria
 and when the reader's decision is due, and every card shows the evidence, plus fees. The approved
