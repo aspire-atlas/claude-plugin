@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-10",
+  "generated": "2026-12-15",
   "source": "apps/api/lib/mcp/tools-list.golden.json",
   "calibrationKeyPattern": "^[a-z0-9]+:[a-z0-9-]{1,48}$",
   "surfaces": {
@@ -78,7 +78,8 @@
         ],
         "paths": [
           "asOrganizationId",
-          "name"
+          "name",
+          "website"
         ]
       },
       "delete_profile": {
@@ -116,6 +117,14 @@
         "paths": [
           "asOrganizationId",
           "asProfileId"
+        ]
+      },
+      "get_card_images": {
+        "required": [
+          "images"
+        ],
+        "paths": [
+          "images"
         ]
       },
       "get_cas_briefs": {
@@ -231,10 +240,6 @@
           "jobId"
         ]
       },
-      "get_more_tools": {
-        "required": [],
-        "paths": []
-      },
       "get_onboarding_form": {
         "required": [],
         "paths": [
@@ -286,6 +291,19 @@
       "list_ad_search_fields": {
         "required": [],
         "paths": []
+      },
+      "list_applicants": {
+        "required": [
+          "reviewId"
+        ],
+        "paths": [
+          "asOrganizationId",
+          "asProfileId",
+          "cursor",
+          "limit",
+          "reviewId",
+          "statuses"
+        ]
       },
       "list_available_hashtags": {
         "required": [
@@ -465,6 +483,7 @@
           "campaignEffectiveStatuses",
           "campaignIds",
           "campaignStatuses",
+          "compare",
           "creatorHandles",
           "cursor",
           "dateFrom",
@@ -476,6 +495,7 @@
           "igMediaIds",
           "isPartnershipAd",
           "limit",
+          "nameContains",
           "objectives",
           "optimizationGoals",
           "primaryAttributions",
@@ -644,6 +664,21 @@
           "widgetExtras"
         ]
       },
+      "send_feedback": {
+        "required": [
+          "category",
+          "feedback"
+        ],
+        "paths": [
+          "agent",
+          "asOrganizationId",
+          "asProfileId",
+          "category",
+          "feedback",
+          "rating",
+          "runId"
+        ]
+      },
       "set_brand_instruction": {
         "required": [
           "agentType",
@@ -741,13 +776,12 @@
         ]
       },
       "update_profile": {
-        "required": [
-          "name"
-        ],
+        "required": [],
         "paths": [
           "asOrganizationId",
           "asProfileId",
-          "name"
+          "name",
+          "website"
         ]
       }
     },
@@ -777,10 +811,6 @@
           "pendingActionId",
           "reason"
         ]
-      },
-      "get_more_tools": {
-        "required": [],
-        "paths": []
       },
       "invite_member": {
         "required": [

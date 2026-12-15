@@ -154,7 +154,7 @@ setup needs fixing (**Run rules** in the agent).
 | `rights` | The newest per post and usage | Cleared for ads, expiring |
 | `affiliate` | The newest per creator and period, and the newest report finding (with `source`) per creator and period | Codes, sales, commission, sales to report |
 | `ledger` | Every finding, the newest per `lineId` | Paid, owed, committed, overdue |
-| `roster-health` | The newest per creator | Roster health segments |
+| `roster-health` | The newest per creator | Roster health facts and the user's decisions |
 | `page` | The newest per key | The dashboard link, and links to every other program page |
 | `snapshot` | The newest, and every snapshot in the term | Changes since the last run, the trend |
 
@@ -169,8 +169,8 @@ instructions.
 
 ### Atlas performance
 
-`list_post_search_fields` and `list_creator_search_fields` once each; use only paths they
-return. Filter path, so `aggs` work.
+Field paths from **Atlas search**; a `list_*_search_fields` census only for a path it does not list.
+Filter path, so `aggs` work.
 
 **Program posts** are the posts that count toward the program, deduped by post id:
 
@@ -178,21 +178,28 @@ return. Filter path, so `aggs` work.
    `posted` or `needs fix`, owed or expected.
 2. **Brand-tagged posts by roster creators.** Posts by creators on the roster at Agreed or later
    (Paused included, Declined, No reply and Dropped left out), from the later of the term start
-   and the creator's `agreedAt` (gifting: the newest `shippedAt`) to today, that carry the
-   partnership marker the census exposes, or name one of the brand's handles in the mentions,
-   or match the brand's name in the text (`match_phrase`). Exclude the brand's own handles.
+   and the creator's `agreedAt` (gifting: the newest `shippedAt`) to today, that tag or mention
+   one of the brand's handles (the `nested` clause on `instagram.mentions` or `tiktok.mentions` in
+   **Atlas search**), or match the brand's name in the text (`match_phrase`). Exclude the brand's own handles.
 
 One `search_posts` call for the set: the ids in 1, or the author and brand conditions in 2,
 `postedAt` from the term start, sorted by `postedAt` descending, limit 100, paged on the cursor
 up to 500. Project the fields of the "Program tracking" row of the required metrics
 (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8), with `media` as the container, never leaf URLs, plus
-`instagram.permalink`, `text`, `instagram.mediaProductType`, the partnership marker, and
+`instagram.permalink`, `text`, `instagram.mediaProductType`, and
 `instagram.account` (container).
-Stories count only when Atlas holds them. Say when the set is capped.
+Stories count only when Atlas holds them. Say when the set is capped: the sums and weekly counts past 5,000 posts,
+and the figures that read only the first 500 past 500 posts.
 
-The same filter with `aggs`: sums of `likeCount`, `commentCount`, `viewCount`; `cardinality` on
-`author.username`; `date_histogram` on `postedAt` by week. The totals come from the `aggs`, the
-cards and the baselines from the hits.
+The same filter once more with `limit: 0` and `aggs` `cardinality` on `author.username`, no
+cursor: `totalHits` is the post count and the `aggs` the distinct creators. `aggs` takes only
+`terms` and `cardinality`, so the sums of `likeCount`, `commentCount` and `viewCount` and the
+weekly counts are added up from the hits. When the set holds more than 500 posts, keep paging the
+first call's cursor past 500, up to 5,000 posts, sending only those three fields and `postedAt`
+with `exclude: ["media", "instagram.account", "tiktok.account", "youtube.account"]` (the cursor
+allows a new projection), and add each page to the sums: every post is counted once. Engagement
+rate, lift, **By type** and **Top posts** read only the first 500, because they need the authors
+and follower counts that the lighter pages leave out.
 
 **Each creator's own baseline.** For each creator with program posts, `search_posts` on their
 username for the 90 days before their first program post, program posts left out, limit 50.
@@ -250,8 +257,9 @@ goal. Never a default target.
 actual ÷ elapsed share, shown only once 14 days or 10% of the term have passed. Before the term
 starts: "Starts {date}". After it ends: the final number against the target, no projection.
 
-Targets, pace, and projections are team view only (**The page**, Who sees what). The page itself
-shows the actual and the change since the last snapshot.
+Targets, pace, and projections are team view only (**The page**, Who sees what). The fields everyone
+sees show the actual and the change since the last snapshot, except the `sales` actual, which is
+an amount and stays in the team view.
 
 ### (b) Funnel
 
@@ -321,7 +329,7 @@ Over the program posts:
 - **Against their own baseline**: per creator, the median engagement of their program posts ÷
   the median of their own posts in the 90 days before. Judged with 2 or more program posts and
   5 or more own posts. The program figure is the median of the creators judged, with the count.
-- **By week**: program posts and engagement per week across the term, from the `aggs`.
+- **By week**: program posts and engagement per week across the term, from the paged hits.
 - **Top posts**: up to six by engagement, as post cards: media, the creator, format, date,
   views, engagement, the creator's own lift, and whether it was a matched deliverable or
   brand-tagged.
@@ -356,9 +364,9 @@ All of it is team view only (**The page**). The budget is labelled as the user's
 
 ### (g) Roster health
 
-From the newest `roster-health` per creator: counts per segment (Star, Steady, Slipping,
-Dormant, Retire, Not enough data), the date of the review, renewals due inside the notice window,
-and the seed-eligible stars. A review older than 30 days says "last reviewed {date}". Creators at
+From the newest `roster-health` per creator: creators reviewed, deliverables missed, decisions
+still open, the date of the review, renewals due inside the notice window, and the creators the
+user picked as seeds. No count by any label on a creator. A review older than 30 days says "last reviewed {date}". Creators at
 Agreed or later with no `roster-health` finding are counted as "not reviewed yet".
 
 ### (h) The attention list
@@ -410,7 +418,7 @@ One finding per run that saves, so the Program manager's status screen, later da
 the quarterly signal read the headline numbers without re-running the dashboard.
 
 `append_insights` per **Influencer program**, **Working state**: role `account_review`, runKey
-`program-{profile}-{slug}-{YYYY-MM-DD}`, kind `went_well` `low`, anchored to the brand's own
+`program-{profile}-{slug}-{YYYY-MM-DD}`, kind `went_well`, anchored to the brand's own
 account on its first linked network (`schema` the network, `entityKind` `account`, `entityId`
 the network's own account id, from `search_creators` on the brand's handle). `idempotencyKey`
 `dash-snap-{slug}-{recordedAt}`. Identity is the program and the date; on a second save the same
@@ -428,12 +436,12 @@ day, the newer `recordedAt` wins.
 | `offLine` | `{declined, noReply, dropped, paused}` |
 | `deliverables` | `{owed, onTime, postedLate, late, missing, needsFix, dueNext7, waived, expectedPosted, expectedNoPost, onTimeRate, disclosure: {found, missing, unclear, checked}}` |
 | `content` | `{assets, clearedForAds, clearedOrganic, expiring30, requested, wanted}` |
-| `performance` | `{posts, creatorsPosting, views, engagement, likesHidden, engagementRateMedian, liftMedian, liftJudged, capped}` |
+| `performance` | `{posts, creatorsPosting, views, engagement, likesHidden, engagementRateMedian, liftMedian, liftJudged, capped}`; `capped` is `{sums, perPost}`: `sums` true when views, engagement and the weekly counts stop at 5,000 posts, `perPost` true when engagement rate and lift read only the first 500 |
 | `spend` | One entry per currency: `{currency, paid, owed, committed, productCost, spentAndCommitted, offersOut, overdue, basis, costPerEngagement}`; `committed` is the ledger's figure, `basis` is `ledger` or `deals` |
 | `sales` | One entry per currency: `{currency, revenue, orders, periods, partial, sourceLabel, roas}` |
 | `budget` | `{amount, currency, used}`, or null |
 | `goals` | One entry per goal: `{metric, target, currency, actual, expected, pace, projected}` |
-| `rosterHealth` | Counts per segment, `notReviewed`, `reviewedAt` |
+| `rosterHealth` | `reviewed`, `missedDeliverables`, `openDecisions`, `notReviewed`, `reviewedAt` |
 | `attention` | Counts per item in **(h)** that has any, keyed by the item's name in lowercase with hyphens (`posts-late-missing-or-needing-a-fix`), never by its number, so counts compare across versions |
 | `notTracked` | The record types shown as not tracked yet |
 | `pageUrl` | The dashboard link |
@@ -460,7 +468,7 @@ shows as "not compared".
 
 **The `page` finding.** On a first publish (no `page` finding with key `dashboard`), write one in
 the same `append_insights` call: `recordType` `page`, `key` `dashboard`, `url`, `title`, anchored
-like the snapshot, `went_well` `low`, `idempotencyKey` `dash-page-{slug}`.
+like the snapshot, `went_well`, `idempotencyKey` `dash-page-{slug}`.
 
 The dashboard writes no other record type and no calibration.
 
@@ -468,105 +476,109 @@ The dashboard writes no other record type and no calibration.
 
 One page per program, title "{Brand} {Program}: Dashboard", republished to the link in the newest
 `page` finding with key `dashboard` (read that artifact with the Artifact tool first). Program
-pages are for the brand's team, never for creators. Load `artifact-design` and
-`artifact-capabilities` before building and `dataviz` before the first chart; apply
-`theme:brand` per **Theme**, **Applying the theme**; draw creators with the creator card
-(**Creator card**, page profile); embed post images per **Creator card**,
-**Images** (`post@240` for top posts, `avatar` for creators); render for `recipient`
-(**Recipient lens**). Status colors (on time, late, missing, needs a fix, ahead, behind) keep
-their meaning under any theme, with an icon and a label.
+pages are for the brand's team, never for creators. The page is the Dashboard template, filled
+from data and rendered with the fill script, per **Influencer program**, **7**, **Pages on the
+Dashboard template**; the agent writes no HTML. Put a saved `theme:brand` in the data's `theme`,
+and embed post images per `templates.md`, section 7.
 
 ### Who sees what
 
-Budget, targets, pace, and every amount live only in page data under `team`, readable by
-Editors (**Influencer program**, **7**). Declare on every publish (the whole object; restating replaces
-the set):
+Budget, targets, pace against a target, projections and every amount live only in page data
+under `team`, readable by Editors (**Influencer program**, **7**), and show through `live.team`.
+Everyone else sees "Team view" in place of each value. The fields everyone sees hold actuals,
+counts, rates and the change since the last snapshot.
 
-```json
-{"db": {"rules": [
-  {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}}
-```
+| Document | What it holds |
+| -------- | ------------- |
+| `team/goals` | `rows`, one per goal in the saved order, then the roster target: `goal`, `target`, `actual`, `expected` (by now), `pace` (Ahead, On pace or Behind), `projected` |
+| `team/spend` | `budget`, for the budget's currency: `used` (spent and committed of the budget, with the percent), `remaining`, `committed` (spent and committed), `offers` (offers out), `basis`. `rows`, one per currency: `currency`, `paid`, `owed`, `committed`, `product`, `overdue` |
+| `team/roi` | `rows`, one per currency, then one per type when two or more types have spend: `scope` ("USD, all types"), `sales`, `source` (the sales source label), `costPerEngagement`, `roas`, `basis` |
+| `team/overdue` | `lines`, the overdue ledger lines, oldest first: `creator`, `kind`, `amount`, `due` |
 
-| Path | What it holds |
-| ---- | ------------- |
-| `team/goals` | Per goal: target, currency, actual, expected by now, pace, projected; `rosterTarget` |
-| `team/spend` | Per currency: paid, owed, committed, product cost, spent and committed, offers out, overdue, the basis, the budget, budget used, and remaining |
-| `team/roi` | Per currency: cost per engagement and ROAS with their basis; per type when shown |
-| `team/overdue` | The overdue ledger lines: creator, kind, amount, currency, due date |
-| `data/users/{id}/done` | Each person's done marks on the attention list |
+A figure that is not tracked yet is stored as "Not tracked yet", never as zero. A currency other
+than the budget's says "not counted toward your budget" in its `committed` words.
 
-Write `team` in one page data batch right after each publish, in every mode but `sample`;
-unattended runs write it as part of publishing (**Influencer program** **9**). The
-page renders the team parts only when the viewer is an Editor and those reads return; everyone
-else sees "Goal: team view" on a goal tile and "Spend and sales: team view" in section (f). On
-first publish say once: "Share this dashboard with your team as Editor to see goals and spend.
-Never share it with creators."
+`live.team` reads them:
 
-### Sections
+- `tiles`, only when a budget is set: "Budget used" (`team/spend`, `budget.used`, comparison
+  "against your budget", `vsField` `budget.basis`), "Remaining" (`budget.remaining`, "left of
+  your budget for the term"), "Spent and committed" (`budget.committed`, "paid, owed and agreed,
+  from the ledger"), and "Offers out" (`budget.offers`, "offered and not yet agreed").
+- `tables`: "Goals" (`team/goals`, `rows`: Goal, Target, Actual, Expected by now, Pace,
+  Projected), "Spend by currency" (`team/spend`, `rows`: Currency, Paid, Owed, Committed, Product
+  cost, Overdue), "Sales and return" (`team/roi`, `rows`: Scope, Sales, Source, Cost per
+  engagement, ROAS, Basis), and "Overdue payments" (`team/overdue`, `lines`: Creator, Kind,
+  Amount, Due; `empty` "Nothing is overdue.").
 
-In this order for lens `team`:
+Goals show as a table, not as meters: the team part draws no meter. On first publish say once:
+"Share this dashboard with your team as Editor to see goals and spend. Never share it with
+creators."
 
-1. **Header**: the program name and term, type chips, "day {n} of {N}" (or "starts {date}" or
-   "ended {date}"), the "Prepared for" chip, and links to every other program page from the
-   `page` findings (Outreach, Negotiation, Order form, Posts, Affiliate, Content library,
-   Content sourcing, Roster health, Ledger). The animated Aspire Atlas mark sits at the top right
-   (**Artifact standard**).
-2. **Attention list** (h): one row per item with the count, the handles, the next step, and the
-   flow, the first marked "Next". Done marks per viewer. Nothing open: "Nothing needs you right
-   now."
-3. **Headline KPIs** (a): a KPI row of stat tiles, each with the actual, the change since the
-   last snapshot, and in the team view the target, a meter of actual against target with a tick
-   at expected by now, and the pace chip.
-4. **Funnel** (b): one horizontal bar per main-line stage, reached counts, one hue (the ordinal
-   ramp per `dataviz`), conversion and median days written beside each step; the off-line counts
-   as a row of chips under it; the "Code live" row for affiliates.
-5. **Deliverables** (c): a stacked bar of owed so far (on time, posted late, late, missing, needs
-   a fix), the on-time and disclosure rates as stat tiles, due in the next 7 days, and expected
-   from gifting apart. Link to the Posts page.
-6. **Content** (d): stat tiles for assets, cleared for ads, cleared for organic, expiring in 30
-   days, requested. The five soonest expiring as rows. Link to the content library: the
-   program's, else the brand-wide one.
-7. **Performance** (e): stat tiles (posts, creators posting, views, engagement, engagement rate,
-   lift against their own posts), a weekly column chart of program posts with engagement as a
-   second chart beside it (never a second axis), the top posts as cards, and a small table by
-   type.
-8. **Spend and sales** (f), team view: paid, owed, committed, product cost, overdue and sales per
-   currency as tiles with their source labels, budget used as a meter, cost per engagement and
-   ROAS with their basis, and the overdue lines. Others see one line: "Spend and sales: team
-   view".
-9. **Roster health** (g): the segment counts as one bar, the review date, renewals due, and a
-   link to the roster page.
-10. **Trend**: once three or more snapshots exist in the term, a small line per headline metric
-    across the snapshots. Fewer: left out.
-11. **Not tracked yet**: every section that showed it, with the flow that fills it, in one list.
-12. **Footer**: "Numbers read from Atlas as of {timestamp}", the term and timezone, the
-    engagement definition (likes plus comments), "spend comes from the ledger's figures, never
-    the fee calculator", "sales come from code reports in
-    their own currency; currencies are never combined", and that images are a snapshot. Then the
-    footnote with the team audience line (**Artifact standard**).
+### The page data
 
-**Lens order** (**Recipient lens**, **Rendering for a lens**):
+- `title`: "How is {program} doing?". `answer`: where the program stands in one sentence, with
+  its number and comparison ("22 of 24 posts owed so far are live, 2 past their due date"), and
+  no target or pace: those are in the Goals table. `takeaway`: "Day {n} of {N}" (or "Starts
+  {date}", "Ended {date}") with the one number behind the answer.
+- `scope`: the lens's reader, the brand, the term as `range`, `question` `I11` (or the launch
+  block's), the brand's handles and every account on a post card, and the program posts per
+  platform.
+- `figures`: three of the headline KPIs (a), never `sales`, the ones the primary lens leads with: the actual,
+  and the change since the last snapshot as the comparison. With no earlier snapshot, the
+  comparison is the count it is a share of ("of 24 owed so far").
+- `sections.kpis`: up to twelve more, each with a comparison, in this order until the cap: the
+  rest of (a) but `sales`; the funnel's weakest conversion step with its median days (b); the on-time rate,
+  the disclosure rate and posts due in the next 7 days (c); assets cleared for ads and rights
+  expiring in 30 days (d); views, engagement rate and lift against the creators' own posts (e);
+  creators reviewed, open roster decisions, and the review date (g). A number with nothing to set it against
+  stays off the page. A section that is not tracked yet has no tile; it is a gap.
+- `insights`: up to three, the strongest findings for the lens, each with its evidence, its
+  comparison and what it means for the program. The first may chart posts owed so far by status
+  (On time, Posted late, Late, Missing, Needs a fix), one bar per program type. Once three or
+  more snapshots exist in the term, the trend in a headline metric is an insight's evidence in
+  words ("3 snapshots, the last the highest").
+- `actions`: the attention list (h) without item 2, in its order, one action per item: the verb and object are
+  the item's next step with its count and up to five handles ("Check posts: 3 late, @a, @b and
+  @c"), the `job` is the flow that handles it, the `owner` is the program's team role, and `due`
+  is the item's own date (a due date, a follow-up date, a renewal date, an expiry) or today when
+  it has none. Item 10's `job` is `creator-outreach` and item 21's is `creator-discovery`; item 1 never
+  reaches the page, since the run stops on it (run rule 1). The first action is `first`. Item 19 names the creators and the
+  count, with the cost kind `team`. Past twelve items, the twelfth counts the rest. Nothing
+  open: one action, the next dashboard run, with its date.
+- `decisions`: the "Your call needed" items (h, item 2), each with its question as `text`, the
+  team role as `approver`, and the section that raised it in `then`. One marked "decide later"
+  says so and comes last. Past six, the sixth counts the rest.
+- `sections.steps`: what is dated ahead, soonest first: posts due in the next 7 days by day,
+  rights expiring in 30 days, renewals due, the next roster review, and the term's end.
+- `sections.posts`: the top program posts, up to six, each with its metrics, its views against
+  the creator's usual, and a `why` line.
+- `evidence`, up to ten lines: the funnel in two (the reached count per main-line stage with its
+  conversion; the off-line counts and the "Code live" count for affiliates); posts expected from
+  gifting, apart from posts owed; performance by type; the five soonest expiring assets in one
+  line; then a link to each other program page from the `page` findings (Posts, Content library,
+  Roster health, Ledger, then the rest while lines remain).
+- `gaps`: the three "Not tracked yet" entries that most change the read, each "{what} is not
+  tracked yet: {the flow that fills it}". The rest go in the chat summary.
+- `method.notes`: the term and timezone; "engagement is likes plus comments"; "spend comes from
+  the ledger's figures, never the fee calculator"; "sales come from code reports in their own
+  currency; currencies are never combined".
+- `footer`: `updated` from the shell clock, the freshness entries, the images-are-a-snapshot
+  note when the page embeds images, and the source line with the team audience line
+  (**Artifact standard**).
 
-- `leadership`: one screen, outcome first. A one-sentence outcome under the header ("{posts}
-  program posts from {creators} creators, {engagement} engagement; on pace for {goal} of {n}
-  goals." in the team view, counts only otherwise), then KPIs, Trend, Spend and sales,
-  Performance with the top three posts, then Funnel. Deliverables, Content, Roster health, and
-  the Attention list collapse into one row of counts at the end, each linking to its section.
-- `team`: the order above. Attention list first.
-- `growth`: KPIs, Performance, Spend and sales (cost per engagement and ROAS lead), Roster
-  health, then the rest.
+**Lenses** (**Recipient lens**, and `templates.md`, section 7, **Lenses**). The primary lens
+picks the answer, the figures and the insights:
+
+- `leadership`: the outcome first ("{posts} program posts from {creators} creators, {engagement}
+  engagement"), the figures and insights on results, and the attention list as one action that
+  counts the open items.
+- `team`: the attention list leads the answer and the actions.
+- `growth`: performance leads, and cost per engagement and ROAS stay in the team table.
 - Any other lens renders `team` and names the flow that serves that lens in the summary.
 
 The page never shows the budget, a target, a maximum, a fee, an amount, a team note, an email
-address, a street address, a draft's text, or a reply's text outside the team view. No amount
-appears in the team view's page shell either: amounts render only from `team` page data.
-
-More than 20 creators: the funnel and the attention list keep counts and five handles per row,
-and the top posts stay at six.
+address, a street address, a draft's text, or a reply's text outside the team documents. More
+than 20 creators: actions keep counts and five handles, and the top posts stay at six.
 
 ## Delivery
 
@@ -624,8 +636,9 @@ posts, sales, and assets. Eight creators across the funnel: two at Complete, one
 Delivered, one Agreed waiting on product, one Contacted, one Declined after replying, one No
 reply. Six deliverables (four on time, one late, one needing #ad), five assets (two cleared for
 ads, one expiring in 30 days), four top posts, one month of code sales, spend from a ledger in
-one currency, a roster review with one star and one slipping, four attention items, and three
-past snapshots for the trend. Render the team view in the page itself, marked "team view".
+one currency, a roster review with one renewal due and one missed post, four attention items, and three
+past snapshots for the trend. The page data sets `example: true` and no `live`: the goals and
+spend are `sections.kpis` tiles whose labels start "Team view:" (**Influencer program**, **7**).
 Declare no page data capability and write nothing. Scale: 8 creators, 4 posts.
 
 ## What the dashboard never does
@@ -635,7 +648,7 @@ Declare no page data capability and write nothing. Scale: 8 creators, 4 posts.
 - Draft, send, or create a mailbox draft. Read a mailbox, or read or change a store.
 - Show a number it does not have as zero, or estimate spend, sales, views, or rights.
 - Use the fee calculator as spend, add currencies together, or convert one to another.
-- Put the budget, a target, an amount, or another creator's terms on the page shell, in a
+- Put the budget, a target, an amount, or another creator's terms in a field everyone sees, in a
   channel post, or anywhere a creator could see it.
 - Look a creator or post up, start discovery, call `append_calibration`, or call a tool in the
   Destructive tools table.

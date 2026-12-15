@@ -7,7 +7,7 @@ owner: 19-affiliate-program
 
 ## What it does
 
-Recommends one move per creator from their sales against the program median and their own trend.
+Proposes a change for the user's call when a creator meets a condition the program's saved terms state (a commission tier's threshold, the hybrid or paid condition), with the creator's figure beside the condition. No answer is recommended.
 
 ## Inputs
 
@@ -16,7 +16,7 @@ Recommends one move per creator from their sales against the program median and 
 
 ## Output
 
-One move per creator with its evidence. Raises, hybrid moves, and promotions are handed to Negotiator (14). Retirements are handed to Promo Codes (20).
+Each proposed change with its evidence, as a your-call item. Raises, hybrid moves, and promotions are handed to Negotiator (14). Retirements are handed to Promo Codes (20).
 
 ## Callable
 

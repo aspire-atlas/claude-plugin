@@ -229,8 +229,8 @@ to that hash opens the card expanded and scrolls to it.
     whose record has nothing in it yet shows "Not recorded yet" under it.
   - **Details to add**: each missing detail as a row with its fix (below).
   - **Concept and variant plan**: the concept and persona Selects, the product, the brief's hooks,
-    CTAs and selling points for the concept, and, for the agency only, the variant plan with its
-    overrides (**Concept and variant plan** below); then the brief state, content state and
+    CTAs and selling points for the concept, and the variant plan (the client's read only while
+    `variantPlanToClient` is on; overrides the agency's) (**Concept and variant plan** below); then the brief state, content state and
     content folder.
   - **Shipping**: the three step timeline, the shipping record and its controls, as in
     **Shipping** below, for this creator.
@@ -400,7 +400,7 @@ after **Details to add**, as a block headed "Concept and variant plan".
 
 **Concept and persona.** The Concept and Persona Selects from **Creator Selection** (**The match
 score**, **Concept and persona**), the same two Selects on the same stamps (`concept` and `persona`
-on `edits/creator-{net}-{handle}-r{round}`), never a second mapping. So the match score, the
+on `edits/creator-{net}-{handle}-r{round}`), never a second mapping. So Creator Selection, the
 card's header chip, this block and the variant plan always name the same concept and persona, and
 a change in either tab shows in the other at once. The concept's choices are the round's live
 concepts (not removed, not deferred); the persona's are that concept's personas. The client reads
@@ -421,7 +421,7 @@ has removed doesn't show here; a part still blank in the brief shows as its brac
 creator with no live concept shows the agency the warning Badge "Needs a concept"; the client sees
 no part of the brief for them.
 
-**The variant plan, agency only.** Under a dashed rule headed "Agency only", a Table of V1 to
+**The variant plan.** For the agency, under a dashed rule headed "Agency only", a Table of V1 to
 V{v}, {v} being the program terms' variants per creator (**Variants per creator**), at most 5.
 Columns: Variant, Framework, Length, Hook, CTA, Live post, and From. On a phone it is a stack of Cards, one
 per variant, with the same fields (**Responsive**, **Tables**).
@@ -481,8 +481,8 @@ profiles and per round edits**).
 | The concept's variant plan changed (V2's hook moved from H1 to H2) | Every creator without an override on that field follows it. One with an override keeps theirs, and its Tooltip adds "The brief now says H2 Demo first", so the Editor can choose "Use the brief's" |
 | A hook or CTA removed from the brief (its stamp `null`), while an override or the brief's plan names it | The cell shows the number struck through with a warning Badge "Broken", "H3 was removed from the brief", and the row's From reads "Broken". It never falls back to another hook or CTA, and Content Review and Ad Performance show the same Badge. For the agency the card's header adds a warning Badge "Plan broken" until it is fixed |
 | A framework renamed or changed in **Frameworks** | Nothing: a variant keeps the code and name it was given, as the brief's plan does (**Frameworks**) |
-| The creator's concept changed (here or on **Creator Selection**) | The Select first opens a Dialog when the creator has overrides: "Change @{handle} to {concept}? Their {k} variant overrides were made for {old concept} and are cleared." Confirming writes the concept, the persona stamp as `null` (as **The match score** says), and a `null` stamp for each override. The plan then follows the new concept's brief. An override whose `lane` isn't the current concept (a concept moved by a pull, say) is never applied: it shows under the Table as "Made for {concept}", with "Clear", until cleared |
-| The concept removed or deferred | Can't happen while the creator is on it: **Remove concept** and **Defer to next round** are disabled while any approved creator in the round is on it. A concept that leaves the round another way (a reset, a restored version) moves the creator to the next live concept **The match score**'s rule finds, else to "Needs a concept", where the plan shows no rows. Either way the overrides are kept and listed as "Made for {concept}", and nothing is read from them until the creator is on that concept again or they are cleared |
+| The creator's concept changed (here or on **Creator Selection**) | The Select first opens a Dialog when the creator has overrides: "Change @{handle} to {concept}? Their {k} variant overrides were made for {old concept} and are cleared." Confirming writes the concept, the persona stamp as `null` (as **Evidence instead of a score** says), and a `null` stamp for each override. The plan then follows the new concept's brief. An override whose `lane` isn't the current concept (a concept moved by a pull, say) is never applied: it shows under the Table as "Made for {concept}", with "Clear", until cleared |
+| The concept removed or deferred | Can't happen while the creator is on it: **Remove concept** and **Defer to next round** are disabled while any approved creator in the round is on it. A concept that leaves the round another way (a reset, a restored version) moves the creator to the next live concept **Evidence instead of a score**'s rule finds, else to "Needs a concept", where the plan shows no rows. Either way the overrides are kept and listed as "Made for {concept}", and nothing is read from them until the creator is on that concept again or they are cleared |
 | The brief reset, restored, imported or rewritten by a brief run | The concept's plan changes as any brief edit does. Creator overrides are not part of the brief and are never reset, restored or nulled with it |
 | The round's brief signed off and locked (**Comments and sign off**, **The locked brief**) | The brief's text is a label for everyone, so no hook, CTA or selling point changes under a card. The variant plan stays editable for the agency, as the brief's own plan does, and so do the overrides: they are Aspire's cut plan, which the client didn't sign. The concept and persona stay editable on the live concepts |
 | A cut already in for the variant (**Content Review**) | Changing that variant's framework, hook or CTA here first opens a Dialog: "V{n}'s cut was made with {old}. Change the plan anyway?" (Master Brief asks the same for the brief's own plan, **The variant plan**.) When a version is added, the page saves the plan it was made with, `plan-v{version}` in `agency/cut-{cut}` (**1e**). Whenever the plan read now differs from the newest version's record, from a card, a brief edit or a pull, the cut shows the agency a warning Badge "Plan changed since this cut", until a newer version is added. A version from before has no record and shows no Badge |
@@ -496,17 +496,17 @@ handle a link to their card's block, so an Editor changing the brief's plan sees
 
 **What the client sees.** The concept and persona as labels, the product, and the brief's
 positioning line, hooks, CTAs and selling points, all of which they read in the brief already.
-Not the variant plan: no framework, length, hook or CTA per variant, no override, and no "Broken"
-Badge. Their **Variants this round** shows V1 to V{v} with each cut's status only. The plan and
-the overrides live only in `agency`, so neither the page itself nor any client readable document
-holds them (**Who sees what**; **1e**, **Checking the roles**).
+While `variantPlanToClient` is on, the plan read only from `plans/{net}-{handle}-r{round}`:
+Variant, Framework, Length, Hook, CTA and Funnel job (the concept's) as labels, never a Live post, From, override
+or "Broken"; off, none. **Variants this round** shows each cut's status only. Overrides and who
+set them live only in `agency`, and the plan is never in the page itself (**Who sees what**; **1e**, **Checking the roles**).
 
 **Reading a creator's variant.** Content Review and Ad Performance name a variant's framework, hook
 and CTA by reading them through this block's rule, never from a copy, so all three tabs agree:
 
 1. Take the concept the cut was made for, its `lane:` in `reviews/cut-{cut}`; on Ad Performance,
    the live post's `lane`, else the cut's. A cut with no
-   `lane:` takes the creator's concept for the round, as **The match score**'s **Concept and
+   `lane:` takes the creator's concept for the round, as **Evidence instead of a score**'s **Concept and
    persona** resolves it.
 2. For variant {n} (from the cut's `variant:`), read each field by the three steps above for that
    concept: an override counts only when its `lane` is that concept, else the concept's plan.
@@ -1036,12 +1036,11 @@ fit and keep the master in Drive or Frame.io.
 #### What the client sees
 
 The tiles, the filter, the creator tabs and their dots, and per variant the poster, "V{n}", the
-version, the stage, the status and the open comments. Not Hook + CTA or Framework: they are the
-creator's variant plan, which is agency only (**Concept and variant plan**, **What the client
-sees**), so those columns and the plan under an empty slot never render for the client or in
-**Preview as client**, and the client's export leaves them out. Showing them would need a client
-readable copy Claude writes at publish and a new **Who sees what** row, which this tab doesn't
-add.
+version, the stage, the status and the open comments. Not Hook + CTA or Framework: this tab
+keeps the creator's variant plan agency only, even while `variantPlanToClient` shows it on the
+card (**Concept and variant plan**, **What the client sees**), so those columns and the plan under
+an empty slot never render for the client or in **Preview as client**, and the client's export
+leaves them out.
 
 The client sees that a cut is With Aspire QA, but works on what was sent to them: their row shows
 the newest version sent, "Version 1 · Aspire is checking version 2", and a cut with no version
@@ -1193,8 +1192,9 @@ yet): one step is 1/30 of a second. The frame number doesn't show, the frame But
 no `frame:`. Once the rate is learned, the Tooltips and the frame number update without a reload.
 
 **Reels safe zone.** An overlay on the frame showing where Instagram's Reels screen covers the
-video: the top 14%, the bottom 35% and 6% at each side are shaded, and the rest has a dashed
-outline, following Meta's guidance for Reels ads. It is drawn over the video's frame, not the
+video, as **CAS paid**, **Text placement and safe zones**, defines it: the top 14%, the bottom 35%
+and the right 15% are shaded, the bottom 20% that the ad's caption and button always cover is shaded
+darker, and the rest has a dashed outline. It is drawn over the video's frame, not the
 letterbox around it, and scales with it. The overlay ignores taps, so the video and drawing work
 through it. A cut whose frame isn't 9:16 still shows it, with the line "This cut isn't 9:16, so the
 safe zone is only a guide." under the player while it is on.
@@ -1711,19 +1711,19 @@ until the file fills it.
 
 | # | Check | Id | Checked by |
 | --- | ----- | --- | ---------- |
-| 1 | The hook lands in the first 2 seconds | `hook` | An Editor |
+| 1 | The hook lands in the first 3 seconds | `hook` | An Editor |
 | 2 | Brand mark in the first 3 seconds | `brand` | An Editor |
 | 3 | Product on screen by 0:04 | `product` | An Editor |
 | 4 | The CTA matches the brief | `cta` | An Editor |
 | 5 | Captions burned in | `captions` | An Editor |
-| 6 | Clear of the Reels safe zones | `safezone` | An Editor, with the overlay (**Reels safe zone**) |
+| 6 | Clear of the Reels safe zones: no text in the darker bottom band | `safezone` | An Editor, with the overlay (**Reels safe zone**) |
 | 7 | Paid partnership disclosure in the final 5 seconds | `disclosure` | An Editor |
 | 8 | Runtime 15 to 60 seconds at 9:16 | `runtime` | The file |
 
 **Each row.** The result Badge (Pass success, Fail warning, Not checked soft, Can't check soft),
 the check's name, and on the right, for the agency in the current round, two ghost Buttons size
 sm, "Pass" and "Fail", with `aria-pressed` and the toggle pressed classes (**Component classes**,
-Review panel). Checks 1, 2, 3 and 7 add a link Button with their window, "Watch 0:00 to 0:02",
+Review panel). Checks 1, 2, 3 and 7 add a link Button with their window, "Watch 0:00 to 0:03",
 "Watch 0:00 to 0:03", "Watch 0:00 to 0:04" and "Watch the last 5 seconds", which seeks to the
 window's start, plays it, and pauses at its end. Check 3 names the creator's product for the round
 under it ("Product: {name}", **Selected Creators**). The Badge's Tooltip says who ticked it and
@@ -1783,7 +1783,8 @@ confirms each one.
 - **The call.** `sample.json` on the default tier, with `cache` left on, once per press. The input
   holds the instruction, the seven checks with their windows, each frame's time in order, {brand},
   the product's name, the hook line and the CTA line from the plan, the safe zone's shares of the
-  frame (**Reels safe zone**), and the shape to answer in: `{checks: {hook, brand, product, cta,
+  frame and its always covered bottom 20% (**Reels safe zone**), with the rule that `safezone`
+  fails only on text in that band, and the shape to answer in: `{checks: {hook, brand, product, cta,
   captions, safezone, disclosure}}`, each `{value: "pass" | "fail" | "unsure", at: seconds or
   null, why: "one sentence"}`. The instruction carries the content review rules: judge only what
   the frames show, never infer speech from pictures, and pass the disclosure only on a visible

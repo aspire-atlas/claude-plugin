@@ -192,8 +192,8 @@ line**. Both come from Atlas. Never invent a post, a quote, a number, or a claim
 **Pick the post.** `search_posts` filtered on the creator's author username on their roster
 network, the last 60 days (widen to 90 once when empty), newest first, limit 30, projecting
 `postedAt`, `url`, `instagram.permalink`, `text`, `mediaKind`, `instagram.mediaProductType`,
-the metrics, the partnership marker, `analysis.transcript`, `analysis.overlayText`, and
-`analysis.brandSafety` when the field census lists them. In this order, take the first that
+the metrics, `analysis.transcript`, `analysis.overlayText`, and
+`analysis.brandSafety`. In this order, take the first that
 exists:
 
 1. A post that mentions or tags the brand ("you posted about us": a warm lead).
@@ -203,7 +203,8 @@ exists:
 3. The creator's strongest recent post against their own median engagement.
 
 Never pick a post with a brand safety category above low risk, a brand red line hit, a paid
-partnership with a saved `competitor`, or any paid partnership when an organic post qualifies.
+partnership with a saved `competitor`, or any post with a paid label when one with no paid label
+qualifies.
 Follow-up 2 uses a different post from the first touch when one qualifies.
 
 **Write the post line** from what the post shows: its caption, transcript, or on-screen text.
@@ -220,9 +221,9 @@ two reasons (`creator-vetting-{profile}` prefix), their discovery rationale in t
 posts against `brand:summary`. Word it for the creator: who their audience is and why that
 matters to the brand. Never a score, a tier, a ranking, or "we vetted you".
 
-**Team notes shape, never show.** A `creator:*` calibration with stance approve, maybe, or note
+**Team notes shape, never show.** A `creator:*` calibration with the team's stance (approve, note, or maybe)
 can change the ask ("great, but only for Reels" makes the paid ask Reels). It is never quoted or
-paraphrased in a draft. The same holds for vetting flags and maybes.
+paraphrased in a draft. The same holds for vetting evidence and the team's decisions.
 
 When no post qualifies, leave the bracketed blank `[a recent post of theirs]` in the draft, list
 it under `blanks`, and say so in the summary. A draft with a blank is never sent.
@@ -368,7 +369,7 @@ Subject: Re: {first-touch subject}
 Hi {first name},
 
 {a second post line, from a different post}. We're putting the {program} group together
-{timing line}, and you'd be a great fit to {offer short}.
+{timing line}, and we'd love you to {offer short}.
 
 Would a quick call help? Reply with a time that works.
 
@@ -396,7 +397,7 @@ worries at all. The door's open if you'd like to {offer short} later.
   key term} for {program} at {Brand}. Interested? Happy to share details here or by email."
 - Follow-up 1 and 2: "Hi {first name}, bumping this in case it got buried: {offer short}. Any
   questions, just ask."
-- Close-out: "Last note from us on {program}. No worries if it's not a fit, and the offer
+- Close-out: "Last note from us on {program}. No worries if the timing's not right, and the offer
   stands if you change your mind."
 
 ## Follow-up timing
@@ -445,7 +446,7 @@ For each reply:
 
    | Class | What the reply says | Record (roster) | Next move |
    | ----- | ------------------- | --------------- | --------- |
-   | `declined` | No, not now, not a fit | Stage Declined, `waitingOn` none, `nextFollowUpAt` cleared | Nothing |
+   | `declined` | No, not now, not for me | Stage Declined, `waitingOn` none, `nextFollowUpAt` cleared | Nothing |
    | `counter` | Names a fee, asks for more, or wants different terms | Stage Negotiating, `waitingOn` brand | `atlas-creator-negotiation` (`mode: counter`) |
    | `details` | Sends shipping details, sizes, or a product choice | Stage Details received, `waitingOn` brand. The summary never holds the address | `atlas-product-fulfillment`, which records the details from the reply text the main thread passes |
    | `accepted` | A gifting creator says yes to the product (**Influencer program**, **Who owns a deal**) | Stage Agreed, `waitingOn` brand. No `terms` finding: the deal is the program's `terms.gifting` | `atlas-product-fulfillment` (details request) |
@@ -512,11 +513,11 @@ Sending mail stays on Needs approval: the reply check sends nothing.
 | ------ | ---- | -------------- |
 | `draft`, unsent | `action_item` `low` | `out-draft-{slug}-{entityId}-{template}-{channel}-{recordedAt}` |
 | `draft`, sent (O3) | `went_well` | `out-sent-{slug}-{entityId}-{template}-{channel}-{sentAt}` |
-| `reply` | `went_well` `low` | `out-reply-{slug}-{entityId}-{channel}-{receivedAt}` |
+| `reply` | `went_well` | `out-reply-{slug}-{entityId}-{channel}-{receivedAt}` |
 | `roster`, active | `action_item` `medium` | `out-roster-{slug}-{entityId}-{recordedAt}` |
 | `roster`, Declined | `needs_improvement` | same |
 | `roster`, No reply | `action_item` `low` | same |
-| `page` | `went_well` `low` | `out-page-{slug}-outreach` |
+| `page` | `went_well` | `out-page-{slug}-outreach` |
 
 **Fields this reference adds.** On `draft`: `to` (`creator` or `manager`), `postUrl` (the post
 the draft cites), `blanks` (the bracketed blanks left), `offerShown` (`invite`, `open-fee`,
@@ -525,7 +526,7 @@ the draft cites), `blanks` (the bracketed blanks left), `offerShown` (`invite`, 
 finding.
 
 **The page link.** On the outreach page's first publish, write one `page` finding: anchored to
-the brand's own account on its first linked network, `kind` `went_well` `low`, `detail.key`
+the brand's own account on its first linked network, `kind` `went_well`, `detail.key`
 `outreach`, `url`, `title`, idempotencyKey `out-page-{slug}-outreach`. It goes in the same
 `append_insights` call as the run's other approved writes (O1 or O4); an unattended run may
 write it on its own. Read the link back from the newest `page` finding with key `outreach`.
@@ -562,7 +563,7 @@ written to Atlas**). The page is for the brand's team, never for creators. Load
 8. **No reply yet**: creators past their tier window since the last note, and creators at No
    reply, with the date of the last note.
 9. **Creators**: creator cards (**Creator card**, page mode), grouped by stage,
-   with no fit ring unless a vetting or discovery fit score is on record. `{DETAILS}`: type,
+   with no score of any kind. `{DETAILS}`: type,
    stage, channels, last contact, next follow-up, waiting on, the post the first touch cited,
    and "Your call needed" with the question when one is open.
 10. **Footer**: "numbers come from Atlas as of {timestamp}", the fee rate label when a fee is

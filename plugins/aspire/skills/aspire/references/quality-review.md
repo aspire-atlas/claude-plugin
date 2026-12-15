@@ -110,14 +110,14 @@ on the page as not applicable, with the reason, never silently skipped.
 
 | Target | 4.x n/a | R checks n/a (**Reader standard**) |
 | ------ | ------- | ------------ |
-| A proposal, pitch, or RFP response | none | R2 unless it cites social data; R12; R13 unless it cites posts; R14 unless it cites accounts |
+| A proposal, pitch, or RFP response | none | R2 unless it cites social data; R12; R13 unless it cites posts; R14 unless it cites accounts; R15 unless it compares or states a share |
 | A plugin report or signal (readout, market signal, quarterly signal, profile, post analysis, ad reuse) | 4.6 Commercial, 4.8 People (unless it names a team) | none |
 | A plugin brief, shortlist, or vetting page | 4.8 People | none |
 | A plugin dashboard or program page (org dashboard, program dashboard, ledger, CAS campaign, orchestrator, order form) | 4.7 Proof | R3 when the page is a tracker with no single question; R4's three-insight cap |
 | A plugin working page (content review, outreach, negotiation, fulfillment, deliverable tracker, affiliate, roster health, content sourcing, content library, shops plan) | 4.7 Proof, 4.8 People | R3 when the page is a tracker with no single question; R4's three-insight cap |
 | Any other plugin page | 4.6 Commercial, 4.7 Proof, and 4.8 People, unless the page shows prices, case studies, or a team | none |
 | A plugin deck (PPA pitch) | none | none |
-| A decision audit page | 4.5 to 4.10 | R3 to R6, R10, R12, R13, R14 |
+| A decision audit page | 4.5 to 4.10 | R3 to R6, R10, R12, R13, R14, R15 |
 | A quality review's own page | not reviewed | not reviewed |
 
 On any plugin page, **R2** is n/a when the page shows no social data, or when it covers one post,
@@ -363,37 +363,50 @@ next steps concrete enough to act on. Three to six strengths; never pad.
 ## 7. The page
 
 Title "{Work title} Review". One page, published per `publish`: with the Artifact tool (`artifact`),
-as a full HTML file (`file:{path}`), or not at all (`none`). A re-review reads `earlier_review`
-first; when it is an artifact link and `publish` is `artifact`, publish with `url` set to it, so
-the team keeps one link. Load `artifact-design`, and `dataviz` for any chart. Apply the brand's
-saved theme when there is a profile (**Theme**, **Applying the theme**), semantic colors excepted.
-Sections, in order, with these exact headings where quoted:
+as the printed page saved to the path (`file:{path}`), or not at all (`none`). A re-review reads
+`earlier_review` first; when it is an artifact link and `publish` is `artifact`, publish with `url`
+set to it, so the team keeps one link. The page is the Verdict template, filled from data and
+rendered with the fill script (`skills/page-standard/templates.md`, sections 1, 2 and 7); it writes
+no HTML, and the template sets the layout. Put the brand's saved theme in the data's `theme` when
+there is a profile; the verdict keeps its semantic colors. Its argument fits the first screen at
+1280×800, and within two screens at 390px wide:
 
-1. **Header:** the mark at the top right and the "Prepared for" chip per **Artifact standard**; the
-   work's title and where it lives; the verdict stamp (Ready, Ready with fixes, Not ready) and its
-   one-sentence reason; the coverage line (**4.0**).
-2. **"Before you send"**: each Critical finding in one line, the top three fixes, and the share
-   steps from **4.11**, item 4. It fits the first screen at 1280×800, and within two screens at 390px
-   wide.
-3. **"Scorecard"**: a PASS, FAIL, or N/A tile for each brief requirement (**4.1**), then one for each
-   check, each with its one-line reason.
-4. **Findings, worst first:** id, severity, check, title, where, the quote, why it matters, the fix.
-5. **Strengths:** three to six, each with its quote.
-6. Each of these inside a `<details>` element that starts closed, left out under the same rules as
-   before: the **consistency table** (item, one place says, another says, fix; **4.4**; left out
-   when empty); the **feasibility chart** (budget or capacity against what is promised, with the
-   per-unit math; **4.5**; left out when it does not apply); the **data access table** (each live
-   read, connector, outside tool, or private link; who can see it; who cannot; the fix; shown
-   whenever **4.11** found anything); **suggested fixes** (before-and-after mock-ups of the two to
-   four biggest fixes, drawn in CSS, with placeholders highlighted); the full **check before
-   sending** list (facts to source or confirm (**4.3**), the Atlas re-check results when it ran,
-   timecodes not verified (**4.15**), and who must share what with the reader (**4.11**, item 4));
-   and, on a re-review, **earlier findings** (each fixed, still open, or no longer applies).
-7. **Footer:** the coverage line again, then the source line per **Artifact standard**, section
-   3, **Review pages**, with the rubric version and the team audience line (a review is for the
-   team, never the work's reader).
+- `title`: "Is {work title} ready to send?". `answer`: the verdict (Ready, Ready with fixes, Not
+  ready) and its one-sentence reason. `scope.reader` is the team (a review is for the team, never
+  the work's reader); `scope.range` is a short coverage label of up to 60 characters ("All 24
+  slides, notes not seen"), and the full coverage line (**4.0**) is the method's first note.
+  `scope.platforms` lists the networks the work cites; when it cites none, one platform at 0
+  posts with the note "The work cites no social posts", and `R2` in `scope.na`.
+- `sections.verdict`: `call` is the verdict; `status` `ok` for Ready, `warn` for Ready with fixes,
+  `bad` for Not ready; `reason` is the one-sentence reason; `checks` is the scorecard: each brief
+  requirement (**4.1**), then each check, as `bad` (FAIL), `ok` (PASS), or `flat` (N/A), each
+  `note` its one-line reason. FAILs come first; past twelve rows, keep the eleven worst and count the
+  rest by status in the twelfth (`templates.md`, section 7, **Lists past their limit**).
+- `insights`: each Critical finding, or the three worst findings when there is none, each with
+  its quote as `evidence`, where it sits and the check it fails as `comparison`, and why it matters
+  and the fix as `so`. Source `Our read`.
+- `actions`: the findings worst first, ranked: the fix as verb and object, its id, severity,
+  check, and place in `effect`, the owner as the flow or person that made the work, its job (the
+  /aspire job of the flow that made the work when it is one, otherwise `quality-review` for the
+  re-review after the fixes), and its cost. The share steps from **4.11**, item 4, follow. Twelve
+  actions at most, and the share steps always fit: findings take at most twelve minus the share
+  steps, and past that the last finding slot counts the rest ("Fix the other 6 findings, listed
+  in the fixes block"). Every finding stays in the fixes block (**8**). With no finding and no share step, the one action
+  is sending the work as it is (owner: the requester). `decisions`: anything only the requester can
+  decide (who may see a figure, whether to send with a High finding open).
+- `evidence`: three to six strengths, each with its quote; the consistency rows (**4.4**), the
+  feasibility math (**4.5**), the data access rows (**4.11**), the facts to source or confirm
+  (**4.3**), the Atlas re-check results when it ran, and the timecodes not verified (**4.15**), each
+  as one line, left out under the same rules as before; on a re-review, each earlier finding as
+  fixed, still open, or no longer applies. Past ten lines, the tenth counts the rest, and the
+  audit trail lists them (outside the summary's word count).
+- `method`: the rubric version and what the review could not see. `confidence`: how much of the
+  work the review could read.
+- `footer.source`: the source line per **Artifact standard**, section 3, **Review pages**, with
+  the rubric version and the team audience line.
 
-The page scrolls vertically only: no horizontal scroll at 390px wide.
+A suggested fix is a highlighted placeholder (`{budget}`) in the action's words, never a drawn
+mock-up.
 
 ## 8. Output to the main thread
 
@@ -497,7 +510,7 @@ Judge only what it prints. Never open the page file with the Read tool or read i
 comments, or its script. Without Python, read the file and judge only the text between its tags,
 leaving out `script` and `style`, and set `textFrom` to `html`.
 
-**What it checks, on every line.** The seven checks in **English rules**, **The rules**, which the
+**What it checks, on every line.** The eight checks in **English rules**, **The rules**, which the
 main thread also holds its own chat messages to. Read that table before judging, cite each fix by
 its row number there, and add no check of your own. Text marked `[quoted: ...]` is someone else's
 words (a caption, a creator's name): never fix it. Handles, hashtags, links, and emails stay as
@@ -537,7 +550,7 @@ by the writing rules in **6**.
        "replace": "Posts that show the toy as a gift or as part of a daily routine got 1.27 times the views of the account's usual post.",
        "why": "A stack of nouns and a bare multiplier: the reader cannot tell what was compared with what."},
       {"id": "EN2", "level": "Must", "check": 6, "where": "Shortlist heading",
-       "text": "Top 5 creators to contact", "replace": null,
+       "text": "5 creators to contact", "replace": null,
        "why": "The table under it lists four creators. Check whether a fifth was dropped or the heading should say 4."}
     ]
   }
@@ -656,6 +669,20 @@ by the writing rules in **6**.
 `firstTask` to `null`, and the fixes come from source order alone. A view the renderer could not
 take is left out of `views`, with the reason in that fix list as a Must on the **Mobile** or
 **Dark mode and access** row.
+
+**A page held by the UX review.** When a publish pass returns `"uxReview": {"status": "blocked"}`,
+the page was saved as a file, not published, because a Must is still open
+(`skills/page-standard/ux-review.md`). The main thread names each open Must in one line and asks
+with `AskUserQuestion`: "Fix it first (Recommended)" or "Publish it as it is". It relaunches the
+publish pass with the person's words added to `uxReview` as `personFix`, or with
+`uxReview.publishOpen` set to `true`.
+
+**A page held by the page check.** When a publish pass returns a `page-check` block with `"held":
+true`, the page was saved as a file, not published, because a scripted check still fails
+(`skills/page-standard/SKILL.md`, section 4, step 5). The main thread names each failing check in
+one line, in plain words, and asks with `AskUserQuestion`: "Fix it first (Recommended)" or "Publish
+it as it is". It relaunches the publish pass with the person's words in `pageCheck.personFix`, or
+with `pageCheck.publishFailing` set to `true`.
 
 **Examples.** Good: the monthly program report in the examples library, after its UX review: the
 answer, then three takeaways with their copy text shown, then the steps, on one phone screen. Bad:

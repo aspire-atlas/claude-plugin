@@ -64,7 +64,7 @@ The theme changes:
 - Categorical chart series, in order.
 - Display and body fonts.
 - The creator card's surfaces, text, muted text, borders, corners, and fonts, and its brand color
-  (the fit ring, the main button, selected chips).
+  (the main button, selected chips).
 
 The theme never changes:
 
@@ -151,9 +151,9 @@ default" is `retract_calibration` behind its own Destructive tools confirmation.
 
 | Option | When shown | Leads to |
 | ------ | ---------- | -------- |
-| Research {domain} (Recommended) | A domain is known: the `sourceRef` of a `web` calibration, or a site the user named this session | Web discovery |
+| Research {domain} (Recommended) | A domain is known: the brand's website per **Onboarding**, The brand's website (on a request with none on file, asked before T1; never ahead of an offer), or a site the user named this session | Web discovery |
 | Paste our design tokens | Always | **Design tokens first**, on the pasted file |
-| I'll type the website | Not when this is an offer (the free text field takes a domain) | Web discovery on the typed domain |
+| I'll type the website | Not when this is an offer, and not when the website question was just asked (the free text field takes a domain) | Web discovery on the typed domain |
 | Start from preset directions | Always | Presets |
 | Skip for now | Only when this is an offer, not a request | `decline:theme`, stop |
 
@@ -465,7 +465,6 @@ exactly as its own reference describes. Map the roles onto the page's own tokens
 | Headings and large numbers / everything else / data and code | `font-display` (with `font-stretch: var(--font-display-stretch)`) / `font-body` / `font-mono` |
 | Card and panel corners | `radius`, when set |
 | Creator cards | `surface`, `text`, `muted`, `border`, `radius`, `brand-ink`, and the display and body fonts, through the override in **Creator card** below |
-| Creator profile page | The same roles plus `chart-1` and `chart-2` for its charts, through **Creator profile** below |
 | Status chips, verdicts, deltas, and alerts | Unchanged: the page's semantic colors |
 
 ### Header
@@ -503,7 +502,7 @@ mode and navy in dark mode. With a theme saved, add the override below right aft
 style block. It maps every card token to the theme: surfaces, text, muted text, borders, the
 brand color, corners, and fonts. The declarations are repeated under each mode selector, so
 they beat the card's own dark-mode rules (the same specificity, placed later). Use `brandInk`
-rather than `brand`, because the card draws its fit ring as text on the card surface.
+rather than `brand`, because the card draws its brand color as text on the card surface.
 `brandInk` equals `brand` whenever the brand already reads there.
 
 **On a page**, the override reads the page tokens from **Page tokens** above:
@@ -523,24 +522,6 @@ The plugin draws no creator card as an inline widget (**Creator card**, **Where 
 renders**), so the override has no widget form.
 
 The card's ok and warn tiles keep their semantic colors; the neutral tile follows the theme.
-
-### Creator profile
-
-The full-page creator profile (**Creator profile**) is page only, so it has no widget
-variant. Add this block after the creator card override. It maps the profile's surfaces, text,
-borders, brand color, and chart series to the theme, in each mode. The sentiment and brand
-safety colors (`--ac-neg`, `--ac-neu`, the ok and warn dots and tiles) keep their semantic values.
-
-```html
-<style>
-.acp,:root[data-theme="light"] .acp{--ac-card:var(--surface);--ac-fg:var(--text);--ac-muted:var(--muted);--ac-border:var(--border);--ac-soft:var(--bg);--ac-brand:var(--brand-ink);--ac-on-brand:var(--surface);--ac-chart-1:var(--chart-1);--ac-chart-2:var(--chart-2,var(--muted))}
-@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .acp{--ac-card:var(--surface);--ac-fg:var(--text);--ac-muted:var(--muted);--ac-border:var(--border);--ac-soft:var(--bg);--ac-brand:var(--brand-ink);--ac-on-brand:var(--surface);--ac-chart-1:var(--chart-1);--ac-chart-2:var(--chart-2,var(--muted))}}
-@media screen{:root[data-theme="dark"] .acp,.dark .acp{--ac-card:var(--surface);--ac-fg:var(--text);--ac-muted:var(--muted);--ac-border:var(--border);--ac-soft:var(--bg);--ac-brand:var(--brand-ink);--ac-on-brand:var(--surface);--ac-chart-1:var(--chart-1);--ac-chart-2:var(--chart-2,var(--muted))}}
-.acp{font-family:var(--font-body)}
-.acp h1,.acp h2,.acp .acp-big{font-family:var(--font-display);font-stretch:var(--font-display-stretch)}
-.acp .acp-panel,.acp .acp-note{border-radius:var(--radius,12px);box-shadow:none}
-</style>
-```
 
 ### The CAS campaign page
 
@@ -573,7 +554,7 @@ foreground, so the Atlas default stands, and the fallback is noted for editors a
 says.
 
 The creator card on that page takes this override in place of the one in **Creator card**. Its
-fit ring uses `--ring`, which reads as text on the card. The ok and warn tiles keep their
+`--ring` reads as text on the card. The ok and warn tiles keep their
 semantic colors.
 
 ```html

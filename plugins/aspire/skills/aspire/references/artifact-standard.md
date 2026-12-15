@@ -19,7 +19,7 @@ The two pieces say everything the page needs to say about itself:
 - **When:** the "as of" time in the source line, which changes every time the page is republished or
   its data is refreshed. There is no separate prepared date.
 
-What a page says, part by part, and the R1 to R14 checks (**Reader standard**) it passes before
+What a page says, part by part, and the R1 to R15 checks (**Reader standard**) it passes before
 it is published are set by the shared skill `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`.
 This file sets only the mark, the source line, and how a page prints (section 6).
 
@@ -122,8 +122,7 @@ check script finds it in this file only.
   the team audience line.
 - **Pages with no Atlas data** (the first-run starter page, the setup-needed cards): carry the mark,
   and replace the source line with "No Atlas data on this page."
-- **The order form**: Contributors edit it, so its header shows "Last edited {time}" from the page
-  data `updatedAt` beside the freshness chip; its source line is the standard one with the team audience line.
+- **The order form**: its source line is the standard one with the team audience line.
 - **Inline widgets** (the theme preview, drawn only when the user asks to see it): the small mark,
   28px, in the corner that is free. A widget that shows Atlas data adds one line under it: "Source:
   Aspire Atlas cross-platform indexing ({networks}), as of {asOfDate}. Internal use only." The full

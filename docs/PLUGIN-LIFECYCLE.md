@@ -83,13 +83,16 @@ Do not develop from a folder that is mounted read-only or delete-restricted (som
    bash scripts/check-channel.sh develop
    bash scripts/check-tool-contract.sh
    bash scripts/check-agent-roster.sh
+   bash scripts/check-agent-triggers.sh
    bash scripts/check-artifact-standard.sh
+   bash scripts/check-page-templates.sh
    bash scripts/check-orchestration.sh
    bash scripts/check-calibration-keys.sh
    bash scripts/check-agent-specs.sh
    bash scripts/check-palette.sh
    bash scripts/check-skill-args.sh
    bash scripts/check-directory.sh
+   bash scripts/check-person-verdicts.sh
    ```
 4. Open a PR into `develop` and fill in its template (the checklist from `docs/STANDARD.md`). Required: one approval (a code owner's for the paths in `.github/CODEOWNERS`), the `validate` check green, conversations resolved.
 5. Merge. Within about a minute:
@@ -298,12 +301,12 @@ bash scripts/check-channel.sh develop   # or main
 Everything in this repository ships to customers. A plugin meant only for Aspire's own team does not go here: it belongs in a separate private repository with its own marketplace (see `CLAUDE.md`).
 
 1. Branch from `develop` as for any feature.
-2. Create `plugins/<name>/` with `.claude-plugin/plugin.json` (`name`, `displayName`, `description`, `author`, `homepage`, `repository`, `license`; no `version`), a `README.md`, and its `skills/`. Agents are named `atlas-<name>.md`; list each in a skill's agent hand-off and Model tiers tables and in the plugin README's agent table, as `aspire` does.
-3. Share files with `aspire` by symbolic link, never by copy. Every agent carries the artifact standard's agent block verbatim, and that block names `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/artifact-standard.md` and `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, which reads `reader-standard.md` and runs the script in `page-check.md`, so the plugin links those four paths and the two animated marks in `assets/` to `aspire`'s files:
+2. Create `plugins/<name>/` with `.claude-plugin/plugin.json` (`name`, `displayName`, `description`, `author`, `homepage`, `repository`, `license`; no `version`), a `README.md`, and its `skills/`. Agents are named `atlas-<name>.md`; list each in an agent hand-off table (a skill's `SKILL.md` or its `references/agents-menu.md`) and a skill's Model tiers table and in the plugin README's agent table, as `aspire` does.
+3. Share files with `aspire` by symbolic link, never by copy. Every agent carries the artifact standard's agent block verbatim, and that block names `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/artifact-standard.md` and `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, which reads `reader-standard.md` and runs the script in `page-check.md` with the banned phrases in `glossary.md` and the fixes in `rubric.md`, so the plugin links those six paths and the two animated marks in `assets/` to `aspire`'s files:
    ```bash
    mkdir -p plugins/<name>/skills/aspire/references plugins/<name>/skills/page-standard plugins/<name>/assets
    ln -s ../../../../aspire/skills/aspire/references/artifact-standard.md ../../../../aspire/skills/aspire/references/reader-standard.md plugins/<name>/skills/aspire/references/
-   ln -s ../../../aspire/skills/page-standard/SKILL.md ../../../aspire/skills/page-standard/page-check.md plugins/<name>/skills/page-standard/
+   ln -s ../../../aspire/skills/page-standard/SKILL.md ../../../aspire/skills/page-standard/page-check.md ../../../aspire/skills/page-standard/glossary.md ../../../aspire/skills/page-standard/rubric.md plugins/<name>/skills/page-standard/
    ln -s ../../aspire/assets/aspire-animated.svg.md ../../aspire/assets/aspire-animated-small.svg.md plugins/<name>/assets/
    ```
    The checks require real links to `aspire`'s files; a copy fails. Claude Code copies the target of a link that stays inside the marketplace when it installs the plugin, and the release zip stores the target's contents. Before the plugin's first official release, install it from the org catalog (through the mirror) and from a release zip, and confirm the linked files arrive there too.

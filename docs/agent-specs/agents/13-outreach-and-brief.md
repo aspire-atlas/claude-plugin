@@ -18,7 +18,7 @@ When creators are approved, I want a personal first message naming a real post o
 
 | Code | Question | Primary reader | Kind of page | Approved example |
 | ---- | -------- | -------------- | ------------ | ---------------- |
-| I4 | Send the holiday brief to our top 20 creators. | Creators | Plan | None yet |
+| I4 | Send the holiday brief to the 20 creators on our holiday list. | Creators | Plan | None yet |
 
 ## Skills carried (6)
 
@@ -47,7 +47,7 @@ Every shared skill in [`../shared/`](../shared/). Not counted above.
 
 ## Trigger phrases
 
-- "send the holiday brief to our top 20 creators"
+- "send the holiday brief to the 20 creators on our holiday list"
 - "write to the approved creators"
 - "draft outreach for the program"
 - "who do we need to reach out to"
