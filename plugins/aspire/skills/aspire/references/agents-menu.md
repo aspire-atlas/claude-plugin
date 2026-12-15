@@ -88,6 +88,7 @@ Where step 5 above hands each agent off. Each named section owns the connection 
 | `atlas-cas-creative-review` | Phase 1, then Phase 2 + 3, then **CAS creative review** |
 | `atlas-product-truth` | Phase 1, then Phase 2 + 3, then **Product truth** (it runs only inside the CAS pitch) |
 | `atlas-cas-pitch` | Phase 1, then Phase 2 + 3, then **CAS pitch** |
+| `atlas-cas-storyboard` | Phase 1, then Phase 2 + 3, then **CAS pitch**, step 7b (it runs only inside the CAS pitch, from the deck's Review) |
 
 ## Older agent names
 

@@ -84,7 +84,8 @@ ID = {"description": "L4", "metrics": "M1", "freshness": "F1", "images": "C2, C3
 FLOW = {"atlas-affiliate-manager": "affiliate", "atlas-campaign-orchestrator": "orchestrator",
         "atlas-creator-negotiation": "negotiation", "atlas-creator-outreach": "outreach",
         "atlas-daily-insights-report": "readout", "atlas-weekly-insights-report": "readout",
-        "atlas-product-fulfillment": "fulfillment", "atlas-profile-analyst": "account-review"}
+        "atlas-product-fulfillment": "fulfillment", "atlas-profile-analyst": "account-review",
+        "atlas-cas-storyboard": "cas-pitch"}
 CODE = re.compile(r"(?<![A-Za-z0-9])([IPOA][0-9]+)(?![A-Za-z0-9])")
 
 def rel(path):

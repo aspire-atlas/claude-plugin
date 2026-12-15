@@ -67,6 +67,7 @@
   "notTemplated": {
     "ppa-pitch": "Its page is a deck with a fixed set of eleven slides (ppa-pitch.md), not a page.",
     "product-truth": "It publishes no page: it returns a result file that the CAS pitch saves and shows on its claims slide.",
-    "cas-pitch": "Its plan pass publishes nothing; its page is a deck the build pass makes (cas-pitch.md), not a page."
+    "cas-pitch": "Its plan pass publishes nothing; its page is a deck the build pass makes (cas-pitch.md), not a page.",
+    "cas-storyboard": "It publishes no page: it draws frames into the pitch model, which the CAS pitch puts on its storyboard slides."
   }
 }

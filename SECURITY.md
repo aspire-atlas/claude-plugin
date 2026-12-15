@@ -15,7 +15,7 @@ Email **security@aspire.io** with a description, reproduction steps, and impact.
   - is written out in full in the plugin, where anyone can read it, and is never downloaded;
   - uses only the Python standard library and Pillow, and runs only when Python is already installed;
   - starts no other programs and installs nothing;
-  - only reads public web pages and images the flow names (Aspire's image server, the brand's website, its logo and product images, Google Fonts), or files Claude saved in the same temporary folder;
+  - only reads public web pages and images the flow names (Aspire's image server, the brand's website, its logo and product images, Google Fonts, and storyboard frames an image tool you picked made), or files Claude saved in the same temporary folder;
   - writes nothing except up to three logo files in the folder where it runs, and prints its results;
   - runs through the same permission checks as any command Claude runs.
 
@@ -26,6 +26,8 @@ Email **security@aspire.io** with a description, reproduction steps, and impact.
   When a campaign's applicant export is imported for an applicant review, each applicant's contact details and application answers are kept with their record in your Atlas organization and in the campaign's review Sheet, after you confirm. Payment and tax columns, and card numbers and IBANs found in any other answer, are left out before Claude reads the rows, as `plugins/aspire/skills/aspire/references/applicant-csv.md` defines them. The plugin tells you to share the review Sheet only inside your team, never with a client. When you export a review's applicants for Aspire, the CSV file is saved on your computer and holds each applicant's name, email, handles, and the calls on them; phone numbers and addresses are left out.
 
   The quality review reads only the work you name: through a Google Drive connector you connected (its read and download tools), the Artifact tool, or a file you attach. When Drive returns no text for a deck, it may open that one deck's presentation view in a browser tool already connected to the session, where you are signed in yourself, and read the page text. It never edits, moves, shares, or comments on the file, and writes nothing to Atlas.
+
+  The CAS pitch draws storyboard frames only when you say yes at the deck's Review. With no image tool connected, Claude draws them itself as SVG files in the same temporary folder, with no credits. With one connected, it uses the tool you pick in that question, which names the tool and that drawing uses your credits on it; it never connects a tool or picks one for you. Each frame from a tool is resized by the image snippet into that folder, and a frame never shows a real person, a logo, or text.
 
   The PPA pitch builds its PowerPoint file with the PowerPoint skill already in the session, never with a snippet of its own. For Google Slides it hands you the file to open in Google Drive, or, with a Google Slides connector you have connected, builds the deck there only after you confirm.
 

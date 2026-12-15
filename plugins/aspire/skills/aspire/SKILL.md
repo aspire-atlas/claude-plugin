@@ -187,6 +187,7 @@ Basic work (reading what Atlas holds, publishing a page, drafting a message) run
 | `atlas-cas-creative-review` | inherit | Judges cuts from video frames |
 | `atlas-product-truth` | inherit | Judges which lines conflict, qualify or report a verdict across pages |
 | `atlas-cas-pitch` | inherit | Writes the client's creative strategy |
+| `atlas-cas-storyboard` | inherit | Draws each concept's frames for the client's deck |
 
 Record the model in the decision log's launch line (**Decision audit**) as one clause ("on
 sonnet", "on the session model", "on opus by request").
