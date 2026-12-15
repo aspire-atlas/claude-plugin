@@ -62,6 +62,8 @@ ALLOW = [
      ["fit-or-match-score"], "the fill script's person-verdict rule must refuse this stat"),
     ("scripts/fixtures/page-templates/fail-person-verdict-stat-fit-band.json", "\"label\": \"Fit band\"",
      ["fit-or-match-score"], "the fill script's person-verdict rule must refuse this stat, while a follower band passes"),
+    ("scripts/fixtures/page-templates/fail-person-verdict-criterion-score.json", "\"label\": \"Match score of 80 or more\"",
+     ["fit-or-match-score"], "the fill script's person-verdict rule must refuse a criterion named for a score"),
     ("scripts/fixtures/page-templates/fail-person-verdict-group-book.json", "\"group\": \"Book now\"",
      ["person-rank"], "the fill script's person-verdict rule must refuse this group"),
     ("scripts/fixtures/page-templates/fail-person-verdict-insight-handle.json", "\"text\": \"@dadbuildsit is the best of the pool\"",

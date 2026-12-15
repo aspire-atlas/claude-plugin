@@ -48,13 +48,16 @@ METRICS = (("views", "Views"), ("likes", "Likes"), ("comments", "Comments"), ("s
 CRITERIA = {"met": "Met", "not-met": "Not met", "no-data": "No data"}
 # A creator's page shows evidence and never a score, rank, tier or call on the person (templates.md,
 # section 3). The words come from glossary.md, section 3, the list scripts/check-person-verdicts.sh
-# reads too: its rules are refused in every reader field, and its judged words in the fields a
-# person is ordered or grouped by, in a creator's summary, criteria labels, tags and stats, and in
-# any takeaway, insight or decision line that names a creator's @handle.
+# reads too: its rules are refused in every reader field, its judged words in the fields a
+# person is ordered or grouped by, in a creator's summary, tags and stat values, and in any
+# takeaway, insight or decision line that names a creator's @handle, and its stat names in a
+# stat's label. A criterion's label is the brand's own saved words ("Audience matches the US"),
+# so only the rules read it.
 NAMED_FIELDS = re.compile(r"^(takeaway|insights\[\d+\]\.\w+|decisions\[\d+\]\.\w+)$")
 # A handle names the creator unless it owns the content the sentence judges ("@a's build video").
 HANDLE = re.compile(r"(?<![\w.])@\w+(?!\w)(?!['\u2019]s (?:[\w-]+ )?(?:posts?|videos?|reels?|cuts?|clips?|content|ads?|drafts?|hooks?)\b)")
-JUDGED_FIELDS = re.compile(r"^(order|sections\.creators\[\d+\]\.(group|summary|tags\[\d+\]|criteria\[\d+\]\.label|stats\[\d+\]\.(label|value)))$")
+JUDGED_FIELDS = re.compile(r"^(order|sections\.creators\[\d+\]\.(group|summary|tags\[\d+\]|stats\[\d+\]\.value))$")
+STAT_LABELS = re.compile(r"^sections\.creators\[\d+\]\.stats\[\d+\]\.label$")
 CONFIDENCE = {"high": "pb-ok", "medium": "pb-warn", "low": "pb-bad"}
 CHECK_WORDS = {"ok": "Pass", "warn": "Fix", "bad": "Fail", "flat": "Not checked"}
 # A post's line per insight keeps its symbol in the text, so it reads without color.
@@ -583,7 +586,7 @@ def banned_phrases(glossary):
     return found
 
 def person_words(glossary):
-    """glossary.md's words that judge a person: ([(rule, what, pattern)], the judged words)."""
+    """glossary.md's words that judge a person: ([(rule, what, pattern)], the judged words, the stat names)."""
     block = re.search(r"^<!-- person-verdict-words -->\n%sjson\n(.*?)\n%s\n<!-- /person-verdict-words -->$" % (FENCE, FENCE), glossary, re.S | re.M)
     if not block:
         raise ValueError("glossary.md has no person-verdict-words block")
@@ -591,11 +594,11 @@ def person_words(glossary):
     who = "(?:%s)" % spec["who"]
     found = [(r["rule"], r["what"], re.compile("|".join("(?:%s)" % p.replace("{who}", who) for p in r["patterns"]), re.I))
              for r in spec["rules"]]
-    return found, re.compile(spec["judged"], re.I)
+    return found, re.compile(spec["judged"], re.I), re.compile(spec["statNames"], re.I)
 
 def person_verdicts(data, verdicts):
     """A score, rank, tier or call on a person in the page's words, or a judged word where people are ordered or grouped."""
-    patterns, judged = verdicts
+    patterns, judged, stat_names = verdicts
     errs = []
     for path, value in reader_text(data):
         if QUOTED.search(path) or path == "order":
@@ -605,7 +608,7 @@ def person_verdicts(data, verdicts):
             if found:
                 errs.append(("person-verdict", path, "gives %s (\"%s\"); show the evidence and leave the decision to a person (glossary.md, section 3)" % (what, found.group(0))))
     for path, value in reader_text(data.get("sections", {}).get("creators", []), "sections.creators"):
-        found = JUDGED_FIELDS.match(path) and judged.search(value)
+        found = (JUDGED_FIELDS.match(path) and judged.search(value)) or (STAT_LABELS.match(path) and stat_names.search(value))
         if found:
             errs.append(("person-verdict", path, "judges the creator (\"%s\"); show a fact the person can check, such as a follower count or a criterion met (glossary.md, section 3)" % found.group(0)))
     for path, value in reader_text({k: data[k] for k in ("takeaway", "insights", "decisions") if k in data}):

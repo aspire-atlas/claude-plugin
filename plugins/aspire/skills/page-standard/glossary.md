@@ -86,7 +86,8 @@ a draft) may still be judged against its brief.
 
 This is the one list of those words. The fill script (`page-fill.md`) refuses each rule's patterns
 in a page's reader text and the `judged` words in the fields a person is sorted or grouped by (a
-Shortlist's `order`, a creator's `group`, `tags`, and stat labels and values), and
+Shortlist's `order`, a creator's `group`, `summary`, `tags`, and stat values), the `statNames`
+in a creator's stat labels, and
 `scripts/check-person-verdicts.sh` refuses the patterns in every plugin file. `{who}` in a pattern
 stands for the person nouns in `who`. Patterns are Python regular expressions matched in any case.
 To change what is refused, change it here; nothing else changes.
@@ -96,6 +97,7 @@ To change what is refused, change it here; nothing else changes.
 {
  "who": "(?:creators?|applicants?|members?|affiliates?|candidates?|influencers?)(?:'s|s')?(?![\\w'])(?! (?:posts?|content|cuts?|ads?|videos?|drafts?|clips?|briefs?|formats?)\\b)",
  "judged": "\\b(scor\\w*|fits?|match\\w*|rank\\w*|rating\\w*|rated|grade\\w*|tier\\w*|(?<!follower )(?<!follower-)band\\w*|best|best of|strongest|weakest|worst|top|recommend\\w*|verdict\\w*|approve\\w*|reject\\w*|maybe|risky|unsafe|align\\w*|priorit\\w*|pick(s|ed)?|outperform\\w*|book (now|first))\\b",
+ "statNames": "\\b(scor\\w*|fits?|match\\w*|rank\\w*|rating\\w*|rated|grade\\w*|tier\\w*|(?<!follower )(?<!follower-)band\\w*|verdict\\w*|align\\w*|priorit\\w*)\\b",
  "rules": [
   {"rule": "fit-or-match-score", "what": "a fit or match score or rating on a person", "patterns": [
    "\\b(fit|match|matching)[ _-]?(scor(e|es|ed|ing)|ratings?|grades?)\\b",
