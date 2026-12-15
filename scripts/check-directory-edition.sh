@@ -65,7 +65,7 @@ budget "$src"
 for d in agents hooks commands server-agents skills/page-standard; do
   [ ! -e "$src/$d" ] || err "$src/$d: the directory edition ships no $d (docs/PLUGIN-LIFECYCLE.md, section 14)"
 done
-skills=$(find "$src/skills" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | tr '\n' ' ')
+skills=$(for d in "$src"/skills/*/; do if [ -d "$d" ]; then basename "$d"; fi; done | sort | tr '\n' ' ')
 [ "$skills" = "$p " ] || err "$src/skills holds '${skills% }'; the edition ships one skill, $p"
 
 # The page template, with the mark it pastes, stays small, and no script fills or checks it.
