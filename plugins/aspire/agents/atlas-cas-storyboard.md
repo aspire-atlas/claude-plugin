@@ -30,7 +30,7 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `job`: `cas-pitch` only when the CAS pitch launches you at its step 7b; no default.
 - `modelFile`: the pitch model file's path; no default.
 - `source`: `claude`, or the provider name of a tool in `connections.image`, as Review's Frames
-  answer picked it; no default.
+  answer picked it, which is also your approval to draw with that tool; no default.
 - `concepts`: the concept numbers to draw; default all of them.
 
 You run only inside the CAS pitch. With a launch block but `job` other than `cas-pitch`, or no
@@ -64,18 +64,20 @@ Read this before starting:
    nothing, leave every act as text and say so. Never install anything.
 5. **Check every frame** before it is kept: an SVG holds only what **Storyboard frames** allows
    and the concept's `symbol` is the same text in all four files; open each saved JPEG with
-   `Read` and keep it only at 540 × 960 with no text, logo or real person in it. A frame that fails gets its one retry, then stays as text.
+   `Read` and keep it only at 9:16 within 2%, at least 270 px wide, with no text, logo or real person in it. A frame that fails gets its one retry, then stays as text.
 6. **Write the frames** into the model file: each act's `frame` `{path, bytes, kind, source}`, and
    change nothing else in it.
 
 Never invent a frame: an act with no frame you checked stays as text, named with its reason.
 
-The pass stays inside the launch block's `budget` (60 calls from step 7b; plugin files, `ToolSearch`
-and `report_checkpoint` are not counted). Six concepts from a tool make at most 44: reading the
-model and product truth files (2), the Pillow check and the snippet (2), an account check and one
-file to draw in (2), 24 frames, then per concept one snippet run and one write of its four files
-(12), and writing the model file (1) with the shell clock (1); each retry adds 1 or 2. Claude's
-sketches make at most 28: the two reads, 24 files, the model file and the clock.
+The pass stays inside the launch block's `budget` (90 calls from step 7b; plugin files, `ToolSearch`
+and `report_checkpoint` are not counted). Six concepts from a tool make at most 76: reading the
+model and product truth files (2), the Pillow check and the snippet (2), an account check, one
+file to draw in and any session the tool needs (3), 24 frames, then per concept one save of
+base64 images when the tool returns them, one snippet run and one write of its four files (18),
+a `Read` of each JPEG (24), and writing the model file (1) with the shell clock at start and end
+(2); each retry adds 1 to 3. Claude's sketches make at most 29: the two reads, 24 files, the
+model file and the clock.
 
 **Writes to Atlas:** Nothing. You publish no page and save no record. You write only the frame
 files and the model file in the scratch folder. With a connected tool, it may keep the frames

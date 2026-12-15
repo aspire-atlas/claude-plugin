@@ -119,7 +119,7 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
 
    **7b. Storyboard frames.** Launch `atlas-cas-storyboard` with `job` `cas-pitch`, `modelFile`,
    `source` (`claude`, or the tool's `provider` from `connections.image`), `concepts` (all, or
-   the one to redraw), `budget` `{calls: 60, minutes: 20}` and, for a tool, `approved.write` true
+   the one to redraw), `budget` `{calls: 90, minutes: 25}` and, for a tool, `approved.write` true
    from the Frames answer. Then run `revise` with `frames: true`, say in one line how many frames were
    drawn, by whom, and any act left as text, and ask Review again without the Frames question.
 8. **Save.** After "Ready, save to Atlas", launch `pass` `record` with `approved` naming the
@@ -485,7 +485,7 @@ concept, in concept order (9, 10 and 11 for concept 1, then for concept 2, and s
 | 7 | One shoot: 3 hooks + 1 body + 2 CTAs + 15 b-roll = 21 assets, into the variants | Once | Never |
 | 8 | Concepts, each with its one job | Once | Never |
 | 9 | Concept page: who it's for, the big idea, what gets filmed, the trigger, what it's built off with its source, the selling points with their claim sources, where the copy came from | Per concept | Never |
-| 10 | Storyboard: the four acts (hook, body, b-roll, CTA), each with its spoken line and shot. An act with a `frame` shows it above its line and shot, each frame 28cqw tall in one row of four, with "Illustration, not the final creator or look" under it; the speaker notes say who drew them ("Claude's sketches" or the tool's name). An act with none shows as text | Per concept | Never |
+| 10 | Storyboard: the four acts (hook, body, b-roll, CTA), each with its spoken line and shot. An act with a `frame` shows it above its line and shot, each frame up to 28cqw tall in one row of four, all four shrunk together until every line and shot fits above the footer, with "Illustration, not the final creator or look" under it; the speaker notes say who drew them ("Claude's sketches" or the tool's name). An act with none shows as text | Per concept | Never |
 | 11 | Casting: the three casting criteria and the guardrail, then the options (**Options**), each with followers, talks to camera /100, Reels hook rate, Reels interaction rate, paid history, partnership readiness, a fit paragraph ending "Weakness: …", the `step` label, and three top posts with views | Per concept | Never |
 | 12 | The variant grid: the scheme's name and reason, then every variant with length, hook, body, b-roll and CTA, by number from the one-shoot list. A part left out on purpose reads "None" | Once | Never |
 | 13 | What the ads will and won't say | Once | Never |
@@ -558,17 +558,20 @@ attribute or link outside the file. Each is saved as `cas-frame-{brand-slug}-r{r
 in the scratch folder.
 
 **A connected tool** (`source` its provider): load only that tool's own tools that draw an image,
-and those it needs first to draw one (an account check, one file a run to draw in), with
+and those it needs first to draw one (an account check, one file a run to draw in, and any session the tool needs before drawing), with
 `ToolSearch`; never one that connects, shares, publishes or deletes. Ask for each image at 540 ×
 960. Every prompt holds the act's shot and spoken line, the concept's setting and the fixed
 character description, word for word, and asks for an illustration with no text, logo or real
 person. Once a concept's four frames are made, since their links can expire, run the **Images**
 snippet (**Creator card**) once on all four as `--quality=80 --format=jpeg 'post@270=<link>'`, a
-540 × 960 JPEG each, and write each data URI's bytes to
+JPEG of up to 540 × 960 each, and write each data URI's bytes to
 `cas-frame-{brand-slug}-r{round}-c{n}-{act}.jpg` in the scratch folder with one command. A tool
-that returns the image itself, not a link, has it saved to the scratch folder first, and the
-snippet runs on that file (`file://`). Look at each saved JPEG before keeping it. A frame that
-fails (refused, timed out, or unusable: not 9:16, or text, a logo or a real person in it) gets one
+that returns the image as base64 text, not a link, has the concept's images written to the scratch
+folder first with one command, each as `cas-frame-{brand-slug}-r{round}-c{n}-{act}.src.png` (the
+image's own extension), and the snippet runs on those files (`file://`); a tool that returns only
+a picture, with no link or base64 text, can't be saved, so those acts stay as text under Data gaps.
+Look at each saved JPEG before keeping it. A frame that fails (refused, timed out, or unusable: not
+9:16 within 2%, narrower than 270 px, or text, a logo or a real person in it) gets one
 retry, never more; it then stays as text and is named under Data gaps. Without
 Pillow, draw nothing with the tool: every act stays as text, and tell the user that Pillow is
 needed to use their tool. Never install anything.

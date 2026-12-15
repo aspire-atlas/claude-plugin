@@ -333,7 +333,7 @@ from a message that carries it (**11**).
 - `run` is `interactive` or `unattended`; `scope` is what the setup reply settled, or the flow's own
   window, without what the flow does not use.
 - `approved`, by level: `write` is the Save answer from the setup reply or the storyline call
-  (`false` on a `draft` pass), or the flow's standing approval in an unattended run; `send` names
+  (`false` on a `draft` pass; `atlas-cas-storyboard`'s Frames answer), or the flow's standing approval in an unattended run; `send` names
   each recipient, order, or payment approved one by one; `spend.cap` is the Credits answer (**2**):
   `null` only for "No cap", a CAS campaign's discovery, and an unattended discovery run under its
   cadence, the list's handle count for a scheduled screening batch (its schedule stands in for
