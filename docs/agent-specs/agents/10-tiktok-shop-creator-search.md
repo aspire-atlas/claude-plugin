@@ -45,7 +45,7 @@ Every shared skill in [`../shared/`](../shared/). Not counted above.
 
 - "find TikTok Shop creators for {product}"
 - "who sells products like ours on TikTok Shop"
-- "rank Shop creators by GMV"
+- "list Shop creators with their GMV"
 - "who should we invite to our TikTok Shop"
 - "which affiliates actually sell"
 

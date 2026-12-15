@@ -741,7 +741,7 @@ it.
 ### 3.16 Score row
 
 **Holds:** one piece of content in a ranked list: a thumbnail, what it is, a score bar out of 100,
-a verdict chip, and one note. Use it for ranked posts and ranked ad candidates. The score and the
+a verdict chip, and one note. Use it for ranked posts and ranked ad cuts. The score and the
 chip judge the content against its brief, never the creator who made it; never use it for people.
 
 - The score bar's width is the score. The verdict chip uses the status tokens; a verdict that is

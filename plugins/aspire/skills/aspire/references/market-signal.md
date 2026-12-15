@@ -350,7 +350,7 @@ Ranking (**Recipient lens**, Headline and rank by the reader's result), as it ap
   evidence), then friction with quotes. No marketing gloss.
 - **PMM:** framing by product with verbatim phrases grouped by theme and competitor, share of
   voice by message, and gaps where the brand's positioning has no creator language behind it.
-- **Performance and Creative:** the ranked reuse candidates with their openings, and a line
+- **Performance and Creative:** the ranked posts to reuse, with their openings, and a line
   offering the `atlas-ad-reuse` agent for the cut list.
 - **Campaign:** three bullets: what the brand won on, the language to borrow, and what to
   avoid, for the next brief.

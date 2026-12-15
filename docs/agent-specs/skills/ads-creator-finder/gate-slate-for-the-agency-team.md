@@ -19,7 +19,7 @@ Builds the per-lane slate the agency reviews before the client sees it at Gate 2
 
 One row per creator per lane with the lane's criteria as met, not met, or no data, the four
 figures (hook rate, Reels interaction rate, past paid partners, partnership readiness), each post
-that hits a red line with its link, and the agency's pick note, never price. No row carries a
+that hits a red line with its link, and the agency's casting note, never price. No row carries a
 call: the agency picks the slate and the client starts at "Unreviewed".
 
 ## Callable
