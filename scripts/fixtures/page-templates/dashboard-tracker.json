@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "template": "dashboard",
+  "example": true,
+  "title": "Did every creator in the fall ambassador program post what they agreed?",
+  "answer": "20 of 24 posts owed so far are up (18 on time). 2 late, 1 missing, 1 needs a fix.",
+  "takeaway": "Checked Nov 23, 2026, with 3 grace days.",
+  "scope": {
+    "reader": "the influencer program lead",
+    "brand": "Brightside Toys",
+    "range": "Sep 1 to Nov 22, 2026",
+    "question": "I5",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "instagram:makerjune",
+      "instagram:tinytinkerers",
+      "tiktok:dadbuildsit"
+    ],
+    "platforms": [
+      {
+        "network": "instagram",
+        "posts": 17
+      },
+      {
+        "network": "tiktok",
+        "posts": 3
+      },
+      {
+        "network": "youtube",
+        "posts": 0,
+        "note": "No program posts there."
+      }
+    ]
+  },
+  "figures": [
+    {
+      "label": "Posts up of posts owed so far",
+      "value": "20 of 24",
+      "comparison": "18 of 24 at the last check",
+      "status": "warn",
+      "source": "Atlas"
+    },
+    {
+      "label": "On-time rate",
+      "value": "90%",
+      "comparison": "18 of the 20 posts up",
+      "status": "ok",
+      "source": "Atlas"
+    },
+    {
+      "label": "Posts that need a fix",
+      "value": 1,
+      "comparison": "2 at the last check",
+      "status": "warn",
+      "source": "Atlas"
+    }
+  ],
+  "insights": [
+    {
+      "text": "The late and missing posts sit with two creators.",
+      "evidence": "@tinytinkerers has 2 late posts; @makerjune has 1 missing post.",
+      "comparison": "the other 6 creators are up to date",
+      "so": "Chase both this week, before their next posts are due.",
+      "source": "Atlas"
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Ask",
+      "object": "@buildwithmaya to add the paid partnership label to her Nov 8 Reel",
+      "owner": "Influencer program lead",
+      "due": "2026-11-25",
+      "effect": "Every paid post disclosed",
+      "job": "deliverable-tracker",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Atlas",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Chase",
+      "object": "@makerjune's November Reel, due Nov 14, 9 days past due, grace ended Nov 17",
+      "owner": "Influencer program lead",
+      "due": "2026-11-25",
+      "effect": "Atlas has no posts from @makerjune since Nov 10",
+      "job": "deliverable-tracker",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Atlas"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Does @tinytinkerers' Nov 21 Reel fill her second November post?",
+      "approver": "the influencer program lead",
+      "by": "2026-11-26",
+      "then": "The tracker counts it once you confirm in chat.",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "text": "Stories to confirm by hand: 2, from @buildwithmaya and @dadbuildsit.",
+      "source": "Atlas"
+    }
+  ],
+  "gaps": [
+    "Stories: Atlas holds few of them, so a Story deliverable is confirmed by hand."
+  ],
+  "confidence": {
+    "level": "medium",
+    "why": "Posts come from Atlas; Stories are confirmed by hand."
+  },
+  "sources": [
+    "Program records and posts Atlas holds, Sep 1 to Nov 22, 2026"
+  ],
+  "drafts": [
+    {
+      "draft": "Chase notes to @makerjune and @tinytinkerers",
+      "waitsOn": "Waiting on you to approve them"
+    }
+  ],
+  "sections": {
+    "kpis": [
+      {
+        "label": "Late",
+        "value": 2,
+        "comparison": "1 at the last check",
+        "status": "warn",
+        "source": "Atlas"
+      },
+      {
+        "label": "Missing",
+        "value": 1,
+        "comparison": "0 at the last check",
+        "status": "bad",
+        "source": "Atlas"
+      },
+      {
+        "label": "Due in the next 7 days",
+        "value": 4,
+        "comparison": "4 creators, 1 each",
+        "status": "flat",
+        "source": "Atlas"
+      },
+      {
+        "label": "Waived",
+        "value": 0,
+        "comparison": "none this term",
+        "status": "flat",
+        "source": "Atlas"
+      },
+      {
+        "label": "Disclosure rate",
+        "value": "95%",
+        "comparison": "19 of 20 posts up",
+        "status": "ok",
+        "source": "Atlas"
+      }
+    ],
+    "creators": [
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "name": "Maya Ortiz",
+        "group": "Ambassador",
+        "summary": "Proposed: 6 of 6 owed so far are up, all on time; the Nov 8 Reel needs the paid partnership label.",
+        "stats": [
+          {
+            "label": "Owed so far",
+            "value": "6",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posted",
+            "value": "6",
+            "source": "Atlas"
+          },
+          {
+            "label": "On time",
+            "value": "6",
+            "source": "Atlas"
+          },
+          {
+            "label": "Needs a fix",
+            "value": "1",
+            "source": "Atlas"
+          },
+          {
+            "label": "This month",
+            "value": "2 of 2",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "account": "instagram:makerjune",
+        "href": "https://www.instagram.com/makerjune/",
+        "name": "June Park",
+        "group": "Ambassador",
+        "summary": "5 of 6 owed so far are up; the November Reel, due Nov 14, is missing.",
+        "stats": [
+          {
+            "label": "Owed so far",
+            "value": "6",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posted",
+            "value": "5",
+            "source": "Atlas"
+          },
+          {
+            "label": "Missing",
+            "value": "1",
+            "source": "Atlas"
+          },
+          {
+            "label": "This month",
+            "value": "1 of 2",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "href": "https://www.instagram.com/tinytinkerers/",
+        "name": "Tiny Tinkerers",
+        "group": "Ambassador",
+        "summary": "4 of 6 owed so far are up, 2 late since Nov 20; the Nov 21 Reel may fill the second post: confirm in chat.",
+        "stats": [
+          {
+            "label": "Owed so far",
+            "value": "6",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posted",
+            "value": "4",
+            "source": "Atlas"
+          },
+          {
+            "label": "Late",
+            "value": "2",
+            "source": "Atlas"
+          },
+          {
+            "label": "This month",
+            "value": "0 of 2",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "href": "https://www.tiktok.com/@dadbuildsit",
+        "name": "Sam Reed",
+        "group": "Gifting",
+        "summary": "A post is hoped for, not owed: 1 posted on Nov 12, inside the window.",
+        "stats": [
+          {
+            "label": "Expected, not owed",
+            "value": "posted",
+            "source": "Atlas"
+          }
+        ]
+      }
+    ],
+    "posts": [
+      {
+        "href": "https://www.instagram.com/reel/EXAMPLE6/",
+        "account": "instagram:buildwithmaya",
+        "postedAt": "Nov 8, 2026, 6:15 PM ET",
+        "metrics": {
+          "views": 88300,
+          "likes": 5120,
+          "comments": 233
+        },
+        "usual": "1.7x her usual",
+        "why": "Fills Maya's November Reel, on time. Disclosure: no paid partnership label; add it."
+      }
+    ],
+    "steps": [
+      {
+        "when": "Nov 25",
+        "what": "@buildwithmaya and @makerjune: one Reel each due."
+      },
+      {
+        "when": "Nov 27",
+        "what": "@dadbuildsit: gifting post window closes."
+      },
+      {
+        "when": "No date set",
+        "what": "@tinytinkerers: one Story."
+      }
+    ]
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {
+        "account": "instagram:brightsidetoys",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:brightsidetoys",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:makerjune",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-23"
+      }
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas. Not for any decision. Internal use only. Not for public publishing."
+  },
+  "method": {
+    "notes": [
+      "Grace days: 3 after each due date.",
+      "Cards are grouped by program type, then by handle A to Z.",
+      "A paid partnership label the brand's Meta partnership data does not show is unclear and checked on the post itself."
+    ]
+  }
+}

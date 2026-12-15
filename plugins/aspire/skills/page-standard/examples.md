@@ -34,8 +34,10 @@ the skeleton and the blocks alone.
 | Code | Kind of page | Reader | Built by flow |
 | ---- | ------------ | ------ | ------------- |
 | I1 | Shortlist | The influencer manager | Creator vetting, on a pool from creator discovery |
+| I4 | Plan | The influencer manager | Creator brief, campaign mode |
+| O1 | Readout | The social team | Weekly insights report, or the profile analyst for one account |
 | O3 | Readout, split | Marketing leadership | Market signal, leadership page |
-| P1 | Plan | Paid social, then creative | Ad reuse |
+| P1 | Shortlist | Paid social, then creative | Ad reuse |
 <!-- /examples -->
 
 ## Contents
@@ -50,23 +52,28 @@ they go on its page. Every element that shows a post (a card, a scored row, a st
 carries the metrics the code's row in `SKILL.md`, section 8, requires, or the reason one is not
 available.
 
-### I1: which creators to contact for this launch, and why
+### I1: what Atlas shows about each creator against the launch criteria
 
-What makes it work: the headline is the decision ("49 creators reviewed. Contact 11 this week."),
-with a reason for every yes, maybe, and no, plus fees and expected return. Before the list, the
-page shows what works with the product, where people get stuck, and what that means for picking,
-and every check names the finding it comes from.
+What makes it work: the headline says how many creators were reviewed against which criteria
+and when the reader's decision is due, and every card shows the evidence, plus fees. The approved
+example also scored and sorted the creators into yes, maybe, and no; a page built from it leaves
+that out, since the plugin directory refuses a page that scores, ranks, or flags a named person
+(`SKILL.md`, section 3, Pages about people). Before the list, the page shows what works with the
+product, where people get stuck, and what that means for picking, and every check names the
+finding it comes from.
 
-1. A headline with how many were reviewed and how many to contact, and by when.
-2. A verdict tally: yes, maybe, and no with counts and the reasons behind each column.
-3. A card per creator to contact, grouped by the brief's audiences, with subtotals and any open
-   slot named. Each card holds the reason, proof posts, metrics, the fee and where it came from,
-   the expected return when the run worked one out, and a "watch" line.
-4. Every Maybe carries the one question that would settle it, or is marked as a backup.
-5. Everyone left out, grouped by reason, with their score and why not.
-6. Next steps in order, each with its week and the creators it covers.
+1. A headline with how many were reviewed, against which saved criteria, and when the decision is due.
+2. The order the cards are in, as the reader chose it (name, follower count, date added).
+3. A card per creator reviewed, grouped by the brief's audiences when the reader asks, with
+   subtotals. Each card holds each criterion as Met, Not met, or No data with what Atlas holds,
+   each red line one of their posts hits with the post, proof posts, metrics, the fee and where it
+   came from, and any decision a person already recorded.
+4. Each criterion with no data says what is missing and what would fill it.
+5. No one is left out of the cards for a call the agent made; a creator the reader already
+   decided against shows that decision.
+6. Next steps in order, each with its week and the creators the reader picked.
 7. A clock from offers to the first read of results.
-8. How the verdict was made: both scores, the verdict lines, the weights, and every correction.
+8. How the evidence was gathered: the criteria, the red lines, the posts read, and every correction.
 9. What people are doing well with the product: a chart of views against each creator's usual
    (the post's views divided by the creator's 90-day median) by what the post does, with how many
    posts were measured and named example posts for each pattern.
@@ -77,6 +84,57 @@ and every check names the finding it comes from.
 12. What we look for: each check names the finding it comes from ("Doing well", "Challenge 3",
     "Reach", "US supply"), with a 1, ½, or 0 mark per creator and the bar for a yes in plain
     words; a check a finding suggests but the brand hasn't saved is a proposed change in Decisions.
+
+### I4: a dated creator plan for a season or launch, sent to the creators
+
+What makes it work: a late, crowded season becomes a plan the influencer manager can run from the
+page. The headline is the plan and its deadline, every step has a date and a reason, every creator
+has one job and one tracked code, and rules for the first 72 hours say what to do with each post.
+
+1. A headline with how many creators, the condition, and the deadline ("15 creators who already
+   post about the brand, if offers go out Monday and the deal is set by Wednesday"), and the
+   strategy in one sentence.
+2. A timeline of the dated milestones, each with its day count from today: offers out, launch, the
+   sale days, and the shipping cut-off.
+3. Why this plan: up to three findings, each a multiple of the creators' usual views with the post
+   count behind it, a thin one marked as thin.
+4. A late-start note when time is short: booking lead times, rate pressure, and the draft and
+   approval dates.
+5. Next steps in order, each with its date and its reason.
+6. What the brand must settle before the deal (price, retailer link, stock, codes), with a worked
+   per-order example of what each order leaves after the discount, product cost, fees, and the
+   creator's payout.
+7. Creators and fees: the total at target, at opening offers, and at the maximum, and what is not
+   priced yet, named.
+8. Who posts when: each creator's moment and kind of post.
+9. Contract terms to agree (what, what to ask for, why) and a 72-hour rule table: boost, leave,
+   re-cut, or pause, by multiple of the creator's usual views.
+10. A reporting rhythm with dated reviews and recaps.
+11. Evidence: a post card behind each finding, with its multiple, date, and handle.
+12. The creator brief itself.
+
+### O1: why last week's posts did well, and whether it is a pattern
+
+What makes it work: the headline is a creative finding, not a total. It names what the best posts
+shared and how much of the week's views and shares they drew, ties each finding to the posts, their
+openings, and their asks, measures against a typical week, and names every gap.
+
+1. A headline with the creative pattern and its share of the week's views and shares, and a line on
+   the week's change and what did least.
+2. Tallies per platform against the typical week, with the post counts.
+3. A team update ready to paste, with a version for each audience the page names.
+4. What the best posts had in common: ranked post cards, each with its cover, opening, and the ask
+   to viewers.
+5. A creative choices table: choice, posts, views, against typical, and shares per 1,000 views.
+6. A chart of recent weeks' posts against a typical post, by group, with any excluded outlier named
+   and why.
+7. Comment themes, with the ask that drew the comments counted.
+8. A read of each platform that went differently, with one test to run.
+9. Next week: decisions and steps.
+10. The week in numbers against the 8-week median, with the date views were read.
+11. Every post: views, against typical, likes, comments, and shares, newest first.
+12. What is missing, named: reach, follower growth, saves, retention, and the platforms not read.
+13. How it was worked out: the sources, the baseline, and how openings were grouped.
 
 ### O3: where we stand against competitors, and what to do
 
@@ -105,21 +163,26 @@ account is connected, the page names that gap.
 1. The answer and the takeaway first, then up to four recommendations as ranked next steps.
 2. How Atlas got there: one strip of counts from the posts considered per platform to the posts
    recommended (about the brand, videos, read frame by frame, scored), each the run's own count.
-3. What Atlas learned, up to three learnings, each with a headline stat, the claim, a short
-   paragraph, a chart of the data behind it, a frame pair (one that works, one that misses, each
-   with its timecode), and a "So Atlas recommends" line.
+3. What Atlas learned, up to three learnings, each with the claim, a headline stat with the posts
+   behind it, what it is set against, a frame pair in words (one post where it works and one where
+   it misses, each with its handle and timecode), and a "So Atlas recommends" line. The first
+   learning carries the page's one chart; the others give their measure in words.
 4. The posts Atlas recommends, found then briefed as two groups, each checked against every
    learning in the learnings' order: a ✓ where it meets one, a "+" with the fix the cut list makes
    where it misses, and one line on why it was picked. The candidates held back are named with
    their scores and the reason (counts only on a page for a client).
 5. The scoring method in full: each criterion with its weight, what a high and a low score mean,
    the score bands, and any override.
-6. Every post scored, with thumbnail, handle, source, date, length, score, verdict, and a note.
+6. Every post scored, as one line of counts by verdict and by path. The full table (handle,
+   source, date, length, score, verdict, and a note per post) and the ratings matrix are in the
+   chat summary, not on the page.
 7. One cut structure and the specs every cut shares.
 8. A storyboard per recommended ad: a still for every beat, timecodes, a one-line description, a
    duration strip, and edit notes.
 9. A test plan: one variable per test, a hypothesis, and the Scale, Fix, or Stop rule for each.
-10. Approvals and access needed, with when; rights for each candidate, with its expiry.
+   The test weeks are the dates on the next steps.
+10. Approvals and access needed, with when; rights for each recommended candidate as one evidence
+    line with its source and expiry.
 11. A brief for the next creator round, offered as a draft.
 
 ## The examples library

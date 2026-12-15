@@ -7,7 +7,7 @@ owner: 24-organic-to-ads
 
 ## What it does
 
-Turns each top candidate into an edit-ready cut list and storyboard for creative.
+Turns each top candidate post into an edit-ready cut list and storyboard for creative.
 
 ## Inputs
 

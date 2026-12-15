@@ -7,7 +7,7 @@ owner: 24-organic-to-ads
 
 ## What it does
 
-Drafts a short paid-usage request for each top candidate the brand does not yet have rights to.
+Drafts a short paid-usage request for each top candidate post the brand does not yet have rights to.
 
 ## Inputs
 
