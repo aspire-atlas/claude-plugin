@@ -129,7 +129,7 @@ could not be checked, and an offer to draft the edit notes for the creator.
 
 ## 7. Findings
 
-`append_insights`, `runKey` `content-review-{profile}-{handle}-{YYYY-MM-DD}-{ref}` (`{ref}` the post's
+`append_insights`, `runKey` `content-review-{profile}-{YYYY-MM-DD}-{handle}-{ref}` (`{ref}` the post's
 shortcode, or `draft-{HHMM}`), role `account_review`. A published post anchors on the post
 (`entityKind` `post`, its `externalId`); a draft on the creator's account, or the brand's own when
 Atlas does not hold the creator (never fetched for this). Findings: the verdict (`went_well` for

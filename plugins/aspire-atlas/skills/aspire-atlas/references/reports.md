@@ -58,7 +58,8 @@ Filter searches unless noted; fields from **Atlas tools**, Search.
    newest first, limit 100, paged. Baseline: the same for the 28 days before (daily) or the prior
    week and the 8 weeks before (weekly). One `limit: 0` call with `aggs` `terms` on `mediaKind` gives
    the format mix.
-4. Followers: `search_creators` per handle; compare with the count the last report saved.
+4. Followers: `search_creators` per handle; compare with `detail.followers` on the last report's
+   account finding for that handle (step 5). With none saved yet, show the count without a change.
 5. Last run: `search_insights` with `prefix` `readout-daily-{profile}-` or `readout-weekly-{profile}-`,
    newest first, limit 50: open action items, the last follower count. A window already saved is a
    stale clock, not new data: publish with a "Repeat window" line and save nothing.
@@ -109,7 +110,10 @@ When saving was confirmed: `append_insights`, role `account_review`, `schema` th
 `went_well` for the post that did best, `needs_improvement` per anomaly, `action_item` only for
 red-line hits and escalations, at most 5. Weekly: `runKey` `readout-weekly-{profile}-{ISO week}`,
 `went_well` per pattern that worked, `needs_improvement` per one that did not, `action_item` with
-`priority` per next step (3 at most). An older open item now done gets a new `went_well` naming its
+`priority` per next step (3 at most). Every run also puts the follower count it read (step 4) on
+one `account` finding per linked handle, as `detail.followers` and `detail.followersAt`: on that
+handle's first finding of the run, or, when the run has none for it, on a `went_well` "Followers
+read" finding, so the next run has a baseline. An older open item now done gets a new `went_well` naming its
 `idempotencyKey` in `detail.resolves`. Content review edits are closed only by a later review.
 
 ## 7. Delivery
@@ -131,5 +135,7 @@ or `marketsignal:routing` for the market signal):
 
 After the first run, offer "Set up the recurring reports now?" Yes, daily and weekly (Recommended) /
 Weekly only / Daily only / Not now, and follow **Schedules**. A scheduled run follows `SKILL.md`,
-**Unattended runs**: with any of R1 to R6 or `brand:summary` missing, it publishes "{brand} Insights
-Report: setup needed" and stops.
+**Unattended runs**: with any of R1 to R6 missing, or no record for the brand summary at all (a
+`brand:summary`, or the user's `decline:brand-summary` or `gap:brand-summary` from onboarding, each
+counts as answered), it publishes "{brand} Insights Report: setup needed" and stops. A run with only
+the decline or gap record goes ahead and leaves the summary out of the page.

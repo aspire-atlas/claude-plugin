@@ -24,7 +24,8 @@ another part of this skill (`SKILL.md`, **Sections**).
     new on every republish.
   - `{audienceLine}`: "Internal use only. Not for public publishing."
 - **The other placeholders** in the template: `{title}` (the browser tab, "{brand}: {report name}"),
-  `{pageTitle}` (the print footer, the same text), and `{asOfIso}` (the same moment as `{asOfDate}`,
+  `{pageTitle}` (the print footer, the same text cut to 40 ASCII characters with every `"` and `\`
+  removed, since it sits inside a CSS string), and `{asOfIso}` (the same moment as `{asOfDate}`,
   ISO 8601 UTC, `date -u '+%Y-%m-%dT%H:%M:%SZ'`). A page never ships with a `{…}` left in.
   - The freshness paragraph above it: one entry per account the page cites (**Atlas tools**,
     Freshness); left out when the page cites no account.
@@ -64,8 +65,9 @@ the caption, and each criterion's status with what it rests on.
    clock's time and the right networks, no names, ASCII only, every number on the page also in the
    chat or the data read.
 3. Publish with the Artifact tool, title "{brand} Daily Insights Report", "{brand} Weekly Insights
-   Report", "{brand} Market Signal" or the list's name, and republish later runs to the same file so
-   the link stays the same.
+   Report", "{brand} Market Signal" or the list's name. Save the page's link on the run's first
+   finding as `detail.pageUrl`; a later run (a scheduled one starts in a fresh session) reads it
+   from the last run's findings and publishes to that `url`, so the link stays the same.
 
 ## 4. Template
 

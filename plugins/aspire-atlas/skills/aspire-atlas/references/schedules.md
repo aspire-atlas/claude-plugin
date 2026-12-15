@@ -14,8 +14,11 @@ How a flow sets up its scheduled tasks, and the Atlas tools those tasks need all
 
 1. Setup must be saved first (**Reports**, Setup; **Listening**, Market signal setup).
 2. Read the times and timezone from the cadence record (`policy:readout-cadence` or
-   `marketsignal:cadence`) and convert them to UTC cron: daily `M H * * *`, weekly `M H * * D`
-   (0 is Sunday); when the conversion crosses midnight, shift the weekday too.
+   `marketsignal:cadence`) and write the cron in that timezone with the `CRON_TZ={IANA timezone}`
+   prefix (daily `M H * * *`, weekly `M H * * D`, 0 is Sunday), so the time follows daylight
+   saving. Where the scheduled-task tool takes UTC only, convert (shift the weekday when the
+   conversion crosses midnight) and tell the user the time moves an hour when daylight saving
+   changes.
 3. Use the session's scheduled-task tools (in the Claude app and Cowork, `create_trigger`; load it
    with `ToolSearch`). Never local cron: it dies with the session. With no scheduled-task tool, give
    the steps in **2** for the user to create the task by hand, and stop.

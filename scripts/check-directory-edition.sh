@@ -89,14 +89,17 @@ PJ=$src/.claude-plugin/plugin.json
 [ "$(jq -r '.icon // empty' "$PJ")" = "./.claude-plugin/icon.png" ] || err "$PJ: icon must be \"./.claude-plugin/icon.png\""
 
 # Connectors: only aspire's own entries, unchanged.
-jq -e '.mcpServers | type == "object"' "$src/.mcp.json" >/dev/null 2>&1 || err "$src/.mcp.json is missing, not JSON, or has no mcpServers object"
+if ! jq -e '.mcpServers | type == "object"' "$src/.mcp.json" >/dev/null 2>&1; then
+  err "$src/.mcp.json is missing, not JSON, or has no mcpServers object"
+else
 while IFS= read -r name; do
   [ -n "$name" ] || continue
   mine=$(jq -cS --arg n "$name" '.mcpServers[$n]' "$src/.mcp.json")
   theirs=$(jq -cS --arg n "$name" '.mcpServers[$n] // empty' "$A/.mcp.json")
   [ -n "$theirs" ] || { err "$src/.mcp.json bundles '$name', which aspire does not (adding a connector is a deliberate decision)"; continue; }
   [ "$mine" = "$theirs" ] || err "$src/.mcp.json: '$name' differs from aspire's entry"
-done < <(jq -r '.mcpServers // {} | keys[]' "$src/.mcp.json" 2>/dev/null)
+done < <(jq -r '.mcpServers | keys[]' "$src/.mcp.json")
+fi
 
 [ "$fail" -eq 0 ] && echo "OK   the directory edition ($p) is within its text budget and keeps its own rules: no agents, hooks or page pipeline, a page template under $PAGE_KIB KiB, the linked mark, the icon, and aspire's connectors"
 exit "$fail"
