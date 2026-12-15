@@ -1026,7 +1026,7 @@ stay in view while the columns between them scroll. Each row is anchored
 | Paid signals | The paid signals as figures in `text-xs text-muted-foreground`: hook rate, talks to camera ("Speaks to camera in 63% of 26 analysed videos", "Not enough analysed posts (15)" or "—"), engagement on Reels, reach and engaged accounts ("n/a (not on TikTok)" for hook rate on a TikTok creator), then vetting's lane criteria as Met, Not met, or No data and the competitor Badges. No score and no band (**Evidence instead of a score**) | Hook rate, engagement on Reels, reach, or engaged accounts, as the viewer picks |
 | Concept | The concept chip, the persona under it, and the product; for the agency, the Concept and Persona Selects (**Evidence instead of a score**, **Concept and persona**) | Concept |
 | Latest posts | Up to three thumbnails, the evidence posts first, each a button with the play glyph on video and the **Hook post** and **Paid partnership** marks (**The creator viewer**, **Posts**), then "Latest post {date}" | Latest post |
-| Notes | Why we picked them, the newest note with "{n} notes" and "Add note" (**The creator viewer**, **What the list shows of notes**), and for the agency, under a dashed rule headed "Agency only": the newest Aspire note, the recommendation, expected cost and cost per 1K reach | None |
+| Notes | Why we picked them, the newest note with "{n} notes" and "Add note" (**The creator viewer**, **What the list shows of notes**), and for the agency, under a dashed rule headed "Agency only": the newest Aspire note, expected cost and cost per 1K reach | None |
 | Decision | **Deciding** below | Decision |
 
 A column header that sorts is a `button` in the head cell: a click sorts by it in its starting

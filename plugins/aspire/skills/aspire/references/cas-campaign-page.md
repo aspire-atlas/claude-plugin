@@ -57,14 +57,14 @@ client's level before the link goes out.
 | Tier (Nano to Mega) | yes | yes | Worked out at publish from followers (**Creator Selection**, **Tiers**) | Creator Selection, Selected Creators |
 | Latest posts, reach, engaged accounts, round chips | yes | yes | Discovery, vetting, roster | Creator Selection |
 | Paid signals and the lane's criteria (Met, Not met, No data), competitor lines; no score or band | yes | yes | Stored at publish (**Creator Selection**, **Evidence instead of a score**) | Creator Selection |
-| The agency's score, its Budget vs target row, its levels over the whole pool, and the weights in use | no | yes | Stored at publish, `agency` | Creator Selection |
+| Expected cost and cost per 1K reach | no | yes | Stored at publish, `agency` | Creator Selection |
 | A creator's concept and persona for the round | yes, labels | yes, editable | The round's Master Brief, agency edits | Creator Selection, Selected Creators |
 | The concept's positioning line, hooks, CTAs and selling points on a creator's card | yes | yes, read only there (edited in the brief) | The round's Master Brief, read by reference | Selected Creators |
 | A creator's variant plan: each variant's framework, length, hook, CTA and funnel job | read only on Selected Creators while `variantPlanToClient` is on; never on Content Review or Ad Performance | yes, editable | The concept's plan, agency edits; the client's copy in `plans` | Selected Creators, Content Review and Ad Performance (read) |
 | A creator's overrides, who set them, "Plan broken" | no | yes, editable | `agency` | Selected Creators |
 | Decision counts and the hook rate tile in **Summary** | yes | yes | Worked out on the page | Creator Selection |
 | Hook rate, engagement on Reels, paid work before, ad permissions | yes | yes | Vetting | Creator Selection |
-| Talks to camera: score, analysed posts, shares and changed weights | yes | yes | The camera screen | Creator Selection |
+| Talks to camera: the speech, to camera and explainer shares and the analysed posts they come from | yes | yes | The camera screen | Creator Selection |
 | Instagram and TikTok: handle, followers, engagement rate, average engagement, audience | yes | yes | Creator card data | Creator Selection |
 | Why we picked them | yes | yes | The CM's note | Creator Selection |
 | Bio, category, verified, every badge, audience (gender, age, top countries, top cities), each post's caption and figures, and the Hook post and Paid partnership marks | yes | yes | Creator data and posts read at publish | Creator Selection, the creator viewer |
