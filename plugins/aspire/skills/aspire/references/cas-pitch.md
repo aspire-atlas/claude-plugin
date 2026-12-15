@@ -23,7 +23,7 @@ deck; `record` saves the pitch. Export is a later pass. Every page the pitch pub
 | [The plan pass](#the-plan-pass) | What the plan pass fills, and from where |
 | [Casting](#casting) | Candidates per concept, from what Atlas holds, with no credits |
 | [The variant scheme](#the-variant-scheme) | The two schemes, which one starts, and its reason |
-| [The scoring settings](#the-scoring-settings) | The match score settings the confirm round shows |
+| [The casting settings](#the-casting-settings) | The casting settings the confirm round shows |
 | [The confirm round](#the-confirm-round) | The four questions, and what each answer sets |
 | [The storyline](#the-storyline) | The confirm round is the pitch's storyline |
 | [Options](#options) | The two creator options per concept the build pass picks |
@@ -367,7 +367,7 @@ Format recipe:
   When that leaves fewer slots than the package asks, the Variants question says "{n} variants
   asked; the scheme has {slots}".
 
-## The scoring settings
+## The casting settings
 
 `settings.match` and `settings.variantPlanToClient` come from the input, else the defaults in
 **CAS campaign**, **Setup records**. `settings.line` is **The settings in plain words** (**CAS
@@ -420,23 +420,17 @@ picker.
 The build pass picks two creator options per concept, the creators the client chooses between,
 from the concept's candidates and their talks to camera reads.
 
-- **Read:** the model holds no followers, score inputs or brand records, so read the brand's
-  current `competitor` and `partner` records with `get_brand_context` (paged with
-  `search_calibrations` when `truncated`), which the score's Competitors and worked with the brand
-  before need, and every candidate's creator record with `search_creators`, one call per 100
-  handles, with the fields **The match score** reads and the four ad figures (**Creator
-  discovery**, **Ad figures on every card**).
-- **Score:** each candidate's client match score by **CAS campaign**, **Creator Selection**, **The
-  match score**, with the model's `settings.match`, without Budget vs target. An input Atlas does
-  not hold is left out as that section says. Content reach's median views is left out on purpose:
-  it needs each candidate's last 10 Reels, a posts read per candidate the pitch does not make, so
-  only the strong hooks badge counts there, and Data gaps says "Scored without median views".
-- **Pick:** the two options by **Creator vetting**, **Creator-ads lanes**, **Two options per
-  concept**, as written there: who can be one, the hook-rate steps, the rank, the `step` label,
-  and the one "Weakness:" line from the option's own data. The pitch makes no Approve, Maybe or
-  Reject call, so no one is dropped as a Reject; a candidate with no Instagram account is never
-  an option, as that rule says, and neither is one **The match score** moves to Excluded (the
-  `competitors` setting `exclude`). Read the rule there; never copy it.
+- **Read:** the model holds no followers or brand records, so read the brand's current
+  `competitor` and `partner` records with `get_brand_context` (paged with `search_calibrations`
+  when `truncated`), and every candidate's creator record with `search_creators`, one call per 100
+  handles, with the four ad figures (**Creator discovery**, **Ad figures on every card**).
+- **No score.** Atlas may return a match score for a candidate; the pitch never shows it, sorts by
+  it, or picks by it (**CAS campaign**, **Creator Selection**, **Evidence instead of a score**).
+- **Pick:** the two options per concept are the CM's. The plan pass lists, per concept, the
+  candidates who can be one (an Instagram account Atlas holds, and not moved to Excluded by the
+  `competitors` setting `exclude`), in follower count order, each with the four ad figures, the
+  talks to camera read, and any "Works with {competitor}" line, and the confirm round asks the CM
+  to pick two per concept. The pitch ranks no one and makes no call on any candidate.
 - **Fewer than two:** the concept shows the options it has and "Only {n} option for {concept}"
   ("No option for {concept}" with none, and how many each casting step found). This is common,
   so the slide states it plainly and keeps its layout.
@@ -481,7 +475,7 @@ reasons; and "{brand} signs both off before anything is filmed".
   date, the brand's page, the client's material by label and date, or "Atlas, read {date}".
 - Every Atlas figure carries the date it was read. The first casting slide says that "—" means
   Atlas holds no data for it.
-- No agency-only data: no budget-vs-target, no match score number, and no fee except on the
+- No agency-only data: no budget-vs-target, no score of any kind, and no fee except on the
   pricing slide when `pricing.kind` is `creatorFees`. The options show their figures, not their score.
 - Never a guessed number, a stock or generated product image, or an image from anywhere but Atlas
   media or the brand's own site.

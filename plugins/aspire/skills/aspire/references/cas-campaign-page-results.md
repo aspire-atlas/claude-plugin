@@ -241,10 +241,10 @@ stacked on a phone:
   and a Badge: success "{d}% under target" at or under the target, warning "{d}% over target"
   above it, {d} rounded to a whole number. Under that, in `text-sm text-muted-foreground`,
   "{p} purchases from {s} spent · {w} of {a} ads won".
-- **The hit rate ring.** The **Score ring** from **Component classes** at `size-16`, its value the
+- **The hit rate ring.** The **Value ring** from **Component classes** at `size-16`, its value the
   hit rate out of 100 and its number "{h}%", `aria-label="Hit rate {h} percent, {w} of {a} ads at
   or under target"`, with "Hit rate" under it. It is one part of a whole, so a ring fits it, and
-  like the match score's ring it is never colored by result: the Badge beside the number carries
+  it is never colored by result: the Badge beside the number carries
   that. With no variant past the floor yet, the ring isn't drawn and the part reads "No ad has
   spent past the floor yet."
 
@@ -373,7 +373,7 @@ the headline numbers add up. Each variant falls in exactly one group of each kin
 | Hook (agency only) | **Reading a creator's variant** for the row's concept, its number and type within that concept, with its line and type from that concept's brief (`briefs/{lane}-r{round}`) | "Not planned"; a removed hook keeps its number with the "Broken" Badge, as on **Variants ranked** |
 | CTA (agency only) | **Reading a creator's variant** for the row's concept, its number (C1 or C2) within the row's product, since a number names a different CTA in each concept | "Not planned"; a removed one as for hooks |
 | Concept | The live post's `lane` (**The live post on each variant**), as the row's concept already is | Never empty: the row has one |
-| Persona | The creator's persona for the round (**The match score**, **Concept and persona**), when the row's concept is the creator's concept. A persona group is the pair of concept and persona, since personas belong to a concept | "No persona" under the row's concept, also for a cut made for another concept, whose persona was never set |
+| Persona | The creator's persona for the round (**Evidence instead of a score**, **Concept and persona**), when the row's concept is the creator's concept. A persona group is the pair of concept and persona, since personas belong to a concept | "No persona" under the row's concept, also for a cut made for another concept, whose persona was never set |
 | Product | The product of the row's concept (the live post's `lane`) in the round's brief, not the creator's current concept. A product the brief names that isn't in scope is its own group under that name, with the warning Badge "Not in products in scope" | "No product" |
 | Creator | The row's creator | Never empty |
 | Tier | **Creator Selection**, **Tiers**, worked out at publish | "No follower count" |
@@ -1125,8 +1125,7 @@ left blank, never filled with a dash.
 | Master Brief | Concepts | Concept in the round, removed ones left out | Concept, Product, SKU, Positioning line, Personas, Trigger, Framework, Story, Selling points, Problem, Agitate, Solve, Beats, Hooks, CTAs, Body, Length, Runtime, B-roll, Coverage, Creators, Written (Yes or No), State, Signed off by, Signed off on (both from the round's sign off, the same on every row). Personas, Selling points, Beats, Hooks, CTAs and B-roll hold one item per line in their cell ("H1 Question: {line}", "C1 Direct: {line}, sends to {destination}", "B04 {shot} ({beat})"), and long text is plain text |
 | Master Brief | Voice | Line of **Tone of voice and don'ts** | Part (Tone of voice, Do, Don't, Disclosure, File naming), Text |
 | Master Brief | Variants (agency only) | Variant in each concept's variant plan | Concept, Variant, Framework, Length, Hook ("H2 Demo first"), CTA, VO, B-roll ("B02, B05"), Note |
-| Creator Selection | Decisions | Creator with a call in the rounds in view | Creator, Network, Name, Concept, Product, Round, Your decision, What made the call, Your notes, Aspire notes for {brand}, Decided by, Decided on, Campaign match when decided, Why pass or why yes (the surprise reason in the client's words, blank when none), Status, Recommendation (agency only), Against the recommendation (agency only: Yes when the decision goes against the recommendation, as **A reason on the call** defines it, worked out on the page from both), Surprise (agency only: Yes for a pass on a Strong score or a pick under Good, as **Match score tuning** defines it), Expected cost (agency only), Aspire notes (agency only) |
-| Creator Selection | Match agreement (agency only) | Band in **Match score tuning**'s **Agreement**, then a row for our top 10 and one for the agreement score | Measure (the band, "Our top 10" or "Agreement score"), Picked, Decided, Share, Verdict (on the agreement score row), Rounds |
+| Creator Selection | Decisions | Creator with a call in the rounds in view | Creator, Network, Name, Concept, Product, Round, Your decision, What made the call, Your notes, Aspire notes for {brand}, Decided by, Decided on, Status, Expected cost (agency only), Aspire notes (agency only) |
 | Creator Selection | Weights (agency only) | Factor in **Retune** | Factor, Weight in use, Default or tuned on, Suggested, Change, Decisions it learned from |
 | Creator Selection | Creators | Creator the pool shows now, in its sort | Creator, Network, Name, Descriptor, City, Tier, Concept, Persona, Product, Rounds, Campaign match, Match band, Competitor (the conflict or past deals), Watch, Hook rate, Talks to camera, Engagement on Reels, Reach, Engaged accounts, Latest post, Paid work before, Ad permissions, Instagram followers, Instagram engagement rate, Instagram average engagement, Instagram audience, the same four for TikTok, Why we picked them, Status, Your decision, Your notes, Aspire notes for {brand}, Expected cost (agency only), Cost per 1K reach (agency only), Aspire notes (agency only), Reply window (agency only), Email (agency only), Phone (agency only), Manager (agency only) |
 | Selected Creators | Creator snapshot | Card the tab shows now, in its sort | Creator, Network, Name, Concept, Product, Returning, Step (a number, 0 to 8), Step name, Next or waiting on, Details to add (the count as the viewer counts them, so name and address only for the client), Missing (the details named, one per line, the same ones), Contract, Signed on (blank for the client until the fees are sent), Payment (the same), Payment date (the same), What they make, Usage, Exclusivity, If we drop them, Agreed fee and Fees approved on (each blank for the client until the fees are sent), Ship to (city and region, or pickup), Address confirmed, Footage files in, Footage files planned, one Footage column per deliverable ("Hooks in"), Shoot by, Status, Ad permissions, Brief state, Content state, Variants in, Variants approved, Variants planned, Content folder, Last update to {brand} (when the newest status update was posted), Waiting on (agency only), Last contact (agency only), Email (agency only), Phone (agency only), Manager (agency only), Paid so far (agency only) |
@@ -1510,7 +1509,7 @@ visible edge on a card. A Switch keeps the `role="switch"` and `data-state` attr
 | Textarea | | `flex min-h-[60px] w-full rounded-md border border-border bg-transparent px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm` |
 | Switch | root | `peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-sm transition-colors data-[state=checked]:bg-primary data-[state=unchecked]:bg-input` |
 | | thumb | `pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0` |
-| Score ring | svg, track, value, number | an inline `svg` with `viewBox="0 0 36 36"`, `size-10 shrink-0 -rotate-90` (`size-16` in the score's reasons), holding two `circle` elements with `cx="18" cy="18" r="16" fill="none" stroke-width="3"`: the track `stroke-muted`, and the value `stroke-foreground` with `stroke-linecap="round"`, `pathLength="100"` and `stroke-dasharray="{score} 100"`; the number over it, centered, `text-sm font-semibold` (`text-lg` in the reasons). The ring is never colored by band: the band Badge beside it carries that. `role="img"` with `aria-label="Campaign match {score} of 100, {band}"` |
+| Value ring | svg, track, value, number | an inline `svg` with `viewBox="0 0 36 36"`, `size-10 shrink-0 -rotate-90` (`size-16` in the score's reasons), holding two `circle` elements with `cx="18" cy="18" r="16" fill="none" stroke-width="3"`: the track `stroke-muted`, and the value `stroke-foreground` with `stroke-linecap="round"`, `pathLength="100"` and `stroke-dasharray="{score} 100"`; the number over it, centered, `text-sm font-semibold` (`text-lg` in the reasons). The ring is never colored by band: the band Badge beside it carries that. `role="img"` with `aria-label="Campaign match {score} of 100, {band}"` |
 | Factor bar | root, middle, strong, weak | `relative h-1.5 w-full overflow-hidden rounded-full bg-muted`, then one part: `h-full bg-muted-foreground transition-all` for a middle or unmarked signal, `h-full bg-green-600 transition-all dark:bg-green-500` for a strong one, `h-full bg-amber-600 transition-all dark:bg-amber-500` for a weak one, as wide as the value (a `width` in `style`, the one inline style it takes). `role="meter"` with `aria-valuenow` the value out of 100, `aria-valuemax="100"` and `aria-label` the factor's name |
 | Progress | root, indicator | `relative h-2 w-full overflow-hidden rounded-full bg-primary/20`, `h-full w-full flex-1 bg-primary transition-all` |
 | Meter, two part | root, first part, second part, legend dot | `relative flex h-2 w-full overflow-hidden rounded-full bg-primary/20`, `h-full shrink-0 bg-primary transition-all`, `h-full shrink-0 bg-muted-foreground transition-all`, `size-2 shrink-0 rounded-full` with the part's `bg-` class |
@@ -1555,14 +1554,12 @@ card titles, `text-xl` for section titles, `text-2xl` for the page title. Weight
 | ------- | ------------- |
 | soft | New, Not started, Not received, Edited by {name}, Synced from Atlas, Sheet, Claude, From {file label}, Not sent, Not due, Good, Possible, Not scored yet, Too few decisions to judge yet, Not recorded yet, Resolved, Agency only, Awaiting decision, Unreviewed, Unpriced, Not sent yet, not asked yet, not shipped, Planned, Done, Returning, Up next, Paused, Not done, round closed, Scanned, Not read, Draft, Needs work, New concept, Carried forward, Deferred, With Aspire QA, Not cut yet, Not under contract, Back with editor, Not checked, Can't check, Version {k}, Proposed, Dropped, From round {n} results |
 | processing | Testing, Needs client review, Sent, Invoice sent, 50% paid, Offer sent, Details received, Shipped, Brief sent, in negotiation, In production, Now, Coming soon, Scanning, In review with client, Waiting for your sign off, Signed off, Aspire to confirm |
-| success | Winning, under target, Signed, Paid in full, Confirmed, Kept last round's product, Fees approved, Strong, Holding up, Picked, Priority Yes, Yes, Approved, Agreed, Delivered, Brief accepted, Granted, In market, Ahead, On track, Active, Updated {n}, Signed off, Pass, Accepted, Applied |
-| warning | Watch, Fatigued, details to add, On hold, Not confirmed for round {n}, More than planned, Fees changed since you approved, This isn't an approval you made, Weak, Partly matching, Works with {competitor}, Paid partnership: {competitor}, Changes requested, This isn't a sign off you made, This isn't a decision you made, This isn't a call you made, Approved on the earlier page, not recorded, Fail, Not counted, Over budget, Maybe, Countered, Your call needed, No reply yet, Brief changed, Pending, waiting for your approval, Running behind, Launch at risk, over target, days late, Waiting on you, Out of stock, Still needed, Needs a concept, Not in products in scope, Removed, Used in round {r}, Broken, Plan broken, Override, Cut for {concept}, Plan changed since this cut, Past the plan, Results changed |
-| error | Retire, Competitor conflict, Choosing differently, Passed, No, Rejected, Declined, returned, Couldn't scan, Not added, Couldn't import |
+| success | Winning, under target, Signed, Paid in full, Confirmed, Kept last round's product, Fees approved, Picked, Priority Yes, Yes, Approved, Agreed, Delivered, Brief accepted, Granted, In market, Ahead, On track, Active, Updated {n}, Signed off, Pass, Accepted, Applied |
+| warning | Watch, Fatigued, details to add, On hold, Not confirmed for round {n}, More than planned, Fees changed since you approved, This isn't an approval you made, Works with {competitor}, Paid partnership: {competitor}, Changes requested, This isn't a sign off you made, This isn't a decision you made, This isn't a call you made, Approved on the earlier page, not recorded, Fail, Not counted, Over budget, Maybe, Countered, Your call needed, No reply yet, Brief changed, Pending, waiting for your approval, Running behind, Launch at risk, over target, days late, Waiting on you, Out of stock, Still needed, Needs a concept, Not in products in scope, Removed, Used in round {r}, Broken, Plan broken, Override, Cut for {concept}, Plan changed since this cut, Past the plan, Results changed |
+| error | Retire, Passed, No, Rejected, Declined, returned, Couldn't scan, Not added, Couldn't import |
 
-The decision's Badge takes the variant of its choice (Unreviewed is soft). The match score's
-band Badge takes its band's variant, and a factor's "Strong" or "Weak" Badge is success or warning.
-Strong and weak are semantic: the Factor bar's and the Badges' green and amber come from
-**Component classes**, never from the brand theme, and every colored bar has its Badge or no
+The decision's Badge takes the variant of its choice (Unreviewed is soft). Status colors come
+from **Component classes**, never from the brand theme, and every colored bar has its Badge or no
 mark beside it, so a level never reads by color alone. A pill never uses the
 brand color, so a brand whose color is red never makes an Approved look like a Rejected.
 
@@ -1600,7 +1597,7 @@ fill never meets an Atlas foreground; any other token falls back alone:
 | `--primary-foreground` on `--primary` | 4.5:1 (text on buttons and the band); when the pair falls back, a `band` header is drawn as `rule` |
 | `--primary` on `--background` | 3:1 (a control's edge, WCAG 1.4.11) |
 | `--primary` on `--background`, when the page uses it as text (link buttons) | 4.5:1, else links use `text-foreground` with an underline |
-| `--ring` on `--background` | 4.5:1 (it is also the creator card's fit ring, drawn as text) |
+| `--ring` on `--background` | 4.5:1 |
 | each `--chart-n` on `--card` | 3:1 |
 | `--chart-n-foreground` on `--chart-n` | 4.5:1: white or near-black, whichever `on()` in **Theme** picks; if neither reads, the chip shows a `border-chart-{n}` dot and `text-foreground` instead |
 
@@ -1732,18 +1729,12 @@ prefixes.
     Decision and doesn't render under 640px; every tier, city and product count matches its
     filter's result; pool creators not sent yet are only in `agency/pool`, never in the page itself;
     and **Copy decisions** holds the rows in view with no Expected cost for the client.
-18. The match score: on each side, a creator's score reads the same on the Table, the card's
-    ring, the score's reasons, **Export**, the sort and the creator viewer, and equals `score` in
-    that side's stored result; the client and **Preview as client** show the client's score, with
-    five factor rows, levels ranked over the creators sent, and no price, expected cost, target
-    rate, weight or agency score anywhere they read, `scores` included; the agency sees six rows
-    and "The client sees {n}, without price"; a creator working with a saved competitor keeps
-    their score with "Works with {competitor}", or sits in Excluded; every input left out is named under "Scored without"; making a
-    decision changes no score; each page edit **The match score** lists re-scores on the page and
-    the client's open view follows; a Done round's scores don't move; a brief run or import leaves
-    the **Casting** part as it was; the Factor bar's colors are green and amber under every brand
-    theme, each with its Badge; and no keyword, city, competitor or target rate in the page comes
-    from anywhere but the brief and the brand's records.
+18. No score: no creator shows a score, a band, a ring, or a rank on any view, **Export**, the
+    sort, or the creator viewer, for either side; the paid signals show as figures and the lane's
+    criteria as Met, Not met, or No data; a creator working with a saved competitor shows "Works
+    with {competitor}", or sits in Excluded; a brief run or import leaves the **Casting** part as
+    it was; and no keyword, city, competitor or target rate in the page comes from anywhere but the
+    brief and the brand's records.
 19. The creator viewer: at 375px a client opens **Start review**, decides every creator in view
     from the peeked bottom sheet with Auto advance on, and reaches "You've decided all {n}
     creators" without closing the viewer; every swipe has a Button that does the same, and every
@@ -1759,16 +1750,9 @@ prefixes.
     its writer; a creator not sent yet has no Notes thread or box, only the Aspire notes; on a 667
     by 375 phone held sideways the post still shows above the peeked sheet; an edited note's **Show history** lists its earlier text; and Back closes the
     viewer on the list where it was.
-20. Match score tuning: the section renders for an Editor only, never for a Contributor, a
-    Viewer or in **Preview as client**, and the page itself holds none of its figures or weights; a client's No on a creator their ring shows as Strong asks "Why pass?", and a
-    Priority Yes or Yes under Good asks "What made them a yes?", each once, dismissible, with the call
-    already saved before it shows; Maybe and an unscored creator never ask; the surprise reason
-    saves on the client's own call with `at`, and a changed call drops it; the agreement figures,
-    the top 10, the surprises and the patterns count only the calls **What the row shows** counts,
-    by the score at decision time; Did it sell doesn't render before a round has ad results; the suggestion keeps every weight within 0.08 of its default and at 0.03 or more, adds up to 1, and gives the client's four the same shares whatever Budget vs target's weight; **Apply tuned score**
-    and **Back to default** write the five stamps and `stats:`, re-score every creator in every
-    round that isn't Done for both sides, log one agency entry and, only when a client score changed, one "Updated the match scores"
-    entry, and write nothing to Atlas; and the cards, Table and sort follow the new scores.
+20. Decisions: a client's call saves on their own `decisions/{id}` with `approval`, `at`, `by`,
+    `byName` and `reason` only, and nothing on the page asks the client to explain a call that
+    differs from anything Atlas worked out.
 21. Selected Creators: only creators approved for the round with an agreed fee have a card; each
     card's step matches **Steps** for its records, and changing a product status, a brief state
     or a cut moves it at once with no reload, a roster field moves it at the next publish, and there
@@ -1792,7 +1776,7 @@ is no step field anywhere in page data; the Footage
     or delivery note anywhere, the export included; **Copy shipping label** and **Copy email**
     render for the agency only and write nothing.
 23. Concept and variant plan: the card's Concept and Persona Selects write the same `concept` and
-    `persona` stamps as Creator Selection's, so the match score, the header chip and the plan name
+    `persona` stamps as Creator Selection's, so the Creator Selection row, the header chip and the plan name
     the same concept; the hooks, CTAs and selling points on a card equal the brief's text, and
     editing H2 in the brief changes every card on the concept whose variant uses H2, overridden
     or not, with no republish; changing the brief's plan moves every creator without an override

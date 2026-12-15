@@ -63,7 +63,7 @@ was passed, load `list_my_profiles` with `ToolSearch` and resolve it per **Phase
 Read these before starting:
 
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/cas-pitch.md`: the flow. The pitch model, the
-  plan pass, casting, the variant scheme, the scoring settings, the confirm round, and for the
+  plan pass, casting, the variant scheme, the casting settings, the confirm round, and for the
   other passes **Options**, **The deck** and **State written to Atlas**.
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/hooks-and-ctas.md`: how each concept's hooks,
   bridges and CTAs are written.
@@ -75,8 +75,7 @@ Read these before starting:
   one data freshness rule (section 9).
 - For `build`, `revise` and `record` only, in the same folder as `cas-pitch.md`:
   `ppa-pitch.md` (**Who presents it**, **Chrome on every slide**, **Voice**, **Design**, **The
-  build**, **Commercials**, **State written to Atlas**), `creator-vetting.md` (**Two options per
-  concept**), `cas-campaign-page-brief.md` (**The match score**), `creator-card.md` (**Images**),
+  build**, **Commercials**, **State written to Atlas**), `creator-vetting.md` (**The agency decides the slate**), `cas-campaign-page-brief.md` (**Evidence instead of a score**), `creator-card.md` (**Images**),
   `fees.md`, and for the `theme` look `theme.md` (**Applying the theme**). Where one of them and
   `cas-pitch.md` disagree for this deck, `cas-pitch.md` wins.
 
@@ -109,7 +108,7 @@ Read these before starting:
    one read per concept still short; step 4 one posts read per concept still short and one creator
    read for all of them together; up to six candidates per concept, each in one concept only, with
    the four ad figures; `talksToCamera` stays null for the camera screen.
-7. **Pick the scheme and settings** per **The variant scheme** and **The scoring settings**, and
+7. **Pick the scheme and settings** per **The variant scheme** and **The casting settings**, and
    write the four confirm round questions and up to five client questions per **The confirm
    round** and **The plan pass**.
 8. **Write the model file** `cas-pitch-{brand-slug}-r{round}.json` to the scratch folder, with
@@ -131,7 +130,7 @@ Read these before starting:
    **Images** snippet to the scratch folder; without Pillow, build with no images.
 3. **Options** per the flow reference: the brand's `competitor` and `partner` records with one
    `get_brand_context` call (`truncated` true: page the rest with `search_calibrations`), one
-   `search_creators` read per 100 candidates (with the four ad figures), the client match score, the two picks with their `step` and "Weakness:" line, and one `search_posts` call
+   `search_creators` read per 100 candidates (with the four ad figures), the candidates per concept for the CM's pick (no score), and one `search_posts` call
    per option for its three top posts. Keep each option's account id from the search hit.
 4. **Pricing** per **The deck**: `packages` as the model holds them; `creatorFees` with
    `get_fee_rate_card`, then one `calculate_creator_fee` call with every option as an item; `none`
@@ -176,8 +175,8 @@ pitch per **State written to Atlas**, only on a relaunch whose `approved` carrie
 `approve-pitch-save` proposal (level `write`) that Review's "Ready, save to Atlas" named.
 
 **Output format, pass `build` or `revise` (under 200 words):** the deck's link; one line per
-concept with its options and step labels, or "Only {n} option"; the scheme in one line; the slide
-model's path, on its own line; and Data gaps: missing figures, scored without median views, unpriced creators, missing images,
+concept with the options the CM picked, or "Only {n} option"; the scheme in one line; the slide
+model's path, on its own line; and Data gaps: missing figures, unpriced creators, missing images,
 and whether the check before publishing was rendered. The packet's `page` is the link and its
 `file` the slide model's path.
 

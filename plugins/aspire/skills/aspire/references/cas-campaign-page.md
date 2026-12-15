@@ -56,7 +56,7 @@ client's level before the link goes out.
 | Handle, name, descriptor, location (City), concept, persona, product | yes | yes | Roster, creator card | Creator Selection, Selected Creators |
 | Tier (Nano to Mega) | yes | yes | Worked out at publish from followers (**Creator Selection**, **Tiers**) | Creator Selection, Selected Creators |
 | Latest posts, reach, engaged accounts, round chips | yes | yes | Discovery, vetting, roster | Creator Selection |
-| Campaign match: the client's score, its band, competitor lines, and its Performance, Brief fit, Paid history and Content reach rows with their inputs, levels and Watch line | yes | yes | Stored at publish (**Creator Selection**, **The match score**) | Creator Selection |
+| Paid signals and the lane's criteria (Met, Not met, No data), competitor lines; no score or band | yes | yes | Stored at publish (**Creator Selection**, **Evidence instead of a score**) | Creator Selection |
 | The agency's score, its Budget vs target row, its levels over the whole pool, and the weights in use | no | yes | Stored at publish, `agency` | Creator Selection |
 | A creator's concept and persona for the round | yes, labels | yes, editable | The round's Master Brief, agency edits | Creator Selection, Selected Creators |
 | The concept's positioning line, hooks, CTAs and selling points on a creator's card | yes | yes, read only there (edited in the brief) | The round's Master Brief, read by reference | Selected Creators |
@@ -113,9 +113,7 @@ client's level before the link goes out.
 | A file's scan state and what each scan found | no | yes | The page's scan | Home |
 | The concept's variant plan: framework, length, funnel job, hook, CTA | read only, while `variantPlanToClient` is on | yes, editable | `atlas-creator-brief`, agency edits; `plans` | Master Brief |
 | The plan's VO, B-roll, notes and check, the frameworks, **Versions** and **Reset to original** | no | yes | `atlas-creator-brief`, agency edits | Master Brief |
-| Aspire notes (agency only), vetting evidence, safety detail, the recommendation | no | yes | Vetting, CM, agency on the page | Creator Selection, the creator viewer |
-| A surprise reason (Why pass?, What made them a yes?) on the client's own call | yes, their own editable | yes, read only | Client on the page | Creator Selection, the creator viewer |
-| Match score tuning: agreement by match level, our top 10, the agreement score and its verdict, surprises with their reason counts, What {brand} seems to value, Did it sell, the suggested weights, Apply tuned score and Back to default | no | yes | Worked out on the Editor's page; `agency/match-score` | Creator Selection |
+| Aspire notes (agency only), vetting evidence, safety detail | no | yes | Vetting, CM, agency on the page | Creator Selection, the creator viewer |
 | Email, phone, manager, reply window, last contact | no | yes | Creator card, CM | Creator Selection, Selected Creators |
 | Rate per deliverable (UGC video, Reel collab, 90 day usage), expected cost, cost per 1K reach, offer open and max, counters, waiting on | no | yes | Rates and terms | Creator Selection (expected cost, cost per 1K reach, waiting on, and every one in the creator viewer's **Rates and terms**), Selected Creators |
 | Email drafts and the reply log | no | yes | Campaign Manager | Selected Creators |
@@ -172,7 +170,7 @@ as a label, never as a disabled control. The agency writes everything else on th
 | --- | ----------------- | ------------------ |
 | Home | Done marks on their own items in **Waiting on you** | `data/users/{id}/done` |
 | Master Brief | Comments and replies, resolving their own threads; Sign off or Request changes on the round's brief; the call on a creator's changed brief | `comments`, `signoffs/{id}`, `client/changes-{net}-{handle}-r{round}` |
-| Creator Selection | Your decision and a reason on the call, or the surprise reason when the call asks one; your notes, one entry each, and only your own edited or removed | `decisions/{id}`; `note-{id}` in `client/creator-{net}-{handle}-r{round}` |
+| Creator Selection | Your decision and a reason on the call; your notes, one entry each, and only your own edited or removed | `decisions/{id}`; `note-{id}` in `client/creator-{net}-{handle}-r{round}` |
 | Selected Creators | Approve fees or Request changes, with a note, once per round; the shipping record: item, carrier, tracking, shipped, delivered and ETA dates, product status, through Mark shipped, Mark delivered and Kept last round's product too | `fees/{id}`, `client/creator-{net}-{handle}-r{round}` |
 | Content Review | Comments on a cut, at a timecode or with a drawing; Approve, Request changes, Undo approval on the newest version sent to them | `comments`, `cut-calls/{id}` |
 | Ad Performance | Nothing | None |
@@ -182,7 +180,7 @@ On every tab the client also marks their own inbox items read or cleared
 **Collapsing sections**), and tags people in the notes and comments above (`tags-client`
 and `tags-agency`, **Tagging**).
 
-**The client's own calls stay the client's.** Their decision, reason, surprise reason, notes, sign offs, fee approval
+**The client's own calls stay the client's.** Their decision, reason, notes, sign offs, fee approval
 and cut approvals render read only for the agency, and their creator decisions, sign offs, fee
 approvals and cut calls are kept under their own id, where no Editor but the page's owner can write. When the client gives a call in the chat or on the weekly sync, the CM records it in
 the chat (**Pulling decisions**), not on the page. The shipping record is shared:
@@ -257,7 +255,6 @@ and item. Labels, eyebrows, titles and ledes are in **Page vocabulary**, **Tabs*
    | Hash | Opens |
    | ---- | ----- |
    | `#home/steps/r{n}/{step}` | **Round steps** for round {n}, selected in the **Round switcher**, at that step, `{step}` being its id (`kickoff`, `gate-2`, `custom-{id}`) |
-   | `#selection/r{n}/{net}-{handle}/match` | The creator's row or card with the score's reasons open (**Creator Selection**, **The match score**) |
    | `#selection/r{n}/{net}-{handle}/view`, `/view/{post}` | The creator viewer on that creator, at their first post or at one post (**Creator Selection**, **The creator viewer**) |
    | `#selection/r{n}/{net}-{handle}/notes`, `/notes/{note}` | The creator viewer at **Notes**, or at one note: the Notes thread, and for the agency the Aspire notes under the "Agency only" rule |
    | `#creators/r{n}/{net}-{handle}/shipping` | The creator's row in **Shipping** |
@@ -441,7 +438,6 @@ only is marked so.
 | Master Brief | Accepted as is | `brief-accepted` | "{n} creators accepted without changes" | Standard | Closed |
 | Creator Selection | Summary | `selection-summary` (a state saved under `selection-budget` reads as it) | Agency: "{left} left of {total} · {d} of {m} decided · {u} unpriced", with "over budget by {x}" in place of what's left when it is; client: "{d} of {m} decided · {p} Priority Yes, {y} Yes, {b} Maybe, {o} No" | Simple | Open |
 | Creator Selection | The pool, on Table or Cards | `selection-pool` | The count line: "{n} of {m} creators in the pool · Round 1: {a} approved" | Simple | Open |
-| Creator Selection | Match score tuning, agency only | `selection-tuning` | "{k} of our top 10 picked · {verdict}, {x}% agreement · weights {default, or tuned {date}}", or "Too few decisions to judge yet · weights {default, or tuned {date}}" | Full | Closed |
 | Selected Creators | The roster, one card per creator | `creators-roster` | "{n} creators · {k} missing details · {s} shipping confirmed · {v} of {V} variants in, {a} approved", plus "fees {agreed} of {budget}" for the agency | Simple | Open |
 | Selected Creators | Contract and rates | `creators-contract` | Client: "Fees waiting for your approval", "Fees approved {date}", "Fees changed since you approved", or "Fees show here once they are sent"; agency: "{a} of {n} agreed · {total} committed", with "fees with {brand}" or "fees approved {date}" | Full | Closed; open for the client while step 3 waits on them |
 | Selected Creators | Shipping | `creators-shipping` | "{s} shipped, {d} delivered of {n}", or "Shown once fees are approved." | Standard | Closed; open for the client while a row waits on them |
@@ -538,8 +534,7 @@ Creator Selection:
 | Go through creators one at a time and decide | Creator Selection, then **Start review**, deciding in the creator viewer with Auto advance; or the decision Buttons on each row or card, then **Next unreviewed** | 1 to 2 |
 | Filter by product, decision, city and tier, search and sort | Creator Selection; the toolbar, or a column header on Table | 1 |
 | Switch between Table and Cards | Creator Selection; **View** | 1 |
-| See each match score and why | Creator Selection, then the score's ring on a row or card (**The match score**) | 2 |
-| See who works with a competitor before deciding | Creator Selection; the band and competitor Badges on each row or card | 1 |
+| See who works with a competitor before deciding | Creator Selection; the competitor Badges on each row or card | 1 |
 | Watch a creator's latest posts | Creator Selection, then a thumbnail or **Start review** (the creator viewer) | 2 |
 | See the concept and persona each creator maps to | Creator Selection; the Concept column or the card's chips | 1 |
 | Change a creator's concept or persona | Creator Selection; the Concept and Persona Selects, agency only | 1 |
@@ -547,11 +542,6 @@ Creator Selection:
 | See which rounds a creator is already in | Creator Selection; the round chips | 1 |
 | Open a creator's full profile | Creator Selection, then the handle on a row or card (the creator viewer's **Profile**) | 2 |
 | Copy all decisions | Creator Selection; **Copy decisions** | 1 |
-| Give a one tap reason on a surprise | Creator Selection, then the decision | 2 |
-| Check the match score against the client's picks | Creator Selection, then **Match score tuning** | 2 |
-| See surprises and patterns in what the client values | Creator Selection, then **Match score tuning** | 2 |
-| Check whether last round's higher scores sold cheaper | Creator Selection, then **Match score tuning** | 2 |
-| Retune or reset the match score | Creator Selection, then **Match score tuning** | 2 |
 
 Selected Creators:
 
