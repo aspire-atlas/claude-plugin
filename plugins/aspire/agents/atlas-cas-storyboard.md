@@ -70,14 +70,14 @@ Read this before starting:
    it with `Read` to keep it only with no text, logo or real person in it. A frame that fails gets
    its one retry, then stays as text.
 6. **Write the frames** into the model file as each concept is finished, before the next is drawn:
-   each act's `frame` `{path, bytes, kind, source}`, changing nothing else in it, so a run that
+   each act's `frame` `{path, bytes, kind, source}`, and `frameFile` once a tool's file is made, changing nothing else in it, so a run that
    stops at its limit keeps every concept it finished.
 
 Never invent a frame: an act with no frame you checked stays as text, named with its reason.
 
 The pass stays inside the standard budget, counted as **Run depth and limits** says. Two concepts
 from a tool make at most 29 calls: reading the model and product truth files (2), the Pillow
-check and the snippet (2), an account check, one file to draw in and any session the tool needs
+check and the snippet (2), an account check, one file to draw in (or reading `frameFile` on a relaunch) and any session the tool needs
 (3), 8 frames, then per concept one snippet run and one write of its four files (4), a `Read` of
 each JPEG (8), and the model file written once per concept (2); each retry adds 1 to 3. Six
 concepts of Claude's sketches make at most 32: the two reads, 24 files and the model file once

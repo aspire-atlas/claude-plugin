@@ -213,7 +213,7 @@ this one file.
              casting: {criteria: [three lines], guardrail, keywords: [up to 4], personaWords: [up to 4], band: {min, max}, excluded: [handles]},
              candidates: [{handle, network, tier, source, figures, talksToCamera}]}],
  scheme: {name, reason, default, slots: [{slot, code, name, use, length, funnelJob}]},
- settings: {match, variantPlanToClient, line},
+ settings: {match, variantPlanToClient, line}, frameFile,
  pricing: {kind, typedBy, packages: [{name, monthlyFee, currency, creators, variants}]},
  questions: [{text, why, shapesScripts}]}
 ```
@@ -230,7 +230,7 @@ read**), and a relaunch keeps it:
   linked is never checked, so the save never rests on it. The Pitch question then offers no save
   (**The confirm round**). A claim ref is `{product, claim}` as product truth
 holds it. An act's `frame` is null until `atlas-cas-storyboard` writes `{path, bytes, kind,
-source}` (**Storyboard frames**). `talksToCamera` stays null until step 4 writes the camera screen's read, or
+source}` (**Storyboard frames**), and `frameFile` is null until it makes the tool's one file. `talksToCamera` stays null until step 4 writes the camera screen's read, or
 `{score: null, gap}` when it could not be read. `pricing.typedBy` says whose packages they are:
 packages the prompt gave or the user typed take `aspire` in an Aspire user's run, else `brand`;
 packages used unchanged from `lastPricing` keep the `typedBy` they had. `scheme.default`
@@ -559,17 +559,29 @@ attribute or link outside the file. Each is saved as `cas-frame-{brand-slug}-r{r
 in the scratch folder.
 
 **A connected tool** (`source` its provider): load only that tool's own tools that draw an image,
-and those it needs first to draw one (an account check, one file a run to draw in, and any session the tool needs before drawing), with
-`ToolSearch`; never one that connects, shares, publishes or deletes. Ask for each image at 540 ×
-960. Every prompt holds the act's shot and spoken line, the concept's setting and the fixed
+and those it needs first to draw one (an account check, one file to draw in, and any session the tool needs before drawing), with
+`ToolSearch`; never one that connects, shares, publishes or deletes. A pitch makes one such file:
+the first launch writes its id to the model's `frameFile`, and every later launch draws in it.
+Ask for each image at 9:16 (540 × 960, or the tool's nearest 9:16 size). Every prompt holds the act's shot and spoken line, the concept's setting and the fixed
 character description, word for word, and asks for an illustration with no text, logo or real
 person. Once a concept's four frames are made, since their links can expire, run the **Images**
 snippet (**Creator card**) once on all four as `--quality=80 --format=jpeg 'post@270=<link>'`, a
-JPEG of up to 540 × 960 each, and write each data URI's bytes to
-`cas-frame-{brand-slug}-r{round}-c{n}-{act}.jpg` in the scratch folder with one command. A tool
+JPEG of up to 540 × 960 each, redirected to `frames.jsonl`, then save the four in act order with
+this command, which writes each row's bytes and skips a failed one:
+
+```bash
+python3 -c 'import sys, json, base64
+for line, name in zip(open(sys.argv[1]), sys.argv[2:]):
+    r = json.loads(line)
+    if r.get("ok"): open(name, "wb").write(base64.b64decode(r["dataUri"].split(",", 1)[1]))' \
+  frames.jsonl cas-frame-{brand-slug}-r{round}-c{n}-{hook,body,broll,cta}.jpg
+```
+
+A tool
 that saves the image to a file itself gives the snippet that file (`file://`); one that returns the
 image only inline (a picture or base64 text), with no link or file, can't be saved, since a data
-URI is never retyped, so those acts stay as text under Data gaps. Check each frame's shape from the
+URI is never retyped: when the tool's first frame comes back that way, draw nothing more with it,
+and every act stays as text under Data gaps. Check each frame's shape from the
 snippet's own row (`srcWidth` and `srcHeight` 9:16 within 2%, `width` at least 270), then look at
 each saved JPEG with `Read` for text, a logo or a real person. A frame that fails (refused, timed
 out, the wrong shape, or text, a logo or a real person in it) gets one
