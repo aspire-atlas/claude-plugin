@@ -125,7 +125,8 @@ Straight after the answer:
   before saving: `guideline`, key `creator:{ig|tt}-{handle}` (**Atlas tools**, Creator keys),
   statement "@{handle} ({network}): {stance}. {reason}", `detail.body` "stance: {reject, hold or keep}; handle:
   @{handle}; network: {network}; reason: {the user's words}; saved: {YYYY-MM-DD}", `concern`
-  `requirement` for `reject` and `preference` for `hold` and `keep`, `appliesTo: ["creator-vetting",
+  `requirement` for `reject` and `keep` (the team's own decision, as the full plugin saves approve and
+  reject) and `preference` for `hold`, `appliesTo: ["creator-vetting",
   "creator-discovery"]`. A creator who already has a record gets the supersede confirmation instead.
 - F3: `guideline`, key `vetting:lesson-{slug}`, `concern` `preference` when it relaxes a check and
   `requirement` when it tightens one, `appliesTo: ["creator-vetting"]`, the lesson with its `runKey`

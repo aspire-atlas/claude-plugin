@@ -74,7 +74,8 @@ the caption, and each criterion's status with what it rests on.
    whether or not it saves findings: on the run's Save answer, or on Page only after one question,
    "Keep this page's link so later reports update the same page?" Keep the link (Recommended) / Not
    now. A scheduled run never writes brand memory: with no record it publishes to the newest
-   `detail.pageUrl` on the flow's findings, or a new page, and puts the link on its own first
+   `detail.pageUrl` on the same report's findings (prefix `readout-daily-{profile}-`,
+   `readout-weekly-{profile}-` or `market-signal-{profile}-`, never another report's), or a new page, and puts the link on its own first
    finding as `detail.pageUrl`. A saved link the Artifact tool refuses is replaced only with the
    supersede confirmation; unattended, publish a new page and leave the record as it is.
 
