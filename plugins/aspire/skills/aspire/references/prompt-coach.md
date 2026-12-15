@@ -235,7 +235,7 @@ for [leadership, social team], delivered to [Slack channel or email] every [day 
 **5. Vetting.** Before: "which of these are fine?" Verdict: "3 of 4 inputs for Vetting: missing
 the list, criteria, fetch approval." After: "Vet [the pasted handles or the export file] against
 [campaign or saved criteria] for [@brand handle]; fetch any creator Atlas does not hold yet
-[yes or no]; save my approve, maybe, and reject calls if I confirm."
+[yes or no]; save the evidence, and my own decisions when I give them."
 
 **6. A spend gap.** Before: "show leadership what the program returned this quarter". Verdict:
 "Missing the quarter, and spend and conversions, which Atlas does not hold." After: "Build

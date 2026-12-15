@@ -92,7 +92,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    recommended answer.
 8. **Unattended means observe.** With `run: unattended` (or any launch that says the run is
    unattended): never ask, draft, chase, fetch, confirm a match, waive, or move a stage. Write
-   only `deliverable` findings a strong match or the date alone settled (late, missing, under
+   only `deliverable` findings a `strong` match or the date alone settled (late, missing, under
    rule 4) and the tracker `page` finding when it is missing (`program.md` **9**).
 9. **Hand off, don't run.** Content review, the content library, the ledger, and fulfillment
    are returned as next steps. Never run them and never write their records.
@@ -146,7 +146,7 @@ step needs one of those, skip that step and name it in your output as needing a 
     findings, and the `page` finding on first publish, one `append_insights` call per batch of
     25. "Page only" or "Show them here only": write that part of nothing and say so. Republish
     the page with the recorded statuses.
-13. **`run: unattended` only.** Write the `deliverable` findings a strong match or the date changed,
+13. **`run: unattended` only.** Write the `deliverable` findings a `strong` match or the date changed,
     and the missing `page` finding, per **Daily posting check**, then post to the routing per the same section.
 
 ## Output to the main thread (under 300 words, plus the blocks)

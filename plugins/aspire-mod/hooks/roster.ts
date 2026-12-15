@@ -34,10 +34,10 @@ export const ROSTER: readonly RosterEntry[] = [
   { type: 'aspire:atlas-post-analysis', name: 'Post analysis', blurb: 'One post in depth: reach, brands, brand safety', group: 'insights' },
 
   { type: 'aspire:atlas-creator-profile', name: 'Creator profile', blurb: 'A full page on one creator, with fees', group: 'discover' },
-  { type: 'aspire:atlas-creator-discovery', name: 'Creator discovery', blurb: 'Keeps a campaign shortlist full and scored', group: 'discover' },
-  { type: 'aspire:atlas-creator-vetting', name: 'Creator vetting', blurb: 'Approve, maybe or reject a list of creators', group: 'discover' },
+  { type: 'aspire:atlas-creator-discovery', name: 'Creator discovery', blurb: 'Keeps a campaign shortlist full, with evidence', group: 'discover' },
+  { type: 'aspire:atlas-creator-vetting', name: 'Creator vetting', blurb: 'The evidence on a list of creators, for you', group: 'discover' },
   { type: 'aspire:atlas-ad-reuse', name: 'Ad reuse', blurb: 'Best hooks to reuse as ads, with a cut list', group: 'discover' },
-  { type: 'aspire:atlas-camera-screen', name: 'Camera screen', blurb: 'Who on a slate talks to camera, scored', group: 'discover' },
+  { type: 'aspire:atlas-camera-screen', name: 'Camera screen', blurb: 'How much each creator talks to camera', group: 'discover' },
 
   { type: 'aspire:atlas-creator-brief', name: 'Creator brief', blurb: 'A weekly or campaign brief with creators', group: 'create' },
   { type: 'aspire:atlas-ppa-pitch', name: 'PPA pitch', blurb: 'A casting deck for paid partnership ads', group: 'create' },
@@ -54,7 +54,7 @@ export const ROSTER: readonly RosterEntry[] = [
   { type: 'aspire:atlas-product-fulfillment', name: 'Product fulfillment', blurb: 'Product picks, orders and shipping', group: 'program' },
   { type: 'aspire:atlas-deliverable-tracker', name: 'Deliverable tracker', blurb: 'Who posted what, on time, with disclosure', group: 'program' },
   { type: 'aspire:atlas-affiliate-manager', name: 'Affiliate manager', blurb: 'Codes, sales and commission', group: 'program' },
-  { type: 'aspire:atlas-roster-manager', name: 'Roster manager', blurb: 'Who to renew, rebook or retire', group: 'program' },
+  { type: 'aspire:atlas-roster-manager', name: 'Roster manager', blurb: 'Roster facts for your renew or rebook calls', group: 'program' },
   { type: 'aspire:atlas-content-sourcing', name: 'Content sourcing', blurb: 'Usage rights and new content from creators', group: 'program' },
 
   { type: 'aspire:atlas-program-ledger', name: 'Program ledger', blurb: 'What you owe, invoices, payments and budget', group: 'measure' },

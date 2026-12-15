@@ -550,7 +550,7 @@ by the writing rules in **6**.
        "replace": "Posts that show the toy as a gift or as part of a daily routine got 1.27 times the views of the account's usual post.",
        "why": "A stack of nouns and a bare multiplier: the reader cannot tell what was compared with what."},
       {"id": "EN2", "level": "Must", "check": 6, "where": "Shortlist heading",
-       "text": "Top 5 creators to contact", "replace": null,
+       "text": "5 creators to contact", "replace": null,
        "why": "The table under it lists four creators. Check whether a fifth was dropped or the heading should say 4."}
     ]
   }

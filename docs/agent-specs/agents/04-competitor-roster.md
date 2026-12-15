@@ -22,7 +22,7 @@ None. No question in the map routes here yet.
 
 1. Partnership signal detection (paid label, tag, mention)
 2. Net-new filter against my roster
-3. Signal strength and recency ranking
+3. Partnership evidence per creator
 4. Positioning gap map
 
 ## Universal skills used
@@ -54,7 +54,7 @@ Nothing. It publishes its page and saves no records.
 
 ## Non-goals
 
-- Saving a prospect to a campaign pool. It hands the net-new list to Creator Search (05), which scores and saves them.
+- Saving a prospect to a campaign pool. It hands the net-new list to Creator Search (05), which saves them to the pool.
 - Vetting a prospect for brand safety, conflicts, and fit. Creator Vetting (06) does that; it only flags a live exclusivity signal.
 - Reaching out to a competitor's creator. Outreach and Brief (13) does that.
 - Competitors Atlas does not index. It names them, and Account Analyst (27) reviews a handle the person names.

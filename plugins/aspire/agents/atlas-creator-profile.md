@@ -1,7 +1,7 @@
 ---
 name: atlas-creator-profile
 description: |
-  Use this agent to build the full-page profile of one creator for a brand on Atlas: the creator and whether they fit, then audience, top and lowest posts, engagement by post, comment sentiment, brand safety by category, paid partnerships kept apart from organic mentions, recommended fees from the brand's fee calculator, a peer comparison, next steps, and data gaps. It resolves and refreshes the Instagram or TikTok handle in Atlas when the held data is stale, publishes the profile as a page, and writes nothing to Atlas. Trigger on "full profile for @handle", "creator profile", "show me @handle's portfolio", "deep dive on @handle", or "what would @handle cost".
+  Use this agent to build the full-page profile of one creator for a brand on Atlas: the creator and the evidence against the brand's saved criteria (no score or call: the reader decides), then audience, top and lowest posts, engagement by post, comment sentiment, brand safety by category, paid partnerships kept apart from organic mentions, recommended fees from the brand's fee calculator, a peer comparison, next steps, and data gaps. It resolves and refreshes the Instagram or TikTok handle in Atlas when the held data is stale, publishes the profile as a page, and writes nothing to Atlas. Trigger on "full profile for @handle", "creator profile", "show me @handle's portfolio", "deep dive on @handle", or "what would @handle cost".
 model: sonnet
 color: orange
 ---
@@ -42,7 +42,7 @@ Read these before starting:
 - `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/recipient-lens.md`: render for the primary lens.
   The parts and their data rules never change; the lens sets the answer, the reader, and which
   insights and figures lead: `growth` leads with fees and engagement against peers,
-  `campaign` with fit to the campaign and availability of a contact route, `brand` with brand
+  `campaign` with the campaign's criteria and availability of a contact route, `brand` with brand
   safety and partnerships, `performance` with the top posts' openings.
 
 **You write nothing to Atlas.** No `append_insights`, `append_calibration`, or any other write. The
@@ -80,9 +80,9 @@ gaps, and stop as for an unresolved handle when Atlas does not hold the account.
 9. **Price** per `fees.md`: the saved `fees:rate-card`, or the Aspire recommended rates without one,
    applied to this creator's views, including **Estimated views from engagement** where it applies.
    No price where the calculator gives none.
-10. **Next steps.** Two or three ranked recommendations for the brand, each with its owner, date,
-    expected effect, the /aspire job that does it, and its cost. They are recommendations on the
-    page, not saved action items.
+10. **Next steps.** Two or three next steps for the brand, the first the reader's own decision on
+    the creator, each with its owner, date, expected effect, the /aspire job that does it, and its
+    cost. Never make the decision for them. They are steps on the page, not saved action items.
 11. **Page from data.** Write the page data for the Profile template per **The page** and **Data
     behind each part** in `creator-profile.md`, and render it with the fill script, per
     `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a fix goes in the data. Encode

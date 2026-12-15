@@ -3,10 +3,10 @@
 How much each creator on a slate talks on camera, read from the post analysis Atlas already
 holds, for the team casting a creator ad campaign. `atlas-camera-screen` reads each handle's
 newest analysed videos post by post and returns, per handle, the speech, to-camera and explainer
-shares, how many videos it read, and a talks to camera score out of 100, or "not enough analysed
-posts". Asked on its own, it publishes one page. Inside a CAS campaign (**CAS campaign**, dispatch
+shares and how many videos it read, or "not enough analysed posts". It gives no score and ranks
+no one: the shares are facts about the creator's videos, and the team decides. Asked on its own, it publishes one page. Inside a CAS campaign (**CAS campaign**, dispatch
 row 4) it saves each read on the creator's discovery finding and publishes nothing. The method,
-the word lists, the score and the output live here, so the word lists can be tuned without
+the word lists, the settings and the output live here, so the word lists can be tuned without
 touching the agent. Every page it publishes follows the **Artifact standard** and the
 `page-standard` skill (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`).
 
@@ -19,7 +19,7 @@ touching the agent. Every page it publishes follows the **Artifact standard** an
 | [Required metrics](#required-metrics) | The page standard's row for each code, and what this flow adds |
 | [The data read](#the-data-read) | What the agent reads from Atlas, and in what order |
 | [One read per handle](#one-read-per-handle) | The post-by-post read and the word lists |
-| [Score and settings](#score-and-settings) | The score, the minimum, and where the settings come from |
+| [Shares and settings](#shares-and-settings) | The minimum, and where the settings come from |
 | [The output](#the-output) | What each read returns |
 | [In a CAS campaign](#in-a-cas-campaign) | Which creators are read, and the finding each read is saved on |
 | [In a CAS pitch](#in-a-cas-pitch) | The pitch's candidates, read and returned, nothing saved |
@@ -53,7 +53,7 @@ the read and its saves (**In a CAS campaign**).
 
 `team` by default: the agency team casting the campaign, who decide which creators go on to
 vetting and to the client's slate. For `leadership` or `campaign` the headline leads with how many
-creators score highest and who they are, and the shares move under the table.
+creators speak on camera in most of the videos read, and the shares move under the table.
 
 ## Required metrics
 
@@ -67,7 +67,7 @@ metrics to a row, never drop one.
 
 ## The data read
 
-1. The settings (**Score and settings**): `get_brand_context` for `campaign:{slug}-cas` when a
+1. The settings (**Shares and settings**): `get_brand_context` for `campaign:{slug}-cas` when a
    campaign is named; otherwise the defaults.
 2. The creators: the pasted handles, or, for a campaign, `search_insights` with `prefix` on
    `detail.account_review.runKey` = `creator-discovery-{profile}-{slug}-`, newest first, paged.
@@ -128,7 +128,7 @@ counted as speech because it contains "direct".
 A field that comes back as one string is one label; a list is several. A post with no label for a
 share counts as not matching it only when that field was read. When Atlas rejects one of the
 three projections, that share is unavailable (`null`, with the data gap named), never 0%, and the
-creator gets no score until all three shares can be read. Each share is the number of posts that match over the posts read,
+creator's read is incomplete until all three shares can be read. Each share is the number of posts that match over the posts read,
 as a whole percentage (half rounds up). All three shares are exact: each counts every video
 read, and none is estimated. Good: "spoken voiceover" counts as speech. Bad: an audio label of
 "text overlay with music" counted as speech. A post can count toward more
@@ -137,54 +137,53 @@ than one share.
 Instagram, TikTok and YouTube are read. In a campaign the network is the finding's `schema`
 (Instagram for a CAS campaign).
 
-## Score and settings
+## Shares and settings
 
-Score = speech × 45% + to camera × 35% + explainer × 20%, rounded (half up), out of 100, using
-the weights in force. The score is worked out from the whole-percent shares, so a re-score from
-stored shares gives the same number.
+The three shares are the read. They are never weighted, added up, or turned into a score, and
+creators are never ranked by them: the plugin directory refuses a plugin that scores or ranks a
+named person for a decision about them.
 
-Fewer analysed videos read than `minPosts`: no score (`null`). The shares and the count are still
-returned, the creator shows "not enough analysed posts", and is never dropped from the slate.
-Good: "@handle: not enough analysed posts (newest 12 of 12 analysed videos), speech 58%". Bad:
-"@handle: 0/100", or the creator left off the slate.
+Fewer analysed videos read than `minPosts`: the shares and the count are still returned, the
+creator shows "not enough analysed posts", and is never dropped from the slate. Good: "@handle:
+not enough analysed posts (newest 12 of 12 analysed videos), speech 58%". Bad: "@handle: 0%", or
+the creator left off the slate.
 
 | Setting | Default | Allowed |
 | ------- | ------- | ------- |
-| `weights` | speech 45, to camera 35, explainer 20 | Three numbers from 0 to 100 that sum to 100 |
 | `minPosts` | 20 | 1 to `maxPosts` |
 | `maxPosts` | 100 | 20 to 300 |
 
-With a campaign named, the settings come from `match.talksToCamera {weights, minPosts, maxPosts}`
-on `campaign:{slug}-cas`; a missing or out-of-range setting uses its default, and the result says
-which defaults it used. With none, the defaults. Changing the weights or the minimum re-scores
-from the stored shares and `analysedPosts` with no new read. A changed `maxPosts` reads again
+With a campaign named, the settings come from `match.talksToCamera {minPosts, maxPosts}` on
+`campaign:{slug}-cas` (an older `weights` there is never read); a missing or out-of-range setting
+uses its default, and the result says which defaults it used. With none, the defaults. Changing
+the minimum changes only whether "not enough analysed posts" shows, with no new read. A changed `maxPosts` reads again
 every creator it would change at the next read (**In a CAS campaign**, **Who is read**).
 
 ## The output
 
-Per handle: `{handle, network, score | null, speech, toCamera, explainer, analysedPosts,
-totalAnalysed, weights, minPosts, maxPosts, scoredAt}`. `scoredAt` is the UTC time Atlas was read for these shares.
+Per handle: `{handle, network, speech, toCamera, explainer, analysedPosts, totalAnalysed,
+minPosts, maxPosts, scoredAt}` (an older read's `score` and `weights` are never shown). `scoredAt` is the UTC time Atlas was read for these shares.
 A handle Atlas holds no analysed video for is under the minimum like any other: it returns
-`analysedPosts` 0, every share and `score` `null`, and shows "Not enough analysed posts" with the
+`analysedPosts` 0, every share `null`, and shows "Not enough analysed posts" with the
 note "No analysed videos in Atlas", never a 0%. It stays on the slate. Good: "@handle: Not enough
-analysed posts (no analysed videos in Atlas, 0 of 0)". Bad: "@handle: speech 0%, to camera 0%, 0/100".
+analysed posts (no analysed videos in Atlas, 0 of 0)". Bad: "@handle: speech 0%, to camera 0%".
 
 ## In a CAS campaign
 
 Launched from row 4 with `job` `cas-screen`, the campaign slug, the lane and `save`.
 
 - **Who is read.** Only the lane's undecided candidates without `detail.excluded` are read,
-  read again or re-scored (the newest finding per `entityId` is an `action_item` with
-  `detail.lane` the lane). Each whose finding has no `detail.adFigures.talksToCamera` yet is read. A refill's (row 3) creator is read at the next row 4. Two stored reads are read again, since Atlas may hold more now: one with a `null`
-  score (under the minimum when saved), and one whose `analysedPosts` is under the current
+  read again or re-saved (the newest finding per `entityId` is an `action_item` with
+  `detail.lane` the lane). Each whose finding has no `detail.adFigures.talksToCamera` yet is read. A refill's (row 3) creator is read at the next row 4. Two stored reads are read again, since Atlas may hold more now: one under the
+  minimum when saved, and one whose `analysedPosts` is under the current
   `maxPosts` while its `totalAnalysed` is higher (`maxPosts` was raised). A stored read whose
   `analysedPosts` is over the current `maxPosts` (`maxPosts` was lowered) is read again too, so
   no read on the slate covers more than the current `maxPosts`. A `maxPosts` change that would
   not change the read reads nothing again: 30 of 30 analysed videos, with `maxPosts` going from
   100 to 150, stays as it is. Any other creator whose stored read was saved under other settings
-  (other `weights`, `minPosts` or `maxPosts`, or none stored) is re-scored from it, with no new
+  (other `minPosts` or `maxPosts`, or none stored) is re-saved from it, with no new
   read, and saved with the current settings, so the stored settings are always the ones in force. When the newest version has no read but an older version of the same
-  `entityId` has one, that read is carried forward (re-scored, or read again, by the same rules)
+  `entityId` has one, that read is carried forward (re-saved, or read again, by the same rules)
   instead of reading again.
 - **What is saved.** For each read, a new version of that discovery finding. Just before
   `append_insights`, read the newest version of each `entityId` again (the same `search_insights`
@@ -194,20 +193,19 @@ Launched from row 4 with `job` `cas-screen`, the campaign slug, the lane and `sa
   run, so the read was not saved." Bad: the creator put back to undecided by the save. The save
   goes under the finding's own `runKey`, with its role, kind, priority, `schema`, `entityKind`,
   `entityId` and summary, and its `detail` unchanged except
-  `detail.adFigures.talksToCamera = {score, speech, toCamera, explainer, analysedPosts,
-  totalAnalysed, weights, minPosts, maxPosts, scoredAt}`, so a stored `null` says which minimum it
-  was saved under. A re-read or re-score is saved only when it differs from the stored read in
-  `analysedPosts`, `totalAnalysed`, a share, the score or a setting; an unchanged one is not saved
+  `detail.adFigures.talksToCamera = {speech, toCamera, explainer, analysedPosts, totalAnalysed,
+  minPosts, maxPosts, scoredAt}`, so the stored minimum says what "not enough analysed posts" was
+  judged against. A re-read or re-save is saved only when it differs from the stored read in
+  `analysedPosts`, `totalAnalysed`, a share or a setting; an unchanged one is not saved
   again. Good: a creator with 0 analysed videos, read again with 0, keeps its one version. Bad: a
   new identical version on every row 4 run. `scoredAt` is when the stored shares were read from
-  Atlas: a re-score keeps it, and an unchanged re-read keeps the earlier one, which the result
+  Atlas: a re-save keeps it, and an unchanged re-read keeps the earlier one, which the result
   reports too. `idempotencyKey`
-  `camera-screen-{entityId}-{writtenAt}`, the UTC time of the save, so a re-score is never
+  `camera-screen-{entityId}-{writtenAt}`, the UTC time of the save, so a re-save is never
   dropped as a duplicate. The newest version still wins, so the read stays on the finding for the
-  campaign page, `get_cas_selection` and the match score to read.
+  campaign page and `get_cas_selection` to read.
 - **A read with an unreadable share** (Atlas rejected one of the three projections) is returned
-  with its data gap and never saved, so a saved `score` of `null` always means under the
-  minimum. The creator keeps no read and is read again at the next row 4 run.
+  with its data gap and never saved, so a saved read always has all three shares. The creator keeps no read and is read again at the next row 4 run.
 - **Handles with no discovery finding** are returned in the result, never written. Good: "@handle
   has no discovery finding in this lane, so the read is returned and not saved." Bad: a new
   finding created just to hold the read.
@@ -220,20 +218,19 @@ Launched from row 4 with `job` `cas-screen`, the campaign slug, the lane and `sa
 ## In a CAS pitch
 
 Launched from the **CAS pitch**'s step 4 with `job` `pitch` and the candidates' handles. It reads
-each handle given per **One read per handle**, scores it per **Score and settings** (with the `match` the launch
-passes, the `{weights, minPosts, maxPosts}` object, else the defaults), and writes every read, one
+each handle given per **One read per handle**, applies **Shares and settings** (with the `match` the launch
+passes, the `{minPosts, maxPosts}` object, else the defaults), and writes every read, one
 per handle as **The output** gives it, as a JSON list to `camera-screen-{brand-slug}-{runId}.json`
 in the session's scratch folder. The result packet's `file` is that file's path, `page` is
 `null`, and `findings`
-holds up to five lines on the top scores and the reads with no score. It publishes no page, saves
+holds up to five lines on the slate's shares and the reads under the minimum. It publishes no page, saves
 nothing and proposes nothing; the pitch writes each read onto its candidate.
 
 ## The storyline
 
-Asked on its own, the three bullets argue: who talks to camera most (the creators with the top
-scores, and how many videos each read covers); who cannot be scored yet (the creators under the
-minimum, with their counts); and what drives the gap between the top and the bottom (the share
-that differs most, with the creators behind it). The agent returns them as one picker (Build,
+Asked on its own, the three bullets state facts about the slate as a whole: how many creators
+speak on camera in most of the videos read; how many are under the minimum, with their counts;
+and which share differs most across the slate. No bullet names a creator as better or worse. The agent returns them as one picker (Build,
 Change, Widen) before the first build of a new page. A CAS campaign run has no storyline, since
 it publishes nothing.
 
@@ -242,24 +239,19 @@ it publishes nothing.
 Title "Talks to camera: {slate or campaign}". In the page standard's skeleton order:
 
 1. **Who it is for**: the reader, the slate and its size, and the date Atlas was read.
-2. **The answer**: the creators who score highest, and how many stay on the slate with too few
-   analysed posts to score.
+2. **The answer**: the slate's shares in one sentence, and how many stay on the slate with too
+   few analysed posts.
 3. **Up to three insights**, from the storyline.
-4. **The slate**: one row per creator with talks to camera /100, the speech, to-camera and
-   explainer shares, and "newest {n} of {total} analysed videos". A creator under the minimum
-   shows "Not enough analysed posts" in place of the score, keeps the shares and the count, and
-   stays on the list; with no analysed video it also says "No analysed videos in Atlas". When the
-   weights differ from 45 / 35 / 20, the table says "Weights for this campaign: x / y / z" beside
-   the score. On the Shortlist template each creator's `verdict` groups the slate and decides
-   nothing (vetting makes the call): `yes` ("Talks to camera") at 60 or more, `maybe` at 40 to
-   59, `no` under 40, and `maybe` for a creator with no score, whose `settle` is how many more
-   analysed videos it needs, or the share Atlas could not read. A scored `maybe`'s `settle` is
-   "watch two of their newest videos for delivery to camera".
-5. **Next steps**, ranked: send the top creators on to vetting, and for each creator under the
-   minimum, how many more analysed videos it needs to be scored.
+4. **The slate**: one card per creator, in the order the user chose (the slate's own order by
+   default, said in `order`), with the speech, to-camera and explainer shares as `stats` and
+   "newest {n} of {total} analysed videos". A creator under the minimum shows "Not enough analysed
+   posts", keeps the shares and the count, and stays on the list; with no analysed video it also
+   says "No analysed videos in Atlas". On the Shortlist template no card carries a call or a
+   group by result.
+5. **Next steps**: the team's decision on which creators go on to vetting, and for each creator
+   under the minimum, how many more analysed videos it needs.
 6. **How it was worked out**: each share is the share of the videos read whose labels match its
-   word list, so all three are exact and a video can count toward more than one; the score's
-   weights and the minimum.
+   word list, so all three are exact and a video can count toward more than one; the minimum.
 7. **What is missing**: handles Atlas does not hold, and any analysis field Atlas could not read.
 
 ## Saved answers

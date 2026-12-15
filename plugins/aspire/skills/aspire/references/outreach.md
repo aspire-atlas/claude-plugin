@@ -221,9 +221,9 @@ two reasons (`creator-vetting-{profile}` prefix), their discovery rationale in t
 posts against `brand:summary`. Word it for the creator: who their audience is and why that
 matters to the brand. Never a score, a tier, a ranking, or "we vetted you".
 
-**Team notes shape, never show.** A `creator:*` calibration with stance approve, maybe, or note
+**Team notes shape, never show.** A `creator:*` calibration with the team's stance (approve, note, or maybe)
 can change the ask ("great, but only for Reels" makes the paid ask Reels). It is never quoted or
-paraphrased in a draft. The same holds for vetting flags and maybes.
+paraphrased in a draft. The same holds for vetting evidence and the team's decisions.
 
 When no post qualifies, leave the bracketed blank `[a recent post of theirs]` in the draft, list
 it under `blanks`, and say so in the summary. A draft with a blank is never sent.
@@ -369,7 +369,7 @@ Subject: Re: {first-touch subject}
 Hi {first name},
 
 {a second post line, from a different post}. We're putting the {program} group together
-{timing line}, and you'd be a great fit to {offer short}.
+{timing line}, and we'd love you to {offer short}.
 
 Would a quick call help? Reply with a time that works.
 
@@ -397,7 +397,7 @@ worries at all. The door's open if you'd like to {offer short} later.
   key term} for {program} at {Brand}. Interested? Happy to share details here or by email."
 - Follow-up 1 and 2: "Hi {first name}, bumping this in case it got buried: {offer short}. Any
   questions, just ask."
-- Close-out: "Last note from us on {program}. No worries if it's not a fit, and the offer
+- Close-out: "Last note from us on {program}. No worries if the timing's not right, and the offer
   stands if you change your mind."
 
 ## Follow-up timing
@@ -446,7 +446,7 @@ For each reply:
 
    | Class | What the reply says | Record (roster) | Next move |
    | ----- | ------------------- | --------------- | --------- |
-   | `declined` | No, not now, not a fit | Stage Declined, `waitingOn` none, `nextFollowUpAt` cleared | Nothing |
+   | `declined` | No, not now, not for me | Stage Declined, `waitingOn` none, `nextFollowUpAt` cleared | Nothing |
    | `counter` | Names a fee, asks for more, or wants different terms | Stage Negotiating, `waitingOn` brand | `atlas-creator-negotiation` (`mode: counter`) |
    | `details` | Sends shipping details, sizes, or a product choice | Stage Details received, `waitingOn` brand. The summary never holds the address | `atlas-product-fulfillment`, which records the details from the reply text the main thread passes |
    | `accepted` | A gifting creator says yes to the product (**Influencer program**, **Who owns a deal**) | Stage Agreed, `waitingOn` brand. No `terms` finding: the deal is the program's `terms.gifting` | `atlas-product-fulfillment` (details request) |
@@ -563,7 +563,7 @@ written to Atlas**). The page is for the brand's team, never for creators. Load
 8. **No reply yet**: creators past their tier window since the last note, and creators at No
    reply, with the date of the last note.
 9. **Creators**: creator cards (**Creator card**, page mode), grouped by stage,
-   with no fit ring unless a vetting or discovery fit score is on record. `{DETAILS}`: type,
+   with no score of any kind. `{DETAILS}`: type,
    stage, channels, last contact, next follow-up, waiting on, the post the first touch cited,
    and "Your call needed" with the question when one is open.
 10. **Footer**: "numbers come from Atlas as of {timestamp}", the fee rate label when a fee is

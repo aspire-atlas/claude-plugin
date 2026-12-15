@@ -133,7 +133,7 @@ Rules:
   and networks, `pass: propose`, W1 and W2, anything the user named (launch date, products,
   markets, fulfillment, owner, commission), `connections`, and `recipient`, ending with the
   decision-audit line. No confirmation is needed: `propose` writes nothing. Then relay the page
-  link, the headline, one readiness line per shop, the first three steps, and the top creators
+  link, the headline, one readiness line per shop, the first three steps, and the creators
   by name, in text (keep the agent's `creator-cards` block; cards only on request, per
   **Creator card**, **Cards in chat**), and ask W3 and W4. After W4, launch
   again with `pass: record`, the `shops-packet`, and the answers, relay what was written, and
@@ -342,10 +342,10 @@ plan says the platform's review time is not in its control.
 
 Creators come only from what Atlas already holds, in this order:
 
-1. Program creators at Agreed or later, `roster-health` stars and steady creators first, and
-   creators whose affiliate codes already sell.
+1. Program creators at Agreed or later, and creators whose affiliate codes already sell, in the
+   order the user chose (name by default).
 2. Creators who tagged or mentioned the brand, or posted a tracked hashtag, in the last 90 days.
-3. Discovery candidates the team accepted, and vetting Approve calls.
+3. Discovery candidates the team accepted, and creators the team approved in vetting.
 
 Left out: competitors, creators the team rejected in discovery or vetting, creators a `creator:`
 note rules out, and any red-line hit. Up to twelve creators, each with:
