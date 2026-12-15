@@ -6,8 +6,9 @@ say about the brand and its competitors, runs daily and weekly insights reports,
 gathers the evidence on a list of creators for the team to decide, and reviews posts and drafts
 before they go live.
 
-This is the compact edition of the Aspire Atlas plugin, written for the Claude plugin directory.
-Influencer programs, creator ad campaigns, outreach, negotiation and pitches are in the full
+This is the compact edition of the Aspire Atlas plugin, written for the Claude plugin directory,
+where it is listed as Aspire Atlas. In our own marketplace it is listed as Aspire Atlas Essentials,
+beside the full plugin, Aspire Atlas. Influencer programs, creator ad campaigns, outreach, negotiation and pitches are in the full
 [Aspire Atlas plugin](https://github.com/aspire-atlas/claude-plugin#install-official-channel).
 Install one or the other, not both: both bundle the Aspire Atlas connector and answer the same asks.
 
@@ -27,8 +28,8 @@ Until its first official release it is on the beta channel only:
 /plugin install aspire-atlas@aspire-atlas-beta
 ```
 
-In the Claude app, add the marketplace under Customize, then Plugins, and install the plugin named
-`aspire-atlas`.
+In the Claude app, add the marketplace under Customize, then Plugins, and install Aspire Atlas
+Essentials (`aspire-atlas`).
 
 ## What it does
 
