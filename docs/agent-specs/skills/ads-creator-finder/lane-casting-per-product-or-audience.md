@@ -17,7 +17,7 @@ Splits the campaign into persona lanes per product or audience and keeps one poo
 ## Output
 
 The lanes in saved order, each with its persona, tension, casting filter and target, and every
-candidate scored with the campaign's match score. One creator is cast once per deck. Competitors,
+candidate with the lane's criteria as met, not met, or no data. One creator is cast once per deck. Competitors,
 brand accounts and creators with a saved reject are never cast.
 
 ## Callable

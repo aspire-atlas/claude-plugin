@@ -33,9 +33,9 @@
       "chart": {
         "title": "Code sales by creator, in USD",
         "bars": [
-          {"label": "September", "segments": [{"label": "Top two", "value": 3900}, {"label": "Other six", "value": 1700}]},
-          {"label": "October", "segments": [{"label": "Top two", "value": 5200}, {"label": "Other six", "value": 2100}]},
-          {"label": "November", "segments": [{"label": "Top two", "value": 3900}, {"label": "Other six", "value": 1500}]}
+          {"label": "September", "segments": [{"label": "Two creators", "value": 3900}, {"label": "Other six", "value": 1700}]},
+          {"label": "October", "segments": [{"label": "Two creators", "value": 5200}, {"label": "Other six", "value": 2100}]},
+          {"label": "November", "segments": [{"label": "Two creators", "value": 3900}, {"label": "Other six", "value": 1500}]}
         ]
       }
     }
@@ -45,13 +45,13 @@
     {"rank": 2, "verb": "Refresh", "object": "the discount codes with a December offer", "owner": "Influencer program lead", "due": "2026-12-01", "effect": "Code sales back to USD 6,000 a month", "job": "affiliate-manager", "cost": {"kind": "unpriced", "line": "Cannot be priced: the December discount is not set yet; the program lead has it", "missing": "the December discount", "holder": "the program lead"}, "source": "Shopify"}
   ],
   "decisions": [
-    {"text": "Raise the top two creators' commission from 10% to 15% for December", "approver": "the influencer program lead", "by": "2026-11-28", "then": "Atlas drafts the new terms for both.", "cost": {"kind": "money", "line": "Cost: about USD 600 more, 5% on the USD 12,000 the two sold in the last 2 months (estimate)."}}
+    {"text": "Raise the two creators' commission from 10% to 15% for December", "approver": "the influencer program lead", "by": "2026-11-28", "then": "Atlas drafts the new terms for both.", "cost": {"kind": "money", "line": "Cost: about USD 600 more, 5% on the USD 12,000 the two sold in the last 2 months (estimate)."}}
   ],
   "evidence": [],
   "gaps": ["Returns: the store shows orders but not returns, so sales are before returns."],
   "confidence": {"level": "medium", "why": "Sales come from the store; returns are not counted yet."},
   "sources": ["Program records and posts Atlas holds, Sep 1 to Nov 22, 2026", "Orders by discount code from the connected store"],
-  "drafts": [{"draft": "December terms for the top two creators", "waitsOn": "After you approve the commission"}],
+  "drafts": [{"draft": "December terms for the two creators", "waitsOn": "After you approve the commission"}],
   "sections": {
     "kpis": [
       {"label": "Creators on the roster", "value": 8, "comparison": "the goal was 8", "status": "ok", "source": "Atlas"},

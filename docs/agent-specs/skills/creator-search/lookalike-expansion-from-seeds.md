@@ -7,7 +7,7 @@ owner: 05-creator-search
 
 ## What it does
 
-Finds creators who resemble the brand's best-performing creators, using up to five of them as seeds.
+Finds creators who resemble up to five seed creators the person picks.
 
 ## Inputs
 

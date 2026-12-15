@@ -74,7 +74,7 @@ It reuses the checks of other flows rather than defining its own:
 | Mode | Who runs it | Reads | Writes (with approval) |
 | ---- | ----------- | ----- | ---------------------- |
 | `check` | The user, or the Program manager's "Check posts" | Setup records, working state, Atlas posts, posts the user pasted | `propose`: nothing. `record`: `deliverable`, `roster`, `draft`, and the tracker `page` finding, only what T1 and T3 approved |
-| `run: unattended` | The scheduled "Atlas program posting check" (P9 "Daily posting check") | The same, Atlas only | `deliverable` findings from strong matches and from the date alone (late, missing), and the tracker `page` finding when missing. Publishes the page and posts to the saved routing |
+| `run: unattended` | The scheduled "Atlas program posting check" (P9 "Daily posting check") | The same, Atlas only | `deliverable` findings from `strong` matches and from the date alone (late, missing), and the tracker `page` finding when missing. Publishes the page and posts to the saved routing |
 | `sample` | Anyone, before running it for real | Nothing | Nothing. Publishes the sample page |
 
 `check` runs in two passes. **Pass `propose`** reads, builds the owed list, matches, checks,
@@ -574,13 +574,14 @@ and embed post images per `templates.md`, section 7.
 - `sections.steps`: due this week, one step per day for the next seven days that has something
   due, naming the creators and deliverables, then one step "No date set" for anything due
   without one.
-- `sections.creators`: one card per creator with posts owed or expected.
-  - `group`: the program type. `verdict`: `yes` when everything owed so far is up with nothing to
-    fix, `maybe` when a post is late, needs a fix, or has an open match, `no` when a post is
-    missing.
-  - `reason`: the counts in words ("3 of 4 owed so far are up, 1 late since Nov 20").
-  - `settle`, on every Maybe: the open question ("Does the Nov 21 Reel fill her second post?",
-    "Will she add #ad to the Nov 8 Reel?").
+- `sections.creators`: one card per creator with posts owed or expected, grouped by program
+  type, then by handle A to Z. The card holds the counts and no call on the creator.
+  - `group`: the program type.
+  - `summary`: the counts in words ("3 of 4 owed so far are up, 1 late since Nov 20"), then
+    what waits on the team in facts ("the Nov 21 Reel may fill the second post: confirm in
+    chat"). The open questions are `decisions`, never a line on the card. A card's summary
+    never says "match", "matched" or "open match" (the fill refuses it on a creator card): an
+    open match is "1 post to confirm", a strong one is "posted".
   - `stats`: Owed so far, Posted, On time, Late, Missing, Needs a fix, Waived. An ambassador
     adds This month. A gifting creator whose post is hoped for shows "Expected, not owed" with
     posted, still in the window, or "no post (not owed)", and is never late.
@@ -596,8 +597,8 @@ and embed post images per `templates.md`, section 7.
   ("and 4 more drafts, in the chat summary"). Leave it empty in an unattended run.
 - `gaps`: what the check could not see (Stories Atlas does not hold, an account with no posts in
   Atlas, a label the brand's Meta partnership data does not show), each with what would fill it.
-- `method.notes`: the grace days used; "Yes means everything owed so far is up, Maybe means a
-  post is late, needs a fix or waits on a match, No means a post is missing"; that a paid
+- `method.notes`: the grace days used; "Cards are grouped by program type, then by handle A to
+  Z"; that a paid
   partnership label the brand's Meta partnership data does not show, or that Atlas could not
   read, shows as unclear and is checked on the post itself; and that Stories show only when
   Atlas holds them.
@@ -613,10 +614,10 @@ the publish. With no `posts` goal the page data has no `live`, and the page is p
 capability. When the page was published with one before (its `page` finding exists), republish
 with the empty declaration `{}`, which clears the old one, and delete `team/goals`.
 
-In `propose`, a status the user has not approved starts "Proposed:" in the card's `reason` and
+In `propose`, a status the user has not approved starts "Proposed:" in the card's `summary` and
 the post's `why`. The page never shows the budget, a fee, a maximum, a target, a team note, an
 email address, a street address, or a draft's text. More than 12 creators: the answer and the
-chart lead, and the cards follow in the order No, Maybe, Yes.
+chart lead, and the cards follow in the same order, by program type, then by handle A to Z.
 
 ## What the tracker never does
 

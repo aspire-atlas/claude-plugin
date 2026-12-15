@@ -92,6 +92,7 @@ Do not develop from a folder that is mounted read-only or delete-restricted (som
    bash scripts/check-palette.sh
    bash scripts/check-skill-args.sh
    bash scripts/check-directory.sh
+   bash scripts/check-person-verdicts.sh
    ```
 4. Open a PR into `develop` and fill in its template (the checklist from `docs/STANDARD.md`). Required: one approval (a code owner's for the paths in `.github/CODEOWNERS`), the `validate` check green, conversations resolved.
 5. Merge. Within about a minute:

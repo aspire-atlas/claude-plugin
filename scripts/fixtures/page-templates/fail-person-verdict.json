@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "template": "shortlist",
+  "example": true,
+  "title": "What does Atlas show about each creator for the holiday launch?",
+  "answer": "The evidence on 6 creators against your 3 saved criteria is ready for your decision by Nov 24.",
+  "takeaway": "Atlas read 345 of their posts. One post by one creator hits your red line on competitor deals, and one creator has too few recent posts to show.",
+  "scope": {
+    "reader": "the influencer manager",
+    "brand": "Brightside Toys",
+    "range": "Aug 24 to Nov 22, 2026",
+    "question": "I1",
+    "accounts": [
+      "instagram:brightsidetoys",
+      "tiktok:brightsidetoys",
+      "instagram:buildwithmaya",
+      "tiktok:dadbuildsit",
+      "instagram:tinytinkerers",
+      "instagram:makerjune",
+      "tiktok:playroomreviews",
+      "instagram:craftycornerkids"
+    ],
+    "platforms": [
+      {
+        "network": "instagram",
+        "posts": 214
+      },
+      {
+        "network": "tiktok",
+        "posts": 131
+      },
+      {
+        "network": "youtube",
+        "posts": 0,
+        "note": "Connecting it would add long-form reviews."
+      }
+    ]
+  },
+  "figures": [
+    {
+      "label": "Creators reviewed",
+      "value": 6,
+      "comparison": "from the list you shared on Nov 21",
+      "status": "flat",
+      "source": "Atlas"
+    },
+    {
+      "label": "Posts read",
+      "value": 345,
+      "comparison": "their posts from Aug 24 to Nov 22",
+      "status": "flat",
+      "source": "Atlas"
+    }
+  ],
+  "insights": [
+    {
+      "text": "Build videos made with children get more views than other posts in this pool.",
+      "evidence": "41,000 median views on the 58 build videos with children on camera.",
+      "comparison": "2.4 times the 17,000 median of the pool's other posts",
+      "so": "Ask for a build video in the brief for whoever you contact.",
+      "source": "Atlas",
+      "chart": {
+        "title": "Median views per post",
+        "bars": [
+          {
+            "label": "Build videos",
+            "segments": [
+              {
+                "label": "Views",
+                "value": 41000
+              }
+            ]
+          },
+          {
+            "label": "Other posts",
+            "segments": [
+              {
+                "label": "Views",
+                "value": 17000
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "actions": [
+    {
+      "rank": 1,
+      "verb": "Record",
+      "object": "your decision on each of the 6 creators",
+      "owner": "Influencer manager",
+      "due": "2026-11-24",
+      "effect": "Outreach starts with the creators you choose",
+      "job": "creator-vetting",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "You",
+      "first": true
+    },
+    {
+      "rank": 2,
+      "verb": "Ask",
+      "object": "@makerjune whether her paid posts for a competitor continue past November",
+      "owner": "Influencer manager",
+      "due": "2026-11-26",
+      "effect": "Answers your competitor criterion with her own words",
+      "job": "creator-outreach",
+      "cost": {
+        "kind": "none",
+        "line": "No spend, time only"
+      },
+      "source": "Atlas"
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Decide which of the 6 creators to contact",
+      "approver": "the influencer manager",
+      "by": "2026-11-24",
+      "then": "Atlas drafts first messages to the creators you choose.",
+      "cost": {
+        "kind": "none",
+        "line": "Cost: no spend. The fees are the next decision."
+      }
+    }
+  ],
+  "evidence": [],
+  "gaps": [
+    "Fees: the fee calculator has no rate card yet, so no fee is shown."
+  ],
+  "confidence": {
+    "level": "high",
+    "why": "Each creator has 12 or more recent posts in Atlas, read this week."
+  },
+  "sources": [
+    "Creators and posts Atlas holds for the brief, Aug 24 to Nov 22, 2026",
+    "The brand's saved vetting criteria and red lines"
+  ],
+  "drafts": [
+    {
+      "draft": "First messages to the creators you choose",
+      "waitsOn": "After you decide"
+    }
+  ],
+  "sections": {
+    "creators": [
+      {
+        "account": "tiktok:dadbuildsit",
+        "href": "https://www.tiktok.com/@dadbuildsit",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "91,000",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "38,400",
+            "source": "Atlas"
+          },
+          {
+            "label": "Match score",
+            "value": "92",
+            "source": "Atlas"
+          }
+        ],
+        "summary": "Approve: the best creator in this pool.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "His son builds on camera in 18 of his last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "3 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in his last 50 posts",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Strong fit"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "48,200",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "52,100",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of buildwithmaya",
+        "details": [
+          {
+            "label": "Contact",
+            "value": "Email in her profile.",
+            "source": "Atlas"
+          }
+        ],
+        "thumbs": [
+          {
+            "href": "https://www.instagram.com/reel/EXAMPLE/",
+            "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAIAAABLKsIUAAAAE0lEQVR4nGOQC4jChRhG5Qa9HABVvnCBlCdxqQAAAABJRU5ErkJggg==",
+            "alt": "A build video with her twins"
+          }
+        ],
+        "summary": "Films builds with her twins in most posts; her median views are 52,100 on 48,200 followers.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "Children build on camera in 22 of her last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "5 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in her last 50 posts",
+            "source": "Atlas"
+          }
+        ],
+        "decision": {
+          "text": "Contact",
+          "by": "Priya, influencer manager",
+          "at": "2026-11-23"
+        }
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "href": "https://www.instagram.com/tinytinkerers/",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "27,600",
+            "source": "Atlas"
+          }
+        ],
+        "summary": "Classroom builds that teachers share; 27,600 followers.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "not-met",
+            "value": "Pupils build, but no child is on camera in the last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "4 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in her last 40 posts",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "account": "instagram:makerjune",
+        "href": "https://www.instagram.com/makerjune/",
+        "summary": "Craft and build posts with her daughter; 2 of her last 30 posts are paid posts for a competitor.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "Her daughter builds on camera in 12 of her last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "2 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "not-met",
+            "value": "2 paid partnership posts for a competitor, Oct 3 and Oct 30",
+            "source": "Atlas"
+          }
+        ],
+        "redLines": [
+          {
+            "line": "No current deals with a competitor",
+            "href": "https://www.instagram.com/p/EXAMPLE4/",
+            "note": "Oct 30: a paid partnership post for a competitor's building set."
+          }
+        ],
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "22,900",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "account": "tiktok:playroomreviews",
+        "href": "https://www.tiktok.com/@playroomreviews",
+        "summary": "Reviews toys from many brands, often four in one post.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "not-met",
+            "value": "Toys shown by an adult reviewer; no child on camera in the last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "Daily since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in the last 50 posts",
+            "source": "Atlas"
+          }
+        ],
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "19,400",
+            "source": "Atlas"
+          }
+        ]
+      },
+      {
+        "account": "instagram:craftycornerkids",
+        "href": "https://www.instagram.com/craftycornerkids/",
+        "summary": "Crafts with children; her views fell by half from August to October.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "Children craft on camera in 9 of her last 20 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "no-data",
+            "value": "No data: her newest post Atlas holds is from Nov 2",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in her last 20 posts",
+            "source": "Atlas"
+          }
+        ],
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "8,700",
+            "source": "Atlas"
+          }
+        ]
+      }
+    ],
+    "posts": [
+      {
+        "href": "https://www.instagram.com/reel/EXAMPLE3/",
+        "account": "instagram:buildwithmaya",
+        "postedAt": "Nov 14, 2026, 6:30 PM ET",
+        "metrics": {
+          "views": 61200,
+          "likes": 3880,
+          "comments": 204,
+          "engagement": 66.7
+        },
+        "usual": "1.2x her usual",
+        "why": "The twins build a castle set in one take.",
+        "quote": "This playset is a game changer for rainy days."
+      }
+    ]
+  },
+  "footer": {
+    "updated": "2026-11-23T14:05Z",
+    "freshness": [
+      {
+        "account": "instagram:brightsidetoys",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "tiktok:brightsidetoys",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-23"
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "newest": "2026-11-20",
+        "fetched": "2026-11-22"
+      },
+      {
+        "account": "tiktok:dadbuildsit",
+        "newest": "2026-11-21",
+        "fetched": "2026-11-22"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "newest": "2026-11-19",
+        "fetched": "2026-11-22"
+      },
+      {
+        "account": "instagram:makerjune",
+        "newest": "2026-11-18",
+        "fetched": "2026-11-22"
+      },
+      {
+        "account": "tiktok:playroomreviews",
+        "newest": "2026-11-22",
+        "fetched": "2026-11-22"
+      },
+      {
+        "account": "instagram:craftycornerkids",
+        "newest": "2026-11-02",
+        "fetched": "2026-11-22"
+      }
+    ],
+    "source": "Example. Invented brands and numbers, not from Atlas. Not for any decision. Internal use only. Not for public publishing."
+  },
+  "order": "Follower count, high to low"
+}

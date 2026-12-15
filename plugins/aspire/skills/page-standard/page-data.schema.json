@@ -26,11 +26,8 @@
     "method": {"$ref": "#/$defs/method"},
     "drafts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/draft"}},
     "sections": {"$ref": "#/$defs/sections"},
-    "groups": {
-      "type": "object", "additionalProperties": false, "minProperties": 1,
-      "description": "A Shortlist's own names for its verdict groups, used in the group headings and the tally under the answer. Without it: To contact, Maybes, Left out.",
-      "properties": {"yes": {"$ref": "#/$defs/text40"}, "maybe": {"$ref": "#/$defs/text40"}, "no": {"$ref": "#/$defs/text40"}}
-    },
+    "order": {"$ref": "#/$defs/text120",
+              "description": "A Shortlist of creators: the neutral key its cards are in, as the person chose it (name, follower count, date added, the order the list came in), such as \"Follower count, high to low\". Never a computed score."},
     "theme": {"$ref": "#/$defs/theme"},
     "live": {"$ref": "#/$defs/live"},
     "footer": {"$ref": "#/$defs/footer"}
@@ -204,23 +201,43 @@
       }
     },
     "creator": {
-      "type": "object", "additionalProperties": false, "required": ["account", "href", "verdict", "reason"],
+      "type": "object", "additionalProperties": false, "required": ["account", "href", "summary"],
+      "description": "One creator's evidence. It never scores, ranks, or calls the creator: a person decides (templates.md, section 3).",
       "properties": {
         "account": {"$ref": "#/$defs/account"},
         "href": {"$ref": "#/$defs/link"},
         "name": {"$ref": "#/$defs/text60"},
-        "group": {"$ref": "#/$defs/text40"},
-        "verdict": {"enum": ["yes", "maybe", "no"]},
-        "reason": {"$ref": "#/$defs/text280"},
-        "checks": {"$ref": "#/$defs/text200"},
+        "group": {"$ref": "#/$defs/text40", "description": "A neutral group the person chose, such as a concept or an audience. Never a call."},
+        "summary": {"$ref": "#/$defs/text280", "description": "What the evidence shows, in facts, with no call on the creator."},
+        "criteria": {
+          "type": "array", "maxItems": 12,
+          "description": "Each of the brand's saved criteria in its own words: met, not met, or no data, what Atlas holds, and its source.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "status", "value", "source"],
+            "properties": {
+              "label": {"$ref": "#/$defs/text60"},
+              "status": {"enum": ["met", "not-met", "no-data"]},
+              "value": {"$ref": "#/$defs/text140"},
+              "source": {"$ref": "#/$defs/source"}
+            }
+          }
+        },
+        "redLines": {
+          "type": "array", "maxItems": 6,
+          "description": "Each of the brand's red lines one of the creator's own posts hits: the red line, the post, and what the post shows.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["line", "href", "note"],
+            "properties": {"line": {"$ref": "#/$defs/text60"}, "href": {"$ref": "#/$defs/link"}, "note": {"$ref": "#/$defs/text200"}}
+          }
+        },
+        "decision": {
+          "type": "object", "additionalProperties": false, "required": ["text", "by", "at"],
+          "description": "The decision a person recorded, in their words, with who and when. Never filled by the agent.",
+          "properties": {"text": {"$ref": "#/$defs/text40"}, "by": {"$ref": "#/$defs/text60"}, "at": {"$ref": "#/$defs/date"}}
+        },
         "image": {"type": "string", "maxLength": 44000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
                   "description": "The profile picture, embedded per creator-card.md, Images."},
         "alt": {"$ref": "#/$defs/text140"},
-        "score": {
-          "type": "object", "additionalProperties": false, "required": ["label", "value"],
-          "description": "The card's score ring: a fit or match score out of 100.",
-          "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"type": "integer", "minimum": 0, "maximum": 100}}
-        },
         "stats": {
           "type": "array", "maxItems": 12,
           "items": {
@@ -230,7 +247,7 @@
         },
         "details": {
           "type": "array", "maxItems": 12,
-          "description": "The card's details: brand safety, notes, the points per criterion, the contact route, a fee.",
+          "description": "The card's details: notes, the contact route, a fee.",
           "items": {
             "type": "object", "additionalProperties": false, "required": ["label", "value"],
             "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"$ref": "#/$defs/text280"}, "source": {"$ref": "#/$defs/source"}}
@@ -248,7 +265,6 @@
             }
           }
         },
-        "settle": {"$ref": "#/$defs/text200", "description": "The one question that would settle a Maybe."},
         "tags": {"$ref": "#/$defs/tags"}
       }
     },

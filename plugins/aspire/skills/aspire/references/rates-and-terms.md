@@ -81,16 +81,16 @@ fee plus its uplift line. A creator the
 calculator cannot price has no expected cost and shows as unpriced; never fill one in. Claude works
 it out at each publish of the campaign page for every creator in the pool, from the posts read for
 the creator cards, and writes it with its basis to the creator's agency data (`expectedCost:`,
-`expectedFrom:`). The match score's Budget vs target sets it against the **Target rate** below
-(**CAS campaign**, **Creator Selection**, **The match score**). **Cost per 1K reach** is the expected cost divided by the creator's Meta reach
+`expectedFrom:`). The Budget tile sets it against the **Target rate** below (**CAS campaign**,
+**Creator Selection**, **Summary**). **Cost per 1K reach** is the expected cost divided by the creator's Meta reach
 (`instagram.creatorMarketplaceReach`), times 1,000, and is blank without a reach. Both are
 estimates for planning and are never shown to the client or sent to a creator.
 
 ## Target rate
 
 What the campaign means to pay one creator for one round, on the same footing as the expected
-cost, the whitelisting uplift included. The match score's Budget vs target compares each
-creator's expected cost with it. The first of these that holds:
+cost, the whitelisting uplift included. The agency's Budget view compares each creator's expected
+cost with it, as a figure, never a score. The first of these that holds:
 
 1. **Saved**: `targetRateUsd` in `campaign:{slug}-terms`, when the CM set one.
 2. **From the budget**: the budget total divided by the creators the campaign plans:
@@ -101,8 +101,8 @@ creator's expected cost with it. The first of these that holds:
    **Pulling decisions** writes them into `budgetUsd` and `term`, so discovery and
    vetting reach the same target after the pull. Starting a round doesn't move it.
 
-With neither, there is no target rate: the factor is 0.5 for everyone and the score's reasons say
-"No target rate set" to the agency. Like the expected cost, it is agency only and never shown to
+With neither, there is no target rate: the Budget view reads "No target rate set" to the agency
+in place of the comparison. Like the expected cost, it is agency only and never shown to
 the client or sent to a creator, and it is never a figure written into this plugin.
 
 ## Terms, asked once per campaign
@@ -286,7 +286,7 @@ For each reply:
 2. **Propose the record and the next move** in one picker. The question states the record in
    plain words and where it sits on the ladder (under target, between target and max, or above
    the walk-away line): "@marco agreed at $1,700, net 14. That's between target and max. Record
-   it and draft the accept email?" Options, best first:
+   it and draft the accept email?" Options, in this order:
 
    | Reply | Record | Next move |
    | ----- | ------ | --------- |
@@ -377,8 +377,8 @@ round. Claude never assumes a contract is signed or a payment made.
 
 **If we drop them** is three facts in one line: the saving at their current figure (agreed,
 else counter, else target), the concept's count after the drop against what it needs, and the
-next creator who could step in (the concept's top Maybe from the slate, or "none on the
-slate"). It is never a recommendation to drop anyone.
+creators who could step in (those the client marked Maybe for the same concept, by handle A
+to Z, or "none on the slate"). It is never a recommendation to drop anyone.
 
 ## Closing Gate 3
 

@@ -48,12 +48,12 @@ it.
 | Result | Rows |
 |---|---|
 | Discovery shortlist | The undecided pool as the shortlist page shows it, in page order; for a creator-ads campaign, the named lane's pool, or every lane's in lane order |
-| Vetting run | Approve and Maybe, in list order. Reject is left out unless the user asked for every creator |
-| Creator brief | The creators the brief recommends, in the order the page shows them |
+| Vetting run | Every creator vetted, in the page's order. A creator the team decided against is left out unless the user asked for every creator |
+| Creator brief | The creators the brief covers, in the order the page shows them |
 | A search the main thread ran | The creators the result showed, in its order |
 
-A creator someone already rejected (a `creator:*` call, or a discovery decision) is left out the
-same way. Say how many were left out in the hand-off.
+A creator the team already decided against (a `creator:*` decision, or a discovery decision) is
+left out the same way. Say how many were left out in the hand-off.
 
 ## Columns
 
@@ -82,24 +82,24 @@ empty; never fill one from a guess, a web search, or another connector.
 Every row carries two tags, in this order, before any other:
 
 1. `Atlas`.
-2. The creator's brand safety result, from the same count **n** as the creator card's brand
-   safety tile (**Brand safety** in **Creator card**), red-line matches and
-   competitor mentions included:
-   - n = 0 with 3 or more analyzed posts: `Brand Safe`.
-   - n = 1: `Brand Safety: 1 Flag ({short name})`. n ≥ 2: `Brand Safety: {n} Flags ({short name})`.
-     The short name is the first flag's, as on the tile ("Profanity", "Competitor mention"), in
-     title case.
-   - Fewer than 3 analyzed posts and no safety flag: `Brand Safety: Not Checked`.
+2. The creator's red line posts, as facts, from the same count **n** as the creator card's brand
+   safety tile (**Brand safety** in **Creator card**): the posts that hit a red line or a brand
+   safety category, competitor posts included:
+   - n = 0 with 3 or more analyzed posts: `Red Line Posts: None Found`.
+   - n = 1: `Red Line Posts: 1 ({short name})`. n ≥ 2: `Red Line Posts: {n} ({short name})`.
+     The short name is the first hit's red line or category, as on the tile ("Profanity",
+     "Competitor mention"), in title case.
+   - Fewer than 3 analyzed posts and no hit: `Red Line Posts: Not Checked`.
 
    When the run drew a creator card for the creator, the tag matches that card's tile; a vetting
    run's own brand safety review is the source for its creators. A creator with neither is
    counted over their posts from the last 90 days.
 
-A vetting run adds `Vetting: Approve`, `Vetting: Maybe`, or (only when the user asked for every
-creator) `Vetting: Reject` after the brand safety tag.
+A vetting run adds `Team Decision: {the team's call}` after it, only when the team recorded one;
+nothing the run worked out is ever a tag.
 
 Remove any `|` or `,` from a tag's text so it stays one tag. Example:
-`Atlas|Brand Safety: 2 Flags (Profanity)|Vetting: Maybe|Spring Launch`.
+`Atlas|Red Line Posts: 2 (Profanity)|Team Decision: Maybe|Spring Launch`.
 
 ## File
 
@@ -145,38 +145,37 @@ no confirmation; a question below only picks the rows.
 profile's active `applicantreview:*-campaign` records as **Applicant review**, **Reading the setup
 back (screening)**, step 1, finds them; with more than one and none named, ask which by campaign
 name. When the user's words name the group, use it without asking; otherwise ask "Which {campaign}
-applicants should go in the Aspire file?" with 1) Decision: Approve (Recommended); 2) Decision:
-Approve and Maybe; 3) Every applicant. The tool's free text takes any other group below.
+applicants should go in the Aspire file?" with 1) The team's decisions so far; 2) Every
+applicant; 3) Team call blank only. The tool's free text takes any other group below.
 
 | Group | Rows |
 |---|---|
 | Decision {calls} | Applicants whose **Decision** (step 3) is one of the calls named |
-| Atlas recommended {calls} | Applicants whose Atlas recommendation is one of them, whatever the team said |
 | Team call {calls} | Applicants whose Team call (step 3) is one of them |
 | Every applicant | Every applicant of the review, those with no Decision included |
-| A Sheet filter | The rows of the review Sheet that meet the conditions the user gives in words, on the Sheet's columns ("Status screened and Team call blank", "Fit score 80 and up"), read fresh and matched on Aspire applicant id. The connector can't see a filter someone set on screen, so "what I filtered" is asked back once: "Which columns and values did you filter on?" |
+| A Sheet filter | The rows of the review Sheet that meet the conditions the user gives in words, on the Sheet's columns ("Status screened and Team call blank", "Red lines: none"), read fresh and matched on Aspire applicant id. The connector can't see a filter someone set on screen, so "what I filtered" is asked back once: "Which columns and values did you filter on?" |
 
-A group may combine these ("Decision Approve, fit score 80 and up"). Repeat the group in words in
+A group may combine these ("Decision Approve, red lines none"). Repeat the group in words in
 the hand-off.
 
 **2. Read Atlas.** `list_applicants` with `asProfileId`, `reviewId` = the slug, no `statuses`,
 `limit` 1000, paged with `cursor` to the end: each applicant's id, handles, `formAnswers`,
-status, and recommendation. The review's Team calls per **Applicant screening**, **Team calls on a
-review**. For the brand safety tag, the review's `recommendation` findings
-(`search_insights` on the `creator-vetting-{profile}` prefix, as that section reads it, paged to the
-end, keeping the hits with `findingType` `recommendation` and `applicantReview` the slug, grouped by
-`aspireApplicantId`). When `-sheet` holds a link and the Claude Docs connector is in the session
+and status. The review's Team calls per **Applicant screening**, **Team calls on a review**. For
+the red line tag, the review's evidence findings (`search_insights` on the
+`creator-vetting-{profile}` prefix, as that section reads it, paged to the end, keeping the hits
+with `findingType` `evidence` or an older `recommendation`, and `applicantReview` the slug,
+grouped by `aspireApplicantId`). When `-sheet` holds a link and the Claude Docs connector is in the session
 (load its guide first), read the Sheet's Aspire applicant id and Team call columns too, plus the
 columns a Sheet filter names. Never start discovery or lookups for the file.
 
-**3. Decision.** The Team call when the applicant has one, otherwise Atlas's recommendation when the
-status is `screened`, otherwise blank. The Team call is the Sheet's when its Team call cell reads as
+**3. Decision.** The Team call when the applicant has one, otherwise blank. Nothing Atlas worked out
+is ever a Decision. The Team call is the Sheet's when its Team call cell reads as
 a call (**Applicant screening**, **Reading the review Sheet**, What each row becomes), so a call
 typed since the last run counts; otherwise the review's saved Team call, unless the row is
 reopened there. Count the Sheet calls Atlas doesn't hold yet for the hand-off.
 
-**4. Rows.** One per applicant in the group, ordered by Decision (Approve, Maybe, Reject, blank),
-then fit score, highest first, then applicant id. The columns, in this order:
+**4. Rows.** One per applicant in the group, ordered by Decision (the team's calls in the order the
+column lists them, then blank), then applicant id. The columns, in this order:
 
 | Column | What goes in it |
 |---|---|
@@ -185,8 +184,8 @@ then fit score, highest first, then applicant id. The columns, in this order:
 | `Instagram`, `TikTok` | The record's `instagramHandle` and `tiktokHandle`, without the `@` |
 | `YouTube` | Empty |
 | `Pinterest`, `Groups`, `Projects`, `Owners` | As **Columns** says |
-| `Tags` | `Atlas`, the brand safety tag, then any tags the user asked for. No vetting tag: tags add up on a member across campaigns, so the call goes only in the campaign's own `{Campaign} Vetting` column. The brand safety tag comes from the applicant's `recommendation` findings of its newest vetting run (one per network): n counts their `safety` results that start with `Flag` or `Fail` (the red line and competitor checks among them, so `redLineHits` is not counted again), plus 1 when its `rule` rejected a saved competitor's own handle and no competitor result already counts. The short name names the first flagged check, never what the check found: `Competitor` for that added 1; for `categories`, the first category it names (the word after `Flag:` or `Fail:`, so `Flag: obscenity_profanity Medium on 3 posts` is `Obscenity Profanity`); for any other check, the check's own name (`exclusion` is `Exclusion`, `languageOnCamera` is `Language On Camera`). Underscores become spaces, a run-together name is split into its words, and the result is in title case. It never takes a `riskFlags` entry, a risk level, a post count, or a brand or creator name, so one issue is one tag on every member, whichever campaign added it. n = 0 is `Brand Safe` only when every network's finding has a `safety.categories` result that starts with `Pass` (`Pass (25 analyzed posts, all low risk)`), which needs 3 or more analyzed posts, as **Tags** asks; with fewer the category screen is Can't check (**Creator vetting**, **2. Brand safety**), so n = 0 with that on any network, a missing `categories` result (a call made before the checks ran), a Can't vet finding, or no finding at all (not screened) is `Brand Safety: Not Checked` |
-| `{Campaign} Vetting` | The Decision (step 3): `Approve`, `Maybe`, `Reject`, or empty |
+| `Tags` | `Atlas`, the red line tag, then any tags the user asked for. No decision tag: tags add up on a member across campaigns, so the team's decision goes only in the campaign's own `{Campaign} Vetting` column. The red line tag comes from the applicant's evidence findings of its newest vetting run (one per network): n counts the posts in their `redLineHits`, `ruleHits`, and `safety` lists (an older `recommendation` finding counts its `safety` results that start with `Flag` or `Fail`). The short name names the first hit's red line or category, never what the post shows (`categories` give the category key with underscores as spaces, in title case). It never takes a risk level, a post count, or a brand or creator name, so one red line is one tag on every member |
+| `{Campaign} Vetting` | The team's Decision (step 3): `Approve`, `Maybe`, `Reject`, or empty |
 
 The header row is exactly
 `email,First Name,Last Name,Instagram,YouTube,TikTok,Pinterest,Groups,Projects,Owners,Tags,{Campaign} Vetting`,

@@ -170,7 +170,7 @@ Every claim about a cut rests on frames the agent has viewed itself, from the cu
   main thread relaunches with them and the earlier pass's rows; the page and the `baseline` finding
   hold the whole set once every pass is done.
 - **What can't be checked without sound.** A spoken hook, a spoken claim, a spoken product name, a
-  spoken CTA and script fidelity need words. Use, best first: a transcript the person pasted; the
+  spoken CTA and script fidelity need words. Use, in this order: a transcript the person pasted; the
   variant's live post's `analysis.transcript` in Atlas, labelled "from the live post, which may be
   a different cut"; on-screen captions read from the frames, labelled as captions. A result resting
   on the live post or on captions is marked "unverified for this cut" and is never a must-fix,

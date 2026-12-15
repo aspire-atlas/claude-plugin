@@ -41,7 +41,7 @@ with another.
 | -------------- | ---------------- | ---------- | -------- |
 | Ad hook rate | Plays of 3 seconds or more over impressions, for the brand's own Meta partnership ads | **Ad Performance**, **Reading the results** | The launch check, the weekly review, the wave diagnosis, the wave readout |
 | TikTok 2-second view rate | 2-second views over impressions, TikTok's nearest figure to the ad hook rate. Its 6-second view rate is the nearest to an early hold. Atlas holds no TikTok ad results yet, so both come only from an export the person shares | The export, labelled as such | The weekly review and the diagnosis, when TikTok ran |
-| Creator hook rate | Meta's average across the creator's own Reels (`instagram.reelsHookRate`), not one post's and not an ad's | **Creator Selection**, **The match score** | Casting, the creative baseline's context, and the diagnosis's casting check. TikTok has none |
+| Creator hook rate | Meta's average across the creator's own Reels (`instagram.reelsHookRate`), not one post's and not an ad's | **Creator Selection**, **Table** | Casting, the creative baseline's context, and the diagnosis's casting check. TikTok has none |
 | Hook result | Whether a briefed hook led, held or lagged in the creators' organic posts, from views per follower against each creator's median. It is a result, not a rate | **Hooks and CTAs**, **The hook review** | The next round's brief |
 
 When the ad hook rate and the hook result disagree about a hook, the ad hook rate wins (**Hooks and
@@ -381,7 +381,7 @@ cites the variant and the figure, and marks where the sample is thin.
 
 ## Watching the ad that ran
 
-Tie every claim about the creative to a timestamp. Sources, best first:
+Tie every claim about the creative to a timestamp. Sources, in this order:
 
 1. The ad's own video, from `search_ads` with `groupBy` `ad`. An ad with no video says why.
 2. The creator's organic post (its transcript in Atlas, or the post). Say that the ad may run a

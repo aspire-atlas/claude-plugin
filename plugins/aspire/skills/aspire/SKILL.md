@@ -123,7 +123,7 @@ Other files, agents, and launch messages cite these sections as `SKILL.md` **{na
 | **Content sourcing** | `references/content-sourcing.md` |
 | **CAS campaign** (state model, setup, **1a** to **1c**, gates, **1f**, **1g**) | `references/cas-campaign.md` |
 | **CAS campaign** **1d**, the campaign page: who sees what, header and tabs, round switcher, collapsing sections, **Home** | `references/cas-campaign-page.md` |
-| **CAS campaign**, **Master Brief** (with **Loading the brief**) and **Creator Selection** (with **The creator viewer**, **The match score**) | `references/cas-campaign-page-brief.md` |
+| **CAS campaign**, **Master Brief** (with **Loading the brief**) and **Creator Selection** (with **The creator viewer**, **Evidence instead of a score**) | `references/cas-campaign-page-brief.md` |
 | **CAS campaign**, **Selected Creators** (with **Creator records**, **Contract and rates**, **The fee approval**) and **Content Review** | `references/cas-campaign-page-creators.md` |
 | **CAS campaign**, **Ad Performance** (with **Compare**, **Changes for round {t}**), **Inbox**, **Tagging**, **History**, **Export**, the footer, **Where each part lives**, **Page mechanics**, **Editing in place**, **Design standards** | `references/cas-campaign-page-results.md` |
 | **CAS campaign** **1e**, the page data: what the page keeps, program files and the scan, **The activity log**, tags and the inbox, reset decisions, brief versions, the role and edit checks | `references/cas-campaign-data.md` |
@@ -158,8 +158,8 @@ Basic work (reading what Atlas holds, publishing a page, drafting a message) run
 | Agent | Model | Why |
 | --- | --- | --- |
 | `atlas-post-analysis` | inherit | Reads video frames and audio, times every brand and profanity instance, and judges brand safety |
-| `atlas-content-review` | inherit | Brand safety and brief verdict from frames, a go or no-go creators act on |
-| `atlas-creator-vetting` | inherit | Approve, Maybe, or Reject on brand safety for a whole list, with evidence on each |
+| `atlas-content-review` | inherit | Brand safety and brief verdict on a draft from its frames |
+| `atlas-creator-vetting` | inherit | Criteria and brand safety evidence on a list, for the team to decide |
 | `atlas-creator-negotiation` | inherit | Prices deals against the program's ceilings and decides what goes to the user |
 | `atlas-creator-brief` | inherit | Turns posts, signals, and fee rates into deliverables, creators, and a priced plan |
 | `atlas-ppa-pitch` | inherit | Casting, rights package, and investment in a client-facing slide deck |
@@ -206,7 +206,7 @@ When the ask names no flow, route by the primary lens **Reading the ask** reads
 | `campaign` | A launch or dated campaign that needs creators | **Campaign plan** |
 | `brand` | Is this post safe or on brand | **Content review** |
 | `brand`, `performance` | What is in someone's post, how it did, and whether to sponsor, partner with, or reuse it (no brief) | **Post analysis** |
-| `brand`, `campaign` | Which creators on a list to approve, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
+| `brand`, `campaign` | Evidence on a list's creators, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
 | `performance`, `creative` | Hooks, ads, licensing, a cut list | **Ad reuse**; for one post, **Content review** with the ad reuse check |
 | `leadership`, `performance` | A partnership ads (PPA) pitch or casting deck, whitelisting, creators to license | **PPA pitch** |
 | `leadership`, `performance` | A creator ad (CAS) pitch | **CAS pitch** |
@@ -282,11 +282,10 @@ actually observed (used to resolve tool names in `references/atlas-tools.md`). T
 bundles **Aspire Atlas Organization Admin** for the organization's members. Phase 1 never checks
 it; the `org-admin` skill does (see **Organization admin**).
 
-### 1.6 Always allow Atlas tools
+### 1.6 Tools a scheduled run needs
 
-Scheduled runs stall on the first Atlas permission prompt unless the user sets Aspire Atlas's
-tools to Always allow. `references/connect.md` **1.6** holds the block, when to show it (the
-first-run guide and every question that approves a schedule) and how to word that question.
+Scheduled runs stall at an Atlas permission prompt unless the user allowed the named tools they
+call. `references/connect.md` **1.6** holds the list, the block, when to show it, and the wording.
 
 ## Phase 2 + 3: Status, organization, and routing
 
@@ -325,7 +324,7 @@ Write a fresh `context` per call.
      below), or a re-connect for expired channels.
 5. **First-run guide.** When the phases run from the top and the organization is unconfigured,
    publish the starter page in `references/first-run.md` (it holds when, the order with these
-   steps, and the one line to say), add the always-allow block (**1.6**), and continue at the
+   steps, and the one line to say), add the scheduled-run tools block (**1.6**), and continue at the
    route's phase in the same reply. On a bare run it waits for the pick in step 3. Never unattended.
 
 Once a profile is chosen or created, keep its `id` as `profile_id` and its `slug` as

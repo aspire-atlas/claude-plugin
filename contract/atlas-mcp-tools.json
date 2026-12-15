@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07",
+  "generated": "2026-12-15",
   "source": "apps/api/lib/mcp/tools-list.golden.json",
   "calibrationKeyPattern": "^[a-z0-9]+:[a-z0-9-]{1,48}$",
   "surfaces": {

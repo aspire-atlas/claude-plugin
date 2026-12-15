@@ -64,7 +64,7 @@ The theme changes:
 - Categorical chart series, in order.
 - Display and body fonts.
 - The creator card's surfaces, text, muted text, borders, corners, and fonts, and its brand color
-  (the fit ring, the main button, selected chips).
+  (the main button, selected chips).
 
 The theme never changes:
 
@@ -502,7 +502,7 @@ mode and navy in dark mode. With a theme saved, add the override below right aft
 style block. It maps every card token to the theme: surfaces, text, muted text, borders, the
 brand color, corners, and fonts. The declarations are repeated under each mode selector, so
 they beat the card's own dark-mode rules (the same specificity, placed later). Use `brandInk`
-rather than `brand`, because the card draws its fit ring as text on the card surface.
+rather than `brand`, because the card draws its brand color as text on the card surface.
 `brandInk` equals `brand` whenever the brand already reads there.
 
 **On a page**, the override reads the page tokens from **Page tokens** above:
@@ -554,7 +554,7 @@ foreground, so the Atlas default stands, and the fallback is noted for editors a
 says.
 
 The creator card on that page takes this override in place of the one in **Creator card**. Its
-fit ring uses `--ring`, which reads as text on the card. The ok and warn tiles keep their
+`--ring` reads as text on the card. The ok and warn tiles keep their
 semantic colors.
 
 ```html

@@ -283,7 +283,7 @@ reach, because Atlas holds views.
 | `ledger` | `lineId`, newest status wins | The creator's account, or the brand's for program-level lines | `action_item` `medium` while owed; `went_well` paid; `went_well` product cost; `action_item` `low` void | `lineId`, `handle`, `kind` (fee, product, commission, rights, ugc), `amount`, `currency`, `status` (accrued, invoiced, approved, paid, void), `dueAt`, `invoiceRef`, `paidAt`, `from` (the record it came from) | program ledger |
 | `page` | the page key | The brand's own account on its first linked network | `went_well` | `key` (outreach, negotiation, orderForm, library, sourcing, tracker, roster, ledger, dashboard, affiliate), `url`, `title` | The agent that first publishes the page, in the same approval as its other writes; unattended runs may write it |
 | `snapshot` | the program + the date | The brand's own account on its first linked network | `went_well` | The dashboard's headline numbers (full list in **Program dashboard**, **The snapshot**); a number not tracked is null, never 0 | program dashboard |
-| `roster-health` | the creator + the date | The creator's account | `went_well` star or steady; `needs_improvement` slipping, dormant, retire | `handle`, `segment` (star, steady, slipping, dormant, retire, insufficient; insufficient is `action_item` `low`), `seedEligible`, `quotaMet`, `trend`, `costPerEngagement`, `revenue`, `renewalDueAt`, `recommendation` | roster manager |
+| `roster-health` | the creator + the date | The creator's account | `action_item` `low` (an older record's kind or `segment` is never shown) | `handle`, `seedEligible`, `seedPicked`, `quotaMet`, `trend`, `costPerEngagement`, `revenue`, `renewalDueAt`, `decision` (the user's) | roster manager |
 
 A `roster` finding carries the whole row, not only what changed: copy the newest finding's
 detail, change what moved, and write it as the new finding. Every other type does the same for
@@ -503,7 +503,7 @@ send.
 **Marking sent.** When the user says drafts went ("sent them all", "sent Alex's"), one picker
 names the drafts and the date; the confirm writes each `draft` again with `sentAt`, and the
 creator's `roster` row with `lastContactAt`, `nextFollowUpAt` (from `outreach.followUpDays` and
-the creator's tier, per **Creator outreach**, **Follow-up timing**) and `waitingOn` creator. A details
+the creator's follower band, per **Creator outreach**, **Follow-up timing**) and `waitingOn` creator. A details
 request marked sent also moves the creator to Details requested. A draft sent through the mailbox
 after the send confirmation is marked sent in the same write.
 
@@ -639,8 +639,8 @@ data. All four follow these rules:
 - **Caps.** The fill refuses a list over its cap, so cut before filling: `actions` 12,
   `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, `drafts` 5, `gaps` 3, and six bars in a
   chart. Past a cap, the last item counts the rest and says where they are ("and 14 more lines,
-  in the team view"). `sections.creators` holds 100 cards: keep No, then Maybe, then Yes, and
-  count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
+  in the team view"). `sections.creators` holds 100 cards: keep the first 100 in the page's
+  stated order and count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
   is cut to 15 and "…". `title` holds 90 characters: cut a long program name at a word.
 - **What the template does not carry.** These pages leave out:
   - per-viewer done marks: an item leaves its list when a later run finds it handled;
@@ -650,9 +650,12 @@ data. All four follow these rules:
   - a file download from the page;
   - the text of a draft: `drafts` names each one and what it waits on, and the text is in the
     chat summary, the `draft` finding, and the mailbox draft when one was made.
-- **Creator cards** (`sections.creators`) need a `verdict`. Each reference says what yes, maybe
-  and no mean on its page, one `method.notes` line says it on the page, and every Maybe carries
-  the question that would settle it.
+- **Creator cards** (`sections.creators`) hold the evidence and no call on the creator: a
+  `summary` of the facts in words, the `stats` with their sources, a neutral `group` such as the
+  program type, and the `decision` a person recorded, when there is one. Each reference names a
+  neutral order for the cards (program type, then handle A to Z; renewal date; the order the user
+  chose), one `method.notes` line says it on the page, and an open question about a creator is a
+  `decisions` item, never a line on the card.
 - **Accounts.** Every creator or post on a card is in `scope.accounts` and has its
   `footer.freshness` entry (`skills/page-standard/SKILL.md`, section 9).
 - **Proposed and saved.** In a `propose` pass, a line the user has not approved yet starts with
@@ -668,7 +671,7 @@ data. All four follow these rules:
 
 Same mechanics as **Readouts**, Schedule, in SKILL.md: the session's scheduled-task tools, never
 local cron; list existing tasks first; standalone prompts that say "do not ask questions" and
-state no date. P9 is the standing approval; show the always-allow block in SKILL.md **1.6**
+state no date. P9 is the standing approval; show the scheduled-run tools block in SKILL.md **1.6**
 with P9, whose approving option names the setting as 1.6 says. Task names:
 
 - "Atlas program dashboard: {brand} - {program}" (weekly), launching `atlas-program-dashboard`

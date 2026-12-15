@@ -59,7 +59,7 @@ Every shared skill in [`../shared/`](../shared/). Not counted above.
 
 ## Writes to Atlas
 
-The ranked candidates, on one batch question: one `went_well` per leading hook pattern (three at
+The ranked candidate posts, on one batch question: one `went_well` per leading hook pattern (three at
 most) and one `action_item` per licensing candidate (six at most), each with its hook score, cuts,
 retention source and rights status. Each licence request is saved as a `draft` finding and a
 `rights` finding at `requested`, on the same question, so other agents see the request. It skips a
