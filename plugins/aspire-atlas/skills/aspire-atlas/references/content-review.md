@@ -40,10 +40,11 @@ first option. C3 and C4 may be declined (kind `decline`, same key).
    `campaign:*-brief` exists) / Paste or attach the brief. A campaign's brief is its `-brief` and
    `-criteria` records.
 2. "What are we reviewing?" A creator's draft (attach the media, paste the caption) / A published
-   post (paste the link) (description: "If Atlas doesn't hold the post, it fetches it. A TikTok post
-   Atlas doesn't hold costs one paid lookup."). Pasting the link approves that one fetch:
-   `search_posts` on its `url` first, then `lookup_posts` with that item and `creatorDeepAnalysis`
-   `false` only when Atlas does not hold it.
+   post (paste the link). A pasted link only picks the post: `search_posts` on its `url` first. When
+   Atlas does not hold it, ask before any fetch, header "Fetch": "Atlas doesn't hold this post yet.
+   Fetch it now? Fetching it may use Atlas credits." Fetch / Paste the caption and media instead /
+   Stop. Only Fetch is the approval: one `lookup_posts` with that item and `creatorDeepAnalysis`
+   `false`.
 3. "Review {post} against {deliverable}? Findings are saved to {brand}'s Atlas memory." Run the review
    (Recommended) / Change the brief or the post. Run only on the first option.
 
