@@ -332,8 +332,8 @@ Screened once).
 ## Applicant status
 
 Atlas holds each applicant's status in its newest `applicant_screening` record: `new` until one is
-written, then `screened`, `waiting_on_data`, or `cant_vet` (Atlas holds too little to show
-evidence). `list_applicants` returns it with that record's criteria, red lines, evidence, and open
+written, then `screened`, `waiting_on_data`, or `not_enough_data` (Atlas holds too little to show
+evidence; an older record's `cant_vet` status reads as `not_enough_data`). `list_applicants` returns it with that record's criteria, red lines, evidence, and open
 question, and the review Sheet's Status
 column shows it (**Writing the review Sheet**). Records are only ever added, so a status changes by
 adding a newer one.
@@ -415,7 +415,7 @@ once after the import's check, counting each matched applicant record once acros
 storyline, the launch, and the page: for a review Sheet R2 to R5 (a Sheet with new calls still
 asks its Sheet-only F1), for a CSV or pasted handles R5 and the import. Without `list_applicants` in the
 session, it skips the check and says once that applicants already screened may be screened again.
-An applicant that is `new`, `waiting_on_data`, or `cant_vet` stays on the list, since Atlas may
+An applicant that is `new`, `waiting_on_data`, or `not_enough_data` stays on the list, since Atlas may
 hold its posts by now. A scheduled run screens only `new` and stale `waiting_on_data` applicants
 already (**Applicant screening**, **Scheduled screening**, step 3).
 
@@ -434,7 +434,7 @@ One record:
 | The applicant's result | `status` | Also |
 | ---------------------- | -------- | ---- |
 | Screened | `screened` | `criteria`, each saved criterion as `met`, `not-met`, or `no-data`; `redLines`, each red line or team rule a post or answer hits, with the post; `evidence`, the lines behind them (**Applying the form rules**, step 6, quoting rule included); `openQuestion`, what the evidence leaves open, with any missing answers |
-| Atlas holds too little (**Creator vetting**, **Evidence, no verdicts**, item 4), or the account can't be found | `cant_vet` | `evidence`, the reason |
+| Atlas holds too little (**Creator vetting**, **Evidence, no verdicts**, item 4), or the account can't be found | `not_enough_data` | `evidence`, the reason |
 | An account Atlas is still fetching when the lookup's wait ends | `waiting_on_data` | Scheduled runs only, per **Scheduled screening**. An interactive run writes no record for it, so it stays `new` |
 
 An applicant gets one record, with the evidence on its row's account id (**Applicant screening**,
@@ -479,7 +479,7 @@ left. For each applicant:
 | Red lines | Each hit as "{red line or rule}: {post link}", joined with "; "; "None in {n} posts" when none; else blank |
 | Evidence | The record's evidence lines joined with "; " on one line, cut at a word at 300 characters with "…"; else blank. The lines already follow the quoting rule (**Applying the form rules**, step 6): never add a contact detail |
 | Open question | The record's `openQuestion`; else blank |
-| Status | The status: `new`, `screened`, `waiting_on_data`, or `cant_vet` |
+| Status | The status: `new`, `screened`, `waiting_on_data`, or "Not enough data" for `not_enough_data` (and for an older record's status that reads as it) |
 
 **2. Read the Sheet**, fresh every time, since the team sorts and edits it: its header row, the
 Aspire applicant id column, and the five columns above, found by header, case-insensitive. Page a

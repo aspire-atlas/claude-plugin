@@ -248,7 +248,8 @@ reviews**), and records every applicant's status. Nothing in it asks a question,
 publishes a page, delivers anything, or runs a destructive tool.
 
 **Statuses.** Atlas holds each applicant's status in its newest `applicant_screening` record: `new`
-until one is written, then `screened` (with the evidence), `waiting_on_data`, or `cant_vet`.
+until one is written, then `screened` (with the evidence), `waiting_on_data`, or `not_enough_data`
+(an older record's `cant_vet` status reads as `not_enough_data`).
 Records are only ever added, so a status changes by adding a newer one. A run claims each batch
 before screening it (step 4), so two runs never screen the same applicant, and writes a result only
 for an applicant it finished, so a stopped run leaves the rest `new` for the next run to pick up.
@@ -318,8 +319,8 @@ Each batch's launch gets its own `runId` per **Running agents**.
    status: "new"}`, adding `evidence` with the "Waiting on Atlas since" line when its newest record
    holds one (a `waiting_on_data` result, or a stale claim that carried it), so the 48-hour clock
    (step 6) keeps its first time after a stopped run. An applicant with neither handle is
-   not claimed: its finding is the final one, `status: "cant_vet"`, `summary` "Applicant {name}
-   can't be vetted: no Instagram or TikTok handle", and that reason as its `evidence`. Then read
+   not claimed: its finding is the final one, `status: "not_enough_data"`, `summary` "Applicant {name}:
+   not enough data, no Instagram or TikTok handle", and that reason as its `evidence`. Then read
    every claim on the batch, since `list_applicants` shows only each applicant's newest record:
    `search_insights` with `term` filters `role` `applicant_screening` and
    `detail.applicant_screening.reviewId` the review's slug, a `range` filter `createdAt` from 12
@@ -341,7 +342,7 @@ Each batch's launch gets its own `runId` per **Running agents**.
    - approved fetches: every handle on the list, Instagram and TikTok alike, under the schedule's
      approval (`fetch:` in `-schedule`), with no separate approval for a TikTok lookup. A handle
      Atlas holds with no posts in the read window (**What to read per creator**) counts as missing
-     and is looked up once too, so an empty account is not marked `cant_vet` before it is fetched.
+     and is looked up once too, so an empty account is not marked `not_enough_data` before it is fetched.
      `approved.spend.cap` is the number of handles on the list, in `fetches`: the schedule's
      approval stands in for the Credits question;
    - `schedule_run`: `{run}`, for the keys in step 6 and each evidence finding's `scheduleRun`
@@ -361,8 +362,8 @@ Each batch's launch gets its own `runId` per **Running agents**.
    result table), with one rule of its own: an account Atlas is still fetching when the lookup's
    wait ends (**Atlas quirks that apply here**) is `waiting_on_data`, its `evidence` starting
    "Waiting on Atlas since {the first time it waited, as an ISO timestamp}", and a later run
-   screens it again. After 48 hours of waiting it is `cant_vet`: "Atlas could not fetch @handle in
-   48 hours".
+   screens it again. After 48 hours of waiting it is `not_enough_data`: "Atlas could not fetch @handle
+   in 48 hours".
 
    **Never asks, never decides.** Anything an interactive run would put to a person becomes the
    applicant's `openQuestion`: a brand rule the team must settle, an answer too unclear to read, a
@@ -403,11 +404,11 @@ Each batch's launch gets its own `runId` per **Running agents**.
    checks; the brand-wide one only when `brandSafety.notSaved` lists any.
 
    A run that wrote nothing but claims another run kept (no applicant screened or marked
-   `cant_vet`, no Sheet call saved, no Sheet row written) adds no summary: like a quiet review, it ends with
+   `not_enough_data`, no Sheet call saved, no Sheet row written) adds no summary: like a quiet review, it ends with
    "{k} {campaign} applicants are being screened by run {other run}; nothing left for this run."
 
 **A run that stops** (the session ends, a call fails twice, the task is paused) leaves every
-applicant it finished `screened`, `cant_vet`, or `waiting_on_data`, and every applicant it claimed
+applicant it finished `screened`, `not_enough_data`, or `waiting_on_data`, and every applicant it claimed
 but did not finish still `new`. The next run screens the unclaimed ones first, and the claimed ones
 once their claim is 12 hours old. Claims keep scheduled runs from screening the same applicant
 twice, and none is skipped. An interactive run writes no claims, so a scheduled run that overlaps
