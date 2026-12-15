@@ -133,6 +133,16 @@ lowercase letters, digits and hyphens. Turn capitals into lowercase and any othe
 hyphen; drop doubled, leading and trailing hyphens. A `{slug}` from a campaign or list name is 30
 characters at most. Read every page of `search_calibrations` (`limit` 100 is a page size).
 
+**Creator keys** are `creator:{ig|tt}-{handle}`, one per creator per network: the handle lowercase,
+each `.` written `-d` and each `_` written `-u`, so no two handles share a key (`@jane.doe` is
+`creator:ig-jane-ddoe`, `@jane_doe` is `creator:ig-jane-udoe`). A handle of letters and digits only
+gets the key the full Aspire Atlas plugin writes. If the part after the colon would pass 48
+characters, cut it to 45 and, when that key holds another handle, add `-2` (and on). The exact
+handle and network are always in `detail.body` (`handle: @{handle}; network: {network}`), and
+readers match a creator's records by those two, across every `creator:` key, never by the key:
+records the full plugin saved, which turns `.` and `_` into a plain hyphen, are found the same way,
+and a change to one supersedes the record found.
+
 **Flow-owned keys.** `review:` keys belong to **Content review** and `vetting:` keys to
 **Vetting**; every other flow drops them. Every flow also drops keys it does not use that other
 Aspire flows own (`applicantreview:`, `lastrun:`, `orchestrator:`, `program:`, `library:`,

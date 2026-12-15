@@ -66,7 +66,8 @@ what was found ("42 rows: 38 Instagram, 11 TikTok, 3 with no handle"). Then for 
      (Recommended) (description: "Atlas looks up each account and its recent posts, which may use
      Atlas credits.") / Only vet the ones Atlas holds. This answer is the approval for
      `lookup_creators` on exactly those handles, up to 100 a call, `forceRefresh` off, re-called with
-     the same items while an item reads `fetching`.
+     the same items while an item reads `fetching`, at most 5 reads; then go on with what Atlas
+     holds, mark the rest "still being fetched", and give each one's freshness line.
    - "Save the evidence to {brand}'s Atlas insights?" Save (Recommended) / Chat only.
 
 ## 4. The checks
@@ -94,8 +95,8 @@ transcript line, or a field and its value. Never guess from a bio what the posts
      `spellingVariants`), and paid-looking posts with no `#ad`, `#sponsored` or paid label, each
      listed with its post. A competitor mention with no paid label is a note.
    - The share of negative comments across analyzed posts, as a figure.
-4. **What the team already said.** The creator's `creator:{ig|tt}-{handle}` record, shown as the
-   team's own words with its date; every `vetting:lesson-*` record (a status a lesson changed is
+4. **What the team already said.** The creator's `creator:` records (**Atlas tools**, Creator
+   keys), shown as the team's own words with their date; every `vetting:lesson-*` record (a status a lesson changed is
    marked "under saved lesson: …"); the newest earlier vetting (`search_insights`, `prefix`
    `creator-vetting-{profile}-`).
 5. **What is missing**: an account that could not be resolved, or under 5 posts in 180 days, says so
@@ -121,13 +122,14 @@ Straight after the answer:
 - F1 is its own write confirmation, because it says so. Save one `feedback` finding per creator the
   user decided on (7) and none for the rest. No option decides for the team.
 - F2: each reason the user gave becomes a note in one sentence with the stance and the date, shown
-  before saving: `guideline`, key `creator:{ig|tt}-{handle}` (the handle lowercase, any other
-  character a hyphen, the slug 45 characters at most before any `-2` suffix), statement
-  "@{handle} ({network}): {stance}. {reason}", `detail.body` "stance: {reject, hold or keep}; handle:
-  @{handle}; network: {network}; reason: {the user's words}; saved: {YYYY-MM-DD}", `appliesTo:
-  ["creator-vetting", "creator-discovery"]`. A creator who already has a record gets the supersede
-  confirmation instead.
-- F3: `guideline`, key `vetting:lesson-{slug}`, the lesson with one evidence line. A correction to a
+  before saving: `guideline`, key `creator:{ig|tt}-{handle}` (**Atlas tools**, Creator keys),
+  statement "@{handle} ({network}): {stance}. {reason}", `detail.body` "stance: {reject, hold or keep}; handle:
+  @{handle}; network: {network}; reason: {the user's words}; saved: {YYYY-MM-DD}", `concern`
+  `requirement` for `reject` and `preference` for `hold` and `keep`, `appliesTo: ["creator-vetting",
+  "creator-discovery"]`. A creator who already has a record gets the supersede confirmation instead.
+- F3: `guideline`, key `vetting:lesson-{slug}`, `concern` `preference` when it relaxes a check and
+  `requirement` when it tightens one, `appliesTo: ["creator-vetting"]`, the lesson with its `runKey`
+  and one evidence line. A correction to a
   brand red line or a competitor is never a lesson: say the rule itself would have to change.
 - Skip F2 and F3 when F1 gives no reasons or is "Decide later".
 
