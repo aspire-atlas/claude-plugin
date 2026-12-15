@@ -282,10 +282,11 @@ actually observed (used to resolve tool names in `references/atlas-tools.md`). T
 bundles **Aspire Atlas Organization Admin** for the organization's members. Phase 1 never checks
 it; the `org-admin` skill does (see **Organization admin**).
 
-### 1.6 Always allow Atlas tools
+### 1.6 Tools a scheduled run needs
 
-Scheduled runs stall on the first Atlas permission prompt unless the user sets Aspire Atlas's
-tools to Always allow. `references/connect.md` **1.6** holds the block, when to show it (the
+Scheduled runs stall on the first Atlas permission prompt unless the user allows the specific
+Atlas tools those runs call, ahead of time. In a chat, prompts appear as they come up and need no
+setup. `references/connect.md` **1.6** holds the list of tools, the block, when to show it (the
 first-run guide and every question that approves a schedule) and how to word that question.
 
 ## Phase 2 + 3: Status, organization, and routing
@@ -325,7 +326,7 @@ Write a fresh `context` per call.
      below), or a re-connect for expired channels.
 5. **First-run guide.** When the phases run from the top and the organization is unconfigured,
    publish the starter page in `references/first-run.md` (it holds when, the order with these
-   steps, and the one line to say), add the always-allow block (**1.6**), and continue at the
+   steps, and the one line to say), add the scheduled-run tools block (**1.6**), and continue at the
    route's phase in the same reply. On a bare run it waits for the pick in step 3. Never unattended.
 
 Once a profile is chosen or created, keep its `id` as `profile_id` and its `slug` as

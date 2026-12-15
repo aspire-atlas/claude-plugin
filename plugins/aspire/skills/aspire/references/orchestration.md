@@ -161,7 +161,7 @@ heading, table, bold, or tool, record, or agent name.
 
    With no row: "This run asks you to approve nothing." The line only announces; each approval is
    still asked when due (**7**). The first time in a session, add "Claude itself may also ask to let
-   Atlas's tools run" (SKILL.md, **1.6 Always allow Atlas tools**).
+   Atlas's tools run" (SKILL.md, **1.6 Tools a scheduled run needs**).
 
 A proposal the line did not name gets one line before its question ("One more approval than I
 listed: …") and an Adjustments row (**9**). A second setup call for the same request, and a

@@ -11,7 +11,7 @@ Section numbers are Phase 1's.
 - [1.3b If installed but not enabled in this chat](#13b-if-installed-but-not-enabled-in-this-chat)
 - [1.3c If installed but needs sign in](#13c-if-installed-but-needs-sign-in)
 - [1.4 Re-check](#14-re-check)
-- [1.6 Always allow Atlas tools](#16-always-allow-atlas-tools)
+- [1.6 Tools a scheduled run needs](#16-tools-a-scheduled-run-needs)
 
 ## 1.1 Detect (continued)
 
@@ -122,31 +122,27 @@ When the user replies, or on the next `/aspire:aspire`, repeat 1.1.
   (some clients only load new connectors on a fresh conversation). Do not loop more than twice;
   after that, point them to Atlas support and stop.
 
-## 1.6 Always allow Atlas tools
+## 1.6 Tools a scheduled run needs
 
 (1.5, recording the outcome and the tool prefix, is in SKILL.md.)
 
 A scheduled task runs in a fresh session with nobody there to approve a tool call. When an Aspire
-Atlas tool is still set to ask for permission, the run stops at its first Atlas call and waits,
-so a list build, a screening run, or a report never finishes. The task's own "Automatically
-approve" setting does not cover this: the connector's tool permissions are a separate setting.
-The plugin can't read or change that setting, so the user sets it once.
+Atlas tool it calls still asks for permission, the run stops at that call and waits, so a list
+build, a screening run, or a report never finishes. The task's own "Automatically approve" setting
+does not cover this: each connector tool has its own permission. The plugin can't read or change
+that setting, so the user sets it once, tool by tool. Nothing else needs it: in a chat, approve
+each prompt as it comes up.
 
-**Held back.** This is the one list of Aspire Atlas tools that stay on Needs approval; every other
-mention points here. It is every tool in the Destructive tools table of the Atlas tools
-reference, plus the two other tools that change a profile or its billing. Scheduled runs never
-call any of them.
+**Allowed for scheduled runs.** This is the one list of Aspire Atlas tools to set to Always
+allow; every other mention points here. Every other Atlas tool stays on Needs approval.
 
-| Tool | What the user sees it do |
-| ---- | ------------------------ |
-| `delete_profile` | Delete a brand profile |
-| `update_profile` | Change a brand profile |
-| `unlink_channel` | Unlink a social account |
-| `remove_hashtags` | Stop tracking hashtags |
-| `supersede_calibration` | Replace a saved fact in brand memory |
-| `retract_calibration` | Withdraw a saved fact from brand memory |
-| `set_brand_instruction` | Change the brand instruction |
-| `switch_billing_account` | Switch billing |
+| Group | Tools |
+| ----- | ----- |
+| Read your organization, profiles, and channels | `get_status`, `list_my_organizations`, `list_my_profiles`, `get_profile`, `list_channels`, `get_brand_theme`, `get_brand_instruction`, `get_brand_context`, `search_calibrations`, `mint_run_id`, `get_job_status` |
+| Read creators, posts, and insights | `search_creators`, `search_posts`, `search_insights`, `get_creator`, `get_card_images`, `list_creator_search_fields`, `list_post_search_fields`, `list_insight_search_fields`, `list_creator_marketplace_labels`, `list_hashtags`, `list_available_hashtags`, `list_hashtag_posts` |
+| Read campaigns, ads, shops, and dashboards | `get_dashboard`, `get_onboarding_form`, `get_onboarding_report`, `list_applicants`, `get_cas_campaign`, `get_cas_setup_form`, `get_cas_briefs`, `get_cas_rates`, `get_cas_results`, `get_cas_selection`, `get_fee_rate_card`, `calculate_creator_fee`, `search_ads`, `show_ads`, `list_ad_accounts`, `list_ad_search_fields`, `search_partnership_content`, `show_partnership_content`, `get_shop_analytics` |
+| Find creators and posts (may use discovery credits) | `lookup_creators`, `lookup_posts`, `search_creator_marketplace`, `start_business_discovery` |
+| Save a run's results | `append_insights`, `append_calibration`, `report_checkpoint` |
 
 Organization and member tools are on the separate Aspire Atlas Organization Admin connector,
 which scheduled runs never use: leave its permissions as they are.
@@ -161,22 +157,24 @@ where it matters, never as a standing reminder:
   schedule confirmation (readouts, market signal, creator discovery, the orchestrator's hourly
   task, an applicant review's screening schedule), or the setup answer that is the standing approval for the tasks a flow creates later
   (the program's P9, the content library's P9, a CAS campaign's C6, the orchestrator's X6). The
-  approving option names the setting, for example "Create it (Atlas tools are set to Always
-  allow)", or "Create them (…)" for more than one task. Keep the flow's own decline option
+  approving option names the setting, for example "Create it (the scheduled-run tools are
+  allowed)", or "Create them (…)" for more than one task. Keep the flow's own decline option
   ("Not now"); the block already shows the steps, so no extra option repeats them.
 - Never in an unattended or scheduled run. An unattended run never asks.
 
-**What to say** (the Claude app and Cowork). Describe the held-back tools by the second column of
-**Held back**, never by tool name:
+**What to say** (the Claude app and Cowork). Name the tools by the groups in **Allowed for
+scheduled runs**, and link this file's table for the tool names:
 
 ```
-One setting so scheduled runs finish on their own: Aspire Atlas's tools on Always allow.
+Scheduled runs need a few Aspire Atlas tools allowed ahead of time, because nobody is there to
+approve them. Only these, nothing else:
 
-1. Open Settings, then Connectors, then Aspire Atlas.
-2. Under tool permissions, choose Always allow, then set these back to Needs approval:
-   delete a brand profile, change a brand profile, unlink a social account, stop tracking
-   hashtags, replace or withdraw a saved fact, change the brand instruction, and switch
-   billing. Scheduled runs never use them.
+1. Open Settings, then Connectors, then Aspire Atlas, then tool permissions.
+2. Set these to Always allow: the read tools (organization, profiles, channels, creators,
+   posts, insights, campaigns, ads, shops, dashboards), the creator and post lookups and
+   discovery, and the three that save a run's results (append_insights, append_calibration,
+   report_checkpoint). The full list of tool names is in the plugin's connect reference, 1.6.
+3. Leave every other Atlas tool on Needs approval.
 
 If you can't change it (on a Team or Enterprise plan your workspace admin may set connector
 permissions), ask your Claude workspace admin. Without it, a scheduled run stops at its first
@@ -184,7 +182,7 @@ Atlas step and waits for an approval nobody is there to give. Saves to Atlas sti
 plugin's rules: you confirm them in chat, or in the setup you approved for a scheduled run.
 ```
 
-**Other connectors a scheduled run uses.** Allow only what the run calls, never the whole
+**Other connectors a scheduled run uses.** Allow only the tools the run calls, never the whole
 connector, and add these lines to the block for each connector the schedule routes to:
 
 - **Slack:** Always allow posting a message and reading channels. Everything else stays on Needs
@@ -200,14 +198,13 @@ connector, and add these lines to the block for each connector the schedule rout
   products, stock, sales). Creating or changing discount codes, orders, products, or stock stays
   on Needs approval; those writes happen only in a session, after their own confirmation.
 
-**In Claude Code**, replace the steps with: run `/permissions`, then add an Allow rule for the
-Atlas server under the prefix recorded in 1.5 without its trailing `__` (most installs show
-`mcp__Aspire_Atlas`; clients that namespace plugin servers show
-`mcp__plugin_aspire_Aspire_Atlas`), and an Ask rule for each tool in **Held back** under that
-same prefix (for example `mcp__Aspire_Atlas__delete_profile`). Ask rules win over the Allow rule.
-Tell the user to copy the prefix their own Atlas tools show in `/permissions` or `/mcp`, never to
-guess it. Save the rules to user settings so every project gets them. For another connector,
-add Allow rules for the individual tools above, never a server-wide rule.
+**In Claude Code**, replace the steps with: run `/permissions` and add one Allow rule per tool in
+**Allowed for scheduled runs**, under the prefix recorded in 1.5 (most installs show
+`mcp__Aspire_Atlas__`; clients that namespace plugin servers show
+`mcp__plugin_aspire_Aspire_Atlas__`), for example `mcp__Aspire_Atlas__get_status`. Never add a
+server-wide rule. Tell the user to copy the prefix their own Atlas tools show in `/permissions` or
+`/mcp`, never to guess it. Save the rules to user settings so every project gets them. For another
+connector, add Allow rules for the individual tools above, never a server-wide rule.
 
 Allowing the tools doesn't change what this plugin may write. The skill and every agent still
 confirm each Atlas write with `AskUserQuestion` when someone is present, and unattended runs

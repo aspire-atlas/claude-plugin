@@ -113,7 +113,7 @@ republish the page, run the role and edit checks, and post the step line when a 
 
 Per **The main thread's steps**, **Schedule**, with **Readouts**, Schedule, for the mechanics:
 offer the weekly call once after setup; C6 already approved the approval reminders and the daily
-results refresh, so show the always-allow block in SKILL.md **1.6** with C6, as 1.6 says.
+results refresh, so show the scheduled-run tools block in SKILL.md **1.6** with C6, as 1.6 says.
 
 Unattended runs follow **Unattended runs**.
 

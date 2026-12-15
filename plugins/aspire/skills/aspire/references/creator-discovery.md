@@ -499,9 +499,9 @@ the first successful run or on request, ask with `AskUserQuestion` "Set up the r
 discovery and shortlist (Recommended)", "Discovery only", "Shortlist only", "Not now". On yes,
 follow **Readouts**, Schedule (**Scheduling (main thread)**): times and timezone from
 `campaign:{slug}-cadence` as UTC cron, one task per job named as in **Jobs and task names**, the
-always-allow block in SKILL.md **1.6** confirmed with them in one `AskUserQuestion`, and the note
-that tasks run in fresh sessions, so Aspire Atlas must be enabled for them with its tools on
-Always allow, except the ones 1.6 holds back. Prompts say "do not ask questions", name the brand
+scheduled-run tools block in SKILL.md **1.6** confirmed with them in one `AskUserQuestion`, and the note
+that tasks run in fresh sessions, so Aspire Atlas must be enabled for them with the tools
+SKILL.md **1.6** points to set to Always allow, and no other. Prompts say "do not ask questions", name the brand
 by its exact Atlas profile `name` and the campaign slug, and state no date.
 
 ## Scheduled (unattended) runs

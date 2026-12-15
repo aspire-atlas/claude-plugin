@@ -542,7 +542,7 @@ done**). Offer: "Screen new {campaign} applicants on a schedule?" Options: 1) Se
 
 `{timezone}` is the IANA timezone saved in `policy:readout-cadence`, else UTC, named in the option.
 
-**Confirm once, then write and create.** Show the always-allow block in SKILL.md **1.6**, then ask:
+**Confirm once, then write and create.** Show the scheduled-run tools block in SKILL.md **1.6**, then ask:
 "Screen new {campaign} applicants {every hour | every day at HH:MM timezone} with nobody present?
 Each run fetches the Instagram and TikTok accounts Atlas doesn't hold yet or holds with no recent
 posts (a TikTok account costs one paid lookup), saves each applicant's recommendation and status and the team's new calls from
@@ -551,7 +551,7 @@ each time. A creator it rejects for brand safety is also rejected across {brand}
 and kept out of creator discovery, marked not confirmed and listed in the run's summary until
 someone confirms or lifts it in /aspire:aspire. It never sends anything, never saves any other
 creator note or a lesson, and never changes the review.{ It runs none of the review's visual checks: run one from /aspire:aspire on the applicants
-it approves or marks maybe.}" The last sentence is there only when `-visuals` holds a check. Options: 1) Save and create it (Atlas tools are set to Always allow) (Recommended); 2) Not
+it approves or marks maybe.}" The last sentence is there only when `-visuals` holds a check. Options: 1) Save and create it (the scheduled-run tools are allowed) (Recommended); 2) Not
 now. On option 1:
 
 1. Write `-schedule` with `append_calibration` (`provenance: "interview"`), its body from AR9 and

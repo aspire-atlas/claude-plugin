@@ -643,7 +643,7 @@ Rules:
 
 Same mechanics as **Readouts**, Schedule, in SKILL.md: the session's scheduled-task tools,
 never local cron; list existing tasks first; a standalone prompt that says "do not ask questions"
-and states no date. X6 is the standing approval for this task; show the always-allow block in
+and states no date. X6 is the standing approval for this task; show the scheduled-run tools block in
 SKILL.md **1.6** with X6, as 1.6 says. Schedule only after the page has
 been published once and its `page` finding exists. If the scheduled-task tools are missing, say so and
 stop; never fake a schedule.
