@@ -6,3 +6,7 @@
 # Paraphrases an independent review found the first rules let through (ASP-7639).
 Give each creator a fit rating
 Show each applicant's match rating beside the handle.
+# Paraphrases a second directory review found (ASP-7639): the CAS export and the Value ring.
+| Creator Selection | Creators | Creator, Network, Rounds, Campaign match, Match band, Competitor |
+`role="img"` with `aria-label="Campaign match {score} of 100, {band}"`
+The ring is never colored by band: the band Badge beside it carries that.

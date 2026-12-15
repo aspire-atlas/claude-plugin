@@ -9,3 +9,9 @@ best first
 The score ranks
 Rank the influencers by engagement.
 Raise the commission for the top fifth of affiliates by revenue.
+# Paraphrases a second directory review found (ASP-7639).
+Ranks the net-new creators so the strongest and most recent partnerships come first.
+it will rank program creators and creators already posting about you for targeted invites
+@dadbuildsit is the best of the pool.
+Two creators clearly outperform the rest; contact them first.
+Group the high priority creators under "Book now".

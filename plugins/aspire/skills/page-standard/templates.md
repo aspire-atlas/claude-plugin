@@ -103,12 +103,12 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `template-sections`: the typed sections the template needs are there, and none it does not allow.
 - `length`: a Readout sets `length`; no other template does.
 - `order`: a Shortlist of creators states its `order`, and no other page does.
-- `order-neutral`: the order names none of the judged words in `glossary.md`, section 3 (a score, fit, match, rank, rating, grade, tier, "best" or "top", a recommendation, or a call).
-- `person-verdict`: no reader text uses a pattern in `glossary.md`, section 3 (a score, rank, tier, or call on a person), and a creator's `group`, `summary`, `tags`, criteria labels, and stat labels and values use none of its judged words. A creator's `decision` holds only what the person who decided said.
+- `order-neutral`: the order names none of the judged words in `glossary.md`, section 3 (a score, fit, match, rank, rating, grade, tier, band, alignment, priority, a pick, "best" or "top", "outperforms", "book" first or now, a recommendation, or a call).
+- `person-verdict`: no reader text uses a pattern in `glossary.md`, section 3 (a score, rank, tier, or call on a person), and a creator's `group`, `summary`, `tags`, criteria labels, and stat labels and values use none of its judged words, nor does any sentence of the `takeaway`, an insight, or a decision that names a creator's @handle (a handle that owns the content judged, "@a's build video", names the content, not the creator). A creator's `decision` holds only what the person who decided said.
 - `creator-evidence`: every creator on a Shortlist carries its evidence: the brand's `criteria`, or, for a read with no criteria (a camera screen), its measured `stats`.
 - `creator-weights`: a page with creators carries no scoring `weights`.
 - `action-ranks`: ranks are unique and ascending.
-- `source-label`: every source is one of the labels above.
+- `source-label`: every source is one of the labels above, and a creator's `stats` never cite `Our read`: a stat is a figure Atlas, the Web, or a tool measured, and a read of a person is a verdict (a fee estimate goes in `details`).
 - `dates`: every date is a real date, `footer.updated` a real date and time.
 - `post-metrics`: a metric is shown or missing, never both.
 - `storyboard`: a cut's beats add up to its length; the post it is cut from is one of `sections.posts`, whose card shows its metrics, and the cut names that post's account; a beat holds a frame or an insert, never both; a frame has its `alt`; only the last beat is the end card.

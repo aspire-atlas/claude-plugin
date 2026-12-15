@@ -49,7 +49,11 @@ CRITERIA = {"met": "Met", "not-met": "Not met", "no-data": "No data"}
 # A creator's page shows evidence and never a score, rank, tier or call on the person (templates.md,
 # section 3). The words come from glossary.md, section 3, the list scripts/check-person-verdicts.sh
 # reads too: its rules are refused in every reader field, and its judged words in the fields a
-# person is ordered or grouped by and in a creator's summary, criteria labels, tags and stats.
+# person is ordered or grouped by, in a creator's summary, criteria labels, tags and stats, and in
+# any takeaway, insight or decision line that names a creator's @handle.
+NAMED_FIELDS = re.compile(r"^(takeaway|insights\[\d+\]\.\w+|decisions\[\d+\]\.\w+)$")
+# A handle names the creator unless it owns the content the sentence judges ("@a's build video").
+HANDLE = re.compile(r"(?<![\w.])@\w+(?!\w)(?!['\u2019]s (?:[\w-]+ )?(?:posts?|videos?|reels?|cuts?|clips?|content|ads?|drafts?|hooks?)\b)")
 JUDGED_FIELDS = re.compile(r"^(order|sections\.creators\[\d+\]\.(group|summary|tags\[\d+\]|criteria\[\d+\]\.label|stats\[\d+\]\.(label|value)))$")
 CONFIDENCE = {"high": "pb-ok", "medium": "pb-warn", "low": "pb-bad"}
 CHECK_WORDS = {"ok": "Pass", "warn": "Fix", "bad": "Fail", "flat": "Not checked"}
@@ -214,6 +218,8 @@ def rules(data, templates, tools, phrases, verdicts):
     for path, item in cited:
         if "source" in item and item["source"] not in labels:
             errs.append(("source-label", path + ".source", "is not Atlas, Brand memory, Web, You, Our read, or a tool in scope.tools"))
+        elif item.get("source") == "Our read" and re.match(r"^sections\.creators\[\d+\]\.stats\[\d+\]$", path):
+            errs.append(("source-label", path + ".source", "a creator's stat is a figure measured by Atlas, the Web, or a tool, never Our read: a read of a person is a verdict"))
     dated = [("footer.updated", data["footer"]["updated"])]
     dated += [("actions[%d].due" % i, a["due"]) for i, a in enumerate(data["actions"])]
     dated += [("decisions[%d].by" % i, d["by"]) for i, d in enumerate(data["decisions"]) if "by" in d]
@@ -599,6 +605,11 @@ def person_verdicts(data, verdicts):
         found = JUDGED_FIELDS.match(path) and judged.search(value)
         if found:
             errs.append(("person-verdict", path, "judges the creator (\"%s\"); show a fact the person can check, such as a follower count or a criterion met (glossary.md, section 3)" % found.group(0)))
+    for path, value in reader_text({k: data[k] for k in ("takeaway", "insights", "decisions") if k in data}):
+        named = [s for s in re.split(r"(?<=[.!?;])\s+", value) if HANDLE.search(s)] if NAMED_FIELDS.match(path) else []
+        found = next((m for m in (judged.search(s) for s in named) if m), None)
+        if found:
+            errs.append(("person-verdict", path, "judges the creator it names (\"%s\"); state what Atlas shows about them and leave the call to a person (glossary.md, section 3)" % found.group(0)))
     return errs
 
 def tool_names(page_check):

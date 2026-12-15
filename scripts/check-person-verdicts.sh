@@ -48,6 +48,8 @@ NAMES = {name for name, _, _ in RULES}
 # A line that must keep a caught phrase: (file, text on the line, the rules it is exempt from, reason).
 # The entry exempts only those rules on that line, and each entry must match a line.
 ALLOW = [
+    ("scripts/fixtures/page-standard/fail-r11-label-picks.html", "Our Picks: the 5 creators to contact first.",
+     ["person-verdict"], "the page check's R11 fixture must refuse this label"),
     ("scripts/fixtures/page-templates/fail-order-neutral.json", "\"order\": \"Fit score",
      ["fit-or-match-score"], "the fill script's order-neutral rule must refuse this order"),
     ("scripts/fixtures/page-templates/fail-person-verdict.json", "\"group\": \"Strong fit\"",
@@ -56,8 +58,16 @@ ALLOW = [
      ["person-rank"], "the fill script's person-verdict rule must refuse this summary"),
     ("scripts/fixtures/page-templates/fail-person-verdict.json", "\"label\": \"Match score\"",
      ["fit-or-match-score"], "the fill script's person-verdict rule must refuse this stat"),
+    ("scripts/fixtures/page-templates/fail-person-verdict-group-book.json", "\"group\": \"Book now\"",
+     ["person-rank"], "the fill script's person-verdict rule must refuse this group"),
+    ("scripts/fixtures/page-templates/fail-person-verdict-insight-handle.json", "\"text\": \"@dadbuildsit is the best of the pool\"",
+     ["person-rank"], "the fill script's person-verdict rule must refuse this insight"),
+    ("scripts/fixtures/page-templates/fail-person-verdict-summary-pick.json", "\"summary\": \"Our pick for the launch; book him first.\"",
+     ["person-verdict", "person-rank"], "the fill script's person-verdict rule must refuse this summary"),
+    ("scripts/fixtures/page-templates/fail-person-verdict-takeaway.json", "\"takeaway\": \"Two creators clearly outperform the rest; contact them first.\"",
+     ["person-rank"], "the fill script's person-verdict rule must refuse this takeaway"),
     ("plugins/aspire/skills/page-standard/page-fill.md", "Nothing here scores or ranks a creator: each card shows the evidence",
-     ["person-verdict"], "the page's own line saying it scores no one"),
+     ["person-verdict", "person-rank"], "the page's own line saying it scores no one"),
     ("plugins/aspire/skills/aspire/references/applicant-review.md", "Aspire's vetting field takes (`Approve`, `Maybe`, `Reject`), left blank until the team decides",
      ["person-call"], "the team's own decision: the values Aspire's vetting field takes"),
     ("plugins/aspire/skills/aspire/references/applicant-review.md", "an older record's `cant_vet` status reads as `not_enough_data`",
@@ -105,13 +115,13 @@ ALLOW = [
     ("plugins/aspire/skills/aspire/references/roster-manager.md", "Nothing in it labels or ranks the creator",
      ["person-verdict", "person-rank"], "says the review ranks no creator"),
     ("plugins/aspire/skills/aspire/references/roster-manager.md", "- Label, score, or rank a creator, recommend a decision about one",
-     ["person-verdict"], "a never-do line: the agent never scores or ranks a creator"),
+     ["person-verdict", "person-rank"], "a never-do line: the agent never scores or ranks a creator"),
     ("plugins/aspire/agents/atlas-creator-discovery.md", "Atlas may return a match score for a",
      ["fit-or-match-score"], "says the score Atlas returns is never shown"),
     ("plugins/aspire/agents/atlas-creator-vetting.md", "Atlas may return a match score for a creator; never show it",
      ["fit-or-match-score", "person-verdict"], "says the score Atlas returns is never shown"),
     ("plugins/aspire/agents/atlas-roster-manager.md", "Never label, score, or rank a creator",
-     ["person-verdict"], "a never-do line: the agent never scores or ranks a creator"),
+     ["person-verdict", "person-rank"], "a never-do line: the agent never scores or ranks a creator"),
 ]
 
 SCAN = ["plugins", "docs/agent-specs", "scripts/agent-triggers.json", "scripts/fixtures/page-templates",

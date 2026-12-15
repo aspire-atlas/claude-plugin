@@ -12,3 +12,7 @@ The `strong` match level: a brand signal from 1 to 3 and the format matches.
 Go or no-go on the draft, with the required edits.
 Score each candidate post per the hook score; the scores rank posts, never the creators who made them.
 Severity, highest first.
+Score bands ("75 or more: test first") go on one line of status chips, for posts only.
+A creator format that outperformed the brand's median, with its posts linked.
+The ranked posts to reuse, with their openings.
+Each Value ring shows a share of ads, the hit rate, never anything about a creator.

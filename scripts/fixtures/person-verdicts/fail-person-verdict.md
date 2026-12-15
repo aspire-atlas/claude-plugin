@@ -9,3 +9,6 @@ strong match
 good match
 Overall rating: 8/10 for @maya
 Influencer score: 72
+# Paraphrases a second directory review found (ASP-7639).
+| Why we picked them | CM note for the client |
+Our pick for the launch; book him first.
