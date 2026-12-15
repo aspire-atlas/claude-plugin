@@ -78,8 +78,6 @@ Several saved campaigns: ask which. Otherwise:
    returns a `jobId`: poll `get_job_status` until `completed` or `failed`; a skipped network is named
    in the gaps. Results land in `search_creators` 1 to 3 minutes later (filter `indexedAt` on the
    last 2 hours, the network and the country).
-5. A web-sourced handle is resolved with `lookup_creators` under the same approval before it is
-   read; one that does not resolve is dropped.
 
 ## 4. The evidence on each candidate
 
