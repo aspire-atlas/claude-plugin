@@ -418,7 +418,7 @@ below, never from what an agent's prompt says it may do.
 
 | Agent | Level | What reaches it |
 | ----- | ----- | --------------- |
-| `atlas-ad-reuse` | write | Saves the ranked candidates |
+| `atlas-ad-reuse` | write | Saves the ranked posts |
 | `atlas-affiliate-manager` | send | Creates discount codes in a connected store |
 | `atlas-camera-screen` | write | Saves each read on the creator's discovery finding |
 | `atlas-campaign-orchestrator` | read | Ranks next actions; writes nothing |

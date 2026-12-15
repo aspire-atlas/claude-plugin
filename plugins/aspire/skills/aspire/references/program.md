@@ -503,7 +503,7 @@ send.
 **Marking sent.** When the user says drafts went ("sent them all", "sent Alex's"), one picker
 names the drafts and the date; the confirm writes each `draft` again with `sentAt`, and the
 creator's `roster` row with `lastContactAt`, `nextFollowUpAt` (from `outreach.followUpDays` and
-the creator's tier, per **Creator outreach**, **Follow-up timing**) and `waitingOn` creator. A details
+the creator's follower band, per **Creator outreach**, **Follow-up timing**) and `waitingOn` creator. A details
 request marked sent also moves the creator to Details requested. A draft sent through the mailbox
 after the send confirmation is marked sent in the same write.
 

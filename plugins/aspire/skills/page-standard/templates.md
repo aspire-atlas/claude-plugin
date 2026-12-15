@@ -104,7 +104,7 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `length`: a Readout sets `length`; no other template does.
 - `order`: a Shortlist of creators states its `order`, and no other page does.
 - `order-neutral`: the order names no score, fit, match, rank, rating, grade, tier, or recommendation.
-- `creator-criteria`: every creator on a Shortlist carries its `criteria`.
+- `creator-evidence`: every creator on a Shortlist carries its evidence: the brand's `criteria`, or, for a read with no criteria (a camera screen), its measured `stats`.
 - `creator-weights`: a page with creators carries no scoring `weights`.
 - `action-ranks`: ranks are unique and ascending.
 - `source-label`: every source is one of the labels above.

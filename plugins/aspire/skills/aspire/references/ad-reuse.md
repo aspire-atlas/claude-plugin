@@ -36,7 +36,7 @@ both are passed by default. Detail lives in this file. For one post, use
    the **Reading the ask** confirmation: the window (last 30 days (Recommended), last 90 days,
    or typed), and the sources ("The brand's and creators' posts (Recommended)", "Only our own
    posts", "Only creators' posts about us"). Add the write confirmation as the last question:
-   "Save the ranked candidates to Atlas?" (Save (Recommended) / Page only).
+   "Save the ranked posts to Atlas?" (Save (Recommended) / Page only).
 2. Launch `atlas-ad-reuse` with the tool prefix, `profile_id`, `profile_slug`,
    the linked handles and networks, `reuse_scope`, the window, any placements named,
    `recipient`, a digest of the brand's calibrations (competitors, red lines, partners, and the
@@ -190,8 +190,8 @@ section 8).
 
 ### Retention levels
 
-Score Retention from the first level that has data for the candidate, in this order. Never
-mix levels inside one candidate's score. Label the level on the card and in the finding.
+Score Retention from the first level that has data for the post, in this order. Never
+mix levels inside one post's score. Label the level on the card and in the finding.
 
 | Level | Source | Label | `retentionSource` |
 | ----- | ------ | ----- | ----------------- |
@@ -441,7 +441,7 @@ publishes two pages. What goes in each field:
   cost"), boosted views where organic is not held, and candidates
   scored on cover frames only. When `reuse_scope` includes `creators`, a fourth goes in the chat
   summary: creator posts rarely carry measured watch time, because it comes from the account
-  owner's insights, so most creator candidates score retention on the creator average or the
+  owner's insights, so most creator posts score retention on the creator average or the
   proxy.
 - **`drafts`**: the brief for the next creator round, built from the learnings and the patterns
   that led, and the rights requests for candidates without them.

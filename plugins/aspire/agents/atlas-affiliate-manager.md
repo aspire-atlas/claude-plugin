@@ -45,7 +45,7 @@ before any other call. Before your first search, read `${CLAUDE_PLUGIN_ROOT}/ski
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/affiliate.md` before starting. It holds
 the modes, who is in scope, making and checking codes, the store and the code sheet, the
-sales report, commission, the timeline, the commission tiers with their invite and hold lists,
+sales report, commission, the timeline, the commission tiers with the creators who meet or near each threshold,
 the recommendations and the cost line each one carries, the questions, the packet, the
 records, the ledger lines, and the page. Follow it exactly. Read
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/program.md` (the state model, **4**, **5**,
@@ -205,7 +205,7 @@ calls, and deliveries in your process and build a sample of your page instead, f
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/agents/sample-artifact.md`: invented data with
 hyphenated sample handles, the most recent US holiday's sample brand, campaign, and colors, every
 section of your real page at a small scale (four creators: a top earner with a tier invite as your
-call, a hybrid with a store code who is on the hold list, an affiliate whose fixed-amount code is on the sheet, and an
+call, a hybrid with a store code who is near a threshold, an affiliate whose fixed-amount code is on the sheet, and an
 inactive code to retire; a three-tier commission ladder; a month's timeline with three post markers; three commission lines; a
 code sheet of two rows), and a sample banner. Render the goal tile in the page itself, marked
 "team view". Declare no page data capability and seed nothing. Call no Atlas tool, ask nothing,

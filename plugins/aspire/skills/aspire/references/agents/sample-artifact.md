@@ -122,7 +122,7 @@ print(json.dumps({"holiday": name, "date": day.isoformat(), "year": day.year, "d
 | `atlas-creator-profile` | Full profile of one sample creator | 1 creator, 12 posts |
 | `atlas-creator-brief` | Campaign brief worked back from the holiday | 3 deliverables, 3 creators |
 | `atlas-creator-discovery` | A living shortlist for the holiday campaign | 6 candidates, 2 decided |
-| `atlas-creator-vetting` | Approve, maybe, or reject for a short list | 5 creators |
+| `atlas-creator-vetting` | The evidence on a short list, for the team's decision | 5 creators |
 | `atlas-content-review` | One draft reviewed against the brief | 1 draft |
 | `atlas-post-analysis` | One sample creator's holiday Reel analyzed in depth: brands on screen, safety, disclosure | 1 post, 4 brands |
 | `atlas-daily-insights-report` | Yesterday's insights on how the holiday launch is landing | 4 posts |
@@ -134,7 +134,7 @@ print(json.dumps({"holiday": name, "date": day.isoformat(), "year": day.year, "d
 | `atlas-creator-negotiation` | The holiday program's negotiation page: offer, counter and recommended move per creator, with the terms summary | 3 creators, 1 your call |
 | `atlas-product-fulfillment` | A program's order form for the holiday gifting push | 4 creators |
 | `atlas-content-library` | A content library for the holiday campaign: cleared-for-ads shelf, expiring rights, worth requesting, filterable grid | 12 assets, 3 expiring |
-| `atlas-affiliate-manager` | A month of affiliate sales for the holiday campaign: leaderboard, codes, sales and posts timeline, commission lines | 4 creators, 2 sheet rows |
+| `atlas-affiliate-manager` | A month of affiliate sales for the holiday campaign: sales by creator, codes, sales and posts timeline, commission lines | 4 creators, 2 sheet rows |
 | `atlas-content-sourcing` | A sourcing tracker for the holiday campaign: rights requests by status, expiring rights, an asset request, grants this month | 5 creators, 1 asset request |
 | `atlas-deliverable-tracker` | The holiday gifting and paid push's posting tracker: owed vs posted, a late Reel, a disclosure fix, a gifted post expected | 4 creators, 6 deliverables |
 | `atlas-roster-manager` | The holiday program's roster review: segments, quota delivered, renewals due, re-engage list | 6 creators, 2 renewals |

@@ -187,18 +187,6 @@
       {
         "account": "instagram:buildwithmaya",
         "href": "https://www.instagram.com/buildwithmaya/",
-        "stats": [
-          {
-            "label": "Followers",
-            "value": "48,200",
-            "source": "Atlas"
-          },
-          {
-            "label": "Median views",
-            "value": "52,100",
-            "source": "Atlas"
-          }
-        ],
         "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
         "alt": "Profile picture of buildwithmaya",
         "details": [

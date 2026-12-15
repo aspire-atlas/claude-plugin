@@ -224,8 +224,8 @@ def rules(data, templates, tools, phrases):
         errs.append(("creator-weights", "method.weights", "a page of creators carries no scoring weights: the criteria are evidence, never points"))
     if data["template"] == "shortlist":
         for i, c in enumerate(creators):
-            if not c.get("criteria"):
-                errs.append(("creator-criteria", "sections.creators[%d].criteria" % i, "a Shortlist creator shows the evidence against the brand's saved criteria"))
+            if not c.get("criteria") and not c.get("stats"):
+                errs.append(("creator-evidence", "sections.creators[%d]" % i, "a Shortlist creator shows its evidence: the brand's saved criteria, or its measured stats"))
     for i, p in enumerate(sec.get("posts", [])):
         for k in set(p["metrics"]) & set(p.get("missing", {})):
             errs.append(("post-metrics", "sections.posts[%d].%s" % (i, k), "a metric is shown or missing, never both"))

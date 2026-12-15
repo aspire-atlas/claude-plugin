@@ -120,7 +120,7 @@ step needs one of those, skip that step and name it in your output as needing a 
 2. **Read each creator** (field paths from `atlas-search.md`; the census only
    for a path it does not list). `search_creators` for the account, `search_posts` for the last
    10 posts per format priced and the last 180 days for the paid track record, and the newest
-   vetting or discovery finding for the fit score (`search_insights` on the
+   vetting or discovery finding for the brand's criteria evidence (`search_insights` on the
    `creator-vetting-{profile}` and `creator-discovery-{profile}` prefixes). Work in batches of
    ten.
 3. **Price** per **The price ladder**, then **The performance read** and room, then **Spend**.

@@ -124,9 +124,10 @@ Never ask who the output is for in plain text, and never ask more than once per 
   page's ranked posts and topics use the primary lens's row in **Team catalog**, Result judged on.
   The same data gives a paid-social page and a social-team page different headlines and a
   different top item.
-  - **A list a flow ranks by its own score keeps that order** (a fit score on a shortlist, a
-    hook score on ad candidates, a creator's own top posts). The headline still answers in the
-    reader's result, and one line says what the list is ranked by.
+  - **A list a flow orders keeps that order** (a hook score on ad posts, a creator's own top
+    posts, or the neutral key a person chose for a list of creators, never a score on a person).
+    The headline still answers in the reader's result, and one line says what the list is ordered
+    by.
   - **Where the result comes from.** A flow reads sales, sign-ups, and cost per result only with
     the tools its row in **Atlas tools** lists, by currency, never added to organic figures, and
     never inferred. A flow with no ad or store read does not hold them, whatever is connected.

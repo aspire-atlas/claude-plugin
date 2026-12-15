@@ -123,7 +123,7 @@ Other files, agents, and launch messages cite these sections as `SKILL.md` **{na
 | **Content sourcing** | `references/content-sourcing.md` |
 | **CAS campaign** (state model, setup, **1a** to **1c**, gates, **1f**, **1g**) | `references/cas-campaign.md` |
 | **CAS campaign** **1d**, the campaign page: who sees what, header and tabs, round switcher, collapsing sections, **Home** | `references/cas-campaign-page.md` |
-| **CAS campaign**, **Master Brief** (with **Loading the brief**) and **Creator Selection** (with **The creator viewer**, **The match score**) | `references/cas-campaign-page-brief.md` |
+| **CAS campaign**, **Master Brief** (with **Loading the brief**) and **Creator Selection** (with **The creator viewer**, **Evidence instead of a score**) | `references/cas-campaign-page-brief.md` |
 | **CAS campaign**, **Selected Creators** (with **Creator records**, **Contract and rates**, **The fee approval**) and **Content Review** | `references/cas-campaign-page-creators.md` |
 | **CAS campaign**, **Ad Performance** (with **Compare**, **Changes for round {t}**), **Inbox**, **Tagging**, **History**, **Export**, the footer, **Where each part lives**, **Page mechanics**, **Editing in place**, **Design standards** | `references/cas-campaign-page-results.md` |
 | **CAS campaign** **1e**, the page data: what the page keeps, program files and the scan, **The activity log**, tags and the inbox, reset decisions, brief versions, the role and edit checks | `references/cas-campaign-data.md` |
@@ -158,8 +158,8 @@ Basic work (reading what Atlas holds, publishing a page, drafting a message) run
 | Agent | Model | Why |
 | --- | --- | --- |
 | `atlas-post-analysis` | inherit | Reads video frames and audio, times every brand and profanity instance, and judges brand safety |
-| `atlas-content-review` | inherit | Brand safety and brief verdict from frames, a go or no-go creators act on |
-| `atlas-creator-vetting` | inherit | Approve, Maybe, or Reject on brand safety for a whole list, with evidence on each |
+| `atlas-content-review` | inherit | Brand safety and brief verdict on the content from frames, a go or no-go on the draft |
+| `atlas-creator-vetting` | inherit | The evidence on criteria and brand safety for a whole list, for the team's decision |
 | `atlas-creator-negotiation` | inherit | Prices deals against the program's ceilings and decides what goes to the user |
 | `atlas-creator-brief` | inherit | Turns posts, signals, and fee rates into deliverables, creators, and a priced plan |
 | `atlas-ppa-pitch` | inherit | Casting, rights package, and investment in a client-facing slide deck |
@@ -206,7 +206,7 @@ When the ask names no flow, route by the primary lens **Reading the ask** reads
 | `campaign` | A launch or dated campaign that needs creators | **Campaign plan** |
 | `brand` | Is this post safe or on brand | **Content review** |
 | `brand`, `performance` | What is in someone's post, how it did, and whether to sponsor, partner with, or reuse it (no brief) | **Post analysis** |
-| `brand`, `campaign` | Which creators on a list to approve, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
+| `brand`, `campaign` | The evidence for deciding on creators on a list, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
 | `performance`, `creative` | Hooks, ads, licensing, a cut list | **Ad reuse**; for one post, **Content review** with the ad reuse check |
 | `leadership`, `performance` | A partnership ads (PPA) pitch or casting deck, whitelisting, creators to license | **PPA pitch** |
 | `leadership`, `performance` | A creator ad (CAS) pitch | **CAS pitch** |
