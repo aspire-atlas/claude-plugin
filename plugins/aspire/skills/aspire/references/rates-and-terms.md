@@ -377,8 +377,8 @@ round. Claude never assumes a contract is signed or a payment made.
 
 **If we drop them** is three facts in one line: the saving at their current figure (agreed,
 else counter, else target), the concept's count after the drop against what it needs, and the
-next creator who could step in (the concept's top Maybe from the slate, or "none on the
-slate"). It is never a recommendation to drop anyone.
+creators who could step in (those the client marked Maybe for the same concept, by handle A
+to Z, or "none on the slate"). It is never a recommendation to drop anyone.
 
 ## Closing Gate 3
 
