@@ -31,7 +31,9 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - `modelFile`: the pitch model file's path; no default.
 - `source`: `claude`, or the provider name of a tool in `connections.image`, as Review's Frames
   answer picked it, which is also your approval to draw with that tool; no default.
-- `concepts`: the concept numbers to draw; default all of them.
+- `concepts`: the concept numbers to draw; default all of them. A connected `source` draws at
+  most two a launch: take the first two and name the rest under Data gaps as left for the next
+  launch.
 
 You run only inside the CAS pitch. With a launch block but `job` other than `cas-pitch`, or no
 `modelFile` or `source`, or a connected `source` without the launch block's `approved.write`
@@ -63,21 +65,23 @@ Read this before starting:
    `python3 -c "import PIL"` works and save the **Images** snippet first; without Pillow, draw
    nothing, leave every act as text and say so. Never install anything.
 5. **Check every frame** before it is kept: an SVG holds only what **Storyboard frames** allows
-   and the concept's `symbol` is the same text in all four files; open each saved JPEG with
-   `Read` and keep it only at 9:16 within 2%, at least 270 px wide, with no text, logo or real person in it. A frame that fails gets its one retry, then stays as text.
-6. **Write the frames** into the model file: each act's `frame` `{path, bytes, kind, source}`, and
-   change nothing else in it.
+   and the concept's `symbol` is the same text in all four files; a JPEG's shape comes from the
+   snippet's row (`srcWidth` and `srcHeight` 9:16 within 2%, `width` at least 270), and you open
+   it with `Read` to keep it only with no text, logo or real person in it. A frame that fails gets
+   its one retry, then stays as text.
+6. **Write the frames** into the model file as each concept is finished, before the next is drawn:
+   each act's `frame` `{path, bytes, kind, source}`, changing nothing else in it, so a run that
+   stops at its limit keeps every concept it finished.
 
 Never invent a frame: an act with no frame you checked stays as text, named with its reason.
 
-The pass stays inside the launch block's `budget` (90 calls from step 7b; plugin files, `ToolSearch`
-and `report_checkpoint` are not counted). Six concepts from a tool make at most 76: reading the
-model and product truth files (2), the Pillow check and the snippet (2), an account check, one
-file to draw in and any session the tool needs (3), 24 frames, then per concept one save of
-base64 images when the tool returns them, one snippet run and one write of its four files (18),
-a `Read` of each JPEG (24), and writing the model file (1) with the shell clock at start and end
-(2); each retry adds 1 to 3. Claude's sketches make at most 29: the two reads, 24 files, the
-model file and the clock.
+The pass stays inside the standard budget, counted as **Run depth and limits** says. Two concepts
+from a tool make at most 29 calls: reading the model and product truth files (2), the Pillow
+check and the snippet (2), an account check, one file to draw in and any session the tool needs
+(3), 8 frames, then per concept one snippet run and one write of its four files (4), a `Read` of
+each JPEG (8), and the model file written once per concept (2); each retry adds 1 to 3. Six
+concepts of Claude's sketches make at most 32: the two reads, 24 files and the model file once
+per concept.
 
 **Writes to Atlas:** Nothing. You publish no page and save no record. You write only the frame
 files and the model file in the scratch folder. With a connected tool, it may keep the frames

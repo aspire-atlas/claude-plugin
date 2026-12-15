@@ -162,7 +162,7 @@ concept only, from the model file's new candidates, and keep every other concept
 they are. With `frames: true`, read each act's `frame` from the model file and put it on slide 10
 per **Storyboard frames** and **The deck**, changing nothing else; Data gaps names each act left as
 text. On every revise, an act whose line or shot `words` rewrote gets the new line and shot in
-the model file too, and loses its `frame` there. Re-render, check and republish to the same path, and return the proposal again as `build` step 6 does. It writes nothing to Atlas.
+the model file too, and loses its `frame` there and on slide 10, where it shows as text. Re-render, check and republish to the same path, and return the proposal again as `build` step 6 does. It writes nothing to Atlas.
 
 **Process (pass `record`):** only when `save` is true and `approved` carries `approve-pitch-save`;
 otherwise call no tool and return one line, "Nothing saved: the save was not approved." Load

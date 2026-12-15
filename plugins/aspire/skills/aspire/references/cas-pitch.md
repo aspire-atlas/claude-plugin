@@ -102,7 +102,7 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
      No credits." Options: "Draw them (Recommended)", "Keep text storyboards".
    - **One or more tools in it:** "Storyboard frames: draw {k} frames? Pick who draws them."
      Options, none marked Recommended: "Claude's sketches (no credits)"; "{tool} (uses your {tool}
-     credits)" for each of the first two tools, the second slot reading "Another connected tool
+     credits and may make a file in your {tool} account)" for each of the first two tools, the second slot reading "Another connected tool
      (name it)" when three or more are connected; "Keep text storyboards".
 
    Any Frames answer but "Keep text storyboards" runs step 7b, and Review's other answer from that
@@ -118,9 +118,10 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    creators.
 
    **7b. Storyboard frames.** Launch `atlas-cas-storyboard` with `job` `cas-pitch`, `modelFile`,
-   `source` (`claude`, or the tool's `provider` from `connections.image`), `concepts` (all, or
-   the one to redraw), `budget` `{calls: 90, minutes: 25}` and, for a tool, `approved.write` true
-   from the Frames answer. Then run `revise` with `frames: true`, say in one line how many frames were
+   `source` (`claude`, or the tool's `provider` from `connections.image`), `concepts` and, for a tool,
+   `approved.write` true from the Frames answer, with the standard budget. Claude's sketches take
+   every concept (or the one to redraw) in one launch; a tool takes at most two concepts a launch,
+   so launch it again for the next two until every concept is drawn. Then run `revise` with `frames: true`, say in one line how many frames were
    drawn, by whom, and any act left as text, and ask Review again without the Frames question.
 8. **Save.** After "Ready, save to Atlas", launch `pass` `record` with `approved` naming the
    proposal that answer named and its items. That answer is the save's `AskUserQuestion`
@@ -566,12 +567,12 @@ person. Once a concept's four frames are made, since their links can expire, run
 snippet (**Creator card**) once on all four as `--quality=80 --format=jpeg 'post@270=<link>'`, a
 JPEG of up to 540 × 960 each, and write each data URI's bytes to
 `cas-frame-{brand-slug}-r{round}-c{n}-{act}.jpg` in the scratch folder with one command. A tool
-that returns the image as base64 text, not a link, has the concept's images written to the scratch
-folder first with one command, each as `cas-frame-{brand-slug}-r{round}-c{n}-{act}.src.png` (the
-image's own extension), and the snippet runs on those files (`file://`); a tool that returns only
-a picture, with no link or base64 text, can't be saved, so those acts stay as text under Data gaps.
-Look at each saved JPEG before keeping it. A frame that fails (refused, timed out, or unusable: not
-9:16 within 2%, narrower than 270 px, or text, a logo or a real person in it) gets one
+that saves the image to a file itself gives the snippet that file (`file://`); one that returns the
+image only inline (a picture or base64 text), with no link or file, can't be saved, since a data
+URI is never retyped, so those acts stay as text under Data gaps. Check each frame's shape from the
+snippet's own row (`srcWidth` and `srcHeight` 9:16 within 2%, `width` at least 270), then look at
+each saved JPEG with `Read` for text, a logo or a real person. A frame that fails (refused, timed
+out, the wrong shape, or text, a logo or a real person in it) gets one
 retry, never more; it then stays as text and is named under Data gaps. Without
 Pillow, draw nothing with the tool: every act stays as text, and tell the user that Pillow is
 needed to use their tool. Never install anything.
@@ -582,7 +583,8 @@ puts each on slide 10 as an `<img>` data URI (an SVG as `data:image/svg+xml;base
 frame's ids reach the page. Frames count toward **Images**' 8 MB: a frame that would take the
 deck past it stays as text and is named under Data gaps. When a later change rewrites an act's
 line or shot, `revise` writes the new line and shot into the model file and clears that act's
-`frame`, which then shows as text until it is redrawn from the new words.
+`frame` there and on slide 10, where the act then shows as text until it is redrawn from the new
+words.
 
 ## The page
 

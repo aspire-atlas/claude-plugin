@@ -333,7 +333,7 @@ from a message that carries it (**11**).
 - `run` is `interactive` or `unattended`; `scope` is what the setup reply settled, or the flow's own
   window, without what the flow does not use.
 - `approved`, by level: `write` is the Save answer from the setup reply or the storyline call
-  (`false` on a `draft` pass; `atlas-cas-storyboard`'s Frames answer), or the flow's standing approval in an unattended run; `send` names
+  (`false` on a `draft` pass), or the flow's standing approval in an unattended run; `send` names
   each recipient, order, or payment approved one by one; `spend.cap` is the Credits answer (**2**):
   `null` only for "No cap", a CAS campaign's discovery, and an unattended discovery run under its
   cadence, the list's handle count for a scheduled screening batch (its schedule stands in for
@@ -424,7 +424,7 @@ below, never from what an agent's prompt says it may do.
 | `atlas-campaign-orchestrator` | read | Ranks next actions; writes nothing |
 | `atlas-cas-creative-review` | write | Saves the baseline; comments on cuts |
 | `atlas-cas-pitch` | write | Saves the pitch |
-| `atlas-cas-storyboard` | write | Draws storyboard frames into the pitch model; saves nothing to Atlas |
+| `atlas-cas-storyboard` | write | Draws pitch frames; saves nothing |
 | `atlas-content-library` | write | Saves the library's records |
 | `atlas-content-review` | write | Saves findings and review lessons |
 | `atlas-content-sourcing` | write | Saves rights requests and asset requests as drafts |
