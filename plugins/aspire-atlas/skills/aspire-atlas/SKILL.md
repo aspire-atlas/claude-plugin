@@ -98,12 +98,16 @@ they cite a section by its bold name, and this table says where it lives.
 3. **Organization.** With one organization, use it. With several, on a bare run or the `org`
    argument, ask with `AskUserQuestion` (header "Organization", the selected one first; where the
    host drew the organization picker, say "Pick the organization above, then say continue." and end
-   the turn). Any other run uses the selected organization and says "say /aspire-atlas org to
-   switch" once. After a choice, call `get_status` again with that `asOrganizationId`.
+   the turn). Any other attended run uses the selected organization and says "say /aspire-atlas org
+   to switch" once. After a choice, call `get_status` again with that `asOrganizationId`. A
+   scheduled run skips this step: 4 finds its organization from the brand.
 4. **Profile.** No profile: **Onboarding**. Several: ask which brand. Keep the chosen profile's `id`
    for `asProfileId` on every later call and its `slug` for naming records only. Take ids only from
-   this run's results, never from memory. A refused id: call `list_my_profiles` once and match the
-   brand by name; no single match stops the run (unattended: the setup-needed page).
+   this run's results, never from memory. A scheduled run whose prompt names only the brand, or a
+   refused id: call `list_my_profiles` once and match the brand by its exact profile name (ignoring
+   case) across `organizations[].profiles[]`, then use that profile's organization. No match or more
+   than one: attended, ask which brand; unattended, publish the setup-needed page and stop, never
+   asking.
 5. **Accounts.** A profile with no connected account goes to **Onboarding**, 2. A lapsed account is
    named in one line with an offer to reconnect it.
 
@@ -169,7 +173,8 @@ A scheduled task runs `/aspire-atlas` in a fresh session with nobody there. It:
 - never asks a question, never runs a destructive tool, and never starts discovery work
   (`lookup_creators`, `lookup_posts`, `search_creator_marketplace`, `start_business_discovery`);
 - reads only what Atlas already holds, and writes and delivers only what the saved setup approved;
-- with setup missing or the sign in lapsed, publishes a one-card page "{brand}: setup needed"
+- finds the brand its prompt names by exact profile name (**Organization and brand profile**, 4);
+- with no single matching profile, setup missing or the sign in lapsed, publishes a one-card page "{brand}: setup needed"
   (**Page**, the no-data variant), saves nothing, and ends with "Run /aspire-atlas to finish
   setup.";
 - runs only **Reports** and **Listening**. Discovery, vetting and content review need a person.

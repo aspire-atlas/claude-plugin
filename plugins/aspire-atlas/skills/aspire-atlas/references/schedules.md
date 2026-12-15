@@ -34,9 +34,10 @@ never states a date: the run reads it from the shell clock.
 
 ```
 /aspire-atlas report daily. Run the Atlas daily insights report for {brand} (handles: {@handle on instagram}).
-Find {brand}'s Atlas profile by name and use its saved report setup. Do not ask questions. If setup
-is incomplete or Atlas needs a fresh sign in, publish the setup-needed page and stop. Deliver only
-to the saved destinations.
+Find {brand}'s Atlas profile by its exact name across your organizations and use its saved report
+setup. Do not ask questions. If no profile or more than one has that name, setup is incomplete, or
+Atlas needs a fresh sign in, publish the setup-needed page and stop. Deliver only to the saved
+destinations.
 ```
 
 The weekly prompt is the same with `report weekly` and "weekly insights report". The market
