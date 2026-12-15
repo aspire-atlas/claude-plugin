@@ -3,8 +3,8 @@
   "template": "profile",
   "example": true,
   "title": "Is @buildwithmaya right for the spring launch?",
-  "answer": "Book @buildwithmaya for two build videos: her audience is the parents the launch needs. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period.",
-  "takeaway": "Her build videos get 2.8 times the views of creators her size, and no post was flagged.",
+  "answer": "@buildwithmaya's audience is mostly parents of young children, the buyers the launch needs. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period.",
+  "takeaway": "Her build videos get 2.8 times the views of creators her size, and none of her last 50 posts hits one of your red lines.",
   "scope": {
     "reader": "the influencer manager",
     "brand": "Brightside Toys",
@@ -65,8 +65,8 @@
   "actions": [
     {
       "rank": 1,
-      "verb": "Send",
-      "object": "an offer for two build videos",
+      "verb": "Decide",
+      "object": "whether to offer her two build videos",
       "owner": "Influencer manager",
       "due": "2026-12-02",
       "effect": "A yes before the brief goes out on Dec 9",
@@ -80,10 +80,10 @@
   ],
   "decisions": [
     {
-      "text": "Approve a fee of USD 1,800 for the two videos",
+      "text": "Decide on an offer of USD 1,800 for two videos",
       "approver": "the influencer manager",
       "by": "2026-12-01",
-      "then": "Atlas drafts the offer.",
+      "then": "If you offer, Atlas drafts it.",
       "cost": {
         "kind": "money",
         "line": "Cost: USD 1,800 once, 2 videos at USD 900 each from the fee calculator."
@@ -114,9 +114,6 @@
         "account": "instagram:buildwithmaya",
         "href": "https://www.instagram.com/buildwithmaya/",
         "name": "Maya Ortiz",
-        "verdict": "yes",
-        "reason": "Her audience matches the brand's buyers, and her build videos beat creators her size.",
-        "checks": "fit, audience, brand safety, competitor deals",
         "stats": [
           {
             "label": "Followers",
@@ -128,7 +125,8 @@
             "value": "USD 900 a video",
             "source": "Our read"
           }
-        ]
+        ],
+        "summary": "Films build videos with her twins; parents of 4 to 8 year olds are her largest audience group."
       }
     ],
     "posts": [

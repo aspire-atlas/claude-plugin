@@ -44,8 +44,10 @@ FIXED_SOURCES = ("Atlas", "Brand memory", "Web", "You", "Our read")
 NETWORKS = {"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube"}
 METRICS = (("views", "Views"), ("likes", "Likes"), ("comments", "Comments"), ("shares", "Shares"),
            ("saves", "Saves"), ("engagement", "Engagement"))
-VERDICTS = {"yes": ("pb-ok", "Yes", "To contact"), "maybe": ("pb-warn", "Maybe", "Maybes"),
-            "no": ("pb-bad", "No", "Left out")}
+# A criterion's state, in words: the page shows evidence and never a call on the creator.
+CRITERIA = {"met": "Met", "not-met": "Not met", "no-data": "No data"}
+# A Shortlist's order is a key the person chose, never a computed score (templates.md, section 3).
+JUDGED_ORDER = re.compile(r"\b(scor\w*|fit|match\w*|rank\w*|rating|grade|tier|best|strongest|recommend\w*)\b", re.I)
 CONFIDENCE = {"high": "pb-ok", "medium": "pb-warn", "low": "pb-bad"}
 CHECK_WORDS = {"ok": "Pass", "warn": "Fix", "bad": "Fail", "flat": "Not checked"}
 # A post's line per insight keeps its symbol in the text, so it reads without color.
@@ -57,7 +59,7 @@ INTERNAL = (re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 WORD = re.compile(r"[A-Za-z0-9_]+")
 # Fields that hold no words for the reader: keys, links, dates, enums, labels checked elsewhere, and style.
 NOT_READER = frozenset(("version", "template", "length", "account", "accounts", "href", "image", "source", "job",
-                        "due", "by", "newest", "fetched", "changed", "updated", "status", "verdict", "level",
+                        "due", "by", "at", "newest", "fetched", "changed", "updated", "status", "level",
                         "kind", "period", "network", "question", "tools", "theme",
                         # The live parts' page data paths, ids, keys and capability declaration.
                         "capabilities", "doc", "field", "vsField", "id", "key", "type", "fingerprint", "target",
@@ -184,8 +186,14 @@ def rules(data, templates, tools, phrases):
         errs.append(("length", "length", "a %s page sets it to %s" % (tpl["name"], " or ".join(lengths))))
     if not lengths and "length" in data:
         errs.append(("length", "length", "only a page with more than one length budget sets it"))
-    if "groups" in data and data["template"] != "shortlist":
-        errs.append(("groups", "groups", "only a Shortlist names its verdict groups"))
+    creators = sec.get("creators", [])
+    if "order" in data and not (data["template"] == "shortlist" and creators):
+        errs.append(("order", "order", "only a Shortlist of creators states its order"))
+    if data["template"] == "shortlist" and creators and "order" not in data:
+        errs.append(("order", "order", "a Shortlist of creators says which key the person chose to order them by"))
+    if "order" in data and JUDGED_ORDER.search(data["order"]):
+        errs.append(("order-neutral", "order", "orders by a computed judgment (%s); use a neutral key the person chose, such as name, follower count, or date added"
+                     % JUDGED_ORDER.search(data["order"]).group(0)))
     ranks = [a["rank"] for a in data["actions"]]
     for i in range(1, len(ranks)):
         if ranks[i] <= ranks[i - 1]:
@@ -196,6 +204,7 @@ def rules(data, templates, tools, phrases):
         cited += [("%s[%d]" % (name, i), item) for i, item in enumerate(data.get(name, []))]
     cited += [("sections.kpis[%d]" % i, k) for i, k in enumerate(sec.get("kpis", []))]
     for i, c in enumerate(sec.get("creators", [])):
+        cited += [("sections.creators[%d].criteria[%d]" % (i, j), s) for j, s in enumerate(c.get("criteria", []))]
         cited += [("sections.creators[%d].stats[%d]" % (i, j), s) for j, s in enumerate(c.get("stats", []))]
         cited += [("sections.creators[%d].details[%d]" % (i, j), x) for j, x in enumerate(c.get("details", []))]
     for path, item in cited:
@@ -204,15 +213,19 @@ def rules(data, templates, tools, phrases):
     dated = [("footer.updated", data["footer"]["updated"])]
     dated += [("actions[%d].due" % i, a["due"]) for i, a in enumerate(data["actions"])]
     dated += [("decisions[%d].by" % i, d["by"]) for i, d in enumerate(data["decisions"]) if "by" in d]
+    dated += [("sections.creators[%d].decision.at" % i, c["decision"]["at"]) for i, c in enumerate(sec.get("creators", [])) if "decision" in c]
     for i, f in enumerate(data["footer"]["freshness"]):
         dated += [("footer.freshness[%d].%s" % (i, k), f[k]) for k in ("newest", "fetched", "changed")
                   if f.get(k) not in (None, "none", "unknown")]
     for path, value in dated:
         if not real_date(value):
             errs.append(("dates", path, "%s is not a real date" % value))
-    for i, c in enumerate(sec.get("creators", [])):
-        if c["verdict"] == "maybe" and "settle" not in c:
-            errs.append(("maybe-settle", "sections.creators[%d].settle" % i, "a Maybe carries the question that settles it"))
+    if creators and data.get("method", {}).get("weights"):
+        errs.append(("creator-weights", "method.weights", "a page of creators carries no scoring weights: the criteria are evidence, never points"))
+    if data["template"] == "shortlist":
+        for i, c in enumerate(creators):
+            if not c.get("criteria"):
+                errs.append(("creator-criteria", "sections.creators[%d].criteria" % i, "a Shortlist creator shows the evidence against the brand's saved criteria"))
     for i, p in enumerate(sec.get("posts", [])):
         for k in set(p["metrics"]) & set(p.get("missing", {})):
             errs.append(("post-metrics", "sections.posts[%d].%s" % (i, k), "a metric is shown or missing, never both"))
@@ -534,9 +547,8 @@ def reader_text(data, path=""):
     if isinstance(data, list):
         return [t for i, v in enumerate(data) for t in reader_text(v, "%s[%d]" % (path, i))]
     if isinstance(data, dict):
-        # A creator's verdict is an enum string; sections.verdict is an object of reader words.
         return [t for k, v in data.items()
-                if k not in NOT_READER or (path, k) == ("footer", "source") or (k == "verdict" and not isinstance(v, str))
+                if k not in NOT_READER or (path, k) == ("footer", "source")
                 for t in reader_text(v, "%s.%s" % (path, k) if path else k)]
     return []
 
@@ -650,14 +662,6 @@ def answer(data):
     parts = ["<h1>%s</h1>" % e(data["answer"])]
     if "takeaway" in data:
         parts.append("<p>%s</p>" % e(data["takeaway"]))
-    creators = sec.get("creators", [])
-    if data["template"] == "shortlist" and creators:
-        counts = [(k, sum(1 for c in creators if c["verdict"] == k)) for k in VERDICTS]
-        counts = [(k, n) for k, n in counts if n]
-        label = ", ".join("%d %s" % (n, VERDICTS[k][1].lower()) for k, n in counts)
-        bar = "".join('<span class="%s" style="flex:%d"></span>' % (VERDICTS[k][0], n) for k, n in counts)
-        links = "".join('<li><a href="#%s"><b class="pb-num">%d</b> %s</a></li>' % (k, n, e(group_name(data, k).lower())) for k, n in counts)
-        parts.append('<div class="pb-tally"><div class="pb-bar" role="img" aria-label="%s">%s</div><ul>%s</ul></div>' % (label, bar, links))
     out = ['<header class="pb-answer" data-block="answer">%s</header>' % "".join(parts)]
     if "verdict" in sec:
         out.append(verdict_badge(sec["verdict"]))
@@ -745,12 +749,8 @@ def decisions(data, year):
     return ('<section class="pb-card pb-decisions" data-page="decisions" data-block="decisions">'
             '<h2 class="pb-h">Decisions for you</h2><ol>%s</ol></section>' % "".join(items))
 
-def group_name(data, verdict):
-    return data.get("groups", {}).get(verdict, VERDICTS[verdict][2])
-
-def creator(c):
+def creator(c, year):
     name, network = handle(c["account"])
-    cls, word, _ = VERDICTS[c["verdict"]]
     stats = "".join('<span>%s <b>%s</b>%s</span>' % (e(s["label"]), e(s["value"]), (" (%s)" % e(s["source"])) if "source" in s else "")
                     for s in c.get("stats", []))
     head = []
@@ -759,23 +759,26 @@ def creator(c):
     head.append('<p><a href="%s">%s</a> <span class="pb-muted">on %s%s</span>%s</p>'
                 % (e(c["href"]), e(name), network, (", " + '<span data-quoted>%s</span>' % e(c["name"])) if "name" in c else "",
                    (" " + chip(c["group"])) if "group" in c else ""))
-    if "score" in c:
-        sc = c["score"]
-        head.append('<span class="pb-ring" style="--v:%d" role="img" aria-label="%s %d out of 100"><b>%d</b><span>%s</span></span>'
-                    % (sc["value"], e(sc["label"]), sc["value"], sc["value"], e(sc["label"])))
     parts = ['<div class="pb-creator-head">%s</div>' % "".join(head)]
-    parts.append('<div class="pb-verdict" data-block="creator" data-verdict="%s" data-account="%s"><p>%s %s</p>'
-                 % (c["verdict"], e(c["account"]), chip(word, cls), e(c["reason"])))
-    if "checks" in c:
-        parts.append('<p class="pb-muted">Checks reached: %s</p>' % e(c["checks"]))
+    parts.append('<div class="pb-evidence" data-block="creator" data-account="%s"><p>%s</p>' % (e(c["account"]), e(c["summary"])))
+    if c.get("criteria"):
+        parts.append('<ul class="pb-criteria">%s</ul>' % "".join(
+            '<li data-criterion="%s">%s <b>%s</b> <span class="pb-muted">%s</span> %s</li>'
+            % (x["status"], chip(CRITERIA[x["status"]]), e(x["label"]), e(x["value"]), source_chip(x["source"])) for x in c["criteria"]))
+    if c.get("redLines"):
+        parts.append('<p class="pb-label">Red lines its posts hit</p><ul class="pb-redlines">%s</ul>' % "".join(
+            '<li><b>%s</b>: <a href="%s">the post</a>. %s</li>' % (e(x["line"]), e(x["href"]), e(x["note"])) for x in c["redLines"]))
     if stats:
         parts.append('<p class="pb-stats">%s</p>' % stats)
     if c.get("details"):
         parts.append('<dl class="pb-details">%s</dl>' % "".join(
             '<dt>%s</dt><dd>%s%s</dd>' % (e(x["label"]), e(x["value"]), (" " + source_chip(x["source"])) if "source" in x else "")
             for x in c["details"]))
-    if "settle" in c:
-        parts.append("<p><b>To settle it:</b> %s</p>" % e(c["settle"]))
+    if "decision" in c:
+        d = c["decision"]
+        parts.append('<p data-decision-recorded><b>Decided:</b> %s, by %s on %s</p>' % (e(d["text"]), e(d["by"]), day(d["at"], year)))
+    else:
+        parts.append('<p class="pb-muted">Your decision: none recorded yet.</p>')
     parts.append("</div>")
     if c.get("thumbs"):
         parts.append('<div class="pb-thumbs">%s</div>' % "".join(
@@ -866,14 +869,14 @@ def test_plan(t):
 
 def evidence(data):
     sec, out = data.get("sections", {}), []
+    year = int(data["footer"]["updated"][:4])
     creators = sec.get("creators", [])
     if creators and data["template"] == "shortlist":
-        for k in VERDICTS:
-            group = [c for c in creators if c["verdict"] == k]
-            if group:
-                out.append('<h3 class="pb-h" id="%s">%s</h3><div class="pb-grid">%s</div>' % (k, e(group_name(data, k)), "".join(creator(c) for c in group)))
+        out.append('<p class="pb-muted" data-order>In order of %s, as you chose. Nothing here scores or ranks a creator: each card shows the evidence, and the decision is yours.</p>'
+                   % e(data["order"][:1].lower() + data["order"][1:]))
+        out.append('<div class="pb-grid">%s</div>' % "".join(creator(c, year) for c in creators))
     elif creators:
-        out.append(filter_bar(data, "creators") + '<div class="pb-grid" data-live-cards="creators">%s</div>' % "".join(creator(c) for c in creators))
+        out.append(filter_bar(data, "creators") + '<div class="pb-grid" data-live-cards="creators">%s</div>' % "".join(creator(c, year) for c in creators))
     posts = sec.get("posts", [])
     groups = []
     for p in posts:

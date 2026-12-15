@@ -3,8 +3,8 @@
   "template": "shortlist",
   "example": true,
   "title": "Which creators should we contact for the holiday launch?",
-  "answer": "Contact 3 of the 6 creators reviewed this week, before the launch on Dec 7. The figures held steady across both platforms over the period.",
-  "takeaway": "The 3 get 2.4 times the views of creators their size and passed every brand safety check. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period.",
+  "answer": "The evidence on 6 creators against your 3 saved criteria is ready for your decision by Nov 24. The figures held steady across both platforms over the period.",
+  "takeaway": "Atlas read 345 of their posts. One post by one creator hits your red line on competitor deals, and one creator has too few recent posts to show. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period.",
   "scope": {
     "reader": "the influencer manager",
     "brand": "Brightside Toys",
@@ -40,30 +40,30 @@
     {
       "label": "Creators reviewed",
       "value": 6,
-      "comparison": "from a pool of 41 that fit the brief",
+      "comparison": "from the list you shared on Nov 21",
       "status": "flat",
       "source": "Atlas"
     },
     {
-      "label": "To contact",
-      "value": 3,
-      "comparison": "the brief asked for 3 to 5. The figures held steady across both platforms over the period. The figures held steady acros",
-      "status": "ok",
-      "source": "Our read"
+      "label": "Posts read",
+      "value": 345,
+      "comparison": "their posts from Aug 24 to Nov 22 The figures held steady across both platforms over the period. The figures held steady",
+      "status": "flat",
+      "source": "Atlas"
     }
   ],
   "insights": [
     {
-      "text": "Parents who build on camera beat every other kind of creator for this brief. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period.",
-      "evidence": "The 3 to contact all film builds with their children.",
-      "comparison": "2.4 times the views of creators their size. The figures held steady across both platforms over the period.",
-      "so": "Brief all 3 on a build video first. Fees may rise in December.",
+      "text": "Build videos made with children get more views than other posts in this pool. The figures held steady across both platforms over the period. The figures held steady across both platforms over the period.",
+      "evidence": "41,000 median views on the 58 build videos with children on camera.",
+      "comparison": "2.4 times the 17,000 median of the pool's other posts The figures held steady across both platforms over the period.",
+      "so": "Ask for a build video in the brief for whoever you contact.",
       "source": "Atlas",
       "chart": {
         "title": "Median views per post",
         "bars": [
           {
-            "label": "Build creators",
+            "label": "Build videos",
             "segments": [
               {
                 "label": "Views",
@@ -72,7 +72,7 @@
             ]
           },
           {
-            "label": "Same size",
+            "label": "Other posts",
             "segments": [
               {
                 "label": "Views",
@@ -87,26 +87,26 @@
   "actions": [
     {
       "rank": 1,
-      "verb": "Send",
-      "object": "first messages to the 3 creators to contact. The figures held steady across both platforms over the period. The figures held steady across b",
+      "verb": "Record",
+      "object": "your decision on each of the 6 creators The figures held steady across both platforms over the period. The figures held steady across both p",
       "owner": "Influencer manager",
-      "due": "2026-11-25",
-      "effect": "2 or more replies by Dec 1",
-      "job": "creator-outreach",
+      "due": "2026-11-24",
+      "effect": "Outreach starts with the creators you choose",
+      "job": "creator-vetting",
       "cost": {
         "kind": "none",
         "line": "No spend, time only"
       },
-      "source": "Our read"
+      "source": "You"
     },
     {
       "rank": 2,
       "verb": "Ask",
-      "object": "@makerjune whether her competitor deal ends in November. The figures held steady across both platforms over the period. The figures held ste",
+      "object": "@makerjune whether her paid posts for a competitor continue past November The figures held steady across both platforms over the period. The",
       "owner": "Influencer manager",
       "due": "2026-11-26",
-      "effect": "Settles the one Maybe. The figures held steady across both platforms over the period. The figures held steady across both platforms over the",
-      "job": "creator-vetting",
+      "effect": "Answers your competitor criterion with her own words The figures held steady across both platforms over the period. The figures held steady ",
+      "job": "creator-outreach",
       "cost": {
         "kind": "none",
         "line": "No spend, time only"
@@ -115,26 +115,26 @@
     },
     {
       "rank": 3,
-      "verb": "Send",
-      "object": "first messages to the 3 creators to contact. The figures held steady across both platforms over the period. The figures held steady across b",
+      "verb": "Record",
+      "object": "your decision on each of the 6 creators The figures held steady across both platforms over the period. The figures held steady across both p",
       "owner": "Influencer manager",
-      "due": "2026-11-25",
-      "effect": "2 or more replies by Dec 1. The figures held steady across both platforms over the period. The figures held steady across both platforms ove",
-      "job": "creator-outreach",
+      "due": "2026-11-24",
+      "effect": "Outreach starts with the creators you choose The figures held steady across both platforms over the period. The figures held steady across b",
+      "job": "creator-vetting",
       "cost": {
         "kind": "none",
         "line": "No spend, time only"
       },
-      "source": "Our read"
+      "source": "You"
     },
     {
       "rank": 4,
       "verb": "Ask",
-      "object": "@makerjune whether her competitor deal ends in November",
+      "object": "@makerjune whether her paid posts for a competitor continue past November",
       "owner": "Influencer manager",
       "due": "2026-11-26",
-      "effect": "Settles the one Maybe",
-      "job": "creator-vetting",
+      "effect": "Answers your competitor criterion with her own words",
+      "job": "creator-outreach",
       "cost": {
         "kind": "none",
         "line": "No spend, time only"
@@ -143,45 +143,45 @@
     },
     {
       "rank": 5,
-      "verb": "Send",
-      "object": "first messages to the 3 creators to contact",
+      "verb": "Record",
+      "object": "your decision on each of the 6 creators",
       "owner": "Influencer manager",
-      "due": "2026-11-25",
-      "effect": "2 or more replies by Dec 1",
-      "job": "creator-outreach",
+      "due": "2026-11-24",
+      "effect": "Outreach starts with the creators you choose",
+      "job": "creator-vetting",
       "cost": {
         "kind": "none",
         "line": "No spend, time only"
       },
-      "source": "Our read"
+      "source": "You"
     }
   ],
   "decisions": [
     {
-      "text": "Approve the 3 creators for outreach",
+      "text": "Decide which of the 6 creators to contact",
       "approver": "the influencer manager",
       "by": "2026-11-24",
-      "then": "Atlas drafts the 3 first messages.",
+      "then": "Atlas drafts first messages to the creators you choose.",
       "cost": {
         "kind": "none",
         "line": "Cost: no spend. The fees are the next decision."
       }
     },
     {
-      "text": "Approve the 3 creators for outreach. The figures held steady across both platforms over the period. The figures held steady across both plat",
+      "text": "Decide which of the 6 creators to contact The figures held steady across both platforms over the period. The figures held steady across both",
       "approver": "the influencer manager",
       "by": "2026-11-24",
-      "then": "Atlas drafts the 3 first messages.",
+      "then": "Atlas drafts first messages to the creators you choose.",
       "cost": {
         "kind": "none",
         "line": "Cost: no spend. The fees are the next decision."
       }
     },
     {
-      "text": "Approve the 3 creators for outreach. The figures held steady across both platforms over the period. The figures held steady across both plat",
+      "text": "Decide which of the 6 creators to contact The figures held steady across both platforms over the period. The figures held steady across both",
       "approver": "the influencer manager",
       "by": "2026-11-24",
-      "then": "Atlas drafts the 3 first messages.",
+      "then": "Atlas drafts first messages to the creators you choose.",
       "cost": {
         "kind": "none",
         "line": "Cost: no spend. The fees are the next decision."
@@ -198,57 +198,19 @@
   },
   "sources": [
     "Creators and posts Atlas holds for the brief, Aug 24 to Nov 22, 2026",
-    "The brand's saved vetting criteria"
+    "The brand's saved vetting criteria and red lines"
   ],
-  "method": {
-    "weights": [
-      {
-        "label": "Fit with the brief",
-        "percent": 40
-      },
-      {
-        "label": "Views against creators of the same size",
-        "percent": 30
-      },
-      {
-        "label": "Brand safety",
-        "percent": 30
-      }
-    ]
-  },
   "drafts": [
     {
-      "draft": "First messages to the 3 creators",
-      "waitsOn": "After you approve the 3"
+      "draft": "First messages to the creators you choose",
+      "waitsOn": "After you decide"
     }
   ],
   "sections": {
     "creators": [
       {
-        "account": "instagram:buildwithmaya",
-        "href": "https://www.instagram.com/buildwithmaya/",
-        "verdict": "yes",
-        "reason": "Builds with her twins every week and her views run 2.8 times creators her size.",
-        "checks": "fit, audience, brand safety",
-        "stats": [
-          {
-            "label": "Followers",
-            "value": "48,200",
-            "source": "Atlas"
-          },
-          {
-            "label": "Median views",
-            "value": "52,100",
-            "source": "Atlas"
-          }
-        ]
-      },
-      {
         "account": "tiktok:dadbuildsit",
         "href": "https://www.tiktok.com/@dadbuildsit",
-        "verdict": "yes",
-        "reason": "Step-by-step builds with steady comments from parents.",
-        "checks": "fit, audience, brand safety",
         "stats": [
           {
             "label": "Followers",
@@ -260,18 +222,115 @@
             "value": "38,400",
             "source": "Atlas"
           }
+        ],
+        "summary": "Step-by-step builds with his son; parents ask build questions in the comments.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "His son builds on camera in 18 of his last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "3 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in his last 50 posts",
+            "source": "Atlas"
+          }
         ]
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "48,200",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "52,100",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of buildwithmaya",
+        "details": [
+          {
+            "label": "Contact",
+            "value": "Email in her profile.",
+            "source": "Atlas"
+          }
+        ],
+        "thumbs": [
+          {
+            "href": "https://www.instagram.com/reel/EXAMPLE/",
+            "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAIAAABLKsIUAAAAE0lEQVR4nGOQC4jChRhG5Qa9HABVvnCBlCdxqQAAAABJRU5ErkJggg==",
+            "alt": "A build video with her twins"
+          }
+        ],
+        "summary": "Films builds with her twins in most posts; her median views are 52,100 on 48,200 followers.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "Children build on camera in 22 of her last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "5 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in her last 50 posts",
+            "source": "Atlas"
+          }
+        ],
+        "decision": {
+          "text": "Contact",
+          "by": "Priya, influencer manager",
+          "at": "2026-11-23"
+        }
       },
       {
         "account": "instagram:tinytinkerers",
         "href": "https://www.instagram.com/tinytinkerers/",
-        "verdict": "yes",
-        "reason": "Classroom builds that teachers share, with no brand safety flags.",
-        "checks": "fit, audience, brand safety",
         "stats": [
           {
             "label": "Followers",
             "value": "27,600",
+            "source": "Atlas"
+          }
+        ],
+        "summary": "Classroom builds that teachers share; 27,600 followers.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "not-met",
+            "value": "Pupils build, but no child is on camera in the last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "4 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in her last 40 posts",
             "source": "Atlas"
           }
         ]
@@ -279,24 +338,105 @@
       {
         "account": "instagram:makerjune",
         "href": "https://www.instagram.com/makerjune/",
-        "verdict": "maybe",
-        "reason": "Strong fit and safe, but 2 of her last 30 posts were paid posts for a competitor.",
-        "checks": "fit, audience, brand safety, competitor deals",
-        "settle": "Does her competitor deal end in November?"
+        "summary": "Craft and build posts with her daughter; 2 of her last 30 posts are paid posts for a competitor.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "Her daughter builds on camera in 12 of her last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "2 posts a week since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "not-met",
+            "value": "2 paid partnership posts for a competitor, Oct 3 and Oct 30",
+            "source": "Atlas"
+          }
+        ],
+        "redLines": [
+          {
+            "line": "No current deals with a competitor",
+            "href": "https://www.instagram.com/p/EXAMPLE4/",
+            "note": "Oct 30: a paid partnership post for a competitor's building set."
+          }
+        ],
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "22,900",
+            "source": "Atlas"
+          }
+        ]
       },
       {
         "account": "tiktok:playroomreviews",
         "href": "https://www.tiktok.com/@playroomreviews",
-        "verdict": "no",
-        "reason": "Reviews many toy brands a week, so a post would get lost.",
-        "checks": "fit"
+        "summary": "Reviews toys from many brands, often four in one post.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "not-met",
+            "value": "Toys shown by an adult reviewer; no child on camera in the last 30 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "met",
+            "value": "Daily since August",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in the last 50 posts",
+            "source": "Atlas"
+          }
+        ],
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "19,400",
+            "source": "Atlas"
+          }
+        ]
       },
       {
         "account": "instagram:craftycornerkids",
         "href": "https://www.instagram.com/craftycornerkids/",
-        "verdict": "no",
-        "reason": "Views fell by half over the last 3 months.",
-        "checks": "fit, audience"
+        "summary": "Crafts with children; her views fell by half from August to October.",
+        "criteria": [
+          {
+            "label": "Builds with the product's age group on camera",
+            "status": "met",
+            "value": "Children craft on camera in 9 of her last 20 posts",
+            "source": "Atlas"
+          },
+          {
+            "label": "Posts at least weekly",
+            "status": "no-data",
+            "value": "No data: her newest post Atlas holds is from Nov 2",
+            "source": "Atlas"
+          },
+          {
+            "label": "No paid posts for a competitor this year",
+            "status": "met",
+            "value": "No paid partnership labels in her last 20 posts",
+            "source": "Atlas"
+          }
+        ],
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "8,700",
+            "source": "Atlas"
+          }
+        ]
       }
     ],
     "posts": [
@@ -311,7 +451,8 @@
           "engagement": 66.7
         },
         "usual": "1.2x her usual",
-        "why": "The twins build a castle set in one take."
+        "why": "The twins build a castle set in one take.",
+        "quote": "This playset is a game changer for rainy days."
       }
     ]
   },
@@ -360,5 +501,6 @@
       }
     ],
     "source": "Example. Invented brands and numbers, not from Atlas. Not for any decision. Internal use only. Not for public publishing."
-  }
+  },
+  "order": "Follower count, high to low"
 }

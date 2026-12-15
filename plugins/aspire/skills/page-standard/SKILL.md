@@ -50,14 +50,14 @@ may ask Atlas for more metrics than section 8's row, never fewer.
 | # | Part | What it holds | Check |
 | - | ---- | ------------- | ----- |
 | 1 | Who it is for and what it covers | The reader, the brand, the date range, and each platform with its post count. On a team page, a platform with no data is named as not covered. The method section repeats the platform counts. | R1, R2 |
-| 2 | Lead with the answer | The headline is the conclusion, written last, from the decision. Never a topic title ("Creator performance overview" fails; "49 creators reviewed. Contact 11 this week." passes). | R3 |
+| 2 | Lead with the answer | The headline is the conclusion, written last, from the decision. Never a topic title ("Creator performance overview" fails; "49 creators reviewed against your 4 criteria; your decision is due Nov 4." passes). | R3 |
 | 3 | Up to three insights | Each is a claim, the evidence, the comparison (last period, peers, a goal, the account's own baseline), then a "So:" line with the action. Hedges go in the "So:" line, never in the claim. The headline insight gets one chart; a flow's reference may give each insight its own. Every comparison passes the four like-for-like checks (`comparisons.md`). A finding that could help or hurt the brand is a trend to watch, with both readings (`recommendations.md`). | R4, R5, R15 |
 | 4 | Ranked next steps | Each says what to do, who does it, by when, what it should change, and what it costs (`recommendations.md`). | R5 |
 | 5 | Decisions kept apart | What the reader must approve, in its own section, each with its deadline when it has one and its cost. When nothing does, the section says "Nothing needs approval." | R6, R5 |
 | 6 | Real evidence | Real posts and creators from this run, linked, with thumbnails or timestamps, below the argument. | R7 |
-| 7 | How it was worked out | The scoring weights and the reasoning behind every score and recommendation, and the platform counts again. | R8, R2 |
+| 7 | How it was worked out | The scoring weights for content and the reasoning behind every recommendation, and the platform counts again. | R8, R2 |
 | 8 | What is missing | Team pages only. Missing data and what connecting it would add ("Paid results need a connected Meta ad account"). | R9 |
-| 9 | What Atlas can draft next | The drafts Atlas can make next, for example outreach to the 11, offers, discount codes. Nothing is sent without approval. | Judged (`draftNext`) |
+| 9 | What Atlas can draft next | The drafts Atlas can make next, for example outreach to the creators the reader picked, offers, discount codes. Nothing is sent without approval. | Judged (`draftNext`) |
 
 **Every page reports its open items, and a repeat run leads with what changed.** On every run, first runs included, the result's `openItems` (`orchestration.md`, **6**) lists every decision in part 5 and every next step in part 4 as the page words them, each with `kind`, `owner`, `due`, `cost` (`recommendations.md`), `status` `open`, and `opened` (today's date for a new item); the main thread keeps them so the next run can follow up. When the launch block's `since` is not `null`, the page repeats a question asked before: part 2 leads with what changed since that run, and the items carried over sit first in parts 5 and 4. Follow `follow-up.md` in this folder.
 
@@ -106,7 +106,7 @@ Two checks cover the whole page:
 ## 3. Evidence standards
 
 Where the flow's reference sets the form of its evidence (ad reuse's cut lengths and timing,
-creator vetting's verdicts and check order), follow the reference. Otherwise:
+creator vetting's criteria and check order), follow the reference. Otherwise:
 
 - **Ad cut-downs.** A storyboard per ad: a real still for every beat, timecodes, a one-line
   description, a duration strip, and edit notes. When the flow sets no cut length, use five beats:
@@ -114,11 +114,11 @@ creator vetting's verdicts and check order), follow the reference. Otherwise:
   page shows is a draft until a 1-second frame scan confirms it (`quality-review.md`, 4.15).
 - **Any page that recommends paid spend.** A test plan: one variable per test, a hypothesis, and
   the Scale, Fix, or Stop rule for each.
-- **Creator slates.** A reason for every verdict, and which checks each creator reached. A fee
-  only when the fee calculator gives one, and an expected return only when the run worked one
-  out. Each Maybe carries the one question that would settle it. Screen in the order the user
-  ranked the brief's criteria. When the ask comes up short, say so ("3 of the 20 asked for") and
-  never pad the list.
+- **Pages about people** (creators, applicants, members, affiliates): evidence, no verdicts. No
+  score, rank, tier, call, or flag on a named person. Show each saved criterion as Met, Not met,
+  or No data with its source, each brand red line their posts hit, and any decision
+  a person recorded; the decision is the reader's. Order by a key the reader chose (name, follower
+  count, date added). Say when the list comes up short; never pad it.
 
 ## 4. Build loop
 
@@ -200,13 +200,13 @@ Mark the parts the script reads. The attributes carry no styling; style the page
      and next step is a recommendation with its cost line (recommendations.md). -->
 <section data-page="decisions">
   <h2>Decisions for you</h2>
-  <p data-decision data-by="2026-11-04" data-recommend data-cost="money">Approve the 11 creators by Nov 4.
-    <span data-cost-line>Cost: USD 18,400, the 11 fees from the fee calculator added up.</span></p>
+  <p data-decision data-by="2026-11-04" data-recommend data-cost="money">Decide which of the 49 creators to contact, by Nov 4.
+    <span data-cost-line>Cost: the fee calculator's fee for each creator you pick, shown on their card.</span></p>
 </section>
 <!-- ...or: <section data-page="decisions"><h2>Decisions</h2><p>Nothing needs approval.</p></section> -->
 
 <!-- Part 4, never inside the decisions section and never around it. -->
-<section data-page="next-steps"><ol><li data-recommend data-cost="none" data-owner="Influencer manager">Influencer manager: send the 11 first messages, by Nov 5. <span data-cost-line>Cost: no spend, time only.</span></li></ol></section>
+<section data-page="next-steps"><ol><li data-recommend data-cost="none" data-owner="Influencer manager">Influencer manager: send first messages to the creators you picked, by Nov 5. <span data-cost-line>Cost: no spend, time only.</span></li></ol></section>
 
 <!-- Part 7 repeats every data-platform element from the scope, with the same counts. -->
 <section data-page="method">...</section>

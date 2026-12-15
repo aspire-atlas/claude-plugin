@@ -48,8 +48,10 @@ line as you write the recommendation, from figures this run read.
   recommendation with its cost, so a decision is never `reader`.
 - **In a storyline bullet and in chat,** a recommendation carries its cost in the same sentence.
 
-Good: "Move @creator_a from 10% to 15%. Cost: +5 points on USD 3,240 a month is about USD 162 a
-month (estimate, from October's revenue)."
+Good: "Decide whether to move @creator_a from 10% to 15%: USD 3,240 in October, over the USD 2,500
+a month your terms set for 15%. Cost: +5 points on USD 3,240 a month is about USD 162 a month
+(estimate, from October's revenue)." A change for a named person is the reader's decision, shown
+with the evidence against the brand's own terms, never the agent's call.
 
 Bad: "Raise commission 5 points for the top affiliates." It names no amount, no period, and no
 basis, so nobody can approve it against a budget.

@@ -54,21 +54,26 @@ available.
 
 ### I1: which creators to contact for this launch, and why
 
-What makes it work: the headline is the decision ("49 creators reviewed. Contact 11 this week."),
-with a reason for every yes, maybe, and no, plus fees and expected return. Before the list, the
-page shows what works with the product, where people get stuck, and what that means for picking,
-and every check names the finding it comes from.
+What makes it work: the headline says how many creators were reviewed against which criteria
+and when the reader's decision is due, and every card shows the evidence, plus fees. The approved
+example also scored and sorted the creators into yes, maybe, and no; a page built from it leaves
+that out, since the plugin directory refuses a page that scores, ranks, or flags a named person
+(`SKILL.md`, section 3, Pages about people). Before the list, the page shows what works with the
+product, where people get stuck, and what that means for picking, and every check names the
+finding it comes from.
 
-1. A headline with how many were reviewed and how many to contact, and by when.
-2. A verdict tally: yes, maybe, and no with counts and the reasons behind each column.
-3. A card per creator to contact, grouped by the brief's audiences, with subtotals and any open
-   slot named. Each card holds the reason, proof posts, metrics, the fee and where it came from,
-   the expected return when the run worked one out, and a "watch" line.
-4. Every Maybe carries the one question that would settle it, or is marked as a backup.
-5. Everyone left out, grouped by reason, with their score and why not.
-6. Next steps in order, each with its week and the creators it covers.
+1. A headline with how many were reviewed, against which saved criteria, and when the decision is due.
+2. The order the cards are in, as the reader chose it (name, follower count, date added).
+3. A card per creator reviewed, grouped by the brief's audiences when the reader asks, with
+   subtotals. Each card holds each criterion as Met, Not met, or No data with what Atlas holds,
+   each red line one of their posts hits with the post, proof posts, metrics, the fee and where it
+   came from, and any decision a person already recorded.
+4. Each criterion with no data says what is missing and what would fill it.
+5. No one is left out of the cards for a call the agent made; a creator the reader already
+   decided against shows that decision.
+6. Next steps in order, each with its week and the creators the reader picked.
 7. A clock from offers to the first read of results.
-8. How the verdict was made: both scores, the verdict lines, the weights, and every correction.
+8. How the evidence was gathered: the criteria, the red lines, the posts read, and every correction.
 9. What people are doing well with the product: a chart of views against each creator's usual
    (the post's views divided by the creator's 90-day median) by what the post does, with how many
    posts were measured and named example posts for each pattern.
