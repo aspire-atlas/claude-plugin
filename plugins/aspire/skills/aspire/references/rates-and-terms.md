@@ -101,8 +101,8 @@ cost with it, as a figure, never a score. The first of these that holds:
    **Pulling decisions** writes them into `budgetUsd` and `term`, so discovery and
    vetting reach the same target after the pull. Starting a round doesn't move it.
 
-With neither, there is no target rate: the factor is 0.5 for everyone and the score's reasons say
-"No target rate set" to the agency. Like the expected cost, it is agency only and never shown to
+With neither, there is no target rate: the Budget view reads "No target rate set" to the agency
+in place of the comparison. Like the expected cost, it is agency only and never shown to
 the client or sent to a creator, and it is never a figure written into this plugin.
 
 ## Terms, asked once per campaign

@@ -1026,7 +1026,7 @@ stay in view while the columns between them scroll. Each row is anchored
 | Paid signals | The paid signals as figures in `text-xs text-muted-foreground`: hook rate, talks to camera ("Speaks to camera in 63% of 26 analysed videos", "Not enough analysed posts (15)" or "—"), engagement on Reels, reach and engaged accounts ("n/a (not on TikTok)" for hook rate on a TikTok creator), then vetting's lane criteria as Met, Not met, or No data and the competitor Badges. No score and no band (**Evidence instead of a score**) | Hook rate, engagement on Reels, reach, or engaged accounts, as the viewer picks |
 | Concept | The concept chip, the persona under it, and the product; for the agency, the Concept and Persona Selects (**Evidence instead of a score**, **Concept and persona**) | Concept |
 | Latest posts | Up to three thumbnails, the evidence posts first, each a button with the play glyph on video and the **Hook post** and **Paid partnership** marks (**The creator viewer**, **Posts**), then "Latest post {date}" | Latest post |
-| Notes | Why we picked them, the newest note with "{n} notes" and "Add note" (**The creator viewer**, **What the list shows of notes**), and for the agency, under a dashed rule headed "Agency only": the newest Aspire note, expected cost and cost per 1K reach | None |
+| Notes | Casting note, the newest note with "{n} notes" and "Add note" (**The creator viewer**, **What the list shows of notes**), and for the agency, under a dashed rule headed "Agency only": the newest Aspire note, expected cost and cost per 1K reach | None |
 | Decision | **Deciding** below | Decision |
 
 A column header that sorts is a `button` in the head cell: a click sorts by it in its starting
@@ -1047,7 +1047,7 @@ Thumbnails show the evidence posts first, with the **Hook post** and **Paid part
 and the play glyph on video, embedded as **The creator viewer**, **How the media reaches the
 viewer**, says; a thumbnail opens the viewer at that post and the handle at the first post. The `{DETAILS}` block: Hook
 rate (watched past 3s), Talks to camera, Engagement on Reels, Reach, Engaged accounts, Paid work before, Ad
-permissions, Status, Product, City, Instagram and TikTok followers, Why we picked them, any
+permissions, Status, Product, City, Instagram and TikTok followers, Casting note, any
 question for the client, and the newest note with "{n} notes" and "Add note". For the agency only, under a dashed rule headed
 "Agency only": the newest Aspire note, expected cost and cost per 1K reach, vetting
 evidence and safety detail, email, phone and manager, and the reply window. Deciding sits at the
@@ -1457,7 +1457,7 @@ these when Claude publishes; nothing on the page calls Atlas.
 | Badges | Card details | `instagram.badges` |
 | Product | Concept, Products chips, sort | The roster's `details.product` or the agency's `product` edit. Neither agent assigns one, so a creator shows "No product" until the agency sets it on the page or the CM does in the chat. **No product per creator until someone sets it** |
 | Latest posts, latest post date | Latest posts, sort | Discovery's `evidence` permalinks and the posts read for the card (`search_posts` per creator) |
-| Why we picked them | Notes | The CM's note at Gate 2, else vetting's reason in plain words |
+| Casting note | Notes | The CM's note at Gate 2, else empty |
 | Vetting evidence, safety detail | Notes, agency only | The vetting finding |
 | Expected cost, cost per 1K reach | Notes, sort, Budget, agency only | **Rates and terms**, **Expected cost**, and the reach above |
 
@@ -1496,12 +1496,12 @@ the round's live Master Brief: a concept in the round that isn't removed or defe
 that concept's personas. At publish, Claude takes the agency's `concept` edit for the round, else
 the roster's `lane`, else discovery's `detail.lane`, skipping any that isn't live in the round.
 With none left, the creator shows a warning Badge "Needs a concept" to the agency. The persona is
-the first of the agency's `persona` edit, the roster's `persona` and Claude's pick that belongs to
+the first of the agency's `persona` edit, the roster's `persona` and the persona Claude chose that belongs to
 the chosen concept; one from another concept is skipped, the same rule the page uses. Claude picks,
 at publish, for every live concept in the round, the concept persona whose words appear most in
 the creator's bio and recent posts, else the concept's first persona, and stores the picks in
-`agency/personas-r{round}`, so a concept change on the page takes Claude's pick for the new concept
-with no new judgement. The pick casts a creator; it never rates them. For the agency, the Table's
+`agency/personas-r{round}`, so a concept change on the page takes the persona Claude chose for the new concept
+with no new judgement. The persona casts a creator; it never rates them. For the agency, the Table's
 Concept cell and the card's concept chip hold two Selects, Concept and Persona, from the round's
 brief; the client sees them as labels. A change saves to `edits/creator-{net}-{handle}-r{round}`
 (**Editing in place**); a concept change also writes the `persona` stamp with `value` `null`, so a

@@ -66,7 +66,7 @@ client's level before the link goes out.
 | Hook rate, engagement on Reels, paid work before, ad permissions | yes | yes | Vetting | Creator Selection |
 | Talks to camera: the speech, to camera and explainer shares and the analysed posts they come from | yes | yes | The camera screen | Creator Selection |
 | Instagram and TikTok: handle, followers, engagement rate, average engagement, audience | yes | yes | Creator card data | Creator Selection |
-| Why we picked them | yes | yes | The CM's note | Creator Selection |
+| Casting note | yes | yes | The CM's note | Creator Selection |
 | Bio, category, verified, every badge, audience (gender, age, top countries, top cities), each post's caption and figures, and the Hook post and Paid partnership marks | yes | yes | Creator data and posts read at publish | Creator Selection, the creator viewer |
 | Notes: the client's notes and Aspire's notes for {brand} on a creator, each with who wrote it and when | yes, their own editable | yes, Aspire's editable | Client and agency on the page | Creator Selection, the creator viewer |
 | Your decision, reason, and who decided | yes, editable | yes, read only | Client on the page | Creator Selection |
