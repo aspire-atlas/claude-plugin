@@ -59,14 +59,14 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
 3. **Research.** Launch `atlas-cas-pitch` with `pass` `plan` and the inputs below.
 4. **Talks to camera.** Screen the candidates this step is given: every candidate with no read
    yet, unless step 5 names others. Launch `atlas-camera-screen` with `job` `pitch`, their handles
-   and networks, `question` I13, and `settings.match.talksToCamera` as its `match` (the `{weights,
-   minPosts, maxPosts}` object; none when unset), at most 20 handles per launch, one launch per
+   and networks, `question` I13, and `settings.match.talksToCamera` as its `match` (the `{minPosts,
+   maxPosts}` object; none when unset), at most 20 handles per launch, one launch per
    batch until each batch has been sent once. Write each read in the file the packet's `file`
    names (**Camera screen**, **In a CAS pitch**), as it is, onto its candidate's `talksToCamera`
    in the model file, replacing any read it had. A handle whose launch fails, stops partial or
    whose file holds no read for it
-   gets `{score: null, gap: "<why, in a few words>"}` instead, which counts as its read: it is
-   never sent again, re-read or re-scored in this run.
+   gets `{gap: "<why, in a few words>"}` instead, which counts as its read: it is
+   never sent again or re-read in this run.
 5. **The confirm round.** One `AskUserQuestion` with the packet's four questions (**The confirm
    round**). It is the run's setup reply and its storyline (**Orchestration contract**, section
    2): nothing is asked before it, and there is no Credits question, since the pitch uses no
@@ -74,18 +74,19 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    product in it runs steps 1 and 2 for those items first (a named email or meeting is read, and
    product truth runs again with them added). Then one relaunch of the `plan` pass carries every
    part to change in this round (`change`), step 4 runs for every candidate with no read yet, and
-   the round is asked again. When the Scoring answer changes `settings.match.talksToCamera`, every
-   read follows it as **Camera screen**, **Score and settings** says: for new weights or a new
-   minimum, the main thread re-scores each stored read from its shares and `analysedPosts`, with
-   no new read, and sets the read's `weights`, `minPosts` and `maxPosts` to the new ones, keeping
-   its `scoredAt`; a new `maxPosts` gives step 4 the candidates whose read it would change
+   the round is asked again. When the Options answer changes `settings.match.talksToCamera`, every
+   read follows it as **Camera screen**, **Shares and settings** says: a new minimum changes only
+   whether a stored read shows "not enough analysed posts", with no new read, and the main thread
+   sets the read's `minPosts` and `maxPosts` to the new ones, keeping its shares and `scoredAt`;
+   a new `maxPosts` gives step 4 the candidates whose read it would change
    (**Camera screen**, **In a CAS campaign**, **Who is read**). A read with a `gap` stays as it
    is. Before each ask, the main thread adds to the Pitch question's what's missing one line for
    the reads with a `gap` ("No talks to camera read for @a, @b: {gap}"); the plan pass leaves
    that line out. The main thread writes the other answers into the model file
    itself: Variants' typed slots change only those slots; the other scheme rebuilds the slots by
    **The variant scheme**'s package rule from that scheme, with a `reason` naming the switch;
-   Pricing sets `pricing`.
+   Options sets each concept's `options` to the two handles the CM typed for it, and Pricing
+   sets `pricing`.
 6. **Build.** After "Build and save to Atlas" or "Build without saving", launch `atlas-cas-pitch`
    with `pass` `build`. Show the deck's link and three bullets: the concepts, the options and the
    scheme.
@@ -98,7 +99,8 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    asks Review again. A re-cast relaunches the `plan` pass with `change`
    `[{part: "casting", concept, words, exclude}]`, `concept` the concept's number, `exclude` naming its current options
    (the newest build or revise packet's), which the plan pass adds to the concept's
-   `casting.excluded`, runs step 4 for its new candidates, runs
+   `casting.excluded`, runs step 4 for its new candidates, asks the Options question again for
+   that concept alone (its candidates and "Which two?"), runs
    `revise` with `recast` naming the concept, then asks Review again, naming the new proposal's
    creators.
 8. **Save.** After "Ready, save to Atlas", launch `pass` `record` with `approved` naming the
@@ -189,7 +191,8 @@ this one file.
              broll: [{n, shot}], proofPoint: {line, moment},
              acts: [{act, line, shot}],
              casting: {criteria: [three lines], guardrail, keywords: [up to 4], personaWords: [up to 4], band: {min, max}, excluded: [handles]},
-             candidates: [{handle, network, tier, source, figures, talksToCamera}]}],
+             candidates: [{handle, network, step, source, figures, talksToCamera}],
+             options: [the two handles the CM picked]}],
  scheme: {name, reason, default, slots: [{slot, code, name, use, length, funnelJob}]},
  settings: {match, variantPlanToClient, line},
  pricing: {kind, typedBy, packages: [{name, monthlyFee, currency, creators, variants}]},
@@ -208,7 +211,8 @@ read**), and a relaunch keeps it:
   linked is never checked, so the save never rests on it. The Pitch question then offers no save
   (**The confirm round**). A claim ref is `{product, claim}` as product truth
 holds it. `talksToCamera` stays null until step 4 writes the camera screen's read, or
-`{score: null, gap}` when it could not be read. `pricing.typedBy` says whose packages they are:
+`{gap}` when it could not be read. `options` stays empty until the CM answers the Options
+question. `pricing.typedBy` says whose packages they are:
 packages the prompt gave or the user typed take `aspire` in an Aspire user's run, else `brand`;
 packages used unchanged from `lastPricing` keep the `typedBy` they had. `scheme.default`
 is the scheme the evidence picked, kept when the user changes a slot. `pricing` and the answered
@@ -318,7 +322,7 @@ of the concept's `personaWords`. Take them in order until the concept has six:
    count per author (the camera screen reads that); `source` names the keywords.
 
 Each creator is in one concept only. Never a `competitor`'s creator, a `creator:*` `reject`, or a
-brand account. `tier` is the step's number and `source` names it in words ("Atlas posts:
+brand account. `step` is the casting step's number and `source` names it in words ("Atlas posts:
 {the concept's keywords}"). `figures` are the four ad figures discovery reads (**Creator discovery**, **Ad
 figures on every card**): hook rate, Reels interaction rate, past paid partners and partnership
 readiness, each "Not in Atlas" when Atlas holds nothing. A concept with fewer than six says how
@@ -389,8 +393,12 @@ The packet's `questions` hold exactly four, in this order, for one `AskUserQuest
 2. **Variants**, header "Variants": "{scheme}: V1 {name} {length}, V2 …. {reason}" Options: "Use
    it (Recommended)", the other scheme, "Change it" (the user types the slots to change in the free
    text).
-3. **Scoring**, header "Scoring": `settings.line`. Options: "Use these (Recommended)", "Change
-   them".
+3. **Options**, header "Options": per concept, its candidates in follower count order, each with
+   the four ad figures, the talks to camera read (or "not enough analysed posts") and any "Works
+   with {competitor}" line, then "Casting settings: {settings.line}. Which two creators per
+   concept?" Options: "Type two per concept", "Change the settings". The CM types the handles,
+   or the settings to change, in the free text. No option is marked Recommended, and the question
+   never orders, labels or suggests a candidate.
 4. **Pricing**, header "Pricing". It starts from the prompt's prices,
    else `lastPricing`, the same for everyone. With packages: "Pricing
    slide: {the packages as one line}?" Options: "Use these (Recommended)", "Type the packages",
@@ -426,11 +434,12 @@ from the concept's candidates and their talks to camera reads.
   handles, with the four ad figures (**Creator discovery**, **Ad figures on every card**).
 - **No score.** Atlas may return a match score for a candidate; the pitch never shows it, sorts by
   it, or picks by it (**CAS campaign**, **Creator Selection**, **Evidence instead of a score**).
-- **Pick:** the two options per concept are the CM's. The plan pass lists, per concept, the
-  candidates who can be one (an Instagram account Atlas holds, and not moved to Excluded by the
-  `competitors` setting `exclude`), in follower count order, each with the four ad figures, the
-  talks to camera read, and any "Works with {competitor}" line, and the confirm round asks the CM
-  to pick two per concept. The pitch ranks no one and makes no call on any candidate.
+- **Pick:** the two options per concept are the CM's, from the model's `options`. The plan pass
+  lists, per concept, the candidates who can be one (an Instagram account Atlas holds, and not
+  moved to Excluded by the `competitors` setting `exclude`), in follower count order, each with
+  the four ad figures, the talks to camera read, and any "Works with {competitor}" line, and the
+  confirm round's Options question asks the CM to pick two per concept. The pitch ranks no one,
+  keeps no hidden order or weakness per candidate, and makes no call on any candidate.
 - **Fewer than two:** the concept shows the options it has and "Only {n} option for {concept}"
   ("No option for {concept}" with none, and how many each casting step found). This is common,
   so the slide states it plainly and keeps its layout.
@@ -439,7 +448,8 @@ from the concept's candidates and their talks to camera reads.
 - **Top posts:** three per option, by views, one `search_posts` call per option on its handle:
   permalink, views and `readAt`.
 
-The score ranks; it is never shown. Each option keeps `{rank, step, weakness}` in the slide model.
+Each option keeps the casting `step` and `source` that found it in the slide model, so the deck
+says where each option came from.
 
 ## The deck
 
@@ -522,7 +532,7 @@ written to Atlas**, so CAS setup's C0 and the next round read it as they read a 
 (the `cas-` segment keeps it apart from a PPA round saved the same day).
 
 - **One `cast` finding per option**, as **PPA pitch** writes them, plus `detail.pitchKind` `cas`,
-  `concept` (its name), `option` `{rank, step, weakness}` and `talksToCamera`. `idempotencyKey`
+  `concept` (its name), `option` `{step, source}` and `talksToCamera`. `idempotencyKey`
   `{runKey}-{entityId}-{concept-slug}`.
 - **One `summary` finding**, as **PPA pitch** writes it, plus `detail.pitchKind` `cas`;
   `concepts`, each with name, product, job, funnelJob, persona, tension, trigger, `castingFilter`

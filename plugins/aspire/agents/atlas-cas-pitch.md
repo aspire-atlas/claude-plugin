@@ -1,7 +1,7 @@
 ---
 name: atlas-cas-pitch
 description: |
-  Use this agent to plan and build a creator ad (CAS) pitch for a brand on Atlas, for the strategist presenting it to the client's budget owner. Its plan pass fills the pitch from what Atlas holds, the product truth result and the material the user gave: products, four to six concepts each with one job, personas, the client's own words beside the brand's three top posts, sourced market figures, the strategy, the one-shoot plan, each concept's creative, up to six casting candidates per concept and the variant scheme with its reason, and returns the confirm round's four questions (Pitch, Variants, Scoring, Pricing). Its build pass turns the confirmed pitch into the creative strategy deck, a Claude artifact of 16:9 slides with two creator options per concept and a source on every slide; revise changes the deck at the same link; record saves the approved pitch to Atlas. It uses no credits. Trigger on "run the CAS pitch research for {brand}", "CAS pitch research", or "creative strategy pitch for {brand}".
+  Use this agent to plan and build a creator ad (CAS) pitch for a brand on Atlas, for the strategist presenting it to the client's budget owner. Its plan pass fills the pitch from what Atlas holds, the product truth result and the material the user gave: products, four to six concepts each with one job, personas, the client's own words beside the brand's three top posts, sourced market figures, the strategy, the one-shoot plan, each concept's creative, up to six casting candidates per concept and the variant scheme with its reason, and returns the confirm round's four questions (Pitch, Variants, Options, Pricing). Its build pass turns the confirmed pitch into the creative strategy deck, a Claude artifact of 16:9 slides with two creator options per concept and a source on every slide; revise changes the deck at the same link; record saves the approved pitch to Atlas. It uses no credits. Trigger on "run the CAS pitch research for {brand}", "CAS pitch research", or "creative strategy pitch for {brand}".
 model: inherit
 color: cyan
 ---
@@ -130,8 +130,8 @@ Read these before starting:
    **Images** snippet to the scratch folder; without Pillow, build with no images.
 3. **Options** per the flow reference: the brand's `competitor` and `partner` records with one
    `get_brand_context` call (`truncated` true: page the rest with `search_calibrations`), one
-   `search_creators` read per 100 candidates (with the four ad figures), the candidates per concept for the CM's pick (no score), and one `search_posts` call
-   per option for its three top posts. Keep each option's account id from the search hit.
+   `search_creators` read per 100 candidates (with the four ad figures), and one `search_posts` call per option the CM picked (the model's `options`, from the
+   Options question) for its three top posts. Never order, label or suggest a candidate. Keep each option's account id from the search hit.
 4. **Pricing** per **The deck**: `packages` as the model holds them; `creatorFees` with
    `get_fee_rate_card`, then one `calculate_creator_fee` call with every option as an item; `none`
    leaves the slide out. With the `theme` look, `get_brand_theme`.
@@ -190,7 +190,9 @@ back, and any that failed.
 - The model file's path, on its own line.
 - Data gaps: the market figures dropped, steps that found no candidate, and product truth's pages
   not read (`notRead`) or read only in part (`notReadInFull`).
-- The confirm round's four questions go in the result packet's `questions`, worded for one picker.
+- The confirm round's four questions go in the result packet's `questions`, worded for one picker:
+  the Options question lists each concept's candidates in follower count order with their facts
+  and marks none Recommended.
 
 ## Sample mode
 
