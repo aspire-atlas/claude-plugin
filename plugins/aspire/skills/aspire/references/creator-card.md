@@ -229,7 +229,7 @@ rather than set to null.
   "channels":[{"network":"instagram","followers":"3.1K","primary":true,
     "stats":[{"value":"3.1K","label":"Followers"}],
     "posts":[{"url":"…","thumbUrl":"…","video":true,"alt":"…"}]}],
-  "flowChips":["#1","Tier 3"],"badges":["…"],"safety":{"title":"No red line posts","note":"in 24 analyzed","tone":"ok"},
+  "flowChips":["Lookalike"],"badges":["…"],"safety":{"title":"No red line posts","note":"in 24 analyzed","tone":"ok"},
   "sentiment":{"pct":88,"tone":"ok"}}]
 ```
 
@@ -522,9 +522,11 @@ fill in from web copy. The one exception is the header row, which always shows.
 
 **Badges.** Two kinds, in this order:
 
-1. **Flow chips**, which never count toward the limit: the discovery shortlist number (`#12`)
-   and tier (`Tier 3`, or `Added by team`), or the team's recorded decision (`Accepted`). A card
-   never carries a call, a score, or a fit label on the creator. Source goes in `{DETAILS}`, not a chip.
+1. **Flow chips**, which never count toward the limit: where discovery found the creator, in
+   words (**Creator discovery**, **Tiers**: `Worked with you`, `Posted about you`, `Lookalike`,
+   `In Atlas`, `New to Atlas`, or `Added by team`), or the team's recorded decision (`Accepted`).
+   Never a shortlist number or a tier number. A card never carries a call, a score, or a fit
+   label on the creator. The exact source (the search or the seed) goes in `{DETAILS}`, not a chip.
 2. **Card badges**, at most two shown: "Competitor" (only when the user asked about a
    `competitor` handle; one is never carded as a candidate), "Repeat partner" (a `partner`
    calibration names the handle, or discovery tier 1), "Verified", then `instagram.badges`.

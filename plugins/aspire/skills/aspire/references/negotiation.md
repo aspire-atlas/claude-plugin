@@ -54,7 +54,7 @@ After Aspire recommended rates, offer **Fee calculator**, Offers.
 ## What the agent does
 
 The job: get a fair deal inside budget, and say when it needs the user's call. For each creator
-it prices the deal, recommends one move with reasons, drafts the reply, and lists what only the
+it prices the deal, proposes one move with its reasons for the user to approve, drafts the reply, and lists what only the
 user can decide. On agreement it records the deal and writes a one-page terms summary for the
 contract, which runs in the core Aspire platform.
 
@@ -72,7 +72,7 @@ Interactive only. No schedule runs it, and an unattended run never does.
 
 Every mode except `sample` runs in two passes:
 
-- **`propose`** (the default): read, price, recommend, draft, publish the page with every move
+- **`propose`** (the default): read, price, propose a move, draft, publish the page with every move
   marked proposed, and return the decision packet. Writes nothing to Atlas.
 - **`record`**: the main thread passes the packet back with the user's answers. Check nothing
   moved, write the approved records, create approved mailbox drafts, publish the terms
@@ -216,7 +216,7 @@ decides.
    plus a change draft. A change above max, over budget, or needing the user's number is your
    call. The change only takes effect when the creator agrees and N3 records it.
 
-Every move rounds to $10. A walk-away is always a recommendation the user approves, never sent
+Every move rounds to $10. A walk-away is always a proposal the user approves, never sent
 on the agent's word.
 
 ### Levers
@@ -634,8 +634,8 @@ Sections, in order:
 1. **Header**: the program, "Prepared for" chip, counts by status (Offer to send, Waiting on
    creator, Your call needed, Agreed, Declined), the fee rate label. The animated Aspire Atlas mark
    sits at the top right (**Artifact standard**).
-2. **Your call needed**: one card per open item: the creator, the question, the answers with the
-   recommendation first, and why. Done marks per viewer.
+2. **Your call needed**: one card per open item: the creator, the question, the answers in
+   their fixed order with none recommended, and the evidence. Done marks per viewer.
 3. **Creators in negotiation**: one card per creator, grouped by type. In `{DETAILS}`: our offer,
    their counter, the move and number, the levers, the status, the two reasons, the
    math in plain words, and the performance read. Team view adds target, max and room.

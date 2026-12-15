@@ -16,3 +16,7 @@ Score bands ("75 or more: test first") go on one line of status chips, for posts
 A creator format that outperformed the brand's median, with its posts linked.
 The ranked posts to reuse, with their openings.
 Each Value ring shows a share of ads, the hit rate, never anything about a creator.
+Order the videos by how likely each is to show the subject, then the most viewed, then the newest.
+Each lane's posts are listed per creator; the scores rank posts, never the people who made them.
+A Shortlist card shows where discovery found the creator in words: Lookalike, Posted about you.
+Commission tiers: "Tier 1" at 10% and "Tier 2" at 15%, the ladder the user typed.

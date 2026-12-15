@@ -136,7 +136,9 @@ The shortlist is grouped by tier, then ordered inside each tier by the key the p
 (`order:` in `campaign:{slug}-pool`: date added, the default, follower count, or name), said on
 the page.
 Tier is provenance, never quality: it says where Atlas found the creator (the brand's own history
-first), never how good a fit they are, and nothing orders candidates by fit.
+first), never how good a fit they are, and nothing orders candidates by fit. A page or card
+shows a tier in words, never as a number: 1 "Worked with you", 2 "Posted about you", 3
+"Lookalike", 4 "In Atlas", 5 "New to Atlas", and `manual` "Added by team".
 
 | Tier | Who | How to find them |
 | ---- | --- | ---------------- |
@@ -342,7 +344,8 @@ mark and the footer (**Artifact standard**). What goes in each field:
   section**, for what each part holds):
   - The active list (accepted creators) comes first, then the undecided pool, then this cycle's
     rejected creators with the team's recorded reason, each as its `decision`. Group by tier, with
-    `group` "#{number} · {tier}" (`Added by team` for `manual`), order inside each tier by the
+    `group` "#{number} · {tier in words}" (**Tiers**; the number is the card's place in the
+    chosen order, what the user replies with), order inside each tier by the
     key `order` names ("Date added, newest first", the default), and number the cards from 1
     across the whole shortlist, stable for the run, because those numbers are what the user
     replies with.

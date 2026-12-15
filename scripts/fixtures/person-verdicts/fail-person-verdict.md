@@ -12,3 +12,8 @@ Influencer score: 72
 # Paraphrases a second directory review found (ASP-7639).
 | Why we picked them | CM note for the client |
 Our pick for the launch; book him first.
+It finds gaps in the library, picks program creators who fit, and drafts short asset requests.
+It shows the math in plain words, and recommends one move per creator: accept, counter, or walk away.
+  Report: `@handle | code | orders | revenue | AOV | commission and basis | change | recommendation`.
+  "flowChips":["#1","Tier 3"],"badges":["…"],
+    `group` "#{number} · Tier 2" for each card on the shortlist.

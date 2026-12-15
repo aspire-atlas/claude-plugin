@@ -125,7 +125,11 @@ To change what is refused, change it here; nothing else changes.
    "\\b(fit|quality|creator) tiers?\\b|\\btier list\\b|\\b(the|an?) (?-i:[A-D])[- ]tier\\b|(?-i:\\b[A-D]-tier\\b)",
    "\\b(strong|good|great|weak|poor|bad|best|perfect|ideal|top) (fit|match)(es)?\\b|\\bnot a (good )?fit\\b",
    "\\bwhy we (picked|chose|selected)\\b",
-   "\\b(our|claude's|the agency's) (top |first |best )?picks?\\b"]},
+   "\\b(our|claude's|the agency's) (top |first |best )?picks?\\b",
+   "\\b{who} (who|that) (best )?fits?\\b",
+   "\\brecommend(s|ed|ing)? (?!(cuts?|posts?|videos?|drafts?|ads?|clips?|hooks?)\\b)([\\w'-]+,? ){0,6}?per {who}",
+   "@handle\\b.{0,160}\\|\\s*recommendations?\\b",
+   "(\\bflow ?chips?|\"group\"|`group`)\\W.{0,60}?\\btier \\d"]},
   {"rule": "person-rank", "what": "a ranking of people, or a list ordered best first", "patterns": [
    "\\brank(s|ed|ing)? ([\\w'-]+ ){0,3}?({who}|people)\\b",
    "\\b{who} (ranked|in rank order)\\b|\\bleaderboard\\b",
@@ -137,7 +141,9 @@ To change what is refused, change it here; nothing else changes.
    "\\b(top|best|bottom|low)[- ](earners?|performers?)\\b",
    "\\b{who}\\W+([\\w'-]+\\W+){0,2}?outperform\\w*|\\boutperform(s|ed|ing)? (the other|other|every|all( the)?) {who}",
    "\\b(book|contact|hire|sign|cast|message|reach out to) (him|her|them|@\\w+) (first|now)\\b|\\bbook (now|first)\\b",
-   "\\b(high|top|low)[- ]priority {who}|\\bprioriti[sz]e (the |these |those )?{who}"]},
+   "\\b(high|top|low)[- ]priority {who}|\\bprioriti[sz]e (the |these |those )?{who}",
+   "\\b{who}\\b.{0,120}?\\brank(s|ed|ing)? (them|those|these)\\b",
+   "\\b{who} (are|is) (actually )?driving sales\\b|\\bwho is actually driving sales\\b"]},
   {"rule": "person-flag", "what": "flagging or labelling a person rather than reporting a post", "patterns": [
    "\\b(flag|flags|flagged|flagging) (the |each |a |this |that )?({who}|person)",
    "\\b(mark|marks|marked|marking|label|labels|labelled|labeled|tag|tags|tagged) (the |each |a |an |this |that )?({who}|person|@\\w+) as\\b",

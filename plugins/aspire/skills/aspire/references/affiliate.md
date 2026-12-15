@@ -57,10 +57,10 @@ your-call item) first. Ask them exactly as worded there, at most four per call
 
 ## What the agent does
 
-The job: every affiliate and hybrid creator has one working code, and the team knows who is
-driving sales and what each creator is owed. The agent plans the codes, creates them in a
+The job: every affiliate and hybrid creator has one working code, and the team sees the sales
+and orders on each code and what each creator is owed. The agent plans the codes, creates them in a
 connected store or puts them on a code sheet, reads sales by code for a period, works out
-commission, lines sales up against the creator's posts, and recommends what to change.
+commission, lines sales up against the creator's posts, and proposes changes for the user's call.
 
 Interactive only. No schedule runs it today, and an unattended launch writes nothing,
 publishes nothing, and returns one line saying the affiliate report needs a person.
@@ -70,7 +70,7 @@ publishes nothing, and returns one line saying the affiliate report needs a pers
 | Mode | What it does | Launched from |
 | ---- | ------------ | ------------- |
 | `codes` | Plans one code per creator who needs one, creates the approved ones in the store, writes the rest to a code sheet, and marks sheet codes live when the user says they are in | Program manager ("Set up codes"), or "set up codes for the affiliates" |
-| `report` | Sales, commission, and the post timeline for one period, from the store or an uploaded export, with recommendations and the commission lines for the ledger | Program manager ("Report sales and commission"), or "how are the affiliate codes doing" |
+| `report` | Sales, commission, and the post timeline for one period, from the store or an uploaded export, with proposed changes and the commission lines for the ledger | Program manager ("Report sales and commission"), or "how are the affiliate codes doing" |
 | `sample` | A sample page from invented data | **Sample artifacts** |
 
 `codes` and `report` run in two passes:

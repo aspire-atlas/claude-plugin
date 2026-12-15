@@ -521,7 +521,7 @@ no storyline), never in a storyline `draft`: it adds no criterion status, so no 
 rests on it.
 
 **Which videos.** Up to three video posts per creator, from the posts already read (**What to read
-per creator**): a `mediaKind` of video, or an Instagram Reel. Rank them by how likely each is to
+per creator**): a `mediaKind` of video, or an Instagram Reel. Order the videos by how likely each is to
 show the subject: a caption, transcript, overlay text, or `analysis.narration` that mentions it
 first (narration only picks videos here; it never decides the result), then the most viewed, then
 the newest. A creator with no video posts is **Can't check (no videos in the posts read)**.

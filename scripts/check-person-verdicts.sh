@@ -72,6 +72,8 @@ ALLOW = [
      ["person-verdict", "person-rank"], "the fill script's person-verdict rule must refuse this summary"),
     ("scripts/fixtures/page-templates/fail-person-verdict-takeaway.json", "\"takeaway\": \"Two creators clearly outperform the rest; contact them first.\"",
      ["person-rank"], "the fill script's person-verdict rule must refuse this takeaway"),
+    ("scripts/fixtures/page-standard/fail-r11-label-the-run.html", "The run found 5 creators who fit.",
+     ["person-verdict"], "the page check's R11 fixture keeps its run label; the line also frames a fit"),
     ("plugins/aspire/skills/page-standard/page-fill.md", "Nothing here scores or ranks a creator: each card shows the evidence",
      ["person-verdict", "person-rank"], "the page's own line saying it scores no one"),
     ("plugins/aspire/skills/aspire/references/affiliate.md", "Bad: \"0 affiliates newly qualified for Tier 3. Raise commission 5 points for top performers.\"",

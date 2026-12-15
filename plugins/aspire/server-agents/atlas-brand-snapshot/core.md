@@ -143,7 +143,7 @@ and `bool.must_not` `{ "terms": { "author.username": [<the brand's handles>] } }
      `{ "match_phrase": { "text": "<the brand's name>" } }` and `"minimum_should_match": 1`, sorted
      `[{ "viewCount": "desc" }]`, `limit` `30`, the whole settled window in one call. Keep a post
      from this call only when its caption, read later, is about the brand itself.
-3. **Creators who fit.** `search_creators` with `esFilter`
+3. **Creators in the category.** `search_creators` with `esFilter`
    `{ "bool": { "filter": [ { "terms": { "network": ["instagram", "tiktok", "youtube"] } },
    { "range": { "followersCount": { "gte": 10000, "lte": 150000 } } } ], "should": [ <for each of
    two or three distinctive category phrases (never a generic word), one { "match_phrase": {
@@ -331,7 +331,7 @@ post has no analysis, work from its caption.
   usual views"). A boosted post's `why` ends on its engagement per view against the typical post,
   never on its views. Never use a pronoun for a creator: write "their" or "this creator".
 
-## Creators who fit
+## Creators in the category
 
 From call 3, up to 3 creators, each once, whose bio names one of the brand's category phrases, in
 follower count order, high to low. Never score, rank, or judge a creator: the list shows who

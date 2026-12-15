@@ -80,7 +80,7 @@ One self-contained HTML page, published with the Artifact tool. Sections in orde
    (numeric target bold), rights. Optional product slot in amber.
 4. **Guardrails.** Two boxes: required, off limits.
 5. **Creator shortlist.** Intro naming the discovery runs. Horizontal bar chart of followers
-   colored by tier, bar label with Reel interaction rate. Then a creator card per creator
+   colored by role, bar label with Reel interaction rate. Then a creator card per creator
    (**Creator card**): badges in order role, then the card's own; no fit label or score.
    `{DETAILS}` holds each of the four checks (**Fit rubric**) met or not met with its signal, angle, role,
    why, the recommended engagement cost (range and rationale), past partners in the
@@ -118,8 +118,9 @@ phases instead of one week of three posts.
   live T, a daily check on how the launch is landing from T to the campaign end, recap T+7 and T+14. When T is closer than 21 days,
   compress the steps before it proportionally and flag the risk on the page; never schedule a
   step in the past.
-- **Creators.** First picks from the campaign's discovery pool (accepted first, then the top
-  undecided in the pool's own order), each carrying its discovery tier and its criteria on the card.
+- **Creators.** First picks from the campaign's discovery pool (accepted first, then the first
+  undecided in the pool's own order), each carrying where discovery found it, in words
+  (**Creator discovery**, **Tiers**), and its criteria on the card.
   Source beyond the pool only when fewer than five meet the deliverables' needs, and only within
   the chosen sourcing scope.
 - **Measurement.** Two tables: during (the daily launch check: creator posts live, engagement
