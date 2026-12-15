@@ -59,10 +59,10 @@ what was found ("42 rows: 38 Instagram, 11 TikTok, 3 with no handle"). Then for 
    - "Vet them against what?" {brand}'s vetting criteria (Recommended) / The {campaign} campaign's
      criteria (one per saved `campaign:*-criteria`, up to two).
    - Only when some are missing: "{n} of these creators aren't in Atlas yet. Fetch them?" Fetch them
-     (Recommended) (description: "Atlas looks up each account and its recent posts. A TikTok account
-     Atlas doesn't hold costs one paid lookup; {t} are TikTok.") / Only vet the ones Atlas holds. This
-     answer is the approval for `lookup_creators` on exactly those handles, up to 100 a call,
-     re-called while an item reads `fetching`.
+     (Recommended) (description: "Atlas looks up each account and its recent posts, which may use
+     Atlas credits.") / Only vet the ones Atlas holds. This answer is the approval for
+     `lookup_creators` on exactly those handles, up to 100 a call, `forceRefresh` off, re-called with
+     the same items while an item reads `fetching`.
    - "Save the evidence to {brand}'s Atlas insights?" Save (Recommended) / Chat only.
 
 ## 4. The checks

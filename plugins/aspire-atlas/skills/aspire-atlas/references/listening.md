@@ -22,14 +22,16 @@ Otherwise ask: Review our accounts (Recommended) / What creators say about us vs
 
 1. Ask once, header "Account": "Which account should the review cover?" Options: {brand}'s connected
    accounts (Recommended) / Another account (description: "Type the network and handle, for example
-   instagram @acme. Atlas fetches the account if it doesn't hold it or its data is over a day old. A
-   TikTok account Atlas doesn't hold costs one paid lookup."). A handle the user already named is the
-   answer. Naming a handle is the approval for that one fetch.
+   instagram @acme."). A handle the user already named is the answer to this question only.
 2. Own accounts: `search_posts` on each linked handle with `limit: 1`; with nothing indexed yet, say
    indexing is still running and offer to check back. Another account: `search_creators` on the
-   handle; when it is missing or `lastFetchedAt` is over a day old, `lookup_creators` with that one
-   item (`forceRefresh: true` when Atlas holds it), re-called with the same item while it reads
-   `fetching`.
+   handle. When Atlas holds it and `lastFetchedAt` is under a day old, go to 3. Otherwise ask before
+   any fetch, header "Fetch": "Atlas {doesn't hold @handle yet / last fetched @handle on {date}}.
+   Fetch it now? Fetching collects its new posts, which may use Atlas credits." Fetch (Recommended) /
+   Use what Atlas holds (only when it holds the account) / Stop. Only Fetch is the approval: one
+   `lookup_creators` call with that item (`forceRefresh: true` when Atlas holds it). Then re-read
+   with the same item and `forceRefresh` off (a refresh is never sent twice) while it reads
+   `fetching` or until `lastFetchedAt` moves; after a few reads, go on with what Atlas holds and say how current it is.
 3. Read: `search_creators` for followers and `freshness`; `search_posts` per handle for the last 30
    days and the 90 days before, `exists mediaKind`, newest first, paged, with the list fields
    (**Atlas tools**, Search) and `instagram.mediaProductType`.
