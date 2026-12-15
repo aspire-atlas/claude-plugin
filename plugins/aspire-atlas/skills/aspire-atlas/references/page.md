@@ -65,9 +65,18 @@ the caption, and each criterion's status with what it rests on.
    clock's time and the right networks, no names, ASCII only, every number on the page also in the
    chat or the data read.
 3. Publish with the Artifact tool, title "{brand} Daily Insights Report", "{brand} Weekly Insights
-   Report", "{brand} Market Signal" or the list's name. Save the page's link on the run's first
-   finding as `detail.pageUrl`; a later run (a scheduled one starts in a fresh session) reads it
-   from the last run's findings and publishes to that `url`, so the link stays the same.
+   Report", "{brand} Market Signal" or the list's name.
+4. **Keep the link.** The three recurring pages keep one link each, in brand memory: `policy` key
+   `policy:readout-daily-page`, `policy:readout-weekly-page` or `marketsignal:page`, `{area:
+   "routing", body: "url: {link}; title: {page title}"}`, `appliesTo` the flow (`readout` or
+   `market-signal`), `provenance: "interview"`. A run publishes to the saved `url`, so the link
+   stays the same. With none saved, an interactive run writes the record once after publishing,
+   whether or not it saves findings: on the run's Save answer, or on Page only after one question,
+   "Keep this page's link so later reports update the same page?" Keep the link (Recommended) / Not
+   now. A scheduled run never writes brand memory: with no record it publishes to the newest
+   `detail.pageUrl` on the flow's findings, or a new page, and puts the link on its own first
+   finding as `detail.pageUrl`. A saved link the Artifact tool refuses is replaced only with the
+   supersede confirmation; unattended, publish a new page and leave the record as it is.
 
 ## 4. Template
 

@@ -31,7 +31,8 @@ Otherwise ask: Review our accounts (Recommended) / What creators say about us vs
    Use what Atlas holds (only when it holds the account) / Stop. Only Fetch is the approval: one
    `lookup_creators` call with that item (`forceRefresh: true` when Atlas holds it). Then re-read
    with the same item and `forceRefresh` off (a refresh is never sent twice) while it reads
-   `fetching` or until `lastFetchedAt` moves; after a few reads, go on with what Atlas holds and say how current it is.
+   `fetching` or until `lastFetchedAt` moves, at most 5 reads; then go on with what Atlas holds and
+   say how current it is.
 3. Read: `search_creators` for followers and `freshness`; `search_posts` per handle for the last 30
    days and the 90 days before, `exists mediaKind`, newest first, paged, with the list fields
    (**Atlas tools**, Search) and `instagram.mediaProductType`.
@@ -110,8 +111,10 @@ approval to deliver and save. After the batch, offer once to track the competito
    features compared, friction and framing as sections with quotes and links, the method (window,
    caps, that no post carries a paid label in Atlas) and gaps. The primary M3 reader's section leads.
 10. **Findings**, when saving was confirmed (the run's own "Save the findings to Atlas?" question,
-    or M4 for a scheduled run): `append_insights`, `runKey` `market-signal-{profile}-{ISO week, e.g.
-    2026-W50}`, anchored on the brand's own account, `detail.window` set, at most 10 findings.
+    whose Save option also keeps the page's link and whose Page only option says the link is kept
+    only if asked after publishing (**Page**, Publishing), or M4 for a scheduled run):
+    `append_insights`, `runKey` `market-signal-{profile}-{ISO week, e.g. 2026-W50}`, anchored on
+    the brand's own account, `detail.window` set, at most 10 findings.
 11. **Delivery** per `marketsignal:routing`, as **Reports**, Delivery.
 
 ## 4. Scheduled market signal
