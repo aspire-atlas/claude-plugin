@@ -50,6 +50,12 @@ NAMES = {name for name, _, _ in RULES}
 ALLOW = [
     ("scripts/fixtures/page-templates/fail-order-neutral.json", "\"order\": \"Fit score",
      ["fit-or-match-score"], "the fill script's order-neutral rule must refuse this order"),
+    ("scripts/fixtures/page-templates/fail-person-verdict.json", "\"group\": \"Strong fit\"",
+     ["person-verdict"], "the fill script's person-verdict rule must refuse this group"),
+    ("scripts/fixtures/page-templates/fail-person-verdict.json", "\"summary\": \"Approve: the best creator in this pool.\"",
+     ["person-rank"], "the fill script's person-verdict rule must refuse this summary"),
+    ("scripts/fixtures/page-templates/fail-person-verdict.json", "\"label\": \"Match score\"",
+     ["fit-or-match-score"], "the fill script's person-verdict rule must refuse this stat"),
     ("plugins/aspire/skills/page-standard/page-fill.md", "Nothing here scores or ranks a creator: each card shows the evidence",
      ["person-verdict"], "the page's own line saying it scores no one"),
     ("plugins/aspire/skills/aspire/references/applicant-review.md", "Aspire's vetting field takes (`Approve`, `Maybe`, `Reject`), left blank until the team decides",

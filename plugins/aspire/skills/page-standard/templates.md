@@ -103,7 +103,8 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `template-sections`: the typed sections the template needs are there, and none it does not allow.
 - `length`: a Readout sets `length`; no other template does.
 - `order`: a Shortlist of creators states its `order`, and no other page does.
-- `order-neutral`: the order names no score, fit, match, rank, rating, grade, tier, or recommendation.
+- `order-neutral`: the order names none of the judged words in `glossary.md`, section 3 (a score, fit, match, rank, rating, grade, tier, "best" or "top", a recommendation, or a call).
+- `person-verdict`: no reader text uses a pattern in `glossary.md`, section 3 (a score, rank, tier, or call on a person), and a creator's `group`, `summary`, `tags`, criteria labels, and stat labels and values use none of its judged words. A creator's `decision` holds only what the person who decided said.
 - `creator-evidence`: every creator on a Shortlist carries its evidence: the brand's `criteria`, or, for a read with no criteria (a camera screen), its measured `stats`.
 - `creator-weights`: a page with creators carries no scoring `weights`.
 - `action-ranks`: ranks are unique and ascending.

@@ -46,8 +46,11 @@ METRICS = (("views", "Views"), ("likes", "Likes"), ("comments", "Comments"), ("s
            ("saves", "Saves"), ("engagement", "Engagement"))
 # A criterion's state, in words: the page shows evidence and never a call on the creator.
 CRITERIA = {"met": "Met", "not-met": "Not met", "no-data": "No data"}
-# A Shortlist's order is a key the person chose, never a computed score (templates.md, section 3).
-JUDGED_ORDER = re.compile(r"\b(scor\w*|fit|match\w*|rank\w*|rating|grade|tier|best|strongest|recommend\w*)\b", re.I)
+# A creator's page shows evidence and never a score, rank, tier or call on the person (templates.md,
+# section 3). The words come from glossary.md, section 3, the list scripts/check-person-verdicts.sh
+# reads too: its rules are refused in every reader field, and its judged words in the fields a
+# person is ordered or grouped by and in a creator's summary, criteria labels, tags and stats.
+JUDGED_FIELDS = re.compile(r"^(order|sections\.creators\[\d+\]\.(group|summary|tags\[\d+\]|criteria\[\d+\]\.label|stats\[\d+\]\.(label|value)))$")
 CONFIDENCE = {"high": "pb-ok", "medium": "pb-warn", "low": "pb-bad"}
 CHECK_WORDS = {"ok": "Pass", "warn": "Fix", "bad": "Fail", "flat": "Not checked"}
 # A post's line per insight keeps its symbol in the text, so it reads without color.
@@ -167,7 +170,7 @@ def real_date(value):
 def shared(data):
     return "Shared with" in data["footer"]["source"]
 
-def rules(data, templates, tools, phrases):
+def rules(data, templates, tools, phrases, verdicts):
     errs, sec = [], data.get("sections", {})
     tpl = templates["templates"][data["template"]]
     for need in tpl.get("needs", []):
@@ -191,9 +194,10 @@ def rules(data, templates, tools, phrases):
         errs.append(("order", "order", "only a Shortlist of creators states its order"))
     if data["template"] == "shortlist" and creators and "order" not in data:
         errs.append(("order", "order", "a Shortlist of creators says which key the person chose to order them by"))
-    if "order" in data and JUDGED_ORDER.search(data["order"]):
+    judged = verdicts[1].search(data.get("order", ""))
+    if judged:
         errs.append(("order-neutral", "order", "orders by a computed judgment (%s); use a neutral key the person chose, such as name, follower count, or date added"
-                     % JUDGED_ORDER.search(data["order"]).group(0)))
+                     % judged.group(0)))
     ranks = [a["rank"] for a in data["actions"]]
     for i in range(1, len(ranks)):
         if ranks[i] <= ranks[i - 1]:
@@ -305,6 +309,7 @@ def rules(data, templates, tools, phrases):
     if shared(data) and data["gaps"]:
         errs.append(("shared-page", "gaps", "a page shared outside the team lists no gaps; return them to the main thread"))
     errs += live_rules(data, tpl)
+    errs += person_verdicts(data, verdicts)
     if not theme_ok(data.get("theme", {}).get("css", "")):
         errs.append(("theme", "theme.css", "holds custom-property declarations only, in plain or @media rules, loading nothing"))
     for i, tool in enumerate(data["scope"].get("tools", [])):
@@ -567,6 +572,34 @@ def banned_phrases(glossary):
             words = r"\s+".join(re.escape(w).replace("'", "['\u2019]") for w in form.split())
             found.append((re.compile(r"(?i)(?<![\w-])%s(?![\w-])" % words), form, instead.strip()))
     return found
+
+def person_words(glossary):
+    """glossary.md's words that judge a person: ([(rule, what, pattern)], the judged words)."""
+    block = re.search(r"^<!-- person-verdict-words -->\n%sjson\n(.*?)\n%s\n<!-- /person-verdict-words -->$" % (FENCE, FENCE), glossary, re.S | re.M)
+    if not block:
+        raise ValueError("glossary.md has no person-verdict-words block")
+    spec = json.loads(block.group(1))
+    who = "(?:%s)" % spec["who"]
+    found = [(r["rule"], r["what"], re.compile("|".join("(?:%s)" % p.replace("{who}", who) for p in r["patterns"]), re.I))
+             for r in spec["rules"]]
+    return found, re.compile(spec["judged"], re.I)
+
+def person_verdicts(data, verdicts):
+    """A score, rank, tier or call on a person in the page's words, or a judged word where people are ordered or grouped."""
+    patterns, judged = verdicts
+    errs = []
+    for path, value in reader_text(data):
+        if QUOTED.search(path) or path == "order":
+            continue
+        for _, what, pattern in patterns:
+            found = pattern.search(value)
+            if found:
+                errs.append(("person-verdict", path, "gives %s (\"%s\"); show the evidence and leave the decision to a person (glossary.md, section 3)" % (what, found.group(0))))
+    for path, value in reader_text(data.get("sections", {}).get("creators", []), "sections.creators"):
+        found = JUDGED_FIELDS.match(path) and judged.search(value)
+        if found:
+            errs.append(("person-verdict", path, "judges the creator (\"%s\"); show a fact the person can check, such as a follower count or a criterion met (glossary.md, section 3)" % found.group(0)))
+    return errs
 
 def tool_names(page_check):
     m = re.search(r'^TOOLS = frozenset\("""\n(.*?)\n"""\.split\(\)\)', page_check, re.S | re.M)
@@ -1388,7 +1421,8 @@ def main(argv):
         data = json.loads(path.read_text(encoding="utf-8"))
         schema, templates = (json.loads((path.parent / n).read_text(encoding="utf-8")) for n in FILES[:2])
         tools = tool_names((path.parent / FILES[2]).read_text(encoding="utf-8"))
-        phrases = banned_phrases((path.parent / FILES[3]).read_text(encoding="utf-8"))
+        glossary = (path.parent / FILES[3]).read_text(encoding="utf-8")
+        phrases, verdicts = banned_phrases(glossary), person_words(glossary)
         for n in FILES[4:]:
             (path.parent / n).stat()
     except (OSError, ValueError) as err:
@@ -1397,7 +1431,7 @@ def main(argv):
     errs = []
     shape(data, schema, "$", schema, errs)
     if not errs:
-        errs = rules(data, templates, tools, phrases)
+        errs = rules(data, templates, tools, phrases, verdicts)
     for rule, where, message in errs:
         print(json.dumps({"rule": rule, "path": where.lstrip("$."), "message": message}))
     if errs:
