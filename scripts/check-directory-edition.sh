@@ -39,7 +39,7 @@ budget() {
   [ -n "$rows" ] || { err "$dir holds no text files"; return; }
   if [ "$total" -gt $((BUDGET_KIB * 1024)) ]; then
     err "$dir holds $((total / 1024)) KiB of text, over the $BUDGET_KIB KiB budget (the directory refuses over 500 KiB from an organization that is not Verified). Largest files:"
-    sort -rn <<<"$rows" | head -5 | awk '{ printf "       %5d KiB  %s\n", $1 / 1024, $2 }'
+    sort -rn <<<"$rows" | head -5 | awk '{ n = $1; sub(/^[0-9]+ /, ""); printf "       %5d KiB  %s\n", n / 1024, $0 }'
   else
     echo "     $dir: $((total / 1024)) KiB of text of the $BUDGET_KIB KiB budget"
   fi
@@ -74,7 +74,7 @@ MARK=$src/assets/aspire-animated-small.svg.md
 if [ ! -f "$PAGE" ]; then
   err "$PAGE is missing (the edition's one page template)"
 else
-  size=$(( $(wc -c < "$PAGE") + $(wc -c < "$MARK" 2>/dev/null || echo 0) ))
+  size=$(( $(wc -c < "$PAGE") + $( { wc -c < "$MARK"; } 2>/dev/null || echo 0) ))
   [ "$size" -le $((PAGE_KIB * 1024)) ] || err "$PAGE and the mark it pastes are $((size / 1024)) KiB, over $PAGE_KIB KiB"
   ! grep -qE '<!-- (page-check|page-fill) -->' "$PAGE" || err "$PAGE carries a page script; the edition fills and checks no page by script"
   grep -qF 'assets/aspire-animated-small.svg.md' "$PAGE" || err "$PAGE does not name the mark it pastes (assets/aspire-animated-small.svg.md)"
@@ -90,13 +90,13 @@ PJ=$src/.claude-plugin/plugin.json
 
 # Connectors: only aspire's own entries, unchanged.
 jq -e '.mcpServers | type == "object"' "$src/.mcp.json" >/dev/null 2>&1 || err "$src/.mcp.json is missing, not JSON, or has no mcpServers object"
-for s in $(jq -r '.mcpServers | keys[] | @base64' "$src/.mcp.json"); do
-  name=$(base64 -d <<<"$s")
+while IFS= read -r name; do
+  [ -n "$name" ] || continue
   mine=$(jq -cS --arg n "$name" '.mcpServers[$n]' "$src/.mcp.json")
   theirs=$(jq -cS --arg n "$name" '.mcpServers[$n] // empty' "$A/.mcp.json")
   [ -n "$theirs" ] || { err "$src/.mcp.json bundles '$name', which aspire does not (adding a connector is a deliberate decision)"; continue; }
   [ "$mine" = "$theirs" ] || err "$src/.mcp.json: '$name' differs from aspire's entry"
-done
+done < <(jq -r '.mcpServers // {} | keys[]' "$src/.mcp.json" 2>/dev/null)
 
 [ "$fail" -eq 0 ] && echo "OK   the directory edition ($p) is within its text budget and keeps its own rules: no agents, hooks or page pipeline, a page template under $PAGE_KIB KiB, the linked mark, the icon, and aspire's connectors"
 exit "$fail"
