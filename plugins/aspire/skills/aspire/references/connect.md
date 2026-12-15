@@ -128,8 +128,8 @@ When the user replies, or on the next `/aspire:aspire`, repeat 1.1.
 
 A scheduled task runs in a fresh session with nobody there to approve a tool call. When an Aspire
 Atlas tool it calls still asks for permission, the run stops at that call and waits, so a list
-build, a screening run, or a report never finishes. The task's own "Automatically approve" setting
-does not cover this: each connector tool has its own permission. The plugin can't read or change
+build, a screening run, or a report never finishes. Each connector tool has its own permission,
+so the user allows only the tools below, never every action of the task. The plugin can't read or change
 that setting, so the user sets it once, tool by tool. Nothing else needs it: in a chat, approve
 each prompt as it comes up.
 

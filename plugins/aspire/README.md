@@ -117,7 +117,6 @@ Readouts are designed to run on a schedule. The skill offers to create both sche
 
 - Readout setup completed once for the brand (the skill will not schedule before it).
 - Aspire Atlas enabled for scheduled tasks in the Claude app settings, with the tools Setup, step 3, lists on Always allow. Add Slack and Gmail too if readouts are routed there, with only the tools the readout uses on Always allow: posting to Slack, and sending email when readouts go by email. Keep every other Slack and Gmail tool, including delete, on Needs approval ([what to allow](skills/aspire/references/connect.md#16-tools-a-scheduled-run-needs)).
-- The scheduled task's approval setting set to "Automatically approve". A scheduled run has nobody present to approve a prompt and will stall otherwise.
 
 **Create the two scheduled tasks (Cowork)**
 

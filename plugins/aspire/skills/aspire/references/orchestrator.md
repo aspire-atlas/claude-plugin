@@ -664,11 +664,11 @@ If setup is incomplete or Atlas needs a fresh sign in, publish the "setup needed
 Post only to the Slack channel and people saved in the orchestrator routing.
 ```
 
-Tell the user the same three things **Readouts**, Schedule says about scheduled tasks. Aspire
+Tell the user the same two things **Readouts**, Schedule says about scheduled tasks. Aspire
 Atlas, Slack, the mail connection when a program drafts into a mailbox or reads replies, and the
 store connection when sales are read from it must be enabled for scheduled tasks, each with only
-the tools SKILL.md **1.6** lists on Always allow; show that block with X6. The approval setting
-must be "Automatically approve", and the task can be paused from the scheduled tasks list.
+the tools SKILL.md **1.6** lists on Always allow, and no other tool; show that block with X6. The
+task can be paused from the scheduled tasks list.
 
 ## 12. Autonomy levels (design note)
 
