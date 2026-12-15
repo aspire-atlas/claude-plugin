@@ -25,29 +25,18 @@ PAGE_KIB=40
 fail=0
 err() { echo "FAIL $*"; fail=1; }
 
-# The text bytes a plugin folder ships: every file git would commit under it (tracked or new, ignored
-# ones left out), images left out, each link counted as its target. Prints "<bytes> <file>" per file.
-text_bytes() {
-  local f
-  git -c core.quotePath=false ls-files --cached --others --exclude-standard -- "$1" | while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    case "$(tr '[:upper:]' '[:lower:]' <<<"$f")" in *.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico) continue ;; esac
-    [ -e "$f" ] || { echo "MISSING $f"; continue; }
-    echo "$(wc -c < "$f" | tr -d ' ') $f"
-  done
-}
-
-# Fails when a plugin folder's text is over BUDGET_KIB; prints its total either way.
+# Fails when a plugin folder's text is over BUDGET_KIB; prints its total either way. Counts every file git
+# would commit under it (tracked or new, ignored ones left out), images left out, a link as its target.
 budget() {
-  local dir=${1%/} rows total
+  local dir=${1%/} f rows="" total=0 size
   [ -d "$dir" ] || { err "$dir is not a folder"; return; }
-  rows=$(text_bytes "$dir")
-  if grep -q '^MISSING ' <<<"$rows"; then
-    err "$dir: $(grep '^MISSING ' <<<"$rows" | sed 's/^MISSING //' | tr '\n' ' ')is a link to nothing"
-    rows=$(grep -v '^MISSING ' <<<"$rows" || true)
-  fi
+  while IFS= read -r f; do
+    case "$(tr '[:upper:]' '[:lower:]' <<<"$f")" in *.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico) continue ;; esac
+    [ -e "$f" ] || { err "$f is a link to nothing"; continue; }
+    size=$(wc -c < "$f" | tr -d ' ')
+    total=$((total + size)); rows+="$size $f"$'\n'
+  done < <(git -c core.quotePath=false ls-files --cached --others --exclude-standard -- "$dir")
   [ -n "$rows" ] || { err "$dir: git lists no files under it"; return; }
-  total=$(awk '{ s += $1 } END { print s + 0 }' <<<"$rows")
   if [ "$total" -gt $((BUDGET_KIB * 1024)) ]; then
     err "$dir holds $((total / 1024)) KiB of text, over the $BUDGET_KIB KiB budget (the directory refuses over 500 KiB from an organization that is not Verified). Largest files:"
     sort -rn <<<"$rows" | head -5 | awk '{ printf "       %5d KiB  %s\n", $1 / 1024, $2 }'

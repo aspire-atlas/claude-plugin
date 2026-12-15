@@ -37,10 +37,7 @@ canon=$(awk '/<!-- agent-block -->/{f=1;next} /<!-- \/agent-block -->/{f=0} f' "
 [ -n "$canon" ] || err "the standard has no <!-- agent-block --> section"
 for p in $(plugin_names); do
   src=$(plugin_src "$p")
-  if plugin_is_edition "$p"; then
-    echo "     $p: the directory edition links no page pipeline; scripts/check-directory-edition.sh holds its page rules"
-    continue
-  fi
+  edition_handoff "$p" "page pipeline" && continue
   compgen -G "$src/agents/*.md" >/dev/null || continue
   if [ "$src" != "$P" ]; then
     # The block and the standard name these paths under the plugin's own root.
