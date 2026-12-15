@@ -23,6 +23,9 @@ another part of this skill (`SKILL.md`, **Sections**).
   - `{asOfDate}`: when the numbers were read, from the shell clock (`date -u '+%Y-%m-%d %H:%M UTC'`),
     new on every republish.
   - `{audienceLine}`: "Internal use only. Not for public publishing."
+- **The other placeholders** in the template: `{title}` (the browser tab, "{brand}: {report name}"),
+  `{pageTitle}` (the print footer, the same text), and `{asOfIso}` (the same moment as `{asOfDate}`,
+  ISO 8601 UTC, `date -u '+%Y-%m-%dT%H:%M:%SZ'`). A page never ships with a `{…}` left in.
   - The freshness paragraph above it: one entry per account the page cites (**Atlas tools**,
     Freshness); left out when the page cites no account.
 - **No names.** Never name Claude, a model or an assistant, and never the requester's name, email or

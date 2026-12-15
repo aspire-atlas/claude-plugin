@@ -59,8 +59,8 @@ done
 # The wording lives in the standard only; another plugin's link to it is the same file. The directory
 # edition ships no standard (docs/PLUGIN-LIFECYCLE.md, section 14), so its one page template copies the
 # standard's footer line, and that copy must match it character for character.
-src_line=$(grep -F 'Data compiled via proprietary AI brand memory' "$STD" | grep -F '<p>Source:' | sed 's/^[[:space:]]*//')
-[ "$(wc -l <<<"$src_line")" = 1 ] && [ -n "$src_line" ] || err "the standard's section 2 markup has no single <p>Source: line"
+src_line=$(grep -F 'Data compiled via proprietary AI brand memory' "$STD" | grep -F '<p>Source:' | sed 's/^[[:space:]]*//' || true)
+[ "$(wc -l <<<"$src_line" | tr -d ' ')" = 1 ] && [ -n "$src_line" ] || err "the standard's section 2 markup has no single <p>Source: line"
 EDITION_PAGE=$DIRECTORY_EDITION_SRC/skills/$DIRECTORY_EDITION/references/page.md
 while IFS= read -r f; do
   [ "$f" -ef "$STD" ] && continue

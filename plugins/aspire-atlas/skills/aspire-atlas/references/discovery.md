@@ -56,8 +56,8 @@ Several saved campaigns: ask which. Otherwise:
    again.
 2. **Never add**: the brand's handles, a saved `competitor`, a handle already decided for this
    campaign, or a creator whose `creator:{ig|tt}-{handle}` record holds the team's stance `reject`
-   (**Vetting**, Decisions saved). Any other saved stance is shown on the candidate as the team's
-   words.
+   (**Vetting**, Decisions saved; the stance is always `reject`, `hold` or `keep`). A `hold` or
+   `keep` stance is shown on the candidate with the team's reason.
 3. **Sources, in order, until the pool is full.** Each candidate carries where it was found, in
    words, never as a number:
    - "Worked with you": saved `partner` records, and the accounts the brand's own posts tag.

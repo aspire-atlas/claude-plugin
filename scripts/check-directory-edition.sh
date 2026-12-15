@@ -89,6 +89,7 @@ PJ=$src/.claude-plugin/plugin.json
 [ "$(jq -r '.icon // empty' "$PJ")" = "./.claude-plugin/icon.png" ] || err "$PJ: icon must be \"./.claude-plugin/icon.png\""
 
 # Connectors: only aspire's own entries, unchanged.
+jq -e '.mcpServers | type == "object"' "$src/.mcp.json" >/dev/null 2>&1 || err "$src/.mcp.json is missing, not JSON, or has no mcpServers object"
 for s in $(jq -r '.mcpServers | keys[] | @base64' "$src/.mcp.json"); do
   name=$(base64 -d <<<"$s")
   mine=$(jq -cS --arg n "$name" '.mcpServers[$n]' "$src/.mcp.json")

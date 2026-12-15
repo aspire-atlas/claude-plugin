@@ -97,7 +97,7 @@ transcript line, or a field and its value. Never guess from a bio what the posts
 4. **What the team already said.** The creator's `creator:{ig|tt}-{handle}` record, shown as the
    team's own words with its date; every `vetting:lesson-*` record (a status a lesson changed is
    marked "under saved lesson: …"); the newest earlier vetting (`search_insights`, `prefix`
-   `creator-vetting-{profile}`).
+   `creator-vetting-{profile}-`).
 5. **What is missing**: an account that could not be resolved, or under 5 posts in 180 days, says so
    and what would fill it. Missing data is never held against a creator.
 
@@ -115,7 +115,7 @@ Straight after the answer:
 | # | Question | Options |
 | - | -------- | ------- |
 | F1 | What's your decision on these {n} creators? Type it by number; your answers are saved to Atlas. | Type my decisions / Decide later (nothing is saved as the team's decision) |
-| F2 | Save these notes about creators for future vetting and discovery? (multiSelect, four per call) | One option per note, "@handle: {stance}", the full note in its description |
+| F2 | Save these notes about creators for future vetting and discovery? (multiSelect, four per call) | One option per note, "@handle: {stance}", the full note in its description. `{stance}` is one of three fixed values from the team's own words: `reject` (the team does not want to work with them), `hold` (not now), `keep` (open to them) |
 | F3 | Save this for every future vetting: *"{lesson}"*? (only when a reason says always or never, or repeats across creators) | Save as a vetting lesson (Recommended) / Just these creators |
 
 - F1 is its own write confirmation, because it says so. Save one `feedback` finding per creator the
@@ -123,7 +123,7 @@ Straight after the answer:
 - F2: each reason the user gave becomes a note in one sentence with the stance and the date, shown
   before saving: `guideline`, key `creator:{ig|tt}-{handle}` (the handle lowercase, any other
   character a hyphen, the slug 45 characters at most before any `-2` suffix), statement
-  "@{handle} ({network}): {stance}. {reason}", `detail.body` "stance: {the team's word}; handle:
+  "@{handle} ({network}): {stance}. {reason}", `detail.body` "stance: {reject, hold or keep}; handle:
   @{handle}; network: {network}; reason: {the user's words}; saved: {YYYY-MM-DD}", `appliesTo:
   ["creator-vetting", "creator-discovery"]`. A creator who already has a record gets the supersede
   confirmation instead.

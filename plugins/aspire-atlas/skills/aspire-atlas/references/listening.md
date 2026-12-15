@@ -73,7 +73,7 @@ approval to deliver and save. After the batch, offer once to track the competito
 
 1. **Window.** The last completed Monday to Sunday in M5's timezone, from the shell clock
    (`TZ={tz} date +%F`), unless the user named another. Baseline: the four weeks before.
-2. **Last run.** `search_insights` with `prefix` `market-signal-{profile}`, newest first. When its
+2. **Last run.** `search_insights` with `prefix` `market-signal-{profile}-`, newest first. When its
    `detail.window` equals this window, publish with a "Repeat window" line and save nothing.
 3. **Freshness.** `search_creators` on the brand's and each competitor's handles for `freshness`.
    A competitor Atlas does not hold is never fetched here: say so and offer an account review of

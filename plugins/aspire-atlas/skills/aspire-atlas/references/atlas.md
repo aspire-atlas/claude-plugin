@@ -69,7 +69,9 @@ brand's linked Instagram account." Write a fresh one per call.
   `exists mediaKind` drops stories. `queryText` makes a search semantic (seconds, top 1,000).
 - **Insights** (`search_insights`): a run's findings with `prefix` on
   `detail.account_review.runKey`; a bare `runKey` filter is refused. Findings are tenant-wide, so
-  always filter on the prefix.
+  always filter on the prefix. Every prefix here ends in `-` after the profile slug, and a result
+  counts only when the rest of its `runKey` starts with a date (`YYYY-MM-DD` or an ISO week), so
+  `acme-` never reads a sibling profile `acme-2`.
 - `limit` is 1 to 100. `aggs` takes `terms` and `cardinality` only, never with `cursor` or
   `queryText`; sums come from paged hits. A count needs `limit: 1` and `totalHits`. Page with the
   previous call's `nextCursor`, re-sending the same filter. "Invalid projection" names a field: drop

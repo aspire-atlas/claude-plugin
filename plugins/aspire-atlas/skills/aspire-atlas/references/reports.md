@@ -59,10 +59,10 @@ Filter searches unless noted; fields from **Atlas tools**, Search.
    week and the 8 weeks before (weekly). One `limit: 0` call with `aggs` `terms` on `mediaKind` gives
    the format mix.
 4. Followers: `search_creators` per handle; compare with the count the last report saved.
-5. Last run: `search_insights` with `prefix` `readout-daily-{profile}` or `readout-weekly-{profile}`,
+5. Last run: `search_insights` with `prefix` `readout-daily-{profile}-` or `readout-weekly-{profile}-`,
    newest first, limit 50: open action items, the last follower count. A window already saved is a
    stale clock, not new data: publish with a "Repeat window" line and save nothing.
-6. Content reviews: `search_insights` with `prefix` `content-review-{profile}`, the `verdict`
+6. Content reviews: `search_insights` with `prefix` `content-review-{profile}-`, the `verdict`
    findings whose `detail.reviewedAt` falls in the window (**Content review**, Findings).
 7. Red-line scan: per brand red line, one semantic `search_posts` with `queryText` the rule's body,
    filtered to the window and the brand's handles, limit 10. Report hits by link; never invent one.
@@ -96,7 +96,7 @@ median. The primary R6 reader shapes the page; each other reader gets two bullet
   freshness line, the gaps, the page link.
 - Readers: `team` leads with the posts; `leadership` with the outcome in one sentence and the trend,
   on one screen; `product` with the week's market signal findings (`search_insights`, `prefix`
-  `market-signal-{profile}`): what was compared, friction, the words creators use. With no market
+  `market-signal-{profile}-`): what was compared, friction, the words creators use. With no market
   signal run that week, one line says so and offers it (**Listening**).
 - Page: title "How did {brand}'s week of {week} go?", the same parts as the chat, top and bottom posts
   as a table, open items as evidence. Rank posts by the lead metric for `team`, by engagement per
