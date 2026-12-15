@@ -11,7 +11,7 @@ A bold section name not in this file (**Readouts**, **Guardrails**, Phase 5) is 
 - [Setup: the interview is generated, not fixed](#setup-the-interview-is-generated-not-fixed)
 - [The pool](#the-pool)
 - [Tiers: where candidates come from, and in what order](#tiers-where-candidates-come-from-and-in-what-order)
-- [Scoring](#scoring)
+- [The evidence on each candidate](#the-evidence-on-each-candidate)
 - [The findings behind the shortlist](#the-findings-behind-the-shortlist)
 - [State written to Atlas](#state-written-to-atlas)
 - [The living page](#the-living-page)
@@ -51,7 +51,7 @@ work on a schedule, under the saved `campaign:{slug}-cadence` record.
 
 ## Why the discovery agent exists
 
-Each run adds unseen creators, re-scores the pool, and republishes one shortlist;
+Each run adds unseen creators, re-reads the pool's evidence, and republishes one shortlist;
 decisions free slots for the next run. The pool lives in Atlas, never in a session. Every key,
 `runKey`, and page is namespaced by the campaign slug.
 
@@ -68,7 +68,7 @@ Before asking anything, call `search_calibrations` (no filter, limit 100 per pag
 | - | -------------------------------- | ------- | ---- | --- | ------ |
 | S1 | What is the campaign? Describe it in your own words. | Three starters drawn from `brand:summary` and `brand:business-context` (for example "Awareness push for {product}", "Customer proof and case studies", "Launch moment for {product}"); the free text field carries the real answer | `brand_fact` | `campaign:{slug}-brief` | `{section: "business_context", body: "<the user's description, verbatim, plus the campaign window if given>"}` |
 | S2-S6 | **Generated.** 3 to 5 refinement questions, written from the S1 answer and the brand's calibrations. | Each carries 2 to 4 prepared options inferred from the brief and the brand context | `guideline` | `campaign:{slug}-criteria` | `{concern: "requirement", appliesTo: ["creator-discovery", "{slug}"], body: "<one line per answered dimension>"}` |
-| S7 | How many candidates should the shortlist hold? | 1) 50 (Recommended); 2) 25; 3) 100 | `guideline` | `campaign:{slug}-pool` | `{concern: "ceiling", appliesTo: ["creator-discovery", "{slug}"], body: "pool target <n> undecided candidates"}` |
+| S7 | How many candidates should the shortlist hold? | 1) 50 (Recommended); 2) 25; 3) 100 | `guideline` | `campaign:{slug}-pool` | `{concern: "ceiling", appliesTo: ["creator-discovery", "{slug}"], body: "pool target <n> undecided candidates; order: <added | followers | name>"}`; `order` is `added` unless the user names another neutral key, and a later ask ("order the shortlist by followers") supersedes it |
 | S8 | Where should each run land? (multiSelect) | 1) Published page + chat summary (always on); 2) Slack channel (type the channel); 3) Email (type the recipients) | `policy` | `campaign:{slug}-routing` | `{area: "routing", body: "page; slack:#channel; email:a@x.com,b@x.com"}` |
 | S9 | How often should the discovery agent run? | 1) Discovery weekly, shortlist weekly (Recommended); 2) Discovery daily, shortlist daily; 3) Discovery daily, shortlist weekly; 4) I'll set them (type them) | `policy` | `campaign:{slug}-cadence` | `{area: "cadence", cadence: "<discovery>+<shortlist>", body: "discovery <daily\|weekly HH:MM>, shortlist <daily\|weekly DAY HH:MM>, <IANA timezone>"}` |
 
@@ -107,7 +107,7 @@ The pool is the set of candidates **awaiting a decision**. Its target size is S7
 
 | State | Meaning | Occupies a slot? |
 | ----- | ------- | ---------------- |
-| `undecided` | Surfaced, scored, on the shortlist page, nobody has ruled on it | Yes |
+| `undecided` | Surfaced, its evidence on the shortlist page, nobody has ruled on it | Yes |
 | `accepted` | The user kept it; it moves to the active list at the top of the page | No |
 | `rejected` | The user dropped it; it never appears again | No |
 
@@ -126,22 +126,23 @@ actions**). These carry `tier` `manual` and `source` `creator card`.
 - Accepted from the card: a `went_well` verdict, shown in the active list like any other.
 - Added as a candidate (`action_item`, undecided): the shortlist shows them in their own
   group, **Added by the team**, before tier 1, because a person chose them. The next run
-  scores them like any other undecided candidate and never drops them for being unscored.
-  Until then they have no `fitScore`: no `score`, a "Not scored yet" line in `details`, and
-  they sort after the scored ones in their group. They are numbered with everyone else.
+  reads their evidence like any other undecided candidate. Until then their criteria show "Not
+  read yet". They are numbered with everyone else.
 - A candidate the campaign already rejected cannot be added as a candidate, only accepted.
 
 ## Tiers: where candidates come from, and in what order
 
-The shortlist is sorted by tier first, then by fit score inside the tier. Tier is provenance,
-not quality: a tier 4 creator can outscore a tier 1 one and still sort below it, because the
-brand's own history is the stronger signal.
+The shortlist is grouped by tier, then ordered inside each tier by the key the person chose
+(`order:` in `campaign:{slug}-pool`: date added, the default, follower count, or name), said on
+the page.
+Tier is provenance, never quality: it says where Atlas found the creator (the brand's own history
+first), never how good a fit they are, and nothing orders candidates by fit.
 
 | Tier | Who | How to find them |
 | ---- | --- | ---------------- |
 | 1 | Creators the brand has worked with | The brand's partnership content: `search_posts` with the explicit `asProfileId` and `partnership: {"contentTypes": ["BRANDED_CONTENT", "COLLAB_POST", "AFFILIATE", "PRODUCT"]}` (**Partnership content**), plus the brand's own posts that tag another account. Union with every `partner` calibration. Without the Profile's Meta Business and Instagram links, tier 1 is the `partner` records and the brand's own posts that tag another account, and the summary says so. |
 | 2 | Creators who have posted about the brand | `search_posts` where `match_phrase` on `text` names the brand, `instagram.hashtags` holds a brand handle, or a brand handle is tagged or mentioned (the `nested` clause on `instagram.mentions` or `tiktok.mentions` in **Atlas search**), minus everything already in tier 1. Recency-weighted: a mention in the campaign window outranks a two-year-old one. |
-| 3 | Lookalikes of what's working | Creators who resemble the brand's best-performing creators, per **Lookalike seeds** below. |
+| 3 | Lookalikes of what's working | Creators who resemble the creators of the brand's own highest-viewed partnership posts, per **Lookalike seeds** below. |
 | 4 | New creators already indexed in Atlas | `search_creators` filtered on the saved criteria (network, follower range, country, verification), then `search_posts` per shortlisted handle for topic evidence. |
 | 5 | New creators from outside the index | `search_creator_marketplace` against the criteria (one call per keyword, `networks` = the campaign's Networks answer, each network's filters mapped from the size band and countries, TikTok topic labels from `list_creator_marketplace_labels`; see **Marketplace search** below), and `WebSearch` / `WebFetch` for creators covering the campaign's topic. Resolve every web-sourced handle with `lookup_creators` before scoring it; an unresolvable handle is dropped, never scored from web copy alone. |
 
@@ -151,8 +152,8 @@ tiers 3 and 4 (**Creator-ads mode**, **Sourcing order**); a regular campaign nev
 **Lookalike seeds** (tier 3):
 
 1. **Pick up to five seeds**, in this order, and stop at five: accepted creators in this
-   campaign whose posts about the brand beat their own median engagement per post; stars in
-   the newest roster review of the program whose `discoveryCampaign` is this campaign
+   campaign whose posts about the brand beat their own median engagement per post; creators the
+   user picked as seeds (`detail.seedPicked: true`) in the newest roster review of the program whose `discoveryCampaign` is this campaign
    (`program-{profile}-{slug}` prefix, `roster-health` findings, newest per creator, with
    `detail.seedEligible: true`); creators named in `went_well` findings of the weekly readout's growth lens (`readout-weekly-{profile}`
    prefix, `detail.creator` set, `detail.seedEligible: true`); `partner` creators whose collab
@@ -211,58 +212,43 @@ Rules:
   record a step returned is named under **Excluded and no Instagram**, never as a candidate.
 - Web research is evidence, never a write; the source URL goes in the candidate's evidence.
 
-## Scoring
+## The evidence on each candidate
 
-A fit score out of 100, worked out exactly as **Creator vetting**, **1. Brand fit**, **How
-criteria become points** says (the criteria map, credit, measures, defaults and scaling), so a
-creator scores the same in discovery and in vetting. Never split points per creator.
-The weights are the same in both flows:
-
-| Component | Weight |
-| --------- | ------ |
-| Audience and archetype fit | 30 |
-| Topic evidence | 25 |
-| Engagement quality | 20 |
-| Cadence and recency | 10 |
-| Format match | 10 |
-| Market fit | 5 |
+The same evidence as **Creator vetting**, **1. The brand's criteria**, **How criteria are
+checked** (the criteria map and the measures), so a creator shows the same evidence in discovery
+and in vetting: each criterion of `campaign:{slug}-criteria` Met, Not met, or No data, with what it
+rests on. No criterion has a weight or points, and nothing adds them up or orders candidates by
+them.
 
 How it applies to discovery:
 
-- **The criteria record** is `campaign:{slug}-criteria`; the Topic evidence default reads the
-  brand's subject from `brand:summary`, as vetting's does.
 - **The posts read per candidate** are vetting's (**What to read per creator**): `search_posts`
   on the author, the last 90 days, newest first, limit 50, widened once to 180 days when fewer
   than 5 are indexed. Every count is over those posts. A post found by a sourcing query (a tier 1
   partnership post or a tier 2 mention, a lookalike hit, a marketplace result) counts only when it is among them, so a
   candidate later vetted on the same Atlas data gets the same counts. The card and the finding
   name the window and the count ("4 of 31 posts, 90 days").
-- **One map per campaign, kept between runs.** Build it before scoring and score every candidate
-  in the run against it. Each candidate's finding
-  carries it as `detail.criteriaMap` with the criteria record's `version`. The next run, refill or
-  `shortlist` re-score alike, takes the map from the newest finding that carries a `criteriaMap`
-  (a verdict written under **Decisions** carries none, so skip past it) and uses it as given while
+- **One map per campaign, kept between runs.** Build it before reading any candidate and check
+  every candidate in the run against it. Each candidate's finding carries it as
+  `detail.criteriaMap` with the criteria record's `version`. The next run, refill or `shortlist`
+  re-read alike, takes the map from the newest finding that carries a `criteriaMap` (a decision
+  written under **Decisions** carries none, so skip past it) and uses it as given while
   `campaign:{slug}-criteria` is at that version. When the record has changed, it builds a new map,
-  re-scores the whole undecided pool against it, and says so under **Since last run** ("criteria
-  changed: map rebuilt, 50 re-scored"). When no finding carries a map yet (the first run, or a pool
-  written before the map), it builds one at the current version and says "map built, 50 scored
-  against it", never "criteria changed".
+  re-reads the whole undecided pool against it, and says so under **Since last run** ("criteria
+  changed: map rebuilt, 50 re-read"). When no finding carries a map yet, it builds one at the
+  current version and says "map built", never "criteria changed".
 - **Exclusions** in the map are checked as vetting's **2. Brand safety**, **Criteria
-  exclusions** says: a post that shows what one rules out is a safety Flag on the card, citing
-  the post, never points. Criteria posts can't show are listed on the page under what posts
-  can't tell and change no score.
-- **A component with no data** for a candidate earns 0 and is listed as missing; the page shows
-  it as "not available: {reason}", never as 0 (**Page standard**, section 8).
-- **Creator-ads mode** keeps the campaign's match score (**Creator-ads mode** below); the map is
-  not built there.
+  exclusions** says: each post that shows what one rules out is listed on the card with its link.
+  Criteria posts can't show are No data, "not from posts".
+- **Creator-ads mode** checks the lane's criteria the same way (**Creator-ads mode** below).
 
 Infer a trait from what the posts show, never from a number or label the creator states in a bio.
 A niche fandom or subculture the criteria name is a theme, not a keyword: count the posts that
 are about it, whatever words they use.
 
-Risk flags are reported, never scored: competitor mention, a brand red line match in recent
-content, a criteria exclusion hit, no contact route, or a follower-to-engagement pattern that
-looks bought. A flagged candidate still appears, with the flag on its card.
+Each post that hits a red line, a competitor mention, a criteria exclusion, and a missing contact
+route are listed on the card as facts. A candidate with any of them still appears; the team
+decides.
 
 ## The findings behind the shortlist
 
@@ -279,11 +265,9 @@ so the reader sees why the checks matter before the candidates. Three difference
   usual. Otherwise (another window, TikTok, which names none, or no field) the usual is worked out
   from the candidate's posts this run read, as vetting does; with fewer than 5, it is not
   available. The page's key names the window.
-- **The checks** are the components of the scoring table above, worded in the campaign's terms,
-  each tagged with its finding. The fit score still decides the rank. In creator-ads mode the
-  checks are the match score's client factors with Budget vs target left out, marked as vetting's
-  creator-ads lanes say, and the score shown beside them is the client score, so no check or score
-  on the page shows price. A criterion a finding
+- **The criteria** are the campaign's own, in its words, each tagged with its finding. Nothing
+  orders candidates by them. In creator-ads mode they are the lane's criteria, as vetting's
+  creator-ads lanes say, so no criterion shows price. A criterion a finding
   suggests is a proposed change to `campaign:{slug}-criteria`: it goes in the page's Decisions
   and in the result's "Proposed criteria changes", and the run never applies it. An unattended
   run only puts it on the page.
@@ -304,24 +288,24 @@ handle or uuid), `idempotencyKey` per candidate per run.
 
 | Kind | Means | `priority` |
 | ---- | ----- | ---------- |
-| `action_item` | Undecided: in the pool, awaiting the user's call | Required; rank by fit score |
+| `action_item` | Undecided: in the pool, awaiting the user's call | `low` |
 | `went_well` | Accepted | n/a |
 | `needs_improvement` | Rejected | n/a |
 
-`detail` carries: `campaign`, `tier`, `source`, `fitScore`, `fitBreakdown` and `criteriaMap`
-(below), `evidence` (permalinks and the profile URL), `riskFlags`, `verdict`, `verdictAt` when
-decided, `seed` for a lookalike, and `tierScheme: 2`; in creator-ads mode also
+`detail` carries: `campaign`, `tier`, `source`, `criteria` and `criteriaMap` (below), `evidence`
+(permalinks and the profile URL), `redLineHits`, `verdict` (the user's decision; the key keeps its
+name so older records still read), `verdictAt` when decided, `seed` for a lookalike, and `tierScheme: 2`; in creator-ads mode also
 `recommendationTypes` (**Recommendation passes**), `matchingPosts` (**Talkers from the posts
 index**), and `noInstagram` and `excluded` (**Excluded and no Instagram**). Records without `tierScheme` were written
 before the lookalike tier: read their tier 3 as tier 4 and their tier 4 as tier 5.
 
-`fitBreakdown` and `criteriaMap` have exactly the shapes **Creator vetting**, **State written to
-Atlas** gives them (`fitBreakdown`: each component's weight, points, basis, reason, and each
-criterion's id, credit, points, count, and evidence; `criteriaMap`: `{source, criteria, unscored,
-defaults}`), with one addition: `criteriaMap.version`, the version of `campaign:{slug}-criteria`
-the map was built from (**Scoring**). Every candidate written in one run carries the same map. A
-creator-ads candidate carries neither. Records written before the map have no `fitBreakdown`: the
-next run re-scores them against the map like any other undecided candidate. Reading state back: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
+`criteria` and `criteriaMap` have exactly the shapes **Creator vetting**, **State written to
+Atlas** gives them (`criteria`: each criterion's id, status, count, and evidence; `criteriaMap`:
+`{source, criteria, apart}`), with one addition: `criteriaMap.version`, the version of
+`campaign:{slug}-criteria` the map was built from (**The evidence on each candidate**). Every
+candidate written in one run carries the same map. An older record's `fitScore`, `fitBreakdown`,
+and `detail.match` are never shown, sorted by, or carried forward: the next run re-reads the
+candidate against the map like any other undecided candidate. Reading state back: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
 `creator-discovery-{profile}-{campaign}-`, newest first, paged, keeping only records whose
 `runKey` is that prefix plus a date and nothing else (`...-{campaign}-{YYYY-MM-DD}`), since the
 prefix alone also matches a longer slug (`spring` would take `spring-teachers`); the newest
@@ -341,29 +325,30 @@ mark and the footer (**Artifact standard**). What goes in each field:
 
 - **`title`** and **`answer`**: "<Brand> Creator Discovery: <Campaign>" is the page's file name;
   the `title` is the I1 question for this campaign, and the `answer`, written last, is where the
-  pool stands and what to do with it ("50 in the pool, 12 new this run. Vet the top 20 next.").
+  pool stands and what to do with it ("50 in the pool, 12 new this run, ready for your decision").
   `scope.reader` comes from `recipient` (**Recipient lens**), `scope.question` is `I1`, and
   `scope.platforms` gives the posts read on each platform.
 - **`figures`**: the pool counts against the target: undecided, accepted, and rejected.
 - **`insights`**: what people are doing well with {product}, where they are having challenges,
   and what this means for picking creators, per **The findings behind the shortlist**. With more
-  than 12 candidates the first insight's chart is the fit score by tier.
-- **`actions`**: which numbers to vet next and by when (`job` `creator-vetting`), and any tier
+  than 12 candidates the first insight's chart is the candidates per tier.
+- **`actions`**: the team's decision on the pool and by when, vetting the candidates the team
+  picks (`job` `creator-vetting`), and any tier
   that ran dry with what would refill it (`job` `creator-discovery`).
 - **`decisions`**: the candidates to accept or reject, by number, and each proposed change to the
   criteria with the finding behind it. Empty when the pool holds no new candidates and there is
   no proposal.
 - **`sections.creators`**, one card per creator (**Creator card**, **Data: what fills each
   section**, for what each part holds):
-  - Accepted creators are `verdict` `yes`, the undecided pool `maybe`, and this cycle's rejected
-    creators `no` with the recorded reason. The page's `groups` names them `{"yes": "Active list",
-    "maybe": "Shortlist", "no": "Rejected this cycle"}`, so accepted creators never read as ones
-    to contact. Rank the pool by fit score inside its tier, with `group` "#{number} · {tier}"
-    (`Added by team` for `manual`), and number it from 1 across the whole shortlist, stable for
-    the run, because those numbers are what the user replies with.
+  - The active list (accepted creators) comes first, then the undecided pool, then this cycle's
+    rejected creators with the team's recorded reason, each as its `decision`. Group by tier, with
+    `group` "#{number} · {tier}" (`Added by team` for `manual`), order inside each tier by the
+    key `order` names ("Date added, newest first", the default), and number the cards from 1
+    across the whole shortlist, stable for the run, because those numbers are what the user
+    replies with.
   - The page holds at most 100 cards, the pool's largest target. When the active list, pool, and
     rejects come to more, fold in this order until they fit: the Excluded creators (**Excluded and no
-    Instagram**), the rejected creators, then the active list, then the lowest-ranked pool candidates. Each fold is one `evidence` line under
+    Instagram**), the rejected creators, then the active list, then the pool candidates last in the page's order. Each fold is one `evidence` line under
     200 characters: its label, the count, the number range for pool candidates ("#101 to #134"),
     up to five handles (fewer when long handles would pass 200), "+N more", and, for pool
     candidates, that the full list is in the chat reply.
@@ -371,7 +356,7 @@ mark and the footer (**Artifact standard**). What goes in each field:
     their targets: give each lane the floor of its share, then hand the slots left over to the
     lanes with the largest remainders, so the shares add up to exactly the cards available. Cap
     each lane at the candidates it holds and pass any slot it can't use to the lanes that still
-    fold. Each lane folds its own lowest-ranked candidates, and all lanes' folds share one
+    fold. Each lane folds its own candidates last in the page's order, and all lanes' folds share one
     `evidence` line under 200 characters ("Folded: Lane A #41 to #60, Lane B #95 to #120, full
     list in the chat reply"). When naming each lane would pass 200, give counts only ("Folded:
     5 lanes, 143 candidates, full list in the chat reply"). Numbers stay the same, so a folded
@@ -380,33 +365,32 @@ mark and the footer (**Artifact standard**). What goes in each field:
     merge **Since last run** into one line ("Since last run: 12 added, 3 up, 2 down, 1 dormant,
     4 decided").
   - `figures` always carry the full counts, and each lane's tile its full "{undecided} of
-    {target}"; the tally under the answer counts only the cards shown. The run's output lists
+    {target}". The run's output lists
     every folded pool candidate with its number (see the agent's output format), so each one can
     still be decided.
-  - `score` is the fit score (`label` "Fit"). `reason` names the strongest evidence (a lift as
-    "3.0× usual views"). `checks` gives each check's mark. A Maybe's `settle` is the check that
-    would decide it.
+  - `summary` says what the evidence shows, in facts ("Builds with her twins in 22 of her last 30
+    posts"), never a call. `criteria` gives each criterion Met, Not met, or No data with what it
+    rests on, and `redLines` each post that hits a red line or a criteria exclusion, with its link.
   - `stats` holds followers, median views, and engagement rate.
-  - `details` holds the brand safety line and every other risk flag (per the card's **Brand
-    safety** rule), the points per criterion as `c1 Met 15 · c2 Partly 7.5 (2 of 31 posts)`, the
-    contact route if known, and the estimated fee from the fee calculator (**Fee calculator**,
+  - `details` holds the brand safety categories with a post above low risk (per the card's
+    **Brand safety** rule), competitor mentions with their posts, the contact route if known, and the estimated fee from the fee calculator (**Fee calculator**,
     **Applying the rates**) on the campaign's platforms as "{open} to {max}, target {target}"
     (marked "est. from engagement" when the calculator estimated the views). Leave the fee out
     when the calculator gives no price.
   - `image` and `thumbs`: the profile picture and up to three posts, evidence posts first,
-    embedded per **Creator card**, **Images**, page profile, thumbnails as `thumb@80x80`. A rejected creator carries neither.
+    embedded per **Creator card**, **Images**, page profile, thumbnails as `thumb@80x80`, for every card alike.
     Keep the images under 8MB and the page under 10MB; a large pool cuts thumbnails per card
     before quality.
-- **`evidence`**: **Since last run**, one line each for added, re-scored up or down, went
+- **`evidence`**: **Since last run**, one line each for added, criteria that changed status, went
   dormant, and decided. "No change" is a valid line.
-- **`method`**: the components and weights as `weights`, and at most six `notes` of up to 600
-  characters each: the saved
-  criteria in plain words; the criteria map (each criterion's words, component, measure, and
-  points at Met; the exclusions and the criteria posts can't show); the credit rules ("Met 1,
-  Partly met ½, Not met 0; posts counted over each candidate's last 90 days, newest 50"); the
-  map's date and whether this run reused or rebuilt it; and the creators found per platform. A
-  creator-ads page gives the match score's factors in place of the criteria map.
-- **`drafts`**: the vetting run on the top numbers, waiting on the user's pick.
+- **`order`**: the key in words, from `order:` in `campaign:{slug}-pool`, else "Date added,
+  newest first".
+- **`method`**: no `weights`, and at most six `notes` of up to 600 characters each: the saved
+  criteria in plain words; the criteria map (each criterion's words and measure; the exclusions
+  and the criteria posts can't show); how a measure is read ("Met at 3 or more posts that show it;
+  posts counted over each candidate's last 90 days, newest 50"); the map's date and whether this
+  run reused or rebuilt it; and the creators found per platform.
+- **`drafts`**: the vetting run on the numbers the user picks.
 - **`footer`**: the rate label once in `notes` when a fee shows, and that images are a snapshot.
 - **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
 
@@ -418,7 +402,7 @@ Decisions happen in chat, in any later session, off the numbers on the page.
   against the newest run's shortlist, and say which run when the page was republished since.
 - Confirm the batch once with `AskUserQuestion`, naming the counts and the rejected handles
   ("Keep @a, @b, @c and reject the other 9?").
-- Write the verdicts as new findings with `append_insights` under the current run's `runKey`,
+- Write the decisions as new findings with `append_insights` under the current run's `runKey`,
   never with `supersede_calibration` or a destructive tool, then republish the page.
 - An undecided candidate is never rejected by age; only a person rules on it.
 
@@ -432,11 +416,11 @@ never to a destination outside the routing record.
 
 Every run does one of three jobs, passed to the agent as `job`:
 
-- `discover` (default): fill the pool to target in tier order, re-score, publish, and deliver.
-- `shortlist`: no sourcing. Re-score the undecided candidates already in the pool, republish
+- `discover` (default): fill the pool to target in tier order, re-read the evidence, publish, and deliver.
+- `shortlist`: no sourcing. Re-read the undecided candidates already in the pool, republish
   the page, and deliver.
 - `view`: read only. Read the newest pool state, republish the page and return the shortlist
-  as it stands: no re-score, no Atlas write, no delivery. "Show the current shortlist" runs
+  as it stands: no re-read, no Atlas write, no delivery. "Show the current shortlist" runs
   this job. It is never scheduled.
 
 S9 sets a time for each. The scheduled tasks are named "Atlas creator discovery: {brand} -
@@ -485,7 +469,7 @@ For "Fill the shortlist" or "Show the current shortlist", launch `atlas-creator-
 `interactive`, `job` (`view` for "Show the current shortlist", else `discover`), and `recipient`
 (SKILL.md, **Reading the ask**; `growth` for more creators like the ones working). Relay its
 summary, the page link, the numbered range, and its `Folded:` and `Excluded:` lists when there
-are any, and name the top additions with their numbers and fit scores. Then offer each
+are any, and name up to three of the new candidates with their numbers, in the page's order. Then offer each
 "Proposed criteria changes" item through its own Destructive tools confirmation
 (`supersede_calibration` on `campaign:{slug}-criteria`, gate `approve-record-changes`), one per
 call; a scheduled run's proposals wait on the page. Keep the `creator-cards` block for when the
@@ -532,7 +516,7 @@ S9. The main thread passes `campaign_type` `creator-ads` and the lane to fill wh
 Everything above applies, with these changes:
 
 - **Lanes replace S1.** Each `campaign:{slug}-lane-{lane}` record (persona and casting filter,
-  plus the shared `campaign:{slug}-criteria`) is one criteria set; score against its own lane.
+  plus the shared `campaign:{slug}-criteria`) is one criteria set; each candidate is checked against its own lane.
 - **One pool per lane.** Every finding carries `detail.lane`; each lane's target, in
   `campaign:{slug}-pool`, is three times its need. Fill the named lane, or the
   emptiest lane first when none is named, and stop each lane at its target. The dedupe set
@@ -542,26 +526,20 @@ Everything above applies, with these changes:
 - **The cadence is the standing approval** for the marketplace and paid lookups on this
   campaign, in interactive runs too (SKILL.md, **Guardrails**). The weekly sync never launches
   discovery; it runs when the CM picks it.
-- **The fit score is the campaign's match score.** Score every candidate with the one procedure
-  in **CAS campaign**, **Creator Selection**, **The match score**, against their lane's
-  concept, with the weights and settings in `match` in `campaign:{slug}-cas` (read it and `-terms` for this
-  campaign only), so the shortlist and the campaign page show the same number for the same
-  inputs. When `match` has a `basis`, the page says
-  "Weights tuned {date} from {n} client decisions" in its About this data, else "Default weights". Budget vs target uses **Rates and terms**, **Expected cost** (the
-  roster's offer, counter or agreed fee for a creator carried from an earlier round, else the
-  calculator's target plus the uplift) and **Target rate**. The candidates' `roster` findings on the
+- **No match score.** Atlas's casting tools may return a match score for a creator; discovery
+  never shows it, sorts by it, compares it with a line, or writes it into a finding. Each lane's
+  candidates are checked against the lane's criteria as **The evidence on each candidate** says,
+  with the lane record (`campaign:{slug}-lane-{lane}`) and `campaign:{slug}-criteria` as the
+  criteria. The expected cost (**Rates and terms**, **Expected cost**: the roster's offer, counter
+  or agreed fee for a creator carried from an earlier round, else the calculator's target plus the
+  uplift) is an agency-only detail, never a criterion. The candidates' `roster` findings on the
   `cas-campaign-{profile}-` prefix, across the brand's campaigns, give those fees and past work.
   Past paid partners are a plain count here; the category read is vetting's (**Creator vetting**,
-  **Creator-ads lanes**), and the campaign page uses it once vetting has screened the lane.
-  Write the result in `detail.match` (`{score, band, factors, without, conflict, pastDeals,
-  weights, scoredAt}`) with `fitScore` equal to `score`, and show the band and any competitor
-  line on the card. The page shows the date of the run, and its strong and weak signals rank the
-  lane's own pool. The dormant account cap (50 with no posts in the last 30 days) is part of
-  that procedure. Discovery runs before the camera screen, so the score carries "Scored without
-  talks to camera: no read yet" unless the finding's copied `talksToCamera` holds a read. Competitor
-  work never changes the score: under `"flag"` the card shows "Works with {competitor}", and
-  `"exclude"` leaves the creator out (**Excluded and no Instagram**). A creator with no hook rate
-  stays in the pool, scored without it. The rubric in **Scoring** is for other campaigns.
+  **Creator-ads lanes**). Discovery runs before the camera screen, so talks to camera shows "No
+  read yet" unless the finding's copied `talksToCamera` holds a read. Under `"flag"` the card
+  shows "Works with {competitor}" with the post, and `"exclude"` leaves the creator out
+  (**Excluded and no Instagram**), as the CM set it. A creator with no hook rate stays in the pool
+  with "No data" for it.
 - **Casting words.** The casting keywords and target cities are `casting` in the lane record
   (the campaign page's edits are pulled into it), used as saved, else derived from the lane's
   persona and casting filter: phrases specific to the lane, never a common phrase on its own
@@ -602,8 +580,6 @@ Everything above applies, with these changes:
   - Contact route: "Email on profile" when `instagram.email` is held, else "Partnership
     messages on" when `instagram.isPaidPartnershipMessagesEnabled` is true, else "No route in
     Atlas"
-  - Meta recommends: `detail.recommendationTypes` as chips in plain words ("High ad
-    performance", "Most ads experience", "Similar brands"); left out when empty
 
   Project the leaf paths above that are not card fields, per **Creator brief**, **Atlas quirks**. A
   figure Atlas does not hold shows "Not in Atlas", never a guess. Atlas gives no period for
@@ -611,7 +587,7 @@ Everything above applies, with these changes:
   plain line: "Hook rate is not available on TikTok."
 - **The page groups by lane.** Each card's `group` is "{lane} · #{number}", the cards follow the
   order the lanes were saved, and each lane's persona and "{undecided} of {target}" is a
-  `sections.kpis` tile. Inside a lane, tiers and fit score sort as above. Numbering still runs
+  `sections.kpis` tile. Inside a lane, tiers and the chosen order apply as above. Numbering still runs
   from 1 across the whole page. The file name "<Brand> Creator Discovery: <Campaign>" stays. The
   run's left-out creators close the page as **Excluded** (**Excluded and no Instagram**).
 - **Decisions come from Gate 2**: the main thread writes the verdicts when it closes (**CAS
@@ -663,8 +639,8 @@ else tier 5. The `source` names the pass:
 performance`.
 
 **Provenance, not points.** Record `detail.recommendationTypes` (every ranking that returned the
-candidate); a creator two passes return is written once, with the first pass's source. They add
-nothing to the fit score.
+candidate) as provenance only; a creator two passes return is written once, with the first pass's
+source. It is never shown on a card as a label on the creator.
 
 **In the summary.** Per lane: which passes ran and how many creators each returned. A pass that
 returned nothing is named under Gaps as a gap line, never as an error.
@@ -700,7 +676,7 @@ Read only; no credits. Every call is per campaign network (a `network` filter).
 
 Each is tier 4 with `source` `Atlas posts: "{keyword}"` (their keyword with the most matching
 posts) and `detail.matchingPosts`, their bucket in the all-keyword call, so a post matching two
-keywords counts once; the card's `details` show both. They are scored like every other candidate.
+keywords counts once; the card's `details` show both. They are read like every other candidate.
 
 **In the summary.** Per lane: talkers added, and those left out per reason, each under the
 first check it fails: no creator record, outside the band, no persona word in the bio, under the
@@ -713,14 +689,14 @@ active `creator:*` reject record for this brand (**Rules** above, brand-wide rej
 or, under `match.competitors` `"exclude"`, their bio, past paid partners or a partnership marked
 post names a saved competitor. Under `"flag"` (the default) a competitor's creator enters the
 pool with the "Works with {competitor}" Badge. Under `"exclude"`, the competitor check runs on
-the pool when the quota is set, and the step 5 re-score marks each match `detail.excluded` (the
-reason), so it holds no slot (**The pool**) and is never screened or vetted. A re-score under `"flag"` writes it again without `excluded`.
+the pool when the quota is set, and the step 5 re-read marks each match `detail.excluded` (the
+reason), so it holds no slot (**The pool**) and is never screened or vetted. A re-read under `"flag"` writes it again without `excluded`.
 
 The page closes with the Excluded creators (this run's left-out ones and the pool's
-`detail.excluded` ones), after the lanes, in the Shortlist's `no`
-group, which a lanes page names `"no": "Rejected or excluded"`: one `verdict` `no` card each, no
-image or thumbs, `group` "Excluded · {lane} · {step}" (its `source`, the original one for a pool candidate), `reason` "Rejected
-under the team's saved call: {reason}" or "Works with {competitor}". They are cards; only past the
+`detail.excluded` ones), after the lanes: one card each, `group` "Excluded · {lane} · {step}" (its
+`source`, the original one for a pool candidate), `summary` "Left out under the team's saved
+decision: {reason}" or "Left out under the campaign's competitor setting: works with
+{competitor}", with that decision as the card's `decision`. They are cards; only past the
 100-card cap do they fold, first, per **The living page**. The chat reply's `Excluded:` list names
 them all. Saved rejects no step returned stay off it. The page is the agency's, never the client's.
 

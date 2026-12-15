@@ -176,8 +176,8 @@ asks to see one, or a flow publishes a page.
 | Main thread, the user asked to see cards, and the host draws no widget (a terminal, a plain-text host) | The **Markdown fallback** below | None; post links only |
 | Main thread, 7 or more creators the user wants kept, or the user asks for a page | Published page (**Visual output**, Pages); more than 12 leads with a chart | Embedded, **Images** |
 | Agents (brief, discovery) | Inside the agent's published page | Embedded, **Images** |
-| One creator's full profile or portfolio view | Published page: the creator and the fit call, with the evidence below (**Creator profile**) | Embedded, **Images** |
-| The CAS campaign page (**CAS campaign** **1d**) | Published page, one card per creator, with the concept as the first flow chip and the "Hook post" and "Paid partnership" marks on its thumbnails; the same card, without thumbnails, sits in the creator viewer's **Profile**, after the match and the concept (**CAS campaign**, **Creator Selection**, **The creator viewer**) | Embedded, **Images** |
+| One creator's full profile or portfolio view | Published page: the creator and the evidence against the brand's criteria, with no call (**Creator profile**) | Embedded, **Images** |
+| The CAS campaign page (**CAS campaign** **1d**) | Published page, one card per creator, with the concept as the first flow chip and the "Hook post" and "Paid partnership" marks on its thumbnails; the same card, without thumbnails, sits in the creator viewer's **Profile**, after the concept (**CAS campaign**, **Creator Selection**, **The creator viewer**) | Embedded, **Images** |
 
 The plugin never builds a creator card as an inline widget, and never calls `show_widget` for
 one. Agents never call `lookup_creators` or `lookup_posts` to draw a card; only the main thread
@@ -225,11 +225,11 @@ rather than set to null.
 
 ```json
 [{"handle":"…","network":"instagram","name":"…","descriptor":"…","avatarUrl":"…",
-  "topics":["…","…"],"topicsMore":2,"audience":"…","fit":92,
+  "topics":["…","…"],"topicsMore":2,"audience":"…",
   "channels":[{"network":"instagram","followers":"3.1K","primary":true,
     "stats":[{"value":"3.1K","label":"Followers"}],
     "posts":[{"url":"…","thumbUrl":"…","video":true,"alt":"…"}]}],
-  "flowChips":["#1","Tier 3"],"badges":["…"],"safety":{"title":"Brand safe","note":"No flags","tone":"ok"},
+  "flowChips":["#1","Tier 3"],"badges":["…"],"safety":{"title":"No red line posts","note":"in 24 analyzed","tone":"ok"},
   "sentiment":{"pct":88,"tone":"ok"}}]
 ```
 
@@ -512,10 +512,9 @@ fill in from web copy. The one exception is the header row, which always shows.
 | Subtitle | `{SUBTITLE}` | Name · descriptor, per **Subtitle** below | No name and no descriptor: leave the line out |
 | Topics | `{TOPICS}`, `{TOPICS_MORE}` | Top two `analysis.aestheticTags` by post count across the 12 posts, or `youtube.youtubeTopicCategories` | Count tags case-insensitively and show each in its most common spelling. A tag must appear on 3 or more posts. `+N` counts the other tags that pass; omit when zero |
 | Audience | `{AUDIENCE}` | Instagram: `instagram.creatorEngagedAccountsBreakdowns` (engaged accounts, top gender share, top age band). TikTok: `tiktok.audienceGenders` and `tiktok.audienceAges` with the follower count | Only when a gender or age breakdown has results; they are often empty. Format `33.4K, Female 79%, 25-34` |
-| Fit ring | `{FIT}` | The fit score the current flow computed or read from Atlas (discovery `fitScore`); in a CAS campaign, the stored match score (**CAS campaign**, **Creator Selection**, **The match score**) | Only a 0 to 100 score from a stated rubric. Flows without one leave the ring out; the brief shows its Strong or Partial read as a badge instead |
 | Network chips | `{CHIPS}` | One chip per entry in `channels` with its `followersCount` | Only when there are two or more channels. The primary one is `aria-selected="true"` |
 | Badges | `{BADGES}` | See **Badges** below | Flow chips, then up to two card badges, then an outline `+N` chip |
-| Brand safety tile | `{SAFETY}` | `analysis.brandSafety` on the posts, plus the flow's **safety** risk flags only | Needs 3 or more analyzed posts, or a safety flag. See **Brand safety** below |
+| Brand safety tile | `{SAFETY}` | `analysis.brandSafety` on the posts, plus the flow's red line posts only | Needs 3 or more analyzed posts, or a red line post. See **Brand safety** below |
 | Sentiment tile | `{SENTIMENT}` | Sum of `commentSentimentBreakdown.positive.count` over the sum of positive, neutral, and negative counts, across the posts | Needs 20 or more classified comments. Label "{pct}% positive" / "Comments". Success tone at 70% and up, neutral from 40% to 69%, warning below 40% |
 | Stats | `{STATS}` | Per network, below | Two or three cells; drop a cell with no data |
 | Thumbnails | `{THUMBS}` | Three posts: the flow's evidence posts first, then the most recent | `media.mediaUrl`, falling back to `media.thumbnailUrl` (the full-size poster on video), per **Images**. Play glyph on video. Each links to its permalink |
@@ -524,8 +523,8 @@ fill in from web copy. The one exception is the header row, which always shows.
 **Badges.** Two kinds, in this order:
 
 1. **Flow chips**, which never count toward the limit: the discovery shortlist number (`#12`)
-   and tier (`Tier 3`, or `Added by team`), the brief's `Strong fit` / `Partial fit`, or
-   `Accepted`. Source goes in `{DETAILS}`, not a chip.
+   and tier (`Tier 3`, or `Added by team`), or the team's recorded decision (`Accepted`). A card
+   never carries a call, a score, or a fit label on the creator. Source goes in `{DETAILS}`, not a chip.
 2. **Card badges**, at most two shown: "Competitor" (only when the user asked about a
    `competitor` handle; one is never carded as a candidate), "Repeat partner" (a `partner`
    calibration names the handle, or discovery tier 1), "Verified", then `instagram.badges`.
@@ -533,17 +532,20 @@ fill in from web copy. The one exception is the header row, which always shows.
    words, then drop case-insensitive duplicates. The rest go into the `+N` chip, whose
    `title` lists them.
 
-**Brand safety.** The tile answers one question: is this creator's content safe for the brand?
+**Brand safety.** The tile reports facts about the creator's posts, never a judgment of the
+creator: which of the posts read hit a brand-safety category or one of the brand's red lines.
 
 - Count **n** = the Atlas categories rated anything but `Low Risk` on any of the posts, plus the
-  flow's safety flags: a brand red line match, a competitor mention, and on a content review
+  flow's red line posts: a brand red line match, a competitor mention, and on a content review
   page only, a hard-rule hit (`review:` keys never count anywhere else).
-- n = 0 with 3 or more analyzed posts: "Brand safe" / "No flags", success tone.
-- n ≥ 1: "{n} flag" or "{n} flags" / the first one's short name (≤ 4 words, e.g. "Profanity",
-  "Competitor mention"), warning tone. All of them go in `{DETAILS}` under "Flags".
-- Fewer than 3 analyzed posts and no safety flag: leave the tile out.
-- Every other risk flag (dormant, no contact route, near the follower ceiling, an engagement
-  pattern) is not a safety question. It goes in `{DETAILS}` under "Notes" and never in the tile.
+- n = 0 with 3 or more analyzed posts: "No red line posts" / "in {k} analyzed", neutral tone.
+  Never "safe".
+- n ≥ 1: "{n} red line post" or "{n} red line posts" / the first one's short name (≤ 4 words, e.g.
+  "Profanity", "Competitor mention"), warning tone. Each goes in `{DETAILS}` under "Red line
+  posts", with its link.
+- Fewer than 3 analyzed posts and no red line post: leave the tile out.
+- Everything else (dormant, no contact route, near the follower ceiling) is a fact for `{DETAILS}`
+  under "Notes", never in the tile.
 
 **Subtitle.** `{name} · {descriptor}`, both taken from Atlas text, never written fresh.
 
@@ -618,9 +620,6 @@ tiles keep their semantic colors (**Theme**, **Creator card**).
 .ac-line>svg{color:var(--ac-muted)}
 .ac-line .ac-clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-line .ac-more{color:var(--ac-muted);flex-shrink:0}
-.ac-fit{width:44px;height:44px;border-radius:999px;border:2px solid var(--ac-brand);color:var(--ac-brand);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
-.ac-fit b{font-size:14px;font-weight:600;line-height:16px}
-.ac-fit span{font-size:9px;font-weight:500;line-height:10px;text-transform:uppercase;letter-spacing:.02em}
 .ac-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ac-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--ac-border);background:var(--ac-card);color:var(--ac-fg);font:inherit;font-size:12px;font-weight:500;cursor:pointer}
 .ac-chip[aria-selected="true"]{background:var(--ac-brand);border-color:var(--ac-brand);color:var(--ac-on-brand)}
@@ -676,7 +675,6 @@ rule in the data table says so, and drop the comments themselves. Repeat `.ac-ne
       <!-- if topics --><div class="ac-line">{ICON_TAG}<span class="ac-clip">{TOPICS}</span><span class="ac-more">{TOPICS_MORE}</span></div>
       <!-- if audience --><div class="ac-line">{ICON_USERS}<span class="ac-clip">{AUDIENCE}</span></div>
     </div>
-    <!-- if fit --><div class="ac-fit" title="Fit score"><b>{FIT}</b><span>fit</span></div>
   </div>
 
   <!-- if 2+ channels -->
@@ -729,7 +727,7 @@ ad figures in `{DETAILS}`, one `<dt>`/`<dd>` pair each, in this order and with t
 | Label | Value |
 | ----- | ----- |
 | Hook rate | Rate, one decimal |
-| Talks to camera | From `detail.adFigures.talksToCamera`, which `atlas-camera-screen` writes: "{score}/100 ({n} posts)"; "Not enough analysed posts ({n})" when its `score` is null (under the campaign's minimum, `minPosts` in `match.talksToCamera`, default 20); "—" with no read |
+| Talks to camera | From `detail.adFigures.talksToCamera`, which `atlas-camera-screen` writes: "Speaks in {speech}%, to camera in {toCamera}% of {n} analysed videos"; "Not enough analysed posts ({n})" under the campaign's minimum (`minPosts` in `match.talksToCamera`, default 20); "—" with no read |
 | Reels interaction rate | Rate, one decimal |
 | Past paid partners | Up to five names, comma separated |
 | Partnership readiness | Ready, Partly, or Not yet |
@@ -739,7 +737,6 @@ ad figures in `{DETAILS}`, one `<dt>`/`<dd>` pair each, in this order and with t
 | Engaged accounts (Meta) | Number, card number format |
 | Category | One chip; add "matches your interest filter" or "outside your interest filter" when the search sent one |
 | Contact route | Email on profile, Partnership messages on, or No route in Atlas |
-| Meta recommends | One chip per ranking: High ad performance, Most ads experience, Similar brands. Leave the pair out when there are none |
 
 Chips inside a `<dd>` are `<span class="ac-badge ac-outline">` in a `<span class="ac-badges">`.
 Talks to camera aside, a figure Atlas does not hold reads "Not in Atlas", never a guess. Never add a period to views or
@@ -772,7 +769,7 @@ For a host that draws no widget, when the user asks to see cards. One block per 
 leave-out rules, post links and no images:
 
 ```markdown
-**@{HANDLE}** · {SUBTITLE} · Fit {FIT}
+**@{HANDLE}** · {SUBTITLE}
 {NETWORK} {FOLLOWERS} · {STAT_2_LABEL} {STAT_2} · {STAT_3_LABEL} {STAT_3}
 {SAFETY_TITLE} ({SAFETY_NOTE}) · {SENTIMENT_PCT}% positive comments
 {BADGE_1} · {BADGE_2} · Recent: [post 1]({POST_URL}) · [post 2]({POST_URL}) · [post 3]({POST_URL})
