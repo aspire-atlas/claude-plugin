@@ -1,0 +1,1 @@
+../../aspire/assets/aspire-animated-small.svg.md
