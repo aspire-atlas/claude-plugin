@@ -77,7 +77,9 @@ they cite a section by its bold name, and this table says where it lives.
    when a returned name contains `aspire_atlas` or `atlas__` (any case) and that prefix has
    `get_status`. A bare `atlas` match is not enough: it also matches Atlassian. Ignore any name with
    `organization_admin`. A prefix whose only tools are `authenticate` and `complete_authentication`
-   is not signed in.
+   is not signed in. The search finds only names containing `aspire_atlas`, so when it finds no
+   live prefix, also scan the deferred tool list in context for names with `atlas__` (a server
+   registered under another name, such as `mcp__atlas__get_status`) by the same rules.
 2. Live: load this run's tools in one `ToolSearch` `select:` call under that prefix (**Atlas
    tools**, The tools), say in one line that Atlas is connected, and go to 2.
 3. Not live: if `ListConnectors` is available, call it once with keywords `["aspire"]` (never
@@ -109,7 +111,9 @@ they cite a section by its bold name, and this table says where it lives.
    than one: attended, ask which brand; unattended, publish the setup-needed page and stop, never
    asking.
 5. **Accounts.** A profile with no connected account goes to **Onboarding**, 2. A lapsed account is
-   named in one line with an offer to reconnect it.
+   named in one line with an offer to reconnect it. A scheduled run does neither and never asks:
+   with no connected account, or a lapsed one, it publishes the setup-needed page saying which and
+   stops (**Unattended runs**).
 
 ## Status
 
@@ -174,7 +178,8 @@ A scheduled task runs `/aspire-atlas` in a fresh session with nobody there. It:
   (`lookup_creators`, `lookup_posts`, `search_creator_marketplace`, `start_business_discovery`);
 - reads only what Atlas already holds, and writes and delivers only what the saved setup approved;
 - finds the brand its prompt names by exact profile name (**Organization and brand profile**, 4);
-- with no single matching profile, setup missing or the sign in lapsed, publishes a one-card page "{brand}: setup needed"
+- with no single matching profile, no connected account, a lapsed account, setup missing or the
+  sign in lapsed, publishes a one-card page "{brand}: setup needed"
   (**Page**, the no-data variant), saves nothing, and ends with "Run /aspire-atlas to finish
   setup.";
 - runs only **Reports** and **Listening**. Discovery, vetting and content review need a person.
