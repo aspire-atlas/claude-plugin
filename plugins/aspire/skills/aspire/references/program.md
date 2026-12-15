@@ -639,8 +639,8 @@ data. All four follow these rules:
 - **Caps.** The fill refuses a list over its cap, so cut before filling: `actions` 12,
   `decisions` 6, `sections.steps` 20, `sections.kpis` 12, `evidence` 10, `drafts` 5, `gaps` 3, and six bars in a
   chart. Past a cap, the last item counts the rest and says where they are ("and 14 more lines,
-  in the team view"). `sections.creators` holds 100 cards: keep No, then Maybe, then Yes, and
-  count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
+  in the team view"). `sections.creators` holds 100 cards: keep the first 100 in the page's
+  stated order and count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
   is cut to 15 and "…". `title` holds 90 characters: cut a long program name at a word.
 - **What the template does not carry.** These pages leave out:
   - per-viewer done marks: an item leaves its list when a later run finds it handled;
@@ -650,9 +650,12 @@ data. All four follow these rules:
   - a file download from the page;
   - the text of a draft: `drafts` names each one and what it waits on, and the text is in the
     chat summary, the `draft` finding, and the mailbox draft when one was made.
-- **Creator cards** (`sections.creators`) need a `verdict`. Each reference says what yes, maybe
-  and no mean on its page, one `method.notes` line says it on the page, and every Maybe carries
-  the question that would settle it.
+- **Creator cards** (`sections.creators`) hold the evidence and no call on the creator: a
+  `summary` of the facts in words, the `stats` with their sources, a neutral `group` such as the
+  program type, and the `decision` a person recorded, when there is one. Each reference names a
+  neutral order for the cards (program type, then handle A to Z; renewal date; the order the user
+  chose), one `method.notes` line says it on the page, and an open question about a creator is a
+  `decisions` item, never a line on the card.
 - **Accounts.** Every creator or post on a card is in `scope.accounts` and has its
   `footer.freshness` entry (`skills/page-standard/SKILL.md`, section 9).
 - **Proposed and saved.** In a `propose` pass, a line the user has not approved yet starts with
