@@ -16,6 +16,21 @@
 
 PLUGINS_MARKETPLACE=.claude-plugin/marketplace.json
 
+# The directory edition: the plugin submitted to the Anthropic plugin directory, written compactly to
+# stay under the directory's text limit for organizations that are not Verified. It skips aspire's page
+# pipeline and agents, so the checks that require those hand it to scripts/check-directory-edition.sh,
+# which holds its own rules (docs/PLUGIN-LIFECYCLE.md, section 14).
+DIRECTORY_EDITION=aspire-atlas
+# Its folder, read directly: on main its entry is held back until its first release, so plugin_src fails.
+DIRECTORY_EDITION_SRC=plugins/$DIRECTORY_EDITION
+plugin_is_edition() { [ "$1" = "$DIRECTORY_EDITION" ]; }
+# For a check whose rules the edition replaces: true for the edition, after saying so. $2: what it lacks.
+#   edition_handoff "$p" "agents" && continue
+edition_handoff() {
+  plugin_is_edition "$1" || return 1
+  echo "     $1: the directory edition ships no $2; scripts/check-directory-edition.sh holds its rules"
+}
+
 # Plugin names in marketplace order. $1: another marketplace.json (default: this one).
 plugin_names() { jq -r '.plugins[].name' "${1:-$PLUGINS_MARKETPLACE}"; }
 
