@@ -20,8 +20,12 @@ order the team chose. A bold section name is another part of this skill (`SKILL.
 
 Read brand memory once (`get_brand_context`, `includeSuperseded: true`). Setup is done when
 `vetting:criteria` and `vetting:order` are saved and `vetting:safety-scope` and `vetting:hard-rejects` are
-saved or declined. A run against a campaign's criteria (3) needs only the order. Ask the missing ones,
-one per call, then confirm once: "Save this vetting setup for {brand}? Every teammate's vetting will
+saved or declined. A run against a campaign's criteria needs only the order, so the basis comes
+first: when setup is not done and a `campaign:*-criteria` is saved, ask "Vet them against what?"
+before any V question ({brand}'s own vetting criteria / The {campaign} campaign's criteria, one per
+saved campaign, up to two); a campaign the user already named is the answer. A campaign answer asks
+only V2 when it is missing and is not asked again in 3. Otherwise ask the missing ones, one per
+call, then confirm once: "Save this vetting setup for {brand}? Every teammate's vetting will
 use it." Write each as `guideline`, `appliesTo: ["creator-vetting"]`, `provenance: "interview"`.
 
 | # | Question | Options | key, detail body |
@@ -56,8 +60,8 @@ what was found ("42 rows: 38 Instagram, 11 TikTok, 3 with no handle"). Then for 
 1. `search_creators` with a `terms` filter on `username` per network (100 a call) to see which
    creators Atlas holds.
 2. One `AskUserQuestion` call with up to three questions:
-   - "Vet them against what?" {brand}'s vetting criteria (Recommended) / The {campaign} campaign's
-     criteria (one per saved `campaign:*-criteria`, up to two).
+   - Unless 1 already settled it: "Vet them against what?" {brand}'s vetting criteria (Recommended) /
+     The {campaign} campaign's criteria (one per saved `campaign:*-criteria`, up to two).
    - Only when some are missing: "{n} of these creators aren't in Atlas yet. Fetch them?" Fetch them
      (Recommended) (description: "Atlas looks up each account and its recent posts, which may use
      Atlas credits.") / Only vet the ones Atlas holds. This answer is the approval for
