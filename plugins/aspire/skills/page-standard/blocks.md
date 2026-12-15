@@ -234,8 +234,7 @@ The default tokens name the Atlas fonts. A page that keeps them loads them befor
 .pb-split-rule{display:flex;align-items:center;gap:12px;color:var(--muted);font:500 .72rem var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
 .pb-split-rule::before,.pb-split-rule::after{content:"";flex:1;border-top:1px solid var(--border)}
 .pb-split-detail{display:grid;gap:28px}
-/* tallies, groups, structure strips */
-.pb-bar span.pb-ok{background:var(--pb-ok)}.pb-bar span.pb-warn{background:var(--pb-warn)}.pb-bar span.pb-bad{background:var(--pb-bad)}.pb-bar span.pb-flat{background:var(--pb-flat)}
+/* groups, structure strips */
 .pb-stat{display:flex;gap:10px;align-items:baseline;margin:0}
 .pb-stat b{font:700 1.5rem/1 var(--font-display);color:var(--brand-ink)}
 .pb-insight-summary ul{margin:0;padding-left:18px;font-size:.92rem}

@@ -867,9 +867,8 @@ def test_plan(t):
             '<th>Test</th><th>One variable</th><th>Cuts</th><th>Judged on</th><th>Hypothesis</th><th>Rule after %s</th></tr></thead>'
             '<tbody>%s</tbody></table>%s</section>' % (e(t["runs"]), rows, means))
 
-def evidence(data):
+def evidence(data, year):
     sec, out = data.get("sections", {}), []
-    year = int(data["footer"]["updated"][:4])
     creators = sec.get("creators", [])
     if creators and data["template"] == "shortlist":
         out.append('<p class="pb-muted" data-order>In order of %s, as you chose. Nothing here scores or ranks a creator: each card shows the evidence, and the decision is yours.</p>'
@@ -1375,7 +1374,7 @@ def page(data, d):
             '<div class="pf-head"><div><p class="pb-label">%s</p><div class="pf-chips">%s</div></div><span class="pf-mark">%s</span></div>'
             % (e(data["title"]), "".join(chips), mark),
             scope(data), answer(data), team_part(data), insights(data), actions(data, year), decisions(data, year),
-            approvals_part(data), form_part(data), evidence(data), method(data), gaps(data), drafts(data), footer(data, year),
+            approvals_part(data), form_part(data), evidence(data, year), method(data), gaps(data), drafts(data), footer(data, year),
             "</main>", live_script(data), "</body></html>"]
     return "\n".join(head + body).encode("ascii", "xmlcharrefreplace").decode("ascii")
 
