@@ -133,7 +133,7 @@ Rules:
   and networks, `pass: propose`, W1 and W2, anything the user named (launch date, products,
   markets, fulfillment, owner, commission), `connections`, and `recipient`, ending with the
   decision-audit line. No confirmation is needed: `propose` writes nothing. Then relay the page
-  link, the headline, one readiness line per shop, the first three steps, and the top creators
+  link, the headline, one readiness line per shop, the first three steps, and the creators
   by name, in text (keep the agent's `creator-cards` block; cards only on request, per
   **Creator card**, **Cards in chat**), and ask W3 and W4. After W4, launch
   again with `pass: record`, the `shops-packet`, and the answers, relay what was written, and

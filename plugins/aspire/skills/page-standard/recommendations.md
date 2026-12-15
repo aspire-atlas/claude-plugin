@@ -53,7 +53,7 @@ a month your terms set for 15%. Cost: +5 points on USD 3,240 a month is about US
 (estimate, from October's revenue)." A change for a named person is the reader's decision, shown
 with the evidence against the brand's own terms, never the agent's call.
 
-Bad: "Raise commission 5 points for the top affiliates." It names no amount, no period, and no
+Bad: "Raise the commission 5 points." It names no amount, no period, and no
 basis, so nobody can approve it against a budget.
 
 ## A two-sided effect is a trend to watch

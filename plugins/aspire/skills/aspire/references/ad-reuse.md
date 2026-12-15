@@ -47,7 +47,7 @@ both are passed by default. Detail lives in this file. For one post, use
    `AskUserQuestion` whether to save it (Save the account map (Recommended) / Not now). On yes,
    write it per this file, **Account map record**: `append_calibration` when none
    is saved, or `supersede_calibration` with the saved record's `ifVersion` to add new accounts.
-3. Relay the page link, the top patterns, the top candidates by name in text per **Visual
+3. Relay the page link, the top patterns, the top candidate posts by name in text per **Visual
    output** (the posts are drawn only when the user asks to see them), the rights line, and the
    agent's `off-page` block per **Page**, **What the page leaves to the chat summary**. Say plainly that usage rights for creator posts are not held
    in Atlas unless a brief or record says otherwise. When the user asks to see the ads a
@@ -372,7 +372,7 @@ publishes two pages. What goes in each field:
   - `so` is "So Atlas recommends": the action, naming the cut, the brief, or the test it changes
     ("Open every cut on the product."). Hedges go here, never in the claim.
 - **`sections.posts`, the posts Atlas recommends**: one card per recommended candidate
-  (recommended candidates follow the agent's top candidates rule: up to five, at most three from
+  (recommended candidates follow the agent's top candidate posts rule: up to five, at most three from
   a path unless the other path has fewer than two). `group` is `Found` or `Briefed`, found first,
   never mixed, and never compare organic traction across them (**Candidate pool**, **Two
   paths**). Each card holds:

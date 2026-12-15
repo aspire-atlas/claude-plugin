@@ -557,8 +557,9 @@ Everything above applies, with these changes:
   for: `hookRate`, `reelsInteractionRate`, `pastPaidPartners` (the names), `partnershipReadiness`
   ("Ready", "Partly" or "Not yet"), `isPaidPartnershipMessagesEnabled`, `views`, `interactions`,
   `reach`, `engagedAccounts`, `category` and `contactRoute` (the route in words, never the
-  address). One more key, `talksToCamera` (`{score, speech, toCamera, explainer, analysedPosts,
-  totalAnalysed, weights, minPosts, maxPosts, scoredAt}`), is the camera screen's read: discovery
+  address). One more key, `talksToCamera` (`{speech, toCamera, explainer, analysedPosts,
+  totalAnalysed, minPosts, maxPosts, scoredAt}`; an older read's `score` and `weights` are never
+  shown), is the camera screen's read: discovery
   never writes it, and copies it unchanged into any new version of a finding that holds one. `get_cas_selection` reads them for the selection widget; it also accepts the
   Instagram names `reelsHookRate`, `pastBrandPartnershipPartners`, `totalViews`,
   `accountInteractions`, `creatorMarketplaceReach` and `creatorEngagedAccounts`, so a finding

@@ -81,7 +81,7 @@ exactly, and render for the primary lens per **Rendering for a lens**.
    median. Count the candidates with measured data.
 5. Read and frame each candidate per **What to read per candidate**. View every frame
    extracted, and note what each shows and its timecode for the frame pairs in step 8.
-6. Score each candidate per **Hook score**. Score Retention from the first level in
+6. Score each candidate post per **Hook score**. Score Retention from the first level in
    **Retention levels** that has data, and label it "Measured", "Creator average, not this
    post", or "Proxy" on the card and in the finding. Cite any measured early rate per **Hook
    evidence**; numbers decide the hook score, frames decide the pattern tag. Report each
@@ -113,10 +113,10 @@ exactly, and render for the primary lens per **Rendering for a lens**.
 ## Output to the main thread (under 250 words)
 
 - The page link, on its own line.
-- Headline: the top pattern and the top candidate, in one sentence.
+- Headline: the top pattern and the top candidate post, in one sentence.
 - Top patterns: up to three, each with its median hook score, median retention and level mix,
   or "not measurable yet".
-- Top candidates: up to five, found first, then briefed; at most three from a path unless the
+- Top candidate posts: up to five, found first, then briefed; at most three from a path unless the
   other path has fewer than two (9 found and 1 briefed gives 4 and 1), each with its rank within its path (F1, F2, B1),
   its path, hook score, retention
   level (Measured, Creator average, or Proxy), pattern, and the first cut's timestamps.
@@ -142,7 +142,7 @@ exactly, and render for the primary lens per **Rendering for a lens**.
   "Gaps" (every gap when the page is for a client, and the creator watch-time gap). Leave out a
   heading with nothing under it, and the block when it would be empty.
 - Visual payload, after the off-page block, as a fenced JSON block labelled `visual-data`: the same
-  top five candidates, in the same order, with `permalink`, `mediaUrl`, `thumbnailUrl`, `profilePictureUrl`,
+  top five candidate posts, in the same order, with `permalink`, `mediaUrl`, `thumbnailUrl`, `profilePictureUrl`,
   `postedAt`, `mediaProductType`, caption excerpt (120 chars), path, hook score, pattern, `retentionSource`, and the
   metric values used. Project `media.mediaUrl`, `media.thumbnailUrl` and
   `instagram.account.profilePictureUrl` in `search_posts` to fill it. The main thread answers

@@ -30,8 +30,8 @@ review posts or creators, answer in text:
 
 - Up to three points, each naming the creator or post and the number behind it.
 - The next step, in one line.
-- One link: the page, when the flow published one. With no page, the top creator's profile
-  or the top post.
+- One link: the page, when the flow published one. With no page, the first creator's profile
+  or the first post.
 
 Text is the default on every host. A card, an image, or a chart appears in chat only when the
 user asks to see it ("show me the cards", "show the posts", "show me @handle's card", "chart

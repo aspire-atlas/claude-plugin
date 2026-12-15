@@ -74,7 +74,7 @@ It reuses the checks of other flows rather than defining its own:
 | Mode | Who runs it | Reads | Writes (with approval) |
 | ---- | ----------- | ----- | ---------------------- |
 | `check` | The user, or the Program manager's "Check posts" | Setup records, working state, Atlas posts, posts the user pasted | `propose`: nothing. `record`: `deliverable`, `roster`, `draft`, and the tracker `page` finding, only what T1 and T3 approved |
-| `run: unattended` | The scheduled "Atlas program posting check" (P9 "Daily posting check") | The same, Atlas only | `deliverable` findings from strong matches and from the date alone (late, missing), and the tracker `page` finding when missing. Publishes the page and posts to the saved routing |
+| `run: unattended` | The scheduled "Atlas program posting check" (P9 "Daily posting check") | The same, Atlas only | `deliverable` findings from `strong` matches and from the date alone (late, missing), and the tracker `page` finding when missing. Publishes the page and posts to the saved routing |
 | `sample` | Anyone, before running it for real | Nothing | Nothing. Publishes the sample page |
 
 `check` runs in two passes. **Pass `propose`** reads, builds the owed list, matches, checks,

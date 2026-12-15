@@ -90,7 +90,7 @@ Read these before starting:
    the result packet's `questions` as one picker, "Build (Recommended)", "Change", and "Widen", and
    build nothing in that pass. A relaunch that carries the approved storyline builds it; a repeat run
    of the same page skips this step. When the build's data, from any refresh or fetch in the build
-   pass, changes a bullet (another top creator, another share gap, a creator crossing the
+   pass, changes a bullet (another share gap, a creator crossing the
    minimum), follow page-standard's storyline rule
    (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 4, step 0b, and the
    `storyline.md` it names): build that bullet with what the data

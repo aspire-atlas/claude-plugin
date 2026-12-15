@@ -381,7 +381,7 @@ cites the variant and the figure, and marks where the sample is thin.
 
 ## Watching the ad that ran
 
-Tie every claim about the creative to a timestamp. Sources, best first:
+Tie every claim about the creative to a timestamp. Sources, in this order:
 
 1. The ad's own video, from `search_ads` with `groupBy` `ad`. An ad with no video says why.
 2. The creator's organic post (its transcript in Atlas, or the post). Say that the ad may run a

@@ -286,7 +286,7 @@ For each reply:
 2. **Propose the record and the next move** in one picker. The question states the record in
    plain words and where it sits on the ladder (under target, between target and max, or above
    the walk-away line): "@marco agreed at $1,700, net 14. That's between target and max. Record
-   it and draft the accept email?" Options, best first:
+   it and draft the accept email?" Options, in this order:
 
    | Reply | Record | Next move |
    | ----- | ------ | --------- |

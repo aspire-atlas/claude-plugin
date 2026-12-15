@@ -265,7 +265,7 @@ code.
 | I1 | Which creators should we contact for this launch, and why? | `team` | `atlas-creator-discovery`, then `atlas-creator-vetting` | Ready |
 | I2 | Should we work with @handle, and what would it cost? | `team` | `atlas-creator-profile` | Ready |
 | I3 | A senior leader wants this creator. I need a point of view on why not. | `leadership` (the leader who asked) | `atlas-creator-profile`, then `atlas-creator-vetting` | Ready |
-| I4 | Send the holiday brief to our top 20 creators. | `campaign` (the creators read the messages) | `atlas-creator-brief`, then `atlas-creator-outreach` | Ready |
+| I4 | Send the holiday brief to the 20 creators on our holiday list. | `campaign` (the creators read the messages) | `atlas-creator-brief`, then `atlas-creator-outreach` | Ready |
 | I5 | Which of the creators we seeded actually posted? | `team` | `atlas-deliverable-tracker` | Ready |
 | I6 | How did the program do this quarter? Keep, grow, or cut? | `leadership` | `atlas-quarterly-signal` | Ready |
 | I11 | How is the program doing this month, and what should I change? | `team` | `atlas-program-dashboard` | Ready |
