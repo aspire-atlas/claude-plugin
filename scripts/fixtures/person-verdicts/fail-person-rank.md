@@ -15,3 +15,4 @@ it will rank program creators and creators already posting about you for targete
 @dadbuildsit is the best of the pool.
 Two creators clearly outperform the rest; contact them first.
 Group the high priority creators under "Book now".
+Raise commission 5 points for the top performers and a top earner.

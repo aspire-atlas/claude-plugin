@@ -68,6 +68,8 @@ ALLOW = [
      ["person-rank"], "the fill script's person-verdict rule must refuse this takeaway"),
     ("plugins/aspire/skills/page-standard/page-fill.md", "Nothing here scores or ranks a creator: each card shows the evidence",
      ["person-verdict", "person-rank"], "the page's own line saying it scores no one"),
+    ("plugins/aspire/skills/aspire/references/affiliate.md", "Bad: \"0 affiliates newly qualified for Tier 3. Raise commission 5 points for top performers.\"",
+     ["person-rank"], "the Bad example the reference shows so it is never written"),
     ("plugins/aspire/skills/aspire/references/applicant-review.md", "Aspire's vetting field takes (`Approve`, `Maybe`, `Reject`), left blank until the team decides",
      ["person-call"], "the team's own decision: the values Aspire's vetting field takes"),
     ("plugins/aspire/skills/aspire/references/applicant-review.md", "an older record's `cant_vet` status reads as `not_enough_data`",

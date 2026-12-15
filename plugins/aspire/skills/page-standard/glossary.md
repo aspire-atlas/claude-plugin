@@ -132,6 +132,7 @@ To change what is refused, change it here; nothing else changes.
    "\\bthe (score|rating|fit|match)(e?s)? (ranks?|orders?|sorts?)\\b(?! (posts?|content|cuts?|ads?|drafts?|videos?)\\b)",
    "\\b(ranked|sorted|ordered) by (score|fit|match|rating|grade)",
    "\\bbest of (the|this|our|all|your)\\b",
+   "\\b(top|best|bottom|low)[- ](earners?|performers?)\\b",
    "\\b{who}\\W+([\\w'-]+\\W+){0,2}?outperform\\w*|\\boutperform(s|ed|ing)? (the other|other|every|all( the)?) {who}",
    "\\b(book|contact|hire|sign|cast|message|reach out to) (him|her|them|@\\w+) (first|now)\\b|\\bbook (now|first)\\b",
    "\\b(high|top|low)[- ]priority {who}|\\bprioriti[sz]e (the |these |those )?{who}"]},

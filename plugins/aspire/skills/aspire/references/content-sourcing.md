@@ -329,7 +329,7 @@ as an S2 your call: ask inside the deal, or as a paid extra.
 | `comp` | The fee (**Fees**) and, or, the product from the catalog |
 | `usage` | Usage, channels, and duration per **Proposing rights terms**, for the delivered assets |
 | `gap` | The gap it fills |
-| `hookPattern` | The pattern to use, from the library's best performers |
+| `hookPattern` | The pattern to use, from the library's best-performing posts |
 
 Shot lists and hooks draw on the library's best posts in the gap (their hook patterns and
 openings), never on a competitor's post. Never ask for a claim the brand has not made

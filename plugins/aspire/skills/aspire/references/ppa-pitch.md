@@ -176,8 +176,8 @@ side, each tinted with its group color:
   (only what Atlas or the user's answers show), how it is sourced or sequenced.
 - Closing line, bold, five words or fewer: what the group is for ("The volume group.").
 
-An earned group always says how it is earned: the best performers from the live groups graduate
-into it, and the product is picked at the read. Optional dark banner under the cards for C4's
+An earned group always says how it is earned: creators from the live groups join it when the
+brand chooses them from the results it reads, and the product is picked at the read. Optional dark banner under the cards for C4's
 constraint, per **Voice**.
 
 ### 3. The schedule

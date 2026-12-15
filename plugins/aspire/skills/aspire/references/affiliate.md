@@ -350,36 +350,25 @@ A creator's current tier is the highest tier whose rate is at or under their com
 an affiliate here**). When an export carries its own tier per affiliate, show it beside ours and
 list any that differ under data notes.
 
-**No tiers saved.** When the terms carry no `tiers` at all, propose a ladder from the program's
-own spread, as one your-call item, when 10 or more in-scope creators had orders in the period.
-With fewer, say so in one line, propose none, and use **Without a ladder** below. An empty
-`tiers` list means the user chose to have none: propose nothing unless they ask, and use
-**Without a ladder**.
+**No tiers saved.** When the terms carry no `tiers` at all, the packet asks the user for a ladder
+as one your-call item and works none out itself: no threshold comes from where the program's
+affiliates stand against each other, and no rate from outside the program's terms. An empty
+`tiers` list means the user chose to have none: ask nothing unless they ask, and use **Without a
+ladder**.
 
-1. **Tier 1** is the program's standard `commissionPct`, from any order.
-2. **Tier 2**'s threshold is the period revenue of the creator at the top quarter's edge (the 75th
-   percentile of in-scope creators with orders), rounded down to two leading digits (USD 1,040
-   becomes USD 1,000). **Tier 3**'s is the same at the top tenth's edge. When the two rounded
-   thresholds are equal, propose two tiers only: Tier 2 at that threshold, with the rate step 3
-   gives Tier 3.
-3. **Rates.** Tier 3 is `commissionPctMax` and Tier 2 sits halfway between it and the standard,
-   rounded to a whole point. With no `commissionPctMax` saved, propose the thresholds only and ask
-   for the two rates. Never suggest a rate from outside the program's own terms.
-4. `months` is 2 when the program has two closed months of reports, else 1.
-5. Say how many creators sit in each tier under the proposal, and what moving every creator who
-   qualifies would cost a month.
+The your-call item is worded: "Set a commission ladder for {program}? Tier 1 is the standard 10%
+from any order. Type each tier above it as its rate, the monthly revenue or orders that reach it,
+and how many closed months running, for example 'Tier 2: 12% from USD 1,000 a month'. Rates go up
+to the program's 15% maximum. It is saved with the program's terms." With no `commissionPctMax`
+saved, the maximum sentence reads "Rates go up to the maximum the person who approves deals
+sets." Options: "Type the ladder", "No tiers", "Decide later", none marked Recommended. The agent
+never writes the terms: the main thread asks this item before any other and saves the typed
+ladder, or "No tiers" as an empty list, before the invites are asked (**Main thread steps**,
+Report, step 3). A typed rate above `commissionPctMax` is asked about again, never saved. Until a
+ladder is saved, the page shows no ladder and no Meets list and uses **Without a ladder**; with
+"No tiers", it says tiers are not set.
 
-The your-call item is worded: "Use this commission ladder for {program}? Tier 1: 10% from any
-order. Tier 2: 12% from USD 1,000 a month. Tier 3: 15% from USD 2,500 a month, two months
-running. Moving the 2 who qualify costs about USD 293 a month. It is saved with the program's
-terms." Options: "Use this ladder (Recommended)", "Change it (type it)", "No tiers". The agent
-never writes the terms: the main thread asks this item before any other and saves the answer,
-"No tiers" included, before the invites are asked (**Main thread steps**, Report, step 3). Until
-it is saved the page shows the ladder and its lists marked "Proposed", and never calls a tier's
-rate the maximum. With "No tiers", the page shows no ladder and no Meets list, and says tiers
-are not set.
-
-**Without a ladder** (too few creators to propose one, or the user chose none), the page lists
+**Without a ladder** (no ladder saved yet, or the user chose none), the page lists
 every in-scope creator's revenue and orders this period and last, beside the program's saved
 terms (the standard rate and `commissionPctMax`), as facts in the order the user picks (handle by
 default). It names no one as having earned a raise and marks no one. The your-call item asks
@@ -487,7 +476,7 @@ worded as below, with the names filled in.
 | A7 | Columns | Read the file this way? (lists each mapping: "Discount code → code; Subtotal → order amount; Refunded amount → refunds"; and the match count) | 1) Use this mapping (Recommended); 2) Change something (type it) |
 | A8 | Save | Save {period} sales for {n} creators to {program} and pass {k} commission lines ({total}) to the ledger? | 1) Save (Recommended); 2) Page only |
 | A9 | Retire | Turn off {codes} in {store}? (with the store) or Put {codes} on the sheet to turn off? (without) | 1) Not yet (Recommended); 2) Turn off these {n} (or Put them on the sheet) |
-| Y | Your call | One per item: a proposed commission ladder (worded as in **Commission tiers**, asked on its own before the rest), tier invites (one item for the list, naming each creator, the move, and the total monthly cost), a raise without a ladder, hybrids, promotions, commission mismatches | The ladder: the proposed ladder (Recommended), "Change it", "No tiers". An item about a named creator: the answers in a fixed order, none Recommended, then "Decide later" |
+| Y | Your call | One per item: the commission ladder to set, when none is saved (worded as in **Commission tiers**, asked on its own before the rest), tier invites (one item for the list, naming each creator, the move, and the total monthly cost), a raise without a ladder, hybrids, promotions, commission mismatches | The ladder: "Type the ladder", "No tiers", "Decide later", none Recommended. An item about a named creator: the answers in a fixed order, none Recommended, then "Decide later" |
 
 More than four questions: ask the your-call items first, then the rest in a second call.
 "Change something" relaunches `propose` with the change. A Y answer that changes a deal is
@@ -530,13 +519,12 @@ store is missing, offer to connect it once and carry on with the sheet or an upl
 2. Launch with `mode: report`, `pass: propose`, A5, and A6 (the file's path for an upload).
 3. Relay the page link, the headline (revenue with its source and currency, orders, commission
    owed), one line per creator, and the timeline's line: "Sales and posts on the same days are a
-   correlation, not proof." **When the packet proposes a ladder, settle it first:** ask that one
-   your-call item alone (with A7 for an export). For "Use this ladder", a changed one, or "No
-   tiers" (an empty `tiers` list), save `tiers` in the affiliate block of `program:{slug}-terms`,
+   correlation, not proof." **When the packet asks for a ladder, settle it first:** ask that one
+   your-call item alone (with A7 for an export). For a typed ladder or "No tiers" (an empty
+   `tiers` list), save `tiers` in the affiliate block of `program:{slug}-terms`,
    the way **Program setup** changes a saved record (the Phase 5 supersede rule, with its own
    confirmation naming the tiers). After any saved answer, relaunch `pass: propose` once, so the
-   page and its lists follow the saved terms and nothing still reads "Proposed", and relay the
-   new page. "Decide later" saves nothing and asks no tier invite this run. Then ask what is
+   page and its lists follow the saved terms, and relay the new page. "Decide later" saves nothing and asks no tier invite this run. Then ask what is
    left, never the ladder or an A7 already answered: A7 (export only), A8, A9 (only when the
    agent recommends retiring codes) and Y (tier invites, a raise without a ladder, hybrid moves, promotions to paid, commission figures that
    differ from the platform's), skipping what has nothing to ask, your-call items first and at
@@ -711,7 +699,7 @@ Sections, in order:
    Each card is a recommendation in the page standard's markup (`data-recommend`, `data-cost`,
    `data-cost-line`).
 3b. **Commission tiers**: a table of each tier with its rate, its threshold, and how many
-   creators are in it ("Proposed" until the ladder is saved), then "Meets {tier}" and "Near
+   creators are in it (only once the ladder is saved), then "Meets {tier}" and "Near
    {tier}" for each tier above the lowest, one line per creator as **Commission tiers** words them,
    and the Meets list's total a month. With no ladder, one line saying tiers are not set.
 4. **Sales by creator**: one row per creator, in handle order unless the user asks for another
