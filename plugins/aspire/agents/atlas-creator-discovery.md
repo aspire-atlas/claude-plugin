@@ -135,7 +135,8 @@ vetting.
    For tier 3, pick the seeds and run the three lookalike searches per **Lookalike seeds**;
    `search_insights` on the `readout-weekly-{profile}` prefix supplies the growth-lens seeds,
    and on the `program-{profile}-{slug}` prefix of a program whose `discoveryCampaign` is this
-   campaign, the roster review's stars.
+   campaign, the creators the user picked as seeds (`detail.seedPicked: true`) in the newest
+   roster review.
    In creator-ads mode, work each lane in the reference's **Sourcing order**: the lane's pitch
    creators join the lookalike seeds, the recommendation passes stop at two thirds of the lane's
    target, and the posts-index step (`search_posts` with a terms aggregation, read only) fills to
