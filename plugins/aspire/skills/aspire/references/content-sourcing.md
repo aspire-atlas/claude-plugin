@@ -96,7 +96,7 @@ the answers in.
 | # | When | Question | Options |
 | - | ---- | -------- | ------- |
 | S0 | Before a `renewal` launch, unless the user named the window | header "Horizon": "Which rights should we look at for {program}?" | "Ending in the next 30 days (Recommended)", "Next 60 days", "Next 90 days" |
-| S1 | After `propose` in `rights`, `renewal`, or `ugc` | header "Requests": "Save these {rights requests, renewals, or asset requests} for {program}? {n} drafts go on the creators' rows." Then one line per creator: "@a: 2 Reels, paid usage on Meta ads for 90 days, $300" or "@b: let lapse, pull from ads by Nov 3" | "Save the requests (Recommended)", "Change something", "Page only" |
+| S1 | After `propose` in `rights` or `renewal`; in `ugc`, after the per-gap S2 picks | header "Requests": "Save these {rights requests, renewals, or asset requests} for {program}? {n} drafts go on the creators' rows." Then one line per creator: "@a: 2 Reels, paid usage on Meta ads for 90 days, $300" or "@b: let lapse, pull from ads by Nov 3" | "Save the requests (Recommended)", "Change something", "Page only" |
 | S2 | One per your-call item | Worded as in **Your call** | The recommended answer (Recommended), the alternatives, "Decide later"; who to ask for a gap lists the creators with none marked Recommended |
 | S3 | After `propose` in `replies` | header "Record": "Record these {n} replies for {program}?", adding "and pass {k} fees owed to the ledger" when a grant carries a fee. Then one line per reply: "@a: granted paid usage on Meta ads for 90 days from Oct 7, $250, proof: email reply Oct 7" | "Record them (Recommended)", "Change something" |
 | S4 | When drafts go by email, `connections.mail.canDraft` is true, and `outreach.mail` names that mailbox | header "Mailbox": "Create {n} drafts in your {Gmail or Outlook} for @a, @b and {n-2} more? Nothing is sent." | "Create the drafts (Recommended)", "I'll copy them myself" |
@@ -317,10 +317,13 @@ Z with the evidence, and no ranking, score, or pick:
 3. **In the library**: how many of their assets are cleared, and for what usage.
 
 The user picks who gets an asset request: one S2 your-call item per gap, "Who should we ask for
-{gap}?", multiSelect, one option per creator (the first four by handle A to Z, the rest counted
-in the question) with the evidence in its description, and no option marked Recommended.
-`propose` drafts a request for each creator listed; `record` writes only those the user picked,
-at most two per gap and one asset request per creator per run. An ambassador whose monthly
+{gap}?", multiSelect, one option per creator (the first four by handle A to Z; the page lists
+every eligible creator with the evidence, and the user can type any other handle in the free
+text) with the evidence in its description, and no option marked Recommended. The question says
+at most two per gap; when the user picks more, ask once which two, and record nothing for that
+gap until they answer. `propose` drafts a request only for the creators the user picked in S2
+(the per-gap S2 comes before S1 in `ugc`), so S1 lists and saves only those; `record` writes
+them, at most two per gap and one asset request per creator per run. An ambassador whose monthly
 deliverables could include the asset gets the "Ambassador UGC" your call: ask inside the deal,
 or as a paid extra.
 

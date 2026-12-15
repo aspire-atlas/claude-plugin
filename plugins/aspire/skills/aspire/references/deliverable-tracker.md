@@ -579,7 +579,9 @@ and embed post images per `templates.md`, section 7.
   - `group`: the program type.
   - `summary`: the counts in words ("3 of 4 owed so far are up, 1 late since Nov 20"), then
     what waits on the team in facts ("the Nov 21 Reel may fill the second post: confirm in
-    chat"). The open questions are `decisions`, never a line on the card.
+    chat"). The open questions are `decisions`, never a line on the card. A card's summary
+    never says "match", "matched" or "open match" (the fill refuses it on a creator card): an
+    open match is "1 post to confirm", a strong one is "posted".
   - `stats`: Owed so far, Posted, On time, Late, Missing, Needs a fix, Waived. An ambassador
     adds This month. A gifting creator whose post is hoped for shows "Expected, not owed" with
     posted, still in the window, or "no post (not owed)", and is never late.
