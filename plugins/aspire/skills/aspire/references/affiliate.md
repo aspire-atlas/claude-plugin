@@ -379,13 +379,15 @@ it is saved the page shows the ladder and its lists marked "Proposed", and never
 rate the maximum. With "No tiers", the page shows no ladder and no Meets list, and says tiers
 are not set.
 
-**Without a ladder** (too few creators to propose one, or the user chose none), the page still
-names who has earned a raise: a creator in the top fifth of in-scope creators by revenue with 10
-or more orders this period, and in the top fifth last period too when there was one. The
-recommendation is your call and proposes `commissionPctMax` as the new rate, with its monthly
-cost worked the same way as an invite's. With no `commissionPctMax` saved it names the creator
-and their figures and reads "Cannot be priced: the new rate is not set, and the person who
-approves the deal has it". Never a flat number of points.
+**Without a ladder** (too few creators to propose one, or the user chose none), the page lists
+every in-scope creator's revenue and orders this period and last, beside the program's saved
+terms (the standard rate and `commissionPctMax`), as facts in the order the user picks (handle by
+default). It names no one as having earned a raise and marks no one. The your-call item asks
+"Raise any creator in {program} to {commissionPctMax}%? Type the handles." Options: "Type the
+handles", "No raise", neither marked Recommended. For each handle the user types, the page shows
+the monthly cost of the new rate, worked the same way as an invite's. With no `commissionPctMax`
+saved it reads "Cannot be priced: the new rate is not set, and the person who approves the deal
+has it". Never a flat number of points.
 
 ### Meets and near a threshold
 
@@ -431,7 +433,7 @@ amount per month with its arithmetic, from the last closed period, labelled an e
 
 A move to a rate above `commissionPctMax`, or with no max saved, is still proposed as your call,
 and says it is above the standard. The max shows only in the page's team data. With no ladder,
-the only raise recommended is the one **Without a ladder** sets. The agent never changes a deal: a your-call
+a raise goes only to a creator the user typed under **Without a ladder**. The agent never changes a deal: a your-call
 answer becomes a hand-off for negotiation, which drafts the creator's note.
 
 Good: "Invite @creator_a to Tier 3? USD 3,240 in October and USD 2,870 in September, over the USD
@@ -746,8 +748,8 @@ budget, a maximum, or the sales goal outside the team view.
 
 ## Sample mode
 
-The holiday's sample brand per **Sample artifacts** (the agent brief), four creators: a top earner with a
-tier invite as your call, a hybrid with a store-created code who is near a threshold, an affiliate whose fixed-amount code is
+The holiday's sample brand per **Sample artifacts** (the agent brief), four creators: one over the Tier 3
+threshold with a tier invite as your call, a hybrid with a store-created code who is near a threshold, an affiliate whose fixed-amount code is
 on the sheet, and an inactive code to retire, under a three-tier commission ladder. A month's timeline with three post markers and their three
 post cards, one of them an image post with its missing metrics noted, three
 commission lines, a code sheet of two rows. Render the goal tile in the page itself, marked
@@ -759,7 +761,7 @@ commission lines, a code sheet of two rows. Render the goal tile in the page its
   run.
 - Change a deal: a commission, a discount, or a type. It recommends; negotiation drafts.
 - Save or change the commission ladder, suggest a rate from outside the program's terms, or
-  recommend a raise with no tier, no named creator, and no monthly cost.
+  propose a raise for a creator the user did not pick, or one with no monthly cost.
 - Write `ledger`, `terms`, `roster`, or a calibration.
 - Claim a post caused sales, or estimate revenue a post drove.
 - Add currencies together, convert one to another, or count another currency toward the goal.
