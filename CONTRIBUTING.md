@@ -50,6 +50,7 @@ bash scripts/check-agent-specs.sh
 bash scripts/check-palette.sh
 bash scripts/check-skill-args.sh
 bash scripts/check-directory.sh
+bash scripts/check-person-verdicts.sh
 bash scripts/check-skill-layout.sh
 bash scripts/check-agent-standard.sh
 ```
