@@ -158,8 +158,8 @@ Basic work (reading what Atlas holds, publishing a page, drafting a message) run
 | Agent | Model | Why |
 | --- | --- | --- |
 | `atlas-post-analysis` | inherit | Reads video frames and audio, times every brand and profanity instance, and judges brand safety |
-| `atlas-content-review` | inherit | Brand safety and brief verdict on the content from frames, a go or no-go on the draft |
-| `atlas-creator-vetting` | inherit | The evidence on criteria and brand safety for a whole list, for the team's decision |
+| `atlas-content-review` | inherit | Brand safety and brief verdict on a draft from its frames |
+| `atlas-creator-vetting` | inherit | Criteria and brand safety evidence on a list, for the team to decide |
 | `atlas-creator-negotiation` | inherit | Prices deals against the program's ceilings and decides what goes to the user |
 | `atlas-creator-brief` | inherit | Turns posts, signals, and fee rates into deliverables, creators, and a priced plan |
 | `atlas-ppa-pitch` | inherit | Casting, rights package, and investment in a client-facing slide deck |
@@ -206,7 +206,7 @@ When the ask names no flow, route by the primary lens **Reading the ask** reads
 | `campaign` | A launch or dated campaign that needs creators | **Campaign plan** |
 | `brand` | Is this post safe or on brand | **Content review** |
 | `brand`, `performance` | What is in someone's post, how it did, and whether to sponsor, partner with, or reuse it (no brief) | **Post analysis** |
-| `brand`, `campaign` | The evidence for deciding on creators on a list, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
+| `brand`, `campaign` | Evidence on a list's creators, or how a campaign's applicants are screened | **Creator vetting** (a campaign's applicants: **Applicant review** first, then vetting with the review) |
 | `performance`, `creative` | Hooks, ads, licensing, a cut list | **Ad reuse**; for one post, **Content review** with the ad reuse check |
 | `leadership`, `performance` | A partnership ads (PPA) pitch or casting deck, whitelisting, creators to license | **PPA pitch** |
 | `leadership`, `performance` | A creator ad (CAS) pitch | **CAS pitch** |
@@ -284,10 +284,8 @@ it; the `org-admin` skill does (see **Organization admin**).
 
 ### 1.6 Tools a scheduled run needs
 
-Scheduled runs stall on the first Atlas permission prompt unless the user allows the specific
-Atlas tools those runs call, ahead of time. In a chat, prompts appear as they come up and need no
-setup. `references/connect.md` **1.6** holds the list of tools, the block, when to show it (the
-first-run guide and every question that approves a schedule) and how to word that question.
+Scheduled runs stall at an Atlas permission prompt unless the user allowed the named tools they
+call. `references/connect.md` **1.6** holds the list, the block, when to show it, and the wording.
 
 ## Phase 2 + 3: Status, organization, and routing
 
