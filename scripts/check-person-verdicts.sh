@@ -18,12 +18,14 @@
 # entry exempts only those rules on that line, and an entry that no longer matches a line fails, so
 # the list never outlives what it excuses.
 #
-#   scripts/check-person-verdicts.sh [path ...]   (paths: scan these files or folders instead of the tree)
+#   scripts/check-person-verdicts.sh [path ...]   (paths: scan these files or folders instead of the tree,
+#                                                 read from where it runs; a path that does not exist fails)
 set -euo pipefail
+caller=$PWD
 cd "$(dirname "$0")/.."
 command -v python3 >/dev/null || { echo "FAIL python3 is needed"; exit 1; }
 
-python3 -I - "$@" <<'PY'
+python3 -I - "$caller" "$@" <<'PY'
 import glob, os, re, sys
 
 # The rules live in one list, glossary.md section 3, which the fill script (page-fill.md) reads
@@ -177,7 +179,15 @@ for path in fails:
             print(f"FAIL {path}:{no} should fail on {want} but got {sorted(got) or 'nothing'}")
             fail = True
 
-roots = sys.argv[1:] or SCAN
+caller, args = sys.argv[1], sys.argv[2:]
+# A path argument is read from where the script was run and named from the repository root, so
+# the ALLOW entries match it. One that does not exist scans nothing, so it must never read as a pass.
+roots = [os.path.relpath(os.path.join(caller, a)) for a in args] or SCAN
+missing = [a for a, r in zip(args, roots) if not os.path.exists(r)]
+if missing:
+    for a in missing:
+        print(f"FAIL {a} does not exist")
+    sys.exit(1)
 used = set()
 count = 0
 for path in files(roots):
@@ -189,7 +199,7 @@ for path in files(roots):
         print(f"FAIL {path}:{no} {what} ({name}): \"{found}\"")
         count += 1
         fail = True
-if not sys.argv[1:]:
+if not args:
     for i, (f, text, rules, _) in enumerate(ALLOW):
         if set(rules) - NAMES:
             print(f"FAIL ALLOW entry names a rule glossary.md does not define: {f}: {text}: {sorted(set(rules) - NAMES)}")
