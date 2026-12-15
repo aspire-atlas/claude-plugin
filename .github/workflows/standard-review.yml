@@ -46,7 +46,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       STANDARD_REVIEW_BLOCKING: ${{ vars.STANDARD_REVIEW_BLOCKING || 'false' }}
       STANDARD_REVIEW_MODEL: ${{ vars.STANDARD_REVIEW_MODEL || 'opus' }}
-      OUT: ${{ runner.temp }}/standard-review
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,6 +56,9 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
+          # OUT is set here because GitHub rejects the runner context in a job-level env.
+          OUT="$RUNNER_TEMP/standard-review"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
           mkdir -p "$OUT"
           printf '%s\n' "$BODY" > "$OUT/body.md"
 
