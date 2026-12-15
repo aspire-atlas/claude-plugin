@@ -497,11 +497,13 @@ decimal and ROAS two, as in **Headline numbers**.
 2. **Products.** One row per product in **Products in scope** order, then products not in scope
    by name, then "No product" when it has rows: Product, Concepts, Variants,
    Spend, Purchases, Revenue, ROAS, Cost per sale and Win rate, the same way.
-3. **By creator.** One row per creator, sorted by cost per sale, cheapest first, then those with
-   no purchase by spend: Creator (Avatar and @handle, opening their card), Tier, Concepts (the
+3. **By creator.** One row per creator, by handle A to Z until the viewer sorts by another
+   column (a header click, as in every table here): Creator (Avatar and @handle, opening their card), Tier, Concepts (the
    chips of every concept their matched variants were cut for), Variants, Spend, Impressions, Hook rate, Purchases, Cost per sale, ROAS and Won. The first 10
    show, then "Show all {n}", as in **Variants ranked**. A creator's figures are their own ads'
-   sums, so a creator with one cheap variant and one dear one shows the two together.
+   sums, so a creator with one cheap variant and one dear one shows the two together. The rows
+   are facts: no creator is named best, given a leader Badge, or marked for more or less spend,
+   and creators are never a kind in `leaders:`, `overBand:` or the summary line.
 4. **By tier.** One Card per tier with matched ads, in tier order (Nano to Mega, then "No follower
    count"), in a `grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3` grid. Each shows the tier,
    "{c} creators · {v} variants", and Spend, Impressions, Hook rate and Cost per sale as label and
@@ -531,7 +533,7 @@ decimal and ROAS two, as in **Headline numbers**.
      under them says "No clear difference yet" and how much data each has.
 
 The summary line (**Sections per tab**) names the best group on cost per sale among the kinds the
-viewer sees, concept first, then persona, product, tier and creator, and for the agency framework
+viewer sees, concept first, then persona, product and tier, and for the agency framework
 after them (hooks and CTAs lead only within a product, so they aren't in it): "Best concept: {name} at {x} per sale". With no leader, "Too early to
 call a winner". The client's line is written into the page itself at publish. The agency's line,
 when a framework leads, is worked out on the Editor's page only, and it is never
@@ -626,8 +628,6 @@ kind with no leader and nothing over the band proposes nothing.
 | Framework, move | "Move V{k} from {code} to {leader}" | The framework is over the Watch band and another framework leads; one line per variant slot that used it in round {n}'s plans | `v{k}-framework` set to {leader} in every round {t} concept plan whose V{k} uses {code} | Agency only |
 | Concept, more | "Put more of the next round's ads behind {concept}" | The concept is named best on cost per sale | No part: a note on the brief | Both |
 | Concept, less | "Put less of the next round's ads behind {concept}" | The concept is over the Watch band | No part: a note on the brief | Both |
-| Creator, more | "Rebook @{handle} and give them more of the spend" | The creator is named best on cost per sale | No part: a note on the brief | Agency only |
-| Creator, less | "Move spend away from @{handle}" | The creator is over the Watch band | No part: a note on the brief | Agency only |
 
 `{pattern}` is the hook's type (**Ad reuse**, **Hook patterns**), and a hook keeps its concept,
 since hook numbers belong to a concept (**Compare**, **Groups**). **Keep a hook means keep its
