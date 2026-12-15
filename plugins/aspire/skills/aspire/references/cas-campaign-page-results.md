@@ -595,7 +595,7 @@ What it shows once the tool has it, for both sides, since it is {brand}'s own ad
 
 `performance-next`, the tab's last section, for both sides. It turns what **Compare** found into
 the lines that change the next brief: which hooks to keep or replace, which CTA leads, the
-framework mix, and where spend moves between concepts and between creators, each with the numbers
+framework mix, and where spend moves between concepts, each with the numbers
 behind it. Editors edit, accept or drop each line, then **Apply to round {t} brief** writes the
 accepted lines into that round's brief as a draft. The client reads the accepted lines they may
 see. It is drawn for a round whose **Compare** is drawn; otherwise it isn't, as the rest of the tab.
@@ -669,7 +669,7 @@ This line updates at the next one." and can't be applied until then.
 
 Each line has a stable id, `{kind}-{action}-{group}`, a framework line's group being its slot and
 code so two frameworks moved off one slot never share one (`hook-keep-{lane}-h2`, `cta-lead-{product
-id}`, `framework-move-v3-pas`, `framework-keep-v1-pas`, `concept-more-{lane}`, `creator-less-{net}-{handle}`), so a publish that
+id}`, `framework-move-v3-pas`, `framework-keep-v1-pas`, `concept-more-{lane}`), so a publish that
 proposes it again keeps its call and wording, with the newest figures. The order is the table's,
 then concept order within a kind, so the section and the brief list lines the same way.
 
@@ -770,7 +770,7 @@ The accepted concept lines, read only, for the client and **Preview as client** 
 `changes/r{n}`, and for a read only client, who reads no page data, from the copy Claude writes
 into the page itself at each publish, with "As of {time}" over it: each line, its figures, and once applied "Applied to round {t}'s brief
 {date}", linking to `#brief/r{t}/overview/changes`. Nothing proposed, dropped, or edited before it
-was accepted, no "Results changed", and no hook, CTA, framework or creator line, nor a count of
+was accepted, no "Results changed", and no hook, CTA or framework line, nor a count of
 them. With no concept line accepted: "Nothing here yet. Aspire adds what changes in the next brief
 once the round's results support it."
 
@@ -778,8 +778,9 @@ once the round's results support it."
   used which, which is Aspire's cut plan (**Compare**, **What the client sees, and what stays agency
   only**), so they live only in `agency`, and the brief parts they set carry no word of where they
   came from.
-- **Creator lines are agency only.** Moving spend toward or away from a creator is a rebooking and
-  fee call, which sits with the offers and rates (**Who sees what**).
+- **No line names a creator.** Spend guidance moves between concepts only; whether to book a
+  creator again, and at what fee, is the agency's and the client's own decision, made with the
+  offers and rates (**Who sees what**), never a line here.
 - **Concept lines show to both sides.** They rest on the concept results the client already reads
   in **Compare**, and name no amount of budget or fee. An Editor's wording on one is what the client
   reads, so it never names a hook, CTA, framework, creator or fee. The page refuses to save or
@@ -1895,5 +1896,5 @@ is no step field anywhere in page data; the Footage
     off one, keeps its status Draft, logs its entries and opens Master Brief at the first change;
     round {t}'s **Changes from round {n}** lists exactly the lines accepted and applied; the client,
     a read only client and **Preview as client** read only the accepted concept lines, from
-    `changes/r{round}`, with no control; and no hook, CTA, framework or creator line, nor its
+    `changes/r{round}`, with no control; and no hook, CTA or framework line, nor its
     figures, is in the page itself, client readable page data or the client's export.

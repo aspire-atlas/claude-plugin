@@ -1031,7 +1031,7 @@ document. Steps 3 and 4 run after every publish.
    no framework, hook or CTA (**Compare**, **Insight cards**). For each round with change lines,
    read `changes/r{round}` and the `change-r{n}-{id}` notes on `brief-rounds` at `interact`: every line
    there is a concept line in `proposed:` with an accepted call, and none holds the text or
-   figures of a hook, CTA, framework or creator line from `agency/changes-r{round}`, nor a hook
+   figures of a hook, CTA or framework line from `agency/changes-r{round}`, nor a hook
    pattern, CTA type, framework code, creator handle or fee. Search the page itself for those
    lines' text the same way. The accepted concept lines are in the page itself by design, for a
    read only client. None of the

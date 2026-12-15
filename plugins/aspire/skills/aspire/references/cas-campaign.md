@@ -1550,7 +1550,7 @@ the client's calls, each named with who made it. The `send-` and `reopen-` stamp
   line, from `change-r{n}-{id}` on `brief-rounds/r{t}` and `agency/brief-round-r{t}`, goes on the
   `brief` finding of the lane it names as a `fromResults` line, or an `agencyFromResults` line when it
   came from `agency/brief-round-r{t}` (**Who reads which field**), and a line that names no lane (a
-  framework or a creator line) on every lane's finding for the round, as a tone edit does. A lane
+  framework line) on every lane's finding for the round, as a tone edit does. A lane
   with no `brief` finding in the round yet gets its first one, as an import's does. A line
   whose note a reset or restore removed before the pull isn't recorded. The proposals and calls in
   `agency/changes-r{n}` and `changes/r{n}` stay on the page.
