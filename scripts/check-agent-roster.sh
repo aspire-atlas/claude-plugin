@@ -84,6 +84,10 @@ check_plugin() { # plugin name
 checked=0
 for p in $(plugin_names); do
   src=$(plugin_src "$p")
+  if plugin_is_edition "$p"; then
+    echo "     $p: the directory edition ships no agents; scripts/check-directory-edition.sh keeps it agent-free"
+    continue
+  fi
   compgen -G "$src/agents/*.md" >/dev/null || continue
   check_plugin "$p"
   checked=$((checked + 1))
