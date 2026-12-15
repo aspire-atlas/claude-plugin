@@ -153,7 +153,9 @@ for p in $(plugin_names); do
     [ -n "$f" ] || continue
     checked=$((checked + 1))
     if [ -L "$f" ]; then
-      target=$(realpath -e "$f" 2>/dev/null) || { err "$f is a symbolic link to nothing"; continue; }
+      # Portable: macOS realpath has no -e, so test the link resolves, then resolve it with readlink -f.
+      [ -e "$f" ] || { err "$f is a symbolic link to nothing"; continue; }
+      target=$(readlink -f "$f")
       [[ "$target" == "$root/"* ]] || { err "$f links outside the repository ($target)"; continue; }
     fi
     case "$f" in

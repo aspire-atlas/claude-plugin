@@ -9,6 +9,8 @@
 #   - the page blocks (skills/page-standard/blocks.md) have a snippet per block, take colors only
 #     from the tokens, keep the Starter Guide palette, and a page built from all of them passes the self-check
 #   - the standard's source sentence is written in that one file only, so the wording cannot drift
+#     (the directory edition's page template, which ships without the standard, copies its footer line
+#     exactly, and is otherwise held to scripts/check-directory-edition.sh)
 #   - the references that define a published page point to the standard, by its section name
 #   - the standard's print block (section 6) holds the page footer and the print rules, the page
 #     blocks' style carries the same rules, and no page CSS in a skill turns on dark mode in print
@@ -35,6 +37,7 @@ canon=$(awk '/<!-- agent-block -->/{f=1;next} /<!-- \/agent-block -->/{f=0} f' "
 [ -n "$canon" ] || err "the standard has no <!-- agent-block --> section"
 for p in $(plugin_names); do
   src=$(plugin_src "$p")
+  edition_handoff "$p" "page pipeline" && continue
   compgen -G "$src/agents/*.md" >/dev/null || continue
   if [ "$src" != "$P" ]; then
     # The block and the standard name these paths under the plugin's own root.
@@ -53,9 +56,20 @@ for p in $(plugin_names); do
   done
 done
 
-# The wording lives in the standard only; another plugin's link to it is the same file.
+# The wording lives in the standard only; another plugin's link to it is the same file. The directory
+# edition ships no standard (docs/PLUGIN-LIFECYCLE.md, section 14), so its one page template copies the
+# standard's footer line, and that copy must match it character for character.
+src_line=$(grep -F 'Data compiled via proprietary AI brand memory' "$STD" | grep -F '<p>Source:' | sed 's/^[[:space:]]*//' || true)
+[ "$(wc -l <<<"$src_line" | tr -d ' ')" = 1 ] && [ -n "$src_line" ] || err "the standard's section 2 markup has no single <p>Source: line"
+EDITION_PAGE=$DIRECTORY_EDITION_SRC/skills/$DIRECTORY_EDITION/references/page.md
 while IFS= read -r f; do
-  [ "$f" -ef "$STD" ] || err "$f restates the standard's source sentence; link artifact-standard.md instead"
+  [ "$f" -ef "$STD" ] && continue
+  if [ "$f" = "$EDITION_PAGE" ]; then
+    mine=$(grep -F 'Data compiled via proprietary AI brand memory' "$f" | sed 's/^[[:space:]]*//')
+    [ "$mine" = "$src_line" ] || err "$f: its source line differs from artifact-standard.md, section 2; copy that line unchanged"
+    continue
+  fi
+  err "$f restates the standard's source sentence; link artifact-standard.md instead"
 done < <(grep -rlF 'Data compiled via proprietary AI brand memory' plugins --include='*.md' || true)
 grep -qF 'Data compiled via proprietary AI brand memory as of' "$STD" || err "the standard lost its source sentence"
 grep -qF 'Not for public publishing.' "$STD" || err "the standard lost its audience line"

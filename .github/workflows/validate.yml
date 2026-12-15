@@ -16,7 +16,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # tags are needed for the version gate
 
@@ -106,6 +106,9 @@ jobs:
 
       - name: What the plugin directory's scan blocks (mod form, file size, hook docs), and skill description length
         run: bash scripts/check-directory.sh
+
+      - name: The directory edition stays under the directory's text limit and keeps its own rules (aspire-atlas)
+        run: bash scripts/check-directory-edition.sh
 
       - name: No agent, reference, or page scores, ranks, tiers, flags, or calls a named person (the directory's review)
         run: bash scripts/check-person-verdicts.sh
@@ -216,7 +219,7 @@ jobs:
       HAS_SECRETS: ${{ secrets.ANTHROPIC_API_KEY != '' && secrets.EVAL_LOCAL_JSON != '' && secrets.ATLAS_EVAL_TOKEN != '' }}
       HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # The nightly run grades develop, whichever branch the schedule fired from.
