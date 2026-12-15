@@ -6,6 +6,33 @@ The version lives in exactly one place: `plugins[].version` in `.claude-plugin/m
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-15
+
+Major release. Creator flows now show the evidence and leave every decision about a creator to you, setup no longer asks you to allow every Atlas tool, and pages render from shared templates. It answers the Claude plugin directory's review.
+
+### Changed
+- **Evidence, not verdicts, on people.** Creator vetting, discovery, applicant review and screening, roster review, creator ad (CAS) casting and results, negotiation and affiliate reports no longer give a creator a score, band, rank, tier, label or approve/reject call. Each page shows the brand's saved criteria as Met, Not met or No data with the source, the posts that hit a brand red line as linked facts, and an order you pick. You make and record each decision. Saved setups keep working; older stored scores are read and never shown, and vetting asks once for the page order.
+- **Permissions.** In chat, approve Atlas tools as Claude asks. Only before you schedule a run, allow the named tools scheduled runs call (listed in the plugin's setup); every other tool stays on Needs approval. No flow asks you to approve everything in a scheduled task.
+- Pages render from one data shape and six templates (Shortlist, Profile, Readout, Plan, Dashboard and more) through the fill script, with a page check before publishing; discovery, vetting, readouts, ad reuse, program pages and Next actions use them.
+- Every recommendation states its cost, "no spend", or "cannot be priced", and a result that could go either way shows both readings.
+- Repeat runs follow up on the last one and lead with what changed; a run caps forced refreshes at 10 accounts.
+- One cost question covers every kind of spend, with a unit for the cap.
+- Invited users' first `/aspire` turn opens the brand report; `/aspire` asks for the brand's own website.
+
+### Added
+- Applicant review: import a campaign's applicant CSV with form answers, apply form rules, screen new applicants on a schedule, write results into the review Sheet, read the team's decisions back, and export applicants as an Aspire contact import.
+- CAS pitch agent: plans a creator ad pitch and builds the creative strategy deck; product truth agent lists each product claim with its source line and a don't-list.
+- Prelaunch creative review of a campaign's cuts before spend, and a camera screen that measures how much of a creator's content is to camera.
+- Quick mode on eleven agents, with capped full runs.
+- Creator ad codes can go into an existing Meta ad set.
+- A product feedback flow in `/aspire`.
+
+### Fixed
+- TikTok hashtags are checked for eligibility before an add, and a refused one is not retried.
+- Search and write calls no longer send inputs Atlas refuses.
+- An applicant is never screened twice in one review, and vetting results stay scoped to their campaign review.
+- A creator post with no paid tag is reported as "no paid label".
+
 ## [5.4.0] - 2026-11-18
 
 Minor release. Adds an applicant review setup saved once per campaign, fixes calibration keys Atlas refused, and ships the Aspire marks as Markdown to meet the plugin directory's file-type rule.
@@ -307,7 +334,9 @@ First public release. Versioning restarts at 1.0.0; earlier 0.x builds were inte
 - Two release channels: `aspire-atlas` (official, pinned) and `aspire-atlas-beta` (tracks `develop`).
 - Apache-2.0 license.
 
-[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/v5.3.0...HEAD
+[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/v6.0.0...HEAD
+[6.0.0]: https://github.com/aspire-atlas/claude-plugin/compare/v5.4.0...v6.0.0
+[5.4.0]: https://github.com/aspire-atlas/claude-plugin/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/aspire-atlas/claude-plugin/compare/v5.2.0...v5.3.0
 [5.2.0]: https://github.com/aspire-atlas/claude-plugin/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/aspire-atlas/claude-plugin/compare/v5.0.0...v5.1.0
