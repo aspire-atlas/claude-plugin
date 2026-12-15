@@ -21,7 +21,8 @@ PLUGINS_MARKETPLACE=.claude-plugin/marketplace.json
 # pipeline and agents, so the checks that require those hand it to scripts/check-directory-edition.sh,
 # which holds its own rules (docs/PLUGIN-LIFECYCLE.md, section 14).
 DIRECTORY_EDITION=aspire-atlas
-# Its folder, read directly: on main its entry is held back until its first release, so plugin_src fails.
+# Its folder, read directly, so the checks work whether or not main's marketplace lists its entry
+# (plugin_src fails for an entry that is not listed).
 DIRECTORY_EDITION_SRC=plugins/$DIRECTORY_EDITION
 plugin_is_edition() { [ "$1" = "$DIRECTORY_EDITION" ]; }
 # For a check whose rules the edition replaces: true for the edition, after saying so. $2: what it lacks.

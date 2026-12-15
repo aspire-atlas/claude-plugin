@@ -21,7 +21,8 @@ In Claude Code:
 /plugin install aspire-atlas@aspire-atlas
 ```
 
-Until its first official release it is on the beta channel only:
+That is the official channel. For the beta channel, which tracks the `develop` branch and gets
+changes before they are released, install it this way instead:
 
 ```shell
 /plugin marketplace add https://github.com/aspire-atlas/claude-plugin.git#develop
@@ -113,5 +114,5 @@ conversation.
 
 ## Changes
 
-The beta channel tracks the `develop` branch by commit. Official releases will be tagged
-`aspire-atlas--v<version>`, with notes in this folder's CHANGELOG.md.
+The official channel installs tagged releases. Each release is tagged `aspire-atlas--vX.Y.Z`,
+with notes in this folder's CHANGELOG.md. The beta channel tracks the `develop` branch by commit.
