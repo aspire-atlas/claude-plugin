@@ -288,13 +288,8 @@ The campaign object:
             "url": "https://…", "round": "all", "date": "2026-10-14", "dateFrom": "document"}],
  "frameworks": [{"slot": 1, "code": "PAS", "name": "Problem, agitate, solve",
                  "use": "The hero, primary spend"}],
- "match": {"weights": {"performance": 0.30, "talksToCamera": 0.23, "paidHistory": 0.16,
-                       "contentReach": 0.13, "budget": 0.10, "briefFit": 0.08},
-           "tuned": {"performance": {"at": "2026-11-12T16:40:00Z", "by": "Name"}},
-           "talksToCamera": {"weights": {"speech": 45, "toCamera": 35, "explainer": 20},
-                             "minPosts": 20, "maxPosts": 100},
-           "bands": {"strong": 70, "good": 55, "possible": 42},
-           "hookRate": {"steps": [45, 35]}, "competitors": "flag"},
+ "match": {"talksToCamera": {"minPosts": 20, "maxPosts": 100}, "competitors": "flag",
+           "tuned": {"talksToCamera": {"at": "2026-11-12T16:40:00Z", "by": "Name"}}},
  "variantPlanToClient": true}
 ```
 
@@ -334,10 +329,11 @@ decisions** through the supersede rule, or the CM saying it in the chat.
 `match` is optional, the campaign's casting settings, every one per campaign: `talksToCamera`,
 the camera screen's settings (**Camera screen**); `competitors`, `"flag"` or `"exclude"`; and in
 `tuned` when and by whom each setting was last set. A key left out reads as the default there. A
-new campaign starts from the brand's last CAS campaign's `match` and `variantPlanToClient`, else
-the defaults. An older `match` may also hold `weights`, `bands`, `hookRate.steps`, and `basis`
-from when the page scored creators: no flow reads them, since nothing scores a creator
-(**1d**, **Creator Selection**, **Evidence instead of a score**). The CM in the chat writes `match`
+new campaign starts from the brand's last CAS campaign's `match.talksToCamera`,
+`match.competitors` and `variantPlanToClient`, else the defaults, and copies nothing else. An
+older `match` may also hold `weights`, `bands`, `hookRate`, and `basis` from when the page scored
+creators: no flow reads, copies, or writes them, since nothing scores a creator (**1d**,
+**Creator Selection**, **Evidence instead of a score**). The CM in the chat writes `match`
 through the supersede rule. Discovery and vetting read it in creator-ads mode.
 
 **The settings in plain words**, the line the confirm round shows, each figure the campaign's:

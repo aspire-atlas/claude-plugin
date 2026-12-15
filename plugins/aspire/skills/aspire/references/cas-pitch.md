@@ -117,7 +117,7 @@ The plan pass's inputs: the tool prefix, the brand profile id and slug, `pass` `
 `round` (`1`, or `n+1` with the newest saved summary whose `detail.pitchKind` is `cas`; PPA pitches
 do not count), `presentation` (**PPA pitch**, **Who presents it**; the brand-team defaults unless
 **Aspire users** applies), `aspireUser`, `settings`
-(the brand's newest CAS campaign's `match` and `variantPlanToClient`, else none), `lastScheme` (the
+(the brand's newest CAS campaign's `match.talksToCamera`, `match.competitors` and `variantPlanToClient`, else none; never an older `match`'s weights or bands), `lastScheme` (the
 scheme of the brand's newest saved CAS pitch, else its newest CAS campaign's `frameworks`, else
 none), `lastPricing` (the packages on the brand's newest saved CAS pitch when their `typedBy` is
 `brand`, else none: packages an Aspire user typed are typed again each pitch), and `change`

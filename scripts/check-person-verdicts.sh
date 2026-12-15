@@ -82,7 +82,7 @@ ALLOW = [
      ["person-call"], "reads the team's own call from the review Sheet"),
     ("plugins/aspire/skills/aspire/references/atlas-tools.md", "Nothing in them scores a creator",
      ["person-verdict"], "says nothing scores a creator"),
-    ("plugins/aspire/skills/aspire/references/cas-campaign.md", "from when the page scored creators: no flow reads them, since nothing scores a creator",
+    ("plugins/aspire/skills/aspire/references/cas-campaign.md", "creators: no flow reads, copies, or writes them, since nothing scores a creator",
      ["person-verdict"], "says the old fields are never read, since nothing scores a creator"),
     ("plugins/aspire/skills/aspire/references/cas-campaign.md", "Yes, Yes, Maybe, No) is named in the question",
      ["person-call"], "the client's own four-value decision control"),
