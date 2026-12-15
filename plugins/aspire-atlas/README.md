@@ -16,13 +16,19 @@ Install one or the other, not both: both bundle the Aspire Atlas connector and a
 In Claude Code:
 
 ```shell
-/plugin install aspire-atlas --marketplace aspire-atlas/claude-plugin
+/plugin marketplace add aspire-atlas/claude-plugin
+/plugin install aspire-atlas@aspire-atlas
 ```
 
 Until its first official release it is on the beta channel only:
-`/plugin marketplace add https://github.com/aspire-atlas/claude-plugin.git#develop`, then
-`/plugin install aspire-atlas@aspire-atlas-beta`. In the Claude app, add the marketplace under
-Customize, then Plugins, and install the plugin named `aspire-atlas`.
+
+```shell
+/plugin marketplace add https://github.com/aspire-atlas/claude-plugin.git#develop
+/plugin install aspire-atlas@aspire-atlas-beta
+```
+
+In the Claude app, add the marketplace under Customize, then Plugins, and install the plugin named
+`aspire-atlas`.
 
 ## What it does
 
