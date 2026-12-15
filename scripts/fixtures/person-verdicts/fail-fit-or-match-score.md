@@ -3,3 +3,6 @@
 - `score` is the fit score (`label` "Fit"; in a creator-ads lane the score without Budget vs
 | Campaign match | The Score ring with the match score, a button "Why {score}?" that opens its reasons |
 `recommendation`, `rule` (which rule of **The recommendation** decided it), `fitScore`,
+# Paraphrases an independent review found the first rules let through (ASP-7639).
+Give each creator a fit rating
+Show each applicant's match rating beside the handle.

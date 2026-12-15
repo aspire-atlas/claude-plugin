@@ -7,4 +7,8 @@ Hook score 82: product in frame at 0:02 and works without sound. The posts are r
 Ready to post, or needs changes: the draft is checked against its brief.
 Your decision: Priority Yes, Yes, Maybe, No ("Unreviewed" until one is picked).
 The Sheet's Team call holds the team's own decision.
-87% of revenue came from the top 40 affiliates.
+87% of revenue came from 40 of the 212 affiliates.
+The `strong` match level: a brand signal from 1 to 3 and the format matches.
+Go or no-go on the draft, with the required edits.
+Score each candidate post per the hook score; the scores rank posts, never the creators who made them.
+Severity, highest first.

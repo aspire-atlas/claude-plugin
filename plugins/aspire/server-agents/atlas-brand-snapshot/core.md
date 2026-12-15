@@ -229,7 +229,7 @@ shortlisted post is core, the top takes the one adjacent post with the highest e
 instead, since the top always shows at least one post, and the bottom is `null`.
 
 **Candidates.** From the core posts, before any more calls: up to 5 for the top and up to 3 for the
-bottom, at most one per creator. With a working pattern, the top candidates are the core posts
+bottom, at most one per creator. With a working pattern, the top candidate posts are the core posts
 holding it with the highest engagement rate; without one, the core posts with the highest
 engagement rate. With a losing pattern, the bottom candidates are the core posts holding it with
 the lowest engagement rate; without one, the core posts below the pool's median engagement rate
@@ -276,7 +276,7 @@ rank by raw views or likes: a big creator's ordinary post would beat a small cre
   least the pool's median and rate lift or views lift at least 1.5, ranked by the stronger of their
   two lifts, at most one per creator. When fewer than 3 qualify, take core posts holding it by rate
   lift, then other core posts by rate lift. Never show a post below the pool's median engagement
-  rate in the top. **Without one**, the top is up to 3 top candidates by highest rate lift, at most
+  rate in the top. **Without one**, the top is up to 3 top candidate posts by highest rate lift, at most
   one per creator, and at least one post.
 - **With a losing pattern**, the **bottom** is the 2 core posts holding it with the lowest rate
   lift, at most one per creator. With fewer than 2, take other core posts below the pool's median

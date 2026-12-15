@@ -8,10 +8,14 @@
 # date added), never by a computed fit or match score. Content (a post, a draft, an ad cut) may
 # still be judged against its brief: that judges the content, not the person.
 #
+# The rules are glossary.md's list (plugins/aspire/skills/page-standard/glossary.md, section 3),
+# the same list the fill script (page-fill.md) refuses in a page's data, so the two never drift.
 # Each rule runs first on scripts/fixtures/person-verdicts/: every line of pass.md must pass, and
-# every fail-*.md file must fail. Then it runs on the tree. A line that must keep a phrase the rules
-# catch (a field Atlas returns that the plugin says it never shows, a person's own recorded decision)
-# is listed in ALLOW with the reason, and an ALLOW entry that no longer matches any line fails, so
+# every line of each fail-<rule>.md must fail on that rule. Then it runs on the plugins, the agent
+# specs (docs/agent-specs) and the page fixtures. A line that must keep a phrase a rule catches (a
+# field Atlas returns that the plugin says it never shows, a person's own recorded decision, a line
+# that forbids the thing) is listed in ALLOW with the rules it is exempt from and the reason. An
+# entry exempts only those rules on that line, and an entry that no longer matches a line fails, so
 # the list never outlives what it excuses.
 #
 #   scripts/check-person-verdicts.sh [path ...]   (paths: scan these files or folders instead of the tree)
@@ -22,78 +26,89 @@ command -v python3 >/dev/null || { echo "FAIL python3 is needed"; exit 1; }
 python3 -I - "$@" <<'PY'
 import glob, os, re, sys
 
-# Each rule: a name, what it catches, and the pattern. Case is ignored.
-RULES = [
-    ("fit-or-match-score", "a fit or match score on a person",
-     r"\b(fit|match|matching)[ _-]?scor(e|es|ed|ing)\b|\b(fit|match)Score\b|\bscore ring\b|\bfit ring\b"),
-    ("person-call", "an Approve, Maybe, Reject (or Yes, Maybe, No) call on a person",
-     # A CAS client's own four-value control (Priority Yes, Yes, Maybe, No) is a person's decision.
-     r"\bapprove\W{1,4}maybe\b|\bmaybe\W{1,5}(or\W+)?reject\b|(?<!priority yes, )(?<!priority-yes, )\byes\W{1,4}maybe\W{1,5}(or\W+)?no\b"
-     r"|\bcan'?t vet\b|\bcannot vet\b|\bslate call\b|\bsettles? (the|a|each) maybe|\bto contact, maybes\b"
-     r"|\brecommended (approve|reject)\b|\brecommend(s|ed)? (to )?(approve|reject)(ing)? (the |a |this |each )?(creator|applicant|member|affiliate|candidate)"),
-    ("person-verdict", "a verdict, score, rating, or tier given to a person",
-     r"\b(creator|applicant|member|affiliate|candidate)s?'?s? (verdict|score|rating|grade|tier)s?\b"
-     r"|\b(verdict|score|rating|grade|tier)s? (on|for|of) (each|every|a|the|this|one) (creator|applicant|member|affiliate|candidate)s?\b"
-     r"|\b(fit|quality|creator) tiers?\b|\b(strong|good|weak|poor|best|great) fits?\b|\bnot a fit\b"),
-    ("person-rank", "a ranking of people",
-     r"\brank(s|ed|ing)? (the |each |every |them |these |those |all )?(creators|applicants|members|affiliates|candidates|people)\b"
-     r"|\b(creators|applicants|members|affiliates|candidates) (ranked|in rank order)\b|\bleaderboard\b"
-     r"|\b(best|strongest|weakest) (\d+ |three |five |ten )?(creators|applicants|members|affiliates|candidates)\b"),
-    ("person-flag", "flagging a person rather than reporting a post",
-     r"\b(flag|flags|flagged|flagging) (the |each |a |this |that )?(creator|applicant|member|affiliate|candidate|person)s?\b"
-     r"|\b(unsafe|risky|brand[- ]safe) (creator|applicant|member|affiliate|candidate)s?\b|\bred flags?\b"),
-    ("person-verdict-data", "a page's per-person verdict field",
-     r"\"verdict\": \"(yes|maybe|no)\"|data-verdict=\"(yes|maybe|no)\""),
-]
-RULES = [(n, what, re.compile(p, re.I)) for n, what, p in RULES]
+# The rules live in one list, glossary.md section 3, which the fill script (page-fill.md) reads
+# too, so the check and the fill refuse the same words. {who} in a pattern stands for the person
+# nouns in "who". Case is ignored.
+GLOSSARY = "plugins/aspire/skills/page-standard/glossary.md"
+OPEN, CLOSE = "<!-- person-verdict-words -->", "<!-- /person-verdict-words -->"
+def load_rules():
+    import json
+    text = open(GLOSSARY, encoding="utf-8").read()
+    m = re.search(r"^%s\n```json\n(.*?)\n```\n%s$" % (re.escape(OPEN), re.escape(CLOSE)), text, re.S | re.M)
+    if not m:
+        print("FAIL %s has no person-verdict-words block" % GLOSSARY)
+        sys.exit(1)
+    spec = json.loads(m.group(1))
+    who = "(?:%s)" % spec["who"]
+    return [(r["rule"], r["what"], re.compile("|".join("(?:%s)" % p.replace("{who}", who) for p in r["patterns"]), re.I))
+            for r in spec["rules"]]
+RULES = load_rules()
+NAMES = {name for name, _, _ in RULES}
 
-# A line that must keep a caught phrase: (file, text on the line, reason). Each entry must match.
+# A line that must keep a caught phrase: (file, text on the line, the rules it is exempt from, reason).
+# The entry exempts only those rules on that line, and each entry must match a line.
 ALLOW = [
-    ("scripts/fixtures/page-templates/fail-order-neutral.json", '"order": "Fit score',
-     "the fill script's order-neutral rule must refuse this order"),
-    ("plugins/aspire/skills/aspire/references/applicant-review.md", "Aspire's vetting field takes (`Approve`, `Maybe`, `Reject`)",
-     "the team's own decision: the values Aspire's vetting field takes"),
-    ("plugins/aspire/skills/aspire/references/applicant-review.md", "which are never shown",
-     "older records' fields, named so they are never shown"),
-    ("plugins/aspire/skills/aspire/references/creator-vetting.md", "is read as evidence only: its `recommendation`, `rule`, `fitScore`",
-     "older records' fields, named so they are never shown"),
-    ("plugins/aspire/skills/aspire/references/creator-vetting.md", "may return a match score for a creator",
-     "says the score Atlas returns is never shown"),
-    ("plugins/aspire/skills/aspire/references/creator-vetting.md", "**The match score is not shown.**",
-     "says the score Atlas returns is never shown"),
-    ("plugins/aspire/agents/atlas-creator-vetting.md", "Atlas may return a match score for a creator",
-     "says the score Atlas returns is never shown"),
+    ("scripts/fixtures/page-templates/fail-order-neutral.json", "\"order\": \"Fit score",
+     ["fit-or-match-score"], "the fill script's order-neutral rule must refuse this order"),
+    ("plugins/aspire/skills/page-standard/page-fill.md", "Nothing here scores or ranks a creator: each card shows the evidence",
+     ["person-verdict"], "the page's own line saying it scores no one"),
+    ("plugins/aspire/skills/aspire/references/applicant-review.md", "Aspire's vetting field takes (`Approve`, `Maybe`, `Reject`), left blank until the team decides",
+     ["person-call"], "the team's own decision: the values Aspire's vetting field takes"),
+    ("plugins/aspire/skills/aspire/references/applicant-review.md", "an older record's `cant_vet` status reads as `not_enough_data`",
+     ["person-call"], "reads an older record's status as Not enough data"),
+    ("plugins/aspire/skills/aspire/references/applicant-review.md", "(older records may also hold `recommendation` and `fitScore`, which are never shown)",
+     ["fit-or-match-score"], "older records' fields, named so they are never shown"),
+    ("plugins/aspire/skills/aspire/references/applicant-screening.md", "(an older record's `cant_vet` status reads as `not_enough_data`)",
+     ["person-call"], "reads an older record's status as Not enough data"),
     ("plugins/aspire/skills/aspire/references/applicant-screening.md", "**Starts with Approve, Maybe, or Reject**",
-     "reads the team's own call from the review Sheet"),
+     ["person-call"], "reads the team's own call from the review Sheet"),
     ("plugins/aspire/skills/aspire/references/applicant-screening.md", "lowercased (`approve`, `maybe`, or `reject`), is the row's **Sheet call**",
-     "reads the team's own call from the review Sheet"),
-    ("plugins/aspire/skills/aspire/references/creator-csv.md", "The team's Decision (step 3): `Approve`, `Maybe`, `Reject`, or empty",
-     "the team's own decision in Aspire's vetting field"),
-    ("plugins/aspire/skills/aspire/references/creator-csv.md", "add `Approve`, `Maybe` and `Reject` as options",
-     "the options of Aspire's vetting field, for the team's decisions"),
-    ("plugins/aspire/skills/aspire/references/review-export.md", "`Decision` is the team's own decision, `Approve`, `Maybe`, `Reject`",
-     "the team's own decision in Aspire's vetting field"),
-    ("plugins/aspire/skills/aspire/references/review-export.md", "`plan` prints `{\"rows\", \"parts\": [{\"part\", \"rows\", \"bytes\"}], \"decisions\": {\"Approve\", \"Maybe\",",
-     "counts the team's decisions per value"),
-    ("plugins/aspire/skills/aspire/references/review-export.md", "DECISIONS = {\"Approve\", \"Maybe\", \"Reject\", \"\"}",
-     "the snippet's check of the team's decision values"),
-    ("plugins/aspire/skills/aspire/references/review-export.md", "Decision {v!r} is not Approve, Maybe, Reject, or empty",
-     "the snippet's error for a bad team decision value"),
-    ("plugins/aspire/skills/aspire/references/creator-discovery.md", "An older record's `fitScore`, `fitBreakdown`,",
-     "older records' fields, named so they are never shown"),
-    ("plugins/aspire/skills/aspire/references/creator-discovery.md", "may return a match score for a creator",
-     "says the score Atlas returns is never shown"),
-    ("plugins/aspire/agents/atlas-creator-discovery.md", "Atlas may return a match score for a",
-     "says the score Atlas returns is never shown"),
-    ("plugins/aspire/skills/aspire/references/cas-campaign-page-brief.md", "may return a match score for a",
-     "says the score Atlas returns is never shown"),
-    ("plugins/aspire/skills/aspire/references/cas-pitch.md", "Atlas may return a match score for a candidate",
-     "says the score Atlas returns is never shown"),
+     ["person-call"], "reads the team's own call from the review Sheet"),
+    ("plugins/aspire/skills/aspire/references/atlas-tools.md", "Nothing in them scores a creator",
+     ["person-verdict"], "says nothing scores a creator"),
+    ("plugins/aspire/skills/aspire/references/cas-campaign.md", "from when the page scored creators: no flow reads them, since nothing scores a creator",
+     ["person-verdict"], "says the old fields are never read, since nothing scores a creator"),
     ("plugins/aspire/skills/aspire/references/cas-campaign.md", "Yes, Yes, Maybe, No) is named in the question",
-     "the client's own four-value decision control"),
+     ["person-call"], "the client's own four-value decision control"),
+    ("plugins/aspire/skills/aspire/references/cas-campaign-page-brief.md", "(`get_cas_results`, `get_cas_selection`) may return a match score for a",
+     ["fit-or-match-score"], "says the score Atlas returns is never shown"),
+    ("plugins/aspire/skills/aspire/references/cas-pitch.md", "Atlas may return a match score for a candidate; the pitch never shows it",
+     ["fit-or-match-score", "person-verdict"], "says the score Atlas returns is never shown"),
+    ("plugins/aspire/skills/aspire/references/creator-csv.md", "The team's Decision (step 3): `Approve`, `Maybe`, `Reject`, or empty",
+     ["person-call"], "the team's own decision in Aspire's vetting field"),
+    ("plugins/aspire/skills/aspire/references/creator-csv.md", "add `Approve`, `Maybe` and `Reject` as options",
+     ["person-call"], "the options of Aspire's vetting field, for the team's decisions"),
+    ("plugins/aspire/skills/aspire/references/creator-discovery.md", "An older record's `fitScore`, `fitBreakdown`,",
+     ["fit-or-match-score"], "older records' fields, named so they are never shown"),
+    ("plugins/aspire/skills/aspire/references/creator-discovery.md", "Atlas's casting tools may return a match score for a creator; discovery",
+     ["fit-or-match-score", "person-verdict"], "says the score Atlas returns is never shown"),
+    ("plugins/aspire/skills/aspire/references/creator-vetting.md", "is read as evidence only: its `recommendation`, `rule`, `fitScore`",
+     ["fit-or-match-score"], "older records' fields, named so they are never shown"),
+    ("plugins/aspire/skills/aspire/references/creator-vetting.md", "**The match score is not shown.**",
+     ["fit-or-match-score"], "says the score Atlas returns is never shown"),
+    ("plugins/aspire/skills/aspire/references/creator-vetting.md", "may return a match score for a creator. Vetting never shows it",
+     ["fit-or-match-score", "person-verdict"], "says the score Atlas returns is never shown"),
+    ("plugins/aspire/skills/aspire/references/review-export.md", "`Decision` is the team's own decision, `Approve`, `Maybe`, `Reject`",
+     ["person-call"], "the team's own decision in Aspire's vetting field"),
+    ("plugins/aspire/skills/aspire/references/review-export.md", "`plan` prints `{\"rows\", \"parts\": [{\"part\", \"rows\", \"bytes\"}], \"decisions\": {\"Approve\", \"Maybe\",",
+     ["person-call"], "counts the team's decisions per value"),
+    ("plugins/aspire/skills/aspire/references/review-export.md", "DECISIONS = {\"Approve\", \"Maybe\", \"Reject\", \"\"}",
+     ["person-call"], "the snippet's check of the team's decision values"),
+    ("plugins/aspire/skills/aspire/references/review-export.md", "Decision {v!r} is not Approve, Maybe, Reject, or empty",
+     ["person-call"], "the snippet's error for a bad team decision value"),
+    ("plugins/aspire/skills/aspire/references/roster-manager.md", "Nothing in it labels or ranks the creator",
+     ["person-verdict", "person-rank"], "says the review ranks no creator"),
+    ("plugins/aspire/skills/aspire/references/roster-manager.md", "- Label, score, or rank a creator, recommend a decision about one",
+     ["person-verdict"], "a never-do line: the agent never scores or ranks a creator"),
+    ("plugins/aspire/agents/atlas-creator-discovery.md", "Atlas may return a match score for a",
+     ["fit-or-match-score"], "says the score Atlas returns is never shown"),
+    ("plugins/aspire/agents/atlas-creator-vetting.md", "Atlas may return a match score for a creator; never show it",
+     ["fit-or-match-score", "person-verdict"], "says the score Atlas returns is never shown"),
+    ("plugins/aspire/agents/atlas-roster-manager.md", "Never label, score, or rank a creator",
+     ["person-verdict"], "a never-do line: the agent never scores or ranks a creator"),
 ]
 
-SCAN = ["plugins", "scripts/agent-triggers.json", "scripts/fixtures/page-templates",
+SCAN = ["plugins", "docs/agent-specs", "scripts/agent-triggers.json", "scripts/fixtures/page-templates",
         "scripts/fixtures/page-length", "scripts/fixtures/page-standard"]
 TEXT = (".md", ".json", ".ts", ".tsx", ".html", ".txt", ".jsonl")
 FIXTURES = "scripts/fixtures/person-verdicts"
@@ -111,8 +126,15 @@ def files(roots):
                     yield os.path.join(dirpath, n)
 
 def hits(path):
+    inside = False
     with open(path, encoding="utf-8") as f:
         for no, line in enumerate(f, 1):
+            # The word list itself, in glossary.md, is where the rules are defined.
+            if path.endswith("page-standard/glossary.md") and line.strip() in (OPEN, CLOSE):
+                inside = line.strip() == OPEN
+                continue
+            if inside:
+                continue
             for name, what, rx in RULES:
                 m = rx.search(line)
                 if m:
@@ -142,7 +164,7 @@ used = set()
 count = 0
 for path in files(roots):
     for no, name, what, found, line in hits(path):
-        allowed = [i for i, (f, text, _) in enumerate(ALLOW) if path == f and text in line]
+        allowed = [i for i, (f, text, rules, _) in enumerate(ALLOW) if path == f and text in line and name in rules]
         if allowed:
             used.update(allowed)
             continue
@@ -150,7 +172,10 @@ for path in files(roots):
         count += 1
         fail = True
 if not sys.argv[1:]:
-    for i, (f, text, _) in enumerate(ALLOW):
+    for i, (f, text, rules, _) in enumerate(ALLOW):
+        if set(rules) - NAMES:
+            print(f"FAIL ALLOW entry names a rule glossary.md does not define: {f}: {text}: {sorted(set(rules) - NAMES)}")
+            fail = True
         if i not in used:
             print(f"FAIL ALLOW entry no longer matches a line, remove it: {f}: {text}")
             fail = True

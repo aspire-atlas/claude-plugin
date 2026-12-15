@@ -1,6 +1,7 @@
 # Glossary and banned phrases
 
-The words every page uses for the same thing, and the phrases no page uses. The page check reads
+The words every page uses for the same thing, the phrases no page uses, and the words that judge a
+person. The page check reads
 the banned-phrase list below (R11) and so does the fill script, so a page made either way is held
 to the same list. The rubric (`rubric.md`) says how to fix a page that uses one.
 
@@ -8,6 +9,7 @@ to the same list. The rubric (`rubric.md`) says how to fix a page that uses one.
 
 - [1. Glossary](#1-glossary)
 - [2. Banned phrases](#2-banned-phrases)
+- [3. Words that judge a person](#3-words-that-judge-a-person)
 
 ## 1. Glossary
 
@@ -73,3 +75,65 @@ circle back | follow up, with a date
 crushing it, killing it | say the figure and what it beat
 ```
 <!-- /banned-phrases -->
+
+## 3. Words that judge a person
+
+No page, agent, or reference gives a named creator, applicant, roster member, affiliate, or
+candidate a score, a rank, a tier, a "best" or "top" label, a recommendation, or a call. A page
+shows the evidence against the brand's saved criteria (met, not met, or no data, with the source)
+and the red lines a creator's own posts hit, and a person decides. Content (a post, a cut, an ad,
+a draft) may still be judged against its brief.
+
+This is the one list of those words. The fill script (`page-fill.md`) refuses each rule's patterns
+in a page's reader text and the `judged` words in the fields a person is sorted or grouped by (a
+Shortlist's `order`, a creator's `group`, `tags`, and stat labels and values), and
+`scripts/check-person-verdicts.sh` refuses the patterns in every plugin file. `{who}` in a pattern
+stands for the person nouns in `who`. Patterns are Python regular expressions matched in any case.
+To change what is refused, change it here; nothing else changes.
+
+<!-- person-verdict-words -->
+```json
+{
+ "who": "(?:creators?|applicants?|members?|affiliates?|candidates?|influencers?)(?:'s|s')?(?![\\w'])(?! (?:posts?|content|cuts?|ads?|videos?|drafts?|clips?|briefs?)\\b)",
+ "judged": "\\b(scor\\w*|fits?|match\\w*|rank\\w*|rating\\w*|rated|grade\\w*|tier\\w*|best|strongest|weakest|worst|top|recommend\\w*|verdict\\w*|approve\\w*|reject\\w*|maybe|risky|unsafe)\\b",
+ "rules": [
+  {"rule": "fit-or-match-score", "what": "a fit or match score or rating on a person", "patterns": [
+   "\\b(fit|match|matching)[ _-]?(scor(e|es|ed|ing)|ratings?|grades?)\\b",
+   "\\b(fit|match)(Score|Rating)\\b",
+   "\\b(score|fit) ring\\b"]},
+  {"rule": "person-call", "what": "an Approve, Maybe, Reject (or Yes, Maybe, No, or Go, No go) call on a person, or a Can't vet", "patterns": [
+   "\\bapprove\\W{1,4}maybe\\b",
+   "\\bmaybe\\W{1,5}(or\\W+)?reject\\b",
+   "(?<!priority yes, )(?<!priority-yes, )\\byes\\W{1,4}maybe\\W{1,5}(or\\W+)?no\\b",
+   "\\bgo\\W{1,5}(or\\W+)?no[- ]go\\b.{0,30}\\b{who}",
+   "\\bcan'?t[ _-]?vet\\b|\\bcant_vet\\b|\\bcannot vet\\b",
+   "\\bslate call\\b|\\bsettles? (the|a|each) maybe|\\bto contact, maybes\\b",
+   "\\brecommended\\W{1,4}(approve|reject|maybe)\\b",
+   "\\brecommend(s|ed)? (to )?(approve|reject)(ing)? (the |a |this |each )?{who}"]},
+  {"rule": "person-verdict", "what": "a verdict, score, rating, grade, or tier given to a person", "patterns": [
+   "\\b{who} (verdict|score|rating|grade|tier)s?\\b",
+   "\\b(verdict|score|rating|grade|tier)s? (on|for|of) (each|every|a|an|the|this|one) {who}",
+   "\\b(score|grade|rank)s? (each|every|all|the|a|an|this|these|those) {who}",
+   "\\brate (each|every|all) {who}",
+   "\\b(overall|final) (score|rating|grade)\\b",
+   "\\b(rating|score|grade)\\W{1,3}\\d+(\\.\\d+)? ?(/ ?|out of )\\d+",
+   "\\b(fit|quality|creator) tiers?\\b|\\btier list\\b|\\b(the|an?) (?-i:[A-D])[- ]tier\\b|(?-i:\\b[A-D]-tier\\b)",
+   "\\b(strong|good|great|weak|poor|bad|best|perfect|ideal|top) (fit|match)(es)?\\b|\\bnot a (good )?fit\\b"]},
+  {"rule": "person-rank", "what": "a ranking of people, or a list ordered best first", "patterns": [
+   "\\brank(s|ed|ing)? (the |each |every |them |these |those |all )?({who}|people)",
+   "\\b{who} (ranked|in rank order)\\b|\\bleaderboard\\b",
+   "\\b(best|strongest|weakest|worst|top)[- ]((\\d+%?|three|five|ten|twenty|fifth|tenth|quarter|third|half)( of( the| all| our| in-scope)?)? |performing |rated )?{who}",
+   "\\b(best|top)[- ]first\\b",
+   "\\bthe (score|rating|fit|match)(e?s)? (ranks?|orders?|sorts?)\\b(?! (posts?|content|cuts?|ads?|drafts?|videos?)\\b)",
+   "\\b(ranked|sorted|ordered) by (score|fit|match|rating|grade)"]},
+  {"rule": "person-flag", "what": "flagging or labelling a person rather than reporting a post", "patterns": [
+   "\\b(flag|flags|flagged|flagging) (the |each |a |this |that )?({who}|person)",
+   "\\b(mark|marks|marked|marking|label|labels|labelled|labeled|tag|tags|tagged) (the |each |a |an |this |that )?({who}|person|@\\w+) as\\b",
+   "\\b(unsafe|risky|high[- ]risk|brand[- ]safe) {who}",
+   "\\bred flags?\\b"]},
+  {"rule": "person-verdict-data", "what": "a page's per-person verdict field", "patterns": [
+   "\\\"verdict\\\": \\\"(yes|maybe|no)\\\"|data-verdict=\\\"(yes|maybe|no)\\\""]}
+ ]
+}
+```
+<!-- /person-verdict-words -->
