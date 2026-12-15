@@ -477,7 +477,7 @@ slot with the markup below:
 - **Summary:** one sentence of what the evidence shows, in facts, with no call.
 - **Criteria:** each of the brand's saved criteria in its own words, as Met, Not met, or No data,
   with what Atlas holds and its source. Never points, weights, a total, or a count of criteria met.
-- **Red lines:** each brand red line one of the creator's own posts hits, with the post's link, its
+- **Red lines:** each of the brand's red lines one of the creator's own posts hits, with the post's link, its
   date, and what it shows. None found is said as what was read ("none in her last 50 posts"),
   never as "safe".
 - **Fee:** only when the fee calculator gives one, labelled with its source.

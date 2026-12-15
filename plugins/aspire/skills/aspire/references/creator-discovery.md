@@ -204,7 +204,7 @@ Rules:
   handle already decided for this campaign, or any creator whose active `creator:*` calibration has stance `reject`
   (the team's call from creator vetting, **Creator vetting**) and applies to this brand: one whose
   body names a brand profile (a brand-safety reject from an applicant review, **Applicant
-  screening**, **Brand-wide brand-safety rejects**) applies only to that profile, confirmed,
+  screening**, **Brand-wide brand-safety decisions**) applies only to that profile, confirmed,
   unconfirmed, or disputed alike. Any other stance, a lifted reject included, is shown on the
   card under "Notes". A reject from an applicant review for anything but brand safety stays in
   that review and never hides a creator here. The one exception: in creator-ads mode a reject

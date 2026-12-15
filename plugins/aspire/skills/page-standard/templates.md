@@ -155,7 +155,7 @@ A Shortlist of creators shows every creator reviewed as a card, in the `order` t
 said above the cards. It never scores, ranks, tiers, or calls a creator, flags one, or groups
 them by a call: the plugin directory refuses a page that scores, ranks, or flags a named person
 for a decision about them. Each card shows the evidence instead: each of the brand's saved
-criteria as Met, Not met, or No data, with what Atlas holds and its source; each brand red line
+criteria as Met, Not met, or No data, with what Atlas holds and its source; each of the brand's red lines
 one of the creator's own posts hits, with the post; and the decision a person recorded, if any.
 The decision is the person's: the page names it in `decisions`, and the agent never fills a
 creator's `decision`. The same holds for every page about people: applicants, roster members,
@@ -235,7 +235,7 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
 - **At least one action.** `actions` is never empty. When nothing else is due, the one action is
   the flow's standing next step (the next run, the next review, or publishing the approved work),
   with its owner and date.
-- **Red-line hits** (a post that hits a brand red line, named with the post) that need someone to act are actions, ranked first. Ones that need
+- **Red-line hits** (a post that hits one of the brand's red lines, named with the post) that need someone to act are actions, ranked first. Ones that need
   approval are decisions. The rest are evidence lines.
 - **Posts and media.** A post the page cites goes in `sections.posts` where the template allows
   it (up to 20), with its metrics, the missing ones and their reason, its `usual`, a one-line

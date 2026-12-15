@@ -116,7 +116,7 @@ creator vetting's criteria and check order), follow the reference. Otherwise:
   the Scale, Fix, or Stop rule for each.
 - **Pages about people** (creators, applicants, members, affiliates): evidence, no verdicts. No
   score, rank, tier, call, or flag on a named person. Show each saved criterion as Met, Not met,
-  or No data with its source, each brand red line their posts hit, and any decision
+  or No data with its source, each red line their posts hit, and any decision
   a person recorded; the decision is the reader's. Order by a key the reader chose (name, follower
   count, date added). Say when the list comes up short; never pad it.
 
