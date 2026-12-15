@@ -194,7 +194,7 @@ Filter path unless noted, `context` on every call, field paths from **Atlas sear
      each topic, two calls: one for posts and creators (`totalHits`, and `aggs` `cardinality` on
      `author.username`), and one with `viewCount` at or above the threshold (a `range` filter) for
      posts and creators at the threshold, plus `aggs` `terms` on `author.username` (size 2) for
-     how many of them the topic's top two creators made. The method says no post carries a paid label (Atlas holds no paid-partnership field) but any may still be paid, so each side may include paid posts;
+     how many of them the two creators with the most of them made. The method says no post carries a paid label (Atlas holds no paid-partnership field) but any may still be paid, so each side may include paid posts;
      count each topic's program-tagged posts beside them.
    - **Gap.** List the other tools the posts read in step 6 name for the step after the brand's
      product (the build, the edit, the launch: whatever those posts say comes next), saved
@@ -258,8 +258,8 @@ message; no other reads.
   standard**, `comparisons.md`. No post on the reach chart carries a paid label, yet any of them may
   still be paid, so each side may include paid posts: the caption's sentence saying so is the
   chart's line for the same-kind check.
-- **Concentrated.** A topic with fewer than 5 creators, or whose top two creators made over half
-  its posts at the threshold, is concentrated. It gets one line under the chart that calls it
+- **Concentrated.** A topic with fewer than 5 creators, or where two creators together made over
+  half its posts at the threshold, is concentrated. It gets one line under the chart that calls it
   those creators' reach, not the topic's ("all 48 come from two creators, @a and @b, so that is
   their reach rather than a topic"), and never becomes a win card.
 - **Win cards.** Up to three, from topics that are not concentrated and reach the threshold at

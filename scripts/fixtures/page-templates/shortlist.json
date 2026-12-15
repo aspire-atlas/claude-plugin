@@ -250,6 +250,11 @@
             "label": "Followers",
             "value": "27,600",
             "source": "Atlas"
+          },
+          {
+            "label": "Follower band",
+            "value": "10k to 50k",
+            "source": "Atlas"
           }
         ],
         "summary": "Classroom builds that teachers share; 27,600 followers.",

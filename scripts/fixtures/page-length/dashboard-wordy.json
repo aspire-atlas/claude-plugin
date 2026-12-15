@@ -72,7 +72,7 @@
             "label": "September",
             "segments": [
               {
-                "label": "Top two",
+                "label": "Two creators",
                 "value": 3900
               },
               {
@@ -85,7 +85,7 @@
             "label": "October",
             "segments": [
               {
-                "label": "Top two",
+                "label": "Two creators",
                 "value": 5200
               },
               {
@@ -98,7 +98,7 @@
             "label": "November",
             "segments": [
               {
-                "label": "Top two",
+                "label": "Two creators",
                 "value": 3900
               },
               {
@@ -191,7 +191,7 @@
   ],
   "decisions": [
     {
-      "text": "Raise the top two creators' commission from 10% to 15% for December. The figures held steady across both platforms over the period. The figu",
+      "text": "Raise the two creators' commission from 10% to 15% for December. The figures held steady across both platforms over the period. The figu",
       "approver": "the influencer program lead",
       "by": "2026-11-28",
       "then": "Atlas drafts the new terms for both.",
@@ -201,7 +201,7 @@
       }
     },
     {
-      "text": "Raise the top two creators' commission from 10% to 15% for December",
+      "text": "Raise the two creators' commission from 10% to 15% for December",
       "approver": "the influencer program lead",
       "by": "2026-11-28",
       "then": "Atlas drafts the new terms for both.",
@@ -225,7 +225,7 @@
   ],
   "drafts": [
     {
-      "draft": "December terms for the top two creators",
+      "draft": "December terms for the two creators",
       "waitsOn": "After you approve the commission"
     }
   ],

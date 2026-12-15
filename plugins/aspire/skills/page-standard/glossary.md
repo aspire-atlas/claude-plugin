@@ -95,7 +95,7 @@ To change what is refused, change it here; nothing else changes.
 ```json
 {
  "who": "(?:creators?|applicants?|members?|affiliates?|candidates?|influencers?)(?:'s|s')?(?![\\w'])(?! (?:posts?|content|cuts?|ads?|videos?|drafts?|clips?|briefs?|formats?)\\b)",
- "judged": "\\b(scor\\w*|fits?|match\\w*|rank\\w*|rating\\w*|rated|grade\\w*|tier\\w*|band\\w*|best|best of|strongest|weakest|worst|top|recommend\\w*|verdict\\w*|approve\\w*|reject\\w*|maybe|risky|unsafe|align\\w*|priorit\\w*|pick(s|ed)?|outperform\\w*|book (now|first))\\b",
+ "judged": "\\b(scor\\w*|fits?|match\\w*|rank\\w*|rating\\w*|rated|grade\\w*|tier\\w*|(?<!follower )(?<!follower-)band\\w*|best|best of|strongest|weakest|worst|top|recommend\\w*|verdict\\w*|approve\\w*|reject\\w*|maybe|risky|unsafe|align\\w*|priorit\\w*|pick(s|ed)?|outperform\\w*|book (now|first))\\b",
  "rules": [
   {"rule": "fit-or-match-score", "what": "a fit or match score or rating on a person", "patterns": [
    "\\b(fit|match|matching)[ _-]?(scor(e|es|ed|ing)|ratings?|grades?)\\b",
@@ -127,7 +127,7 @@ To change what is refused, change it here; nothing else changes.
   {"rule": "person-rank", "what": "a ranking of people, or a list ordered best first", "patterns": [
    "\\brank(s|ed|ing)? ([\\w'-]+ ){0,3}?({who}|people)\\b",
    "\\b{who} (ranked|in rank order)\\b|\\bleaderboard\\b",
-   "\\b(best|strongest|weakest|worst|top)[- ]((\\d+%?|three|five|ten|twenty|fifth|tenth|quarter|third|half)( of( the| all| our| in-scope)?)? |performing |rated )?{who}",
+   "\\b(best|strongest|weakest|worst|top)[- ]((\\d+%?|two|three|four|five|six|seven|eight|nine|ten|twenty|fifth|tenth|quarter|third|half)( of( the| all| our| in-scope)?)? |performing |rated )?{who}",
    "\\b(best|top)[- ]first\\b",
    "\\bthe (score|rating|fit|match)(e?s)? (ranks?|orders?|sorts?)\\b(?! (posts?|content|cuts?|ads?|drafts?|videos?)\\b)",
    "\\b(ranked|sorted|ordered) by (score|fit|match|rating|grade)",
@@ -142,7 +142,8 @@ To change what is refused, change it here; nothing else changes.
    "\\b(unsafe|risky|high[- ]risk|brand[- ]safe) {who}",
    "\\bred flags?\\b"]},
   {"rule": "person-verdict-data", "what": "a page's per-person verdict field", "patterns": [
-   "\\\"verdict\\\": \\\"(yes|maybe|no)\\\"|data-verdict=\\\"(yes|maybe|no)\\\""]}
+   "\\\"verdict\\\": \\\"(yes|maybe|no)\\\"|data-verdict=\\\"(yes|maybe|no)\\\"",
+   "`verdict`:? ?`(yes|maybe|no)`"]}
  ]
 }
 ```

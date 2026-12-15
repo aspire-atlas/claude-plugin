@@ -16,3 +16,4 @@ it will rank program creators and creators already posting about you for targete
 Two creators clearly outperform the rest; contact them first.
 Group the high priority creators under "Book now".
 Raise commission 5 points for the top performers and a top earner.
+Raise the top two creators' commission from 10% to 15% for December.

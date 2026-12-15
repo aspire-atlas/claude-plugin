@@ -66,11 +66,13 @@ INTERNAL = (re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 WORD = re.compile(r"[A-Za-z0-9_]+")
 # Fields that hold no words for the reader: keys, links, dates, enums, labels checked elsewhere, and style.
 NOT_READER = frozenset(("version", "template", "length", "account", "accounts", "href", "image", "source", "job",
-                        "due", "by", "at", "newest", "fetched", "changed", "updated", "status", "level",
+                        "due", "by", "newest", "fetched", "changed", "updated", "status", "level",
                         "kind", "period", "network", "question", "tools", "theme",
                         # The live parts' page data paths, ids, keys and capability declaration.
                         "capabilities", "doc", "field", "vsField", "id", "key", "type", "fingerprint", "target",
                         "facet", "collection"))
+# A creator's recorded decision date is a date, not words; an "at" anywhere else is read.
+NOT_READER_PATHS = re.compile(r"^sections\.creators\[\d+\]\.decision\.at$")
 CHART_SERIES = 6
 # No figure reaches a quadrillion; the bound keeps every number a float can hold exactly.
 NUMBER_BOUND = 10 ** 15
@@ -559,7 +561,8 @@ def reader_text(data, path=""):
         return [t for i, v in enumerate(data) for t in reader_text(v, "%s[%d]" % (path, i))]
     if isinstance(data, dict):
         return [t for k, v in data.items()
-                if k not in NOT_READER or (path, k) == ("footer", "source")
+                if (k not in NOT_READER or (path, k) == ("footer", "source"))
+                and not NOT_READER_PATHS.match("%s.%s" % (path, k))
                 for t in reader_text(v, "%s.%s" % (path, k) if path else k)]
     return []
 
