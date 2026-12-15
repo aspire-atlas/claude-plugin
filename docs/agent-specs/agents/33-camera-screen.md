@@ -53,6 +53,6 @@ Inside a CAS campaign only: each read as a new version of the creator's discover
 
 ## Non-goals
 
-- The match score and the Approve, Maybe or Reject call: `atlas-creator-vetting`.
+- The criteria evidence on each creator for the team's decision: `atlas-creator-vetting`.
 - Finding and adding creators to a pool: `atlas-creator-discovery`.
 - Changing the weights or the minimum: the CAS campaign's settings (ASP-5931).

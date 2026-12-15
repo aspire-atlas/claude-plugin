@@ -69,7 +69,7 @@ slate: those come back through the CAS campaign section of `/aspire`.
 
 ## Non-goals
 
-- Ranking creators on TikTok ad performance. At launch it casts from Meta's rankings only: Atlas
+- Sourcing creators from TikTok ad performance. At launch it casts from Meta's lists only: Atlas
   holds Meta's ad rankings and ad figures for Instagram, and Atlas has no TikTok equivalent.
   TikTok creators can still be cast from what Atlas holds, and their cards say "Hook rate is not
   available on TikTok." Revisit when Atlas holds TikTok ad results.

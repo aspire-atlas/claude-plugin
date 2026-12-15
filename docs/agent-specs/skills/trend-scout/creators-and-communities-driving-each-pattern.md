@@ -16,7 +16,7 @@ Names the creators and communities who started a pattern or carry most of its re
 
 ## Output
 
-Per pattern: the earliest creators to use it in the window and the top creators by engagement on it (handle, network, followers, engagement rate against their own median), each marked as on a roster, in a campaign pool, or new to the brand. The communities are named from the hashtags and topics the posts share. New creators are listed only, never fetched or saved; Creator Search (05) can take them as seeds.
+Per pattern: the creators who used it in the window (handle, network, followers, engagement rate against their own median), in the order the person picks, earliest first by default, each marked as on a roster, in a campaign pool, or new to the brand. The communities are named from the hashtags and topics the posts share. New creators are listed only, never fetched or saved; Creator Search (05) can take them as seeds.
 
 ## Callable
 

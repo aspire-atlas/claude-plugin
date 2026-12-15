@@ -28,7 +28,7 @@ When I have candidates, I want each one checked for fit, brand safety, competito
 2. Fit against saved criteria
 3. Competitor conflict check
 4. Disclosure habit read
-5. Approve, maybe, reject with evidence
+5. Evidence for the team's decision
 6. Feedback saved as calibration
 
 ## Universal skills used

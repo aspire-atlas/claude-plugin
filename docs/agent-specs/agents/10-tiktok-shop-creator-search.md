@@ -12,7 +12,7 @@ plugin_agents: none
 
 ## Job to be done
 
-When I run TikTok Shop, I want creators ranked by Shop sales, category fit, video and LIVE performance, and sample history, so I invite affiliates who actually sell.
+When I run TikTok Shop, I want each creator's Shop sales, category, video and LIVE performance, and sample history laid out side by side, so I can pick affiliates who actually sell.
 
 ## Questions answered
 
@@ -21,7 +21,7 @@ None. No question in the map routes here yet.
 ## Skills carried (5)
 
 1. Shop creator metrics read
-2. GMV and conversion scoring
+2. GMV and conversion figures
 3. Category fit
 4. Sample history and acceptance rate
 5. Invite list by tier

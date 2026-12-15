@@ -16,7 +16,7 @@ Finds the creator videos that compare the brand with a competitor and ranks them
 
 ## Output
 
-The comparison set (posts matching the brand and a competitor, plus one meaning-based search per competitor, without repeats), and from it the reuse candidates ranked by the retention measure the ad reuse rules use, each with its opening, link and media for the post cards. It lists them only; the cut list is another agent's.
+The comparison set (posts matching the brand and a competitor, plus one meaning-based search per competitor, without repeats), and from it the reuse candidate posts ranked by the retention measure the ad reuse rules use, each with its opening, link and media for the post cards. It lists them only; the cut list is another agent's.
 
 ## Callable
 

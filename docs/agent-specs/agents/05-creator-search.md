@@ -24,7 +24,7 @@ When I have a brief, I want a ranked shortlist from Atlas, my own pipeline, look
 
 1. Brief parsing into criteria
 2. Tiered sourcing (worked with us, posted about us, lookalikes, Atlas index, marketplace, web)
-3. Fit scoring with evidence
+3. Criteria evidence per candidate
 4. Lookalike expansion from seeds
 5. Living shortlist page with keep and drop
 
@@ -57,9 +57,9 @@ Every shared skill in [`../shared/`](../shared/). Not counted above.
 
 ## Writes to Atlas
 
-Each run saves one insight per candidate it adds or re-scores, as an undecided candidate for the
-campaign with its tier, source, fit score and evidence. The keep and drop calls a person makes on
-the shortlist are saved as verdicts after one batch confirmation that names the handles being
+Each run saves one insight per candidate it adds or checks again, as an undecided candidate for
+the campaign with its source and its evidence against the criteria (met, not met, or no data). The
+keep and drop decisions a person makes on the shortlist are saved as that person's decisions after one batch confirmation that names the handles being
 dropped. Starting discovery work for creators Atlas does not hold uses credits, which `/aspire`
 states before the run. A scheduled run works under the campaign's saved cadence and routing, which
 the person approved once at setup. The campaign's brief, criteria, pool size, routing and cadence
@@ -67,8 +67,8 @@ are saved by `/aspire` during setup, with one batch confirmation, never by this 
 
 ## Non-goals
 
-- Checking each candidate for brand safety, competitor deals and disclosure, and the final approve,
-  maybe or reject call. That is 06 Creator Vetting; for a creator ad campaign, 09 Ads Creator Finder
+- Checking each candidate for brand safety, competitor deals and disclosure, and laying out that
+  evidence for the team's decision. That is 06 Creator Vetting; for a creator ad campaign, 09 Ads Creator Finder
   builds the Gate 2 slate from its lane runs.
 - Reviewing a list the team already has. That is 07 Creator List Review.
 - One creator in depth, with what they would cost. That is 08 Creator Profile.
