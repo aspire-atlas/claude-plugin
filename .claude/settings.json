@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "revfluence-claude-plugins": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/Revfluence/claude-plugins.git"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "aspire-engineering@revfluence-claude-plugins": true
+  }
+}
