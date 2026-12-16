@@ -40,6 +40,33 @@
       ]
     },
     {
+      "name": "aspire-atlas",
+      "displayName": "Aspire Atlas Essentials (beta)",
+      "source": "./plugins/aspire-atlas",
+      "description": "Aspire Atlas for your brand's social content: connect Instagram and TikTok, see where the brand stands, track what creators say about you and your competitors, get daily and weekly insights reports, find creators, check the evidence on a list of creators against your own criteria, and review posts and drafts before they go live. Type /aspire-atlas to start. Each Atlas call carries a short reason Atlas records for product analytics; see the README's Usage data section.",
+      "author": {
+        "name": "Aspire"
+      },
+      "homepage": "https://atlas.aspire.io",
+      "repository": "https://github.com/aspire-atlas/claude-plugin",
+      "license": "Apache-2.0",
+      "category": "marketing",
+      "keywords": [
+        "aspire",
+        "atlas",
+        "social listening",
+        "social analytics",
+        "competitive benchmarking",
+        "creator discovery",
+        "creator marketing",
+        "content review",
+        "brand safety",
+        "reporting",
+        "instagram",
+        "tiktok"
+      ]
+    },
+    {
       "name": "aspire-mod",
       "displayName": "Aspire Atlas mod (beta)",
       "source": "./plugins/aspire-mod",
