@@ -291,7 +291,8 @@ otherwise JPEG at quality 85 with 4:4:4 chroma (no subsampling). `+text` images 
 quality 90 with 4:4:4 chroma, or PNG when that is at most 1.2 times the size. EXIF rotation
 is applied and transparency is flattened onto white. An image over its largest data URI
 drops to quality 80 once, then steps down in pixels; it never goes below quality 80.
-`--quality=` (80 to 95) sets the starting quality for every image in the call.
+`--quality=` (80 to 95) sets the starting quality for every image in the call, and
+`--format=jpeg` writes JPEG in place of WebP.
 
 **Placing it.** The output carries `width` and `height` (the embedded pixels) and `cssWidth`
 and `cssHeight` (half of them). Use them so the browser never stretches the image:
@@ -474,6 +475,8 @@ for arg in sys.argv[1:]:
         pass  # one profile; the flag is accepted so older commands still run
     elif arg.startswith("--quality="):
         q = max(80, min(95, int(arg.split("=", 1)[1])))
+    elif arg.startswith("--format="):
+        WEBP = WEBP and arg != "--format=jpeg"  # JPEG even where Pillow writes WebP
     else:
         key, urls = arg.split("=", 1)
         items.append((key, urls.split("|")))

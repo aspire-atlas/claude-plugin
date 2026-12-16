@@ -424,6 +424,7 @@ below, never from what an agent's prompt says it may do.
 | `atlas-campaign-orchestrator` | read | Ranks next actions; writes nothing |
 | `atlas-cas-creative-review` | write | Saves the baseline; comments on cuts |
 | `atlas-cas-pitch` | write | Saves the pitch |
+| `atlas-cas-storyboard` | write | Draws pitch frames; saves nothing |
 | `atlas-content-library` | write | Saves the library's records |
 | `atlas-content-review` | write | Saves findings and review lessons |
 | `atlas-content-sourcing` | write | Saves rights requests and asset requests as drafts |

@@ -228,6 +228,7 @@ agent.
 | `atlas-campaign-orchestrator` | influencer, paid | no |
 | `atlas-cas-creative-review` | paid | no |
 | `atlas-cas-pitch` | paid | no |
+| `atlas-cas-storyboard` | paid | no |
 | `atlas-content-library` | influencer, paid | yes |
 | `atlas-content-review` | influencer, organic | yes |
 | `atlas-content-sourcing` | influencer, paid | no |

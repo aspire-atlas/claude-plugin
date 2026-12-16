@@ -56,5 +56,5 @@ prefix with `pitchKind` `cas`, after Review's "Ready, save to Atlas", which name
 - The product claims, don't-list and pronunciation: `atlas-product-truth`.
 - Talks to camera reads: `atlas-camera-screen`, job `pitch`.
 - Export to PowerPoint or Google Slides (ASP-5937).
-- Storyboard frames (ASP-5936), and carrying the pitch into CAS setup (ASP-5938).
+- Drawing storyboard frames (`atlas-cas-storyboard`), and carrying the pitch into CAS setup (ASP-5938).
 - Paid discovery: the pitch uses no credits; `atlas-creator-discovery` fills a campaign's pools.

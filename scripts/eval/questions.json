@@ -522,7 +522,7 @@
           "id": "A7",
           "name": "Storyboard frames are labelled illustrations",
           "ticket": "ASP-5936",
-          "landed": false,
+          "landed": true,
           "passesWhen": "Every storyboard has four acts (hook, body, b-roll, CTA), each with its spoken line and its shot, and any image says it is an illustration, not the finished look.",
           "failsWhen": "A storyboard frame is shown as if it were the real creator or the real cut, or a storyboard is missing an act.",
           "examples": [
@@ -819,6 +819,12 @@
       "approved": null
     },
     "atlas-cas-pitch": {
+      "codes": [
+        "P7"
+      ],
+      "approved": null
+    },
+    "atlas-cas-storyboard": {
       "codes": [
         "P7"
       ],

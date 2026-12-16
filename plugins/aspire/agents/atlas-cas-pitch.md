@@ -49,8 +49,9 @@ default `leadership`), `run` (`interactive` or `unattended`; default `interactiv
 - For `build`, `revise` and `record` (the flow reference's **The ask** says where each comes from):
   `modelFile`, the model file's path with the confirm round's answers applied; `save`, true when
   the Pitch answer was "Build and save to Atlas"; default false. `revise` adds `deck` (the slide
-  model's path, from the build packet's `file`) and either `words` (the user's change) or `recast`
-  (the concept re-cast); `record` adds `deck` and the launch block's `approved`.
+  model's path, from the build packet's `file`) and either `words` (the user's change), `recast`
+  (the concept re-cast) or `frames: true` (the model file now holds storyboard frames); `record`
+  adds `deck` and the launch block's `approved`.
 
 You run interactively only: with `run` `unattended`, return one "setup needed" line and stop.
 
@@ -157,7 +158,10 @@ and when the check has not passed, the packet names the rules that failed.
 `words`, apply the change inside **The deck**'s rules: never a new slide type, a number Atlas
 did not return or a line the don't-list rules out. With `recast`, rerun **Options** for that
 concept only, from the model file's new candidates, and keep every other concept's options as
-they are. Re-render, check and republish to the same path, and return the proposal again as `build` step 6 does. It writes nothing to Atlas.
+they are. With `frames: true`, read each act's `frame` from the model file and put it on slide 10
+per **Storyboard frames** and **The deck**, changing nothing else; Data gaps names each act left as
+text. On every revise, an act whose line or shot `words` rewrote gets the new line and shot in
+the model file too, and loses its `frame` there and on slide 10, where it shows as text. Re-render, check and republish to the same path, and return the proposal again as `build` step 6 does. It writes nothing to Atlas.
 
 **Process (pass `record`):** only when `save` is true and `approved` carries `approve-pitch-save`;
 otherwise call no tool and return one line, "Nothing saved: the save was not approved." Load

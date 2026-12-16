@@ -176,17 +176,18 @@ Basic work (reading what Atlas holds, publishing a page, drafting a message) run
 | `atlas-creator-outreach` | sonnet | Drafts messages within the saved offer terms; nothing sends unconfirmed |
 | `atlas-product-fulfillment` | sonnet | Picks product within saved value limits and tracks orders |
 | `atlas-affiliate-manager` | sonnet | Codes and commission from the program's terms and an export; the user confirms writes |
-| `atlas-content-library` | sonnet | Tags and joins records by rule; rights are read from saved records only |
-| `atlas-content-sourcing` | sonnet | Terms come from the program's saved usage fees or the user's number; the user confirms |
+| `atlas-content-library` | sonnet | Tags and joins records by rule; rights only from saved records |
+| `atlas-content-sourcing` | sonnet | Terms from saved usage fees or the user's number; the user confirms |
 | `atlas-deliverable-tracker` | sonnet | Matches posts to deliverables by rule; never forces an unsure match or waives a post |
 | `atlas-roster-manager` | sonnet | Segments creators by saved measures; recommends only |
-| `atlas-program-ledger` | sonnet | Records and matches rows exactly, leaves doubtful ones unmatched, never pays |
+| `atlas-program-ledger` | sonnet | Matches rows exactly, leaves doubtful ones unmatched, never pays |
 | `atlas-program-dashboard` | sonnet | Shows saved numbers against goals; acts on nothing |
-| `atlas-shops` | sonnet | A plan from held data; platform rules hedged and never stated without a source |
+| `atlas-shops` | sonnet | A plan from held data; platform rules hedged and sourced |
 | `atlas-camera-screen` | sonnet | Counts labels post by post and scores; judges nothing |
 | `atlas-cas-creative-review` | inherit | Judges cuts from video frames |
-| `atlas-product-truth` | inherit | Judges which lines conflict, qualify or report a verdict across pages |
+| `atlas-product-truth` | inherit | Judges conflicting claims across pages |
 | `atlas-cas-pitch` | inherit | Writes the client's creative strategy |
+| `atlas-cas-storyboard` | inherit | Draws pitch frames |
 
 Record the model in the decision log's launch line (**Decision audit**) as one clause ("on
 sonnet", "on the session model", "on opus by request").

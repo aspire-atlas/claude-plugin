@@ -7,7 +7,8 @@ creative and casting, and the variant scheme with its reason. `atlas-cas-pitch` 
 passes: `plan` fills the pitch model from what Atlas holds, the **Product truth** result and the
 material the user gave, and returns the one confirm round's questions, writing and publishing
 nothing; `build` turns the confirmed model into the creative strategy deck; `revise` changes the
-deck; `record` saves the pitch. Export is a later pass. Every page the pitch publishes follows the
+deck; `record` saves the pitch. `atlas-cas-storyboard` draws storyboard frames when Review's Frames
+answer asks for them. Export is a later pass. Every page the pitch publishes follows the
 **Artifact standard** and the `page-standard` skill
 (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`).
 
@@ -28,6 +29,7 @@ deck; `record` saves the pitch. Export is a later pass. Every page the pitch pub
 | [The storyline](#the-storyline) | The confirm round is the pitch's storyline |
 | [Options](#options) | The two creator options per concept the build pass picks |
 | [The deck](#the-deck) | The slides in order, the rules on every slide, pricing, design and build |
+| [Storyboard frames](#storyboard-frames) | Four frames per concept, by Claude's sketches or a connected tool |
 | [The page](#the-page) | The deck, which the build pass makes |
 | [State written to Atlas](#state-written-to-atlas) | What the `record` pass saves |
 | [Saved answers](#saved-answers) | What is kept between pitches |
@@ -50,7 +52,7 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    truth**, Inputs). Read each named email or meeting yourself with the session's own mail or
    meeting tool and keep its text on the item; when no tool can read it, the item keeps its label
    with no text. Detect the image tools for `connections.image` (**Influencer program**,
-   section 4) and keep them for storyboard frames, which a later step adds.
+   section 4) and keep them for Review's Frames question (step 7).
 2. **Product truth.** Launch `atlas-product-truth` with `job` `cas-pitch`, the products, the
    material, the brand's website (**Onboarding**, The brand's website) and the linked channel's
    website. An email or meeting you read in step 1 goes as a
@@ -95,14 +97,37 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    build or revise packet carries an `approve-pitch-save` proposal, the first option is "Ready, save to Atlas (Recommended)",
    its description naming what the newest build or revise packet's `approve-pitch-save` proposal
    saves ("The pitch summary and {n} creator options: @a and @b for {concept}, …"), and a fourth
-   option "Ready, don't save" follows. A change runs `pass` `revise` with the user's words, then
-   asks Review again. A re-cast relaunches the `plan` pass with `change`
+   option "Ready, don't save" follows. Until frames have been drawn, or "Keep text storyboards"
+   picked, in this run, the same
+   `AskUserQuestion` adds a second question, header "Frames", `{k}` four per concept:
+   - **`connections.image` empty:** "Storyboard frames: draw {k} sketch frames, four per concept?
+     No credits." Options: "Draw them (Recommended)", "Keep text storyboards".
+   - **One or more tools in it:** "Storyboard frames: draw {k} frames? Pick who draws them."
+     Options, none marked Recommended: "Claude's sketches (no credits)"; "{tool} (uses your {tool}
+     credits and may make a file in your {tool} account)" for each of the first two tools, the second slot reading "Another connected tool
+     (name it)" when three or more are connected; "Keep text storyboards".
+
+   Any Frames answer but "Keep text storyboards" runs step 7b. Review's other answer from that
+   round is never dropped: a typed change runs first, as `revise` with its words, so step 7b draws
+   from the changed acts; any other answer is asked again at the next Review, and the one line
+   after the frames says so. The Frames answer is the confirmation: it names the source, the frame count
+   and, for a tool, that drawing uses the user's credits on it. The plugin names no tool and sets
+   none as a default. A change runs `pass` `revise` with the user's words, then
+   asks Review again; a change asking to redraw a concept's frames relaunches step 7b for that
+   concept with the run's source. A re-cast relaunches the `plan` pass with `change`
    `[{part: "casting", concept, words, exclude}]`, `concept` the concept's number, `exclude` naming its current options
    (the newest build or revise packet's), which the plan pass adds to the concept's
    `casting.excluded`, runs step 4 for its new candidates, asks the Options question again for
    that concept alone (its candidates and "Which two?"), runs
    `revise` with `recast` naming the concept, then asks Review again, naming the new proposal's
    creators.
+
+   **7b. Storyboard frames.** Launch `atlas-cas-storyboard` with `job` `cas-pitch`, `modelFile`,
+   `source` (`claude`, or the tool's `provider` from `connections.image`), `concepts` and, for a tool,
+   `approved.write` true from the Frames answer, with the standard budget. Claude's sketches take
+   every concept (or the one to redraw) in one launch; a tool takes at most two concepts a launch,
+   so launch it again for the next two until every concept is drawn. Then run `revise` with `frames: true`, say in one line how many frames were
+   drawn, by whom, and any act left as text, and ask Review again without the Frames question.
 8. **Save.** After "Ready, save to Atlas", launch `pass` `record` with `approved` naming the
    proposal that answer named and its items. That answer is the save's `AskUserQuestion`
    (**Orchestration contract**, section 7): it names what the batch saves, and it is asked again
@@ -130,8 +155,8 @@ The `build`, `revise` and `record` passes take the tool prefix, the profile id a
 `modelFile` (the model file with the confirm round's answers applied), `productTruth`,
 `presentation`, `aspireUser`, `recipient` (`leadership` unless the ask names another reader) and
 `save` (true when the Pitch answer was "Build and save to Atlas"). `revise` adds `deck` (the build
-packet's `file`) and either `words` (the user's words) or `recast` (the concept re-cast);
-`record` adds `deck` and `approved`.
+packet's `file`) and either `words` (the user's words), `recast` (the concept re-cast) or
+`frames: true` (after step 7b); `record` adds `deck` and `approved`.
 
 ## The reader
 
@@ -189,12 +214,12 @@ this one file.
              builtOff: {line, source}, sellingPoints: [claim refs], copySource,
              hooks: [{n, line, bridge}], body, ctas: [{n, line, bridge}],
              broll: [{n, shot}], proofPoint: {line, moment},
-             acts: [{act, line, shot}],
+             acts: [{act, line, shot, frame}],
              casting: {criteria: [three lines], guardrail, keywords: [up to 4], personaWords: [up to 4], band: {min, max}, excluded: [handles]},
              candidates: [{handle, network, step, source, figures, talksToCamera}],
              options: [the two handles the CM picked]}],
  scheme: {name, reason, default, slots: [{slot, code, name, use, length, funnelJob}]},
- settings: {match, variantPlanToClient, line},
+ settings: {match, variantPlanToClient, line}, frameFile,
  pricing: {kind, typedBy, packages: [{name, monthlyFee, currency, creators, variants}]},
  questions: [{text, why, shapesScripts}]}
 ```
@@ -210,7 +235,8 @@ read**), and a relaunch keeps it:
 - **None linked:** null, even when the `author.username` read finds posts: a handle that is not
   linked is never checked, so the save never rests on it. The Pitch question then offers no save
   (**The confirm round**). A claim ref is `{product, claim}` as product truth
-holds it. `talksToCamera` stays null until step 4 writes the camera screen's read, or
+holds it. An act's `frame` is null until `atlas-cas-storyboard` writes `{path, bytes, kind,
+source}` (**Storyboard frames**), and `frameFile` is null until it makes the tool's one file. `talksToCamera` stays null until step 4 writes the camera screen's read, or
 `{gap}` when it could not be read. `options` stays empty until the CM answers the Options
 question. `pricing.typedBy` says whose packages they are:
 packages the prompt gave or the user typed take `aspire` in an Aspire user's run, else `brand`;
@@ -467,7 +493,7 @@ concept, in concept order (9, 10 and 11 for concept 1, then for concept 2, and s
 | 7 | One shoot: 3 hooks + 1 body + 2 CTAs + 15 b-roll = 21 assets, into the variants | Once | Never |
 | 8 | Concepts, each with its one job | Once | Never |
 | 9 | Concept page: who it's for, the big idea, what gets filmed, the trigger, what it's built off with its source, the selling points with their claim sources, where the copy came from | Per concept | Never |
-| 10 | Storyboard: the four acts (hook, body, b-roll, CTA), each with its spoken line and shot, as text | Per concept | Never |
+| 10 | Storyboard: the four acts (hook, body, b-roll, CTA), each with its spoken line and shot. An act with a `frame` shows it above its line and shot, each frame up to 28cqw tall in one row of four, all four shrunk together until every line and shot fits above the footer, with "Illustration, not the final creator or look" under it; the speaker notes say who drew them ("Claude's sketches" or the tool's name). An act with none shows as text | Per concept | Never |
 | 11 | Casting: the three casting criteria and the guardrail, then the options (**Options**), each with followers, talks to camera /100, Reels hook rate, Reels interaction rate, paid history, partnership readiness, a fit paragraph ending "Weakness: …", the `step` label, and three top posts with views | Per concept | Never |
 | 12 | The variant grid: the scheme's name and reason, then every variant with length, hook, body, b-roll and CTA, by number from the one-shoot list. A part left out on purpose reads "None" | Once | Never |
 | 13 | What the ads will and won't say | Once | Never |
@@ -488,7 +514,8 @@ reasons; and "{brand} signs both off before anything is filmed".
 - No agency-only data: no budget-vs-target, no score of any kind, and no fee except on the
   pricing slide when `pricing.kind` is `creatorFees`. The options show their figures, not their score.
 - Never a guessed number, a stock or generated product image, or an image from anywhere but Atlas
-  media or the brand's own site.
+  media or the brand's own site. The one exception is slide 10's storyboard frames, each labelled
+  as an illustration (**Storyboard frames**).
 
 **Pricing**, from the model's `pricing`; no price is ever written in a plugin file.
 
@@ -518,6 +545,65 @@ say "Creator ads" where **PPA pitch** says "Partnership ads". The deck's own fix
 Strategy" (from round 2, "{Brand} Creative Strategy, round {N}"), icon `slides`, republished to the
 same path on every revision. Images follow **Creator card**, **Images**; without Pillow there are
 none, and Data gaps says so.
+
+## Storyboard frames
+
+`atlas-cas-storyboard` draws them, only from step 7b: four frames per concept it is given, one per
+act, at 9:16, and at most 24 per run (six concepts).
+
+- **The character:** one fixed description per concept, written once from its persona: age range,
+  look, clothes and setting. Every frame of the concept uses it.
+- **Never in a frame:** a real person, a creator's likeness, a brand logo, or text. The product is
+  described from its product truth page, never drawn as a packshot.
+- **The shot:** each frame follows its act's `shot` (close-up, medium shot, screen close-up, hands).
+
+**Claude's sketches** (`source` `claude`; no credits, no connector): one SVG per frame, viewBox
+`0 0 270 480`, in a flat illustration style. The character is one `<symbol id="c{n}-character">`,
+copied word for word into each of the concept's four files and placed with `<use>`, so the person
+is the same in each; the head overlaps the body's neckline, so no gap shows. Shapes, paths,
+gradients, `symbol` and `use` only: no `<text>`, `<image>`, `<script>`, `<foreignObject>`, event
+attribute or link outside the file. Each is saved as `cas-frame-{brand-slug}-r{round}-c{n}-{act}.svg`
+in the scratch folder.
+
+**A connected tool** (`source` its provider): load only that tool's own tools that draw an image,
+and those it needs first to draw one (an account check, one file to draw in, and any session the tool needs before drawing), with
+`ToolSearch`; never one that connects, shares, publishes or deletes. A pitch makes one such file:
+the first launch writes its id to the model's `frameFile`, and every later launch draws in it.
+Ask for each image at 9:16 (540 × 960, or the tool's nearest 9:16 size). Every prompt holds the act's shot and spoken line, the concept's setting and the fixed
+character description, word for word, and asks for an illustration with no text, logo or real
+person. Once a concept's four frames are made, since their links can expire, run the **Images**
+snippet (**Creator card**) once on all four as `--quality=80 --format=jpeg 'post@270=<link>'`, a
+JPEG of up to 540 × 960 each, redirected to `frames.jsonl`, then save the four in act order with
+this command, which writes each row's bytes and skips a failed one:
+
+```bash
+python3 -c 'import sys, json, base64
+for line, name in zip(open(sys.argv[1]), sys.argv[2:]):
+    r = json.loads(line)
+    if r.get("ok"): open(name, "wb").write(base64.b64decode(r["dataUri"].split(",", 1)[1]))' \
+  frames.jsonl cas-frame-{brand-slug}-r{round}-c{n}-{hook,body,broll,cta}.jpg
+```
+
+A tool
+that saves the image to a file itself gives the snippet that file (`file://`); one that returns the
+image only inline (a picture or base64 text), with no link or file, can't be saved, since a data
+URI is never retyped: when the tool's first frame comes back that way, draw nothing more with it,
+and every act stays as text under Data gaps. Check each frame's shape from the
+snippet's own row (`srcWidth` and `srcHeight` 9:16 within 2%, `width` at least 270), then look at
+each saved JPEG with `Read` for text, a logo or a real person. A frame that fails (refused, timed
+out, the wrong shape, or text, a logo or a real person in it) gets one
+retry, never more; it then stays as text and is named under Data gaps. Without
+Pillow, draw nothing with the tool: every act stays as text, and tell the user that Pillow is
+needed to use their tool. Never install anything.
+
+**In the model and the deck.** Each frame goes into its act's `frame`: `{path, bytes, kind,
+source}`, `kind` `svg` or `jpeg`, `bytes` the length of its data URI. `revise` with `frames: true`
+puts each on slide 10 as an `<img>` data URI (an SVG as `data:image/svg+xml;base64,…`), so no
+frame's ids reach the page. Frames count toward **Images**' 8 MB: a frame that would take the
+deck past it stays as text and is named under Data gaps. When a later change rewrites an act's
+line or shot, `revise` writes the new line and shot into the model file and clears that act's
+`frame` there and on slide 10, where the act then shows as text until it is redrawn from the new
+words.
 
 ## The page
 
