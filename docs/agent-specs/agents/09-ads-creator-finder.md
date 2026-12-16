@@ -61,15 +61,15 @@ Each creator it adds to a lane is saved as an undecided candidate with the lane,
 found them, and the ad figures, under the campaign's saved cadence: the standing approval set once
 at setup, in interactive and scheduled runs alike. When the person saves the deck, one `cast`
 finding per cast creator and one pitch `summary`, on one batch question. When the agency sends the
-Gate 2 slate, one `roster` candidate per slate creator with the agency's pick note, confirmed by the
+Gate 2 slate, one `roster` candidate per slate creator with the agency's casting note, confirmed by the
 send itself. Today the CAS campaign section of `/aspire` writes those `roster` candidates; the build
-moves them here. The ranking passes start creator marketplace searches, which use credits; `/aspire`
+moves them here. The passes over Meta's rankings start creator marketplace searches, which use credits; `/aspire`
 states the cost before the run, as it does for discovery. It never writes a client's decision on the
 slate: those come back through the CAS campaign section of `/aspire`.
 
 ## Non-goals
 
-- Ranking creators on TikTok ad performance. At launch it casts from Meta's rankings only: Atlas
+- Sourcing creators from TikTok ad performance. At launch it casts from Meta's lists only: Atlas
   holds Meta's ad rankings and ad figures for Instagram, and Atlas has no TikTok equivalent.
   TikTok creators can still be cast from what Atlas holds, and their cards say "Hook rate is not
   available on TikTok." Revisit when Atlas holds TikTok ad results.

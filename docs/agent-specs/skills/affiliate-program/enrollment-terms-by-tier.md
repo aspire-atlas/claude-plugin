@@ -7,7 +7,7 @@ owner: 19-affiliate-program
 
 ## What it does
 
-Sets each affiliate's tier, commission, and code discount from the program's saved affiliate terms.
+Shows each affiliate's figures beside the program's saved affiliate terms: which tier thresholds they meet, and the commission and code discount each tier carries. The person sets the tier.
 
 ## Inputs
 
@@ -17,7 +17,7 @@ Sets each affiliate's tier, commission, and code discount from the program's sav
 
 ## Output
 
-Per creator: the tier, the commission, the discount, and the source ("program terms"). Anything outside the terms comes back as a question for the person.
+Per creator: the thresholds their figures meet, the commission and discount those tiers carry, and the source ("program terms"), with the tier the person chose once they choose it. Anything outside the terms comes back as a question for the person.
 
 ## Callable
 

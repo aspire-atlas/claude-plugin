@@ -20,6 +20,10 @@ updates:
     target-branch: "develop"
     schedule:
       interval: "weekly"
+    # Wait until a release is two weeks old, so a compromised one has time to be caught.
+    # Security updates ignore this and still arrive at once.
+    cooldown:
+      default-days: 14
     groups:
       actions-minor-patch:
         applies-to: version-updates

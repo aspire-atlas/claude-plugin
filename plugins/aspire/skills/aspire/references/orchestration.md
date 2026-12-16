@@ -161,7 +161,7 @@ heading, table, bold, or tool, record, or agent name.
 
    With no row: "This run asks you to approve nothing." The line only announces; each approval is
    still asked when due (**7**). The first time in a session, add "Claude itself may also ask to let
-   Atlas's tools run" (SKILL.md, **1.6 Always allow Atlas tools**).
+   Atlas's tools run" (SKILL.md, **1.6 Tools a scheduled run needs**).
 
 A proposal the line did not name gets one line before its question ("One more approval than I
 listed: …") and an Adjustments row (**9**). A second setup call for the same request, and a
@@ -262,14 +262,14 @@ code.
 
 | Code | Question | Default reader | Agent | Status |
 | ---- | -------- | -------------- | ----- | ------ |
-| I1 | Which creators should we contact for this launch, and why? | `team` | `atlas-creator-discovery`, then `atlas-creator-vetting` | Ready |
+| I1 | What does Atlas show about each creator against the launch criteria? | `team` | `atlas-creator-discovery`, then `atlas-creator-vetting` | Ready |
 | I2 | Should we work with @handle, and what would it cost? | `team` | `atlas-creator-profile` | Ready |
 | I3 | A senior leader wants this creator. I need a point of view on why not. | `leadership` (the leader who asked) | `atlas-creator-profile`, then `atlas-creator-vetting` | Ready |
-| I4 | Send the holiday brief to our top 20 creators. | `campaign` (the creators read the messages) | `atlas-creator-brief`, then `atlas-creator-outreach` | Ready |
+| I4 | Send the holiday brief to the 20 creators on our holiday list. | `campaign` (the creators read the messages) | `atlas-creator-brief`, then `atlas-creator-outreach` | Ready |
 | I5 | Which of the creators we seeded actually posted? | `team` | `atlas-deliverable-tracker` | Ready |
 | I6 | How did the program do this quarter? Keep, grow, or cut? | `leadership` | `atlas-quarterly-signal` | Ready |
 | I11 | How is the program doing this month, and what should I change? | `team` | `atlas-program-dashboard` | Ready |
-| I12 | Which affiliates are driving sales, and what do we owe in commission? | `team` | `atlas-affiliate-manager` | Ready |
+| I12 | What does each affiliate code sell, and what do we owe in commission? | `team` | `atlas-affiliate-manager` | Ready |
 | I13 | Which creators on this slate talk to camera? | `team` | `atlas-camera-screen` | Ready |
 | P1 | Which creator posts should we run as ads, and how do we cut them? | `performance`, then `creative` | `atlas-ad-reuse` | Ready |
 | P2 | There's profanity in this video. Can it run on paid? | `performance` | `atlas-post-analysis` | Ready |
@@ -418,7 +418,7 @@ below, never from what an agent's prompt says it may do.
 
 | Agent | Level | What reaches it |
 | ----- | ----- | --------------- |
-| `atlas-ad-reuse` | write | Saves the ranked candidates |
+| `atlas-ad-reuse` | write | Saves the ranked posts |
 | `atlas-affiliate-manager` | send | Creates discount codes in a connected store |
 | `atlas-camera-screen` | write | Saves each read on the creator's discovery finding |
 | `atlas-campaign-orchestrator` | read | Ranks next actions; writes nothing |

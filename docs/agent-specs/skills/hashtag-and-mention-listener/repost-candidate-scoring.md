@@ -16,7 +16,7 @@ Scores each new post as a repost: on brand, quality, performance against the med
 
 ## Output
 
-Ranked candidates, each with a score and the reasons behind it.
+Ranked candidate posts, each with a score and the reasons behind it.
 
 ## Callable
 

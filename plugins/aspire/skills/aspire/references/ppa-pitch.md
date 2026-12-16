@@ -176,8 +176,8 @@ side, each tinted with its group color:
   (only what Atlas or the user's answers show), how it is sourced or sequenced.
 - Closing line, bold, five words or fewer: what the group is for ("The volume group.").
 
-An earned group always says how it is earned: the best performers from the live groups graduate
-into it, and the product is picked at the read. Optional dark banner under the cards for C4's
+An earned group always says how it is earned: creators from the live groups join it when the
+brand chooses them from the results it reads, and the product is picked at the read. Optional dark banner under the cards for C4's
 constraint, per **Voice**.
 
 ### 3. The schedule
@@ -277,8 +277,8 @@ Left column:
   own size, at 11cqw, with the rationale growing to fill the column.
 - Rationale, two or three sentences, under 320 characters, never mentioning Atlas, data, or tool
   limits (those go only in the italic note): who they are, the evidence from their
-  numbers or posts, and why that fits this lane. Name a weakness when the data has one. Facts
-  only per **Design**, Writing.
+  numbers or posts, and which of the lane's criteria they meet, not meet, or have no data for.
+  Facts only per **Design**, Writing: never a verdict, a strength or a weakness of the creator.
 - `SAMPLE VARIANT SET · ONE SHOOT, {N} ADS` and the variant table (**Variant sets**).
 
 Right column:
@@ -746,7 +746,7 @@ One question per lane, four per call, header = the lane name cut to 12 character
 
 | ID | Question | Options |
 | -- | -------- | ------- |
-| F{n} | Who should carry "{lane}"? | Up to three candidates, best first, "(Recommended)" on the first. Label: name or @handle. Description: followers, hook rate, median views, one-line fit. Preview: the five stats, the creator type, partners, and the evidence post |
+| F{n} | Who should carry "{lane}"? | Up to three candidates, in step 3's sourcing order, none marked Recommended. Label: name or @handle. Description: followers, hook rate, median views, the criteria line. Preview: the five stats, the creator type, partners, and the evidence post |
 
 A typed handle is resolved by the agent (Atlas first; `lookup_creators` only within D4's scope).
 A lane with no candidate that passes the screens is kept with "Creator to be confirmed" and the
@@ -815,7 +815,7 @@ recommended rates, and use the `neutral` look unless the presenter picked `aspir
 | Brand red lines, `guideline` | Claim cautions, off-limits lanes, the strategy-only rule |
 | `competitor` | Never cast; marked among a creator's partners |
 | `partner`, and any creator whose `pastBrandPartnershipPartners` names the brand | Offered first in F, labelled "worked with {brand}" |
-| `creator:*` | `reject` never cast; `approve` ranked first |
+| `creator:*` | `reject` never cast; `approve` (the team's own decision) offered first and labelled "approved by your team" |
 | `campaign:*-brief`, `-criteria` and the discovery pool (`creator-discovery-{profile}-{campaign}`) | Products, windows, D1 to D3, first candidates |
 | `creator-vetting-{profile}` | Approved creators first, rejected never |
 | `ad-reuse-{profile}` | V2 to V5 order, hook patterns |
@@ -842,18 +842,19 @@ publishes nothing.
    the evidence (a market-signal phrase, a top-performing brand or creator post, a review lesson),
    and whether it needs authority (a credential in the bio). Follow-ups keep `RAN` lanes word for
    word and replace `NEVER CAST` lanes only when saved evidence says so.
-3. **Candidates.** Three per lane at most, ranked, inside D1 to D4: the discovery pool and vetting
-   approvals first, then creators who have worked with the brand, then the Atlas index
+3. **Candidates.** Three per lane at most, inside D1 to D4, in this sourcing order: the discovery
+   pool and the team's vetting approvals first, then creators who have worked with the brand, then the Atlas index
    (`search_creators` with `match` on the bio for the lane's and D3's keywords, the size band, and
    the market; accounts with no `country` are kept when the bio or location names the market, and
    counted separately). When the user already named the cast, compute metrics for the named
    creators only. Compute each candidate's **Creator metrics** with the snippet, add the
-   creator type, the fit line, and the evidence permalink. A creator is cast once across the deck.
+   creator type, the criteria line (each of the lane's criteria as met, not met, or no data), and
+   the evidence permalink. A creator is cast once across the deck.
    Never a competitor, a `reject`, or a brand account. Scan every cast creator's 25 captions for
-   profanity and for paid or reviewed products that compete in the pitch's category. Note any
-   brand-safety flag seen in captions
-   (profanity, paid work for a competing product) in the fit line and under Decisions needed, so
-   the user keeps or drops the creator; a kept creator's flag is named in the rationale.
+   profanity and for paid or reviewed products that compete in the pitch's category. Note each
+   caption that hits a red line (profanity, paid work for a competing product), with its link, in
+   the criteria line and under Decisions needed, so the user keeps or drops the creator; a kept
+   creator's hit is named in the rationale as a fact about that post.
 4. **Pool counts** for the casting slide: accounts after each screen that has an Atlas field, by
    size band, with the no-country accounts counted apart. The bio keyword list is D3's nouns plus
    each lane's keywords, fixed once and recorded in the model with the counts.

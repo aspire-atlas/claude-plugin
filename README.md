@@ -5,6 +5,7 @@ Claude plugins for the [Aspire Atlas](https://atlas.aspire.io) platform. Works i
 | Plugin | What it does | Command |
 | ------ | ------------ | ------- |
 | [`aspire`](plugins/aspire) | Onboards a brand onto Atlas, connects Instagram and TikTok, delivers first insights, plans weekly and campaign creator briefs, runs an influencer program (outreach, negotiation, product, affiliate codes, content rights, payments, and a program dashboard), tracks what creators say about the brand vs. competitors, and runs schedulable daily and weekly readouts and a quarterly roll-up, each shaped for the team that will act on it. Bundles its Aspire connectors. | `/aspire:aspire` |
+| [`aspire-atlas`](plugins/aspire-atlas) | Aspire Atlas Essentials, the compact edition listed in the Claude plugin directory as Aspire Atlas: connects a brand to Atlas, shows where it stands, tracks what creators say about the brand and its competitors, runs daily and weekly insights reports, finds creators, gathers the evidence on a list of creators, and reviews posts before they go live. Install it or `aspire`, not both. Beta channel until its first release. | `/aspire-atlas` |
 | [`aspire-mod`](plugins/aspire-mod) | Optional, beta channel only. A Claude Code mod that draws `/aspire`'s progress bar and band above the prompt and an Aspire agents panel. `aspire` works fully without it. | `/aspire-agents-info` |
 
 ## Install (official channel)
@@ -51,7 +52,7 @@ Notes:
 - An Aspire Atlas account. The Atlas connector points at `https://atlas.aspire.io/mcp`, and the organization admin connector at `https://atlas.aspire.io/mcp/admin-organization`. Both authenticate with OAuth; no API keys or environment variables are needed.
 - Optional: a Meta account with access to the brand's ad accounts, for the Meta Ads connector. It points at Meta's ads MCP server, `https://mcp.facebook.com/ads`, and signs in with Facebook through Aspire's Meta app. In Claude on the web (claude.ai) and Cowork, the workspace admin who adds it for the team enters the app's client ID; see the plugin's [Setup](plugins/aspire/README.md#setup). Connect it only if you want Meta's own ads tools in Claude; every Atlas flow works without it.
 - Do not add any bundled connector a second time as a custom connector. The plugin bundles all three.
-- Set Aspire Atlas's tools to Always allow in your connector settings before you schedule anything, or scheduled runs stop at their first Atlas step waiting for an approval. See the plugin's [Setup](plugins/aspire/README.md#setup), step 3.
+- Only if you schedule runs: allow the specific Atlas tools scheduled runs call before you create one, or they stop at their first Atlas step waiting for an approval. The list is in the plugin's [Setup](plugins/aspire/README.md#setup), step 3. In chat, approve tools as Claude asks.
 
 ## Safety
 

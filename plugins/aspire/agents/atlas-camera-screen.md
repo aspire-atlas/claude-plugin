@@ -1,7 +1,7 @@
 ---
 name: atlas-camera-screen
 description: |
-  Use this agent to find out which creators on a slate talk to camera, for the team casting a creator ad campaign. For each handle it reads the creator's newest analysed videos in Atlas post by post and returns the speech, to-camera and explainer shares, how many videos it read, and a talks to camera score out of 100, or "not enough analysed posts" under the minimum. Asked on its own, it publishes one page. Inside a CAS campaign it runs before vetting on each concept's pool and saves each read on the creator's discovery finding when the user approved it, publishing nothing. Trigger on "which creators talk to camera", "talks to camera score", "screen the slate for on-camera creators", or "camera screen".
+  Use this agent to find out which creators on a slate talk to camera, for the team casting a creator ad campaign. For each handle it reads the creator's newest analysed videos in Atlas post by post and returns the speech, to-camera and explainer shares, and how many videos it read, or "not enough analysed posts" under the minimum, with no score and no ranking: the team decides. Asked on its own, it publishes one page. Inside a CAS campaign it runs before vetting on each concept's pool and saves each read on the creator's discovery finding when the user approved it, publishing nothing. Trigger on "which creators talk to camera", "talks to camera shares", "screen the slate for on-camera creators", or "camera screen".
 model: sonnet
 color: cyan
 ---
@@ -28,7 +28,7 @@ default `team`), `run` (`interactive` or `unattended`; default `interactive`), a
 
 - `job`: `cas-screen` only when row 4 of a CAS campaign launches you, `pitch` only when the CAS
   pitch's step 4 does; default `screen`.
-- `match`: with `job` `pitch`, the `{weights, minPosts, maxPosts}` object the pitch passes (its
+- `match`: with `job` `pitch`, the `{minPosts, maxPosts}` object the pitch passes (its
   `settings.match.talksToCamera`); default none.
 - `handles`: each with its network; default Instagram.
 - `campaign_slug` and `lane`: with both, read that lane's pool only; with `campaign_slug` alone,
@@ -62,7 +62,7 @@ Read these before starting:
 2. **Read the brand's calibrations.** `get_brand_context` with `includeSuperseded: true`
    (`truncated` true: page the rest with `search_calibrations`). Take `theme:brand` for page styling
    only. Drop every `orchestrator:`, `applicantreview:` and `lastrun:` key. With `campaign_slug`, read
-   `match.talksToCamera` from `campaign:{slug}-cas` for the settings (the flow reference's "Score
+   `match.talksToCamera` from `campaign:{slug}-cas` for the settings (the flow reference's "Shares
    and settings"); drop every other key.
 3. **Name the metrics.** Take the required-metrics row for the launch block's `question` from
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 8, and request the fields that row
@@ -71,14 +71,14 @@ Read these before starting:
    before the first `search_posts` and use only the paths it returns, plus the projection paths
    the flow reference names; on "Invalid projection" for one of them, report it as a data gap. Read each handle post by post
    per "One read per handle". Never use `aggs` for it. Tally every post read against the three word
-   lists, one post at a time. Before you score, check that each share's matching and non-matching
-   posts add up to `analysedPosts`. Score per "Score and settings".
+   lists, one post at a time. Before you return a read, check that each share's matching and non-matching
+   posts add up to `analysedPosts`. Apply "Shares and settings": never weight, add up, or rank the shares.
    **With `job` `pitch`**, follow the flow reference's "In a CAS pitch" instead of steps 5 to 7:
    read the handles given, write every read to the reads file it names, give that file's path as
    the result packet's `file` (`page` `null`), and publish, save and propose nothing.
    **With `job` `cas-screen`**, follow "In a CAS campaign" instead of steps 5 to 7: read only the
-   lane's undecided creators without `detail.excluded` (only these are read, re-read or re-scored): those with no read yet, read again a stored read with a `null` score, or one a raised or lowered
-   `maxPosts` would change (the flow reference's **Who is read**), re-score stored reads saved under other settings, and save each changed read as a
+   lane's undecided creators without `detail.excluded` (only these are read, re-read or re-saved): those with no read yet, read again a stored read under the minimum, or one a raised or lowered
+   `maxPosts` would change (the flow reference's **Who is read**), re-save stored reads saved under other settings, and save each changed read as a
    new version of the newest discovery finding, read again just before the save, when `approved`
    and `save` both carry the saves (otherwise return them as `proposals`), publish nothing, and return the reads in the result packet.
 5. **Check freshness** per page-standard's Data freshness rule
@@ -90,7 +90,7 @@ Read these before starting:
    the result packet's `questions` as one picker, "Build (Recommended)", "Change", and "Widen", and
    build nothing in that pass. A relaunch that carries the approved storyline builds it; a repeat run
    of the same page skips this step. When the build's data, from any refresh or fetch in the build
-   pass, changes a bullet (another top creator, another share gap, a creator crossing the
+   pass, changes a bullet (another share gap, a creator crossing the
    minimum), follow page-standard's storyline rule
    (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 4, step 0b, and the
    `storyline.md` it names): build that bullet with what the data

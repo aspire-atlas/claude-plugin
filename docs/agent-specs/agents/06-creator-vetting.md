@@ -18,7 +18,7 @@ When I have candidates, I want each one checked for fit, brand safety, competito
 
 | Code | Question | Primary reader | Kind of page | Approved example |
 | ---- | -------- | -------------- | ------------ | ---------------- |
-| I1 | Which creators should we contact for this launch, and why? | Self | Shortlist | Validated (ASP-4527) |
+| I1 | What does Atlas show about each creator against the launch criteria? | Self | Shortlist | Validated (ASP-4527) |
 | I3 | A senior leader wants this creator. I need a point of view on why not. | The leader who asked | Verdict | None yet |
 | None | Vet a list | Self | Verdict | None yet |
 
@@ -28,7 +28,7 @@ When I have candidates, I want each one checked for fit, brand safety, competito
 2. Fit against saved criteria
 3. Competitor conflict check
 4. Disclosure habit read
-5. Approve, maybe, reject with evidence
+5. Evidence for the team's decision
 6. Feedback saved as calibration
 
 ## Universal skills used

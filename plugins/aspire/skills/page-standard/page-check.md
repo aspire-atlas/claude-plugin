@@ -958,7 +958,6 @@ def argument_height(main, width=1080):
         elif k.attrs.get("data-block") == "answer":
             part = sum(wrap(text(h), width, 38.4) * 44.2 for h in elements(k, "h1"))
             part += sum(8 + wrap(text(p), min(width, 780), 16.96) * 26.3 for p in elements(k, "p"))
-            part += 55 if any("pb-tally" in classes(n) for n in walk(k)) else 0
         elif k.attrs.get("data-block") == "verdict-badge":
             part = 48
         elif "pb-checks" in classes(k):
