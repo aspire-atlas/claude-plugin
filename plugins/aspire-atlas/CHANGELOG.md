@@ -6,6 +6,10 @@ The version lives in exactly one place: this plugin's `version` in `.claude-plug
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-16
+
+Maintenance release with no changes to what the plugin does.
+
 ## [1.0.5] - 2026-12-16
 
 Patch release answering the Claude plugin directory's review of 1.0.4.
@@ -63,7 +67,8 @@ First release. A compact edition of Aspire Atlas for the Claude plugin directory
 - Creator vetting that shows each of your criteria as met, not met, or no data with its source, lists the posts that hit your red lines, and records the decision you make.
 - Content review of a post or draft against its brief, your guidelines, and brand safety before it goes live.
 
-[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.5...HEAD
+[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.6...HEAD
+[1.0.6]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.5...aspire-atlas--v1.0.6
 [1.0.5]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.4...aspire-atlas--v1.0.5
 [1.0.4]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.3...aspire-atlas--v1.0.4
 [1.0.3]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.2...aspire-atlas--v1.0.3
