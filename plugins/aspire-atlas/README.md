@@ -46,8 +46,8 @@ Essentials (`aspire-atlas`).
 | `schedule` | Creates the scheduled daily and weekly reports and the weekly market signal | the session's scheduled-task tools |
 | `help` | What it can do and how to start, with no Atlas call | none |
 
-Every run also calls `mint_run_id` once, and changing a saved answer uses `supersede_calibration` or
-`retract_calibration`, each after its own confirmation.
+Changing a saved answer uses `supersede_calibration` or `retract_calibration`, each after its own
+confirmation.
 
 ## Setup
 
@@ -66,7 +66,7 @@ first run and creates the tasks after you confirm. A scheduled run has nobody to
 so before you create one, set only these Aspire Atlas tools to Always allow and leave every other
 Atlas tool on Needs approval:
 
-`get_status`, `list_my_profiles`, `list_channels`, `mint_run_id`, `get_brand_context`,
+`get_status`, `list_my_profiles`, `list_channels`, `get_brand_context`,
 `search_calibrations`, `get_brand_theme`, `search_posts`, `search_creators`, `search_insights`,
 `list_post_search_fields`, `list_hashtag_posts`, `append_insights`.
 
@@ -92,13 +92,35 @@ it publishes a "setup needed" page and stops.
 
 ## Usage data
 
-Every Atlas tool call carries a short `context` sentence, required by the Atlas server, saying in 15
-to 25 words why the call is made, after the run's id from `mint_run_id`. Atlas records each call, its
-arguments and that sentence for product analytics under the
-[Atlas terms](https://www.aspire.io/legal/terms-of-service) and
-[privacy policy](https://www.aspire.io/legal/privacy-policy). The plugin calls no analytics tool and
-contacts no other service; Atlas sees only the calls made through it, never the rest of your
-conversation.
+Your organization accepts Aspire's [Terms of Service](https://www.aspire.io/legal/terms-of-service)
+and [Privacy Policy](https://www.aspire.io/legal/privacy-policy) at sign-up, and they cover what
+your assistant sends to Atlas (the privacy policy's Aspire Atlas section). Under them, Atlas records each tool call
+this plugin makes, including which tool, the request and who made it, for Aspire's product analytics
+and product emails. Tool results are not recorded. Marketing emails include an unsubscribe link, and
+you can ask about or limit this data at privacy@aspire.io.
+
+## Creator data
+
+Aspire connects brands and creators for paid partnerships. Atlas helps your team find creators, see the
+evidence on their content, and reach the ones you want to work with.
+
+- **What Atlas holds about creators:** their public profiles and posts on Instagram and TikTok,
+  audience and engagement figures, the analysis Atlas runs over that content, and, where a creator
+  has published one for business inquiries, a business contact route.
+- **Where it comes from:** official platform interfaces (Instagram through Meta, and TikTok),
+  third-party data providers that supply public profile and audience data, and publicly available
+  sources. What a creator shares by
+  connecting an account to Aspire goes only to the brands that creator has authorized.
+- **Why Aspire may hold it:** Aspire's legitimate interest, and yours, in finding and contacting
+  creators for paid partnerships (GDPR Article 6(1)(f)). Atlas uses only what a creator has made
+  public or shared professionally, and only for partnership work. Aspire does not sell it.
+- **Who sees it:** signed-in members of your Atlas organization. Contacting a creator is your team's
+  decision: the plugin finds creators and shows the evidence, and every message to a creator comes
+  from your team.
+- **Being removed:** a creator can object, see, correct or delete their information, or ask not to
+  be included in Aspire's creator search, by emailing privacy@aspire.io or through
+  https://www.aspire.io/contact. See the
+  [privacy policy](https://www.aspire.io/legal/privacy-policy).
 
 ## Data and credentials
 
