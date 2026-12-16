@@ -6,6 +6,14 @@ The version lives in exactly one place: this plugin's `version` in `.claude-plug
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-16
+
+Patch release answering the Claude plugin directory's review of 1.0.3.
+
+### Changed
+- The README's Usage data section says no content or usage data reaches Aspire until you sign in to Atlas, which needs an Aspire account under its terms, and that disconnecting the connector or uninstalling the plugin stops it. The listing description says the same.
+- Usage data says the content of tool results is not recorded, that partnership ad codes and applicants' form answers are redacted, and that Atlas sees only what Claude puts into a tool request.
+
 ## [1.0.3] - 2026-12-16
 
 Patch release answering the Claude plugin directory's review of 1.0.2.
@@ -47,7 +55,8 @@ First release. A compact edition of Aspire Atlas for the Claude plugin directory
 - Creator vetting that shows each of your criteria as met, not met, or no data with its source, lists the posts that hit your red lines, and records the decision you make.
 - Content review of a post or draft against its brief, your guidelines, and brand safety before it goes live.
 
-[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.3...HEAD
+[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.4...HEAD
+[1.0.4]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.3...aspire-atlas--v1.0.4
 [1.0.3]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.2...aspire-atlas--v1.0.3
 [1.0.2]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.1...aspire-atlas--v1.0.2
 [1.0.1]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.0...aspire-atlas--v1.0.1
