@@ -395,7 +395,7 @@ mark and the footer (**Artifact standard**). What goes in each field:
   run reused or rebuilt it; and the creators found per platform.
 - **`drafts`**: the vetting run on the numbers the user picks.
 - **`footer`**: the rate label once in `notes` when a fee shows, and that images are a snapshot.
-- **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
+- **`theme`**: the saved brand theme (`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks) per **Theme**, **Applying the theme**.
 
 ## Decisions
 

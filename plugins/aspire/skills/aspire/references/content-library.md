@@ -348,7 +348,7 @@ Title "<Brand> {Program} Content Library", or "<Brand> Content Library" for the 
 Republish to the same link: the newest `page` finding with key `library` on the program's
 prefix, or on `content-library-{profile}` for the whole brand. None yet: publish a new page and
 write its `page` finding (**Asset findings**). Load `artifact-design`, and `dataviz`
-for the charts; apply `theme:brand` per **Theme**, **Applying the theme**; render for
+for the charts; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**, **Applying the theme**; render for
 `recipient` per **Recipient lens**. Rights badges keep their semantic colors under any theme.
 
 Sections, in order:

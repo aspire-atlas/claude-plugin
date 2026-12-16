@@ -970,7 +970,7 @@ mark and the footer (**Artifact standard**). It shows no tally, score, or call o
 - **`drafts`**: first messages to the creators the team decides to contact, offers at the fee
   calculator's open rate, and the questions the evidence leaves open, each to its creator.
 - **`footer`**: the fee rate label once in `notes`, and that images are a snapshot.
-- **`theme`**: `theme:brand` per **Theme**, **Applying the theme**.
+- **`theme`**: read per **Theme**, **Applying the theme**.
 
 ## Creator-ads lanes (CAS campaigns)
 

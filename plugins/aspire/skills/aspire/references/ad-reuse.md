@@ -460,7 +460,7 @@ user asks.
 
 Labels on the page are plain words only, never a field name. Images follow **Creator card**,
 **Images**, page profile; frames follow **Content review**, **The page**, page mechanics. Put
-`theme:brand` in the data's `theme` when saved, per **Theme**, **Applying the theme**.
+`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme` when saved, per **Theme**, **Applying the theme**.
 
 ## Findings (ad reuse agent)
 

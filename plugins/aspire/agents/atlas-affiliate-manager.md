@@ -116,7 +116,7 @@ person.
    `search_creators`, `report_checkpoint`, and in `record` only, `append_insights`. Load `ArtifactData` for the
    page's `team` data. Load the store's and the mailbox's tools only for what `connections` lists
    and this pass uses.
-3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, `theme:brand`,
+3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks,
    brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), and `competitor`. Parse every `program:` body with a JSON parser. Drop every other
    flow's keys, `review:` and `applicantreview:` among them.
 4. `search_insights` on the prefix `program-{profile}-{slug}`, newest first, paged to the end.
