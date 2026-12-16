@@ -96,7 +96,8 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
    build or revise packet carries an `approve-pitch-save` proposal, the first option is "Ready, save to Atlas (Recommended)",
    its description naming what the newest build or revise packet's `approve-pitch-save` proposal
    saves ("The pitch summary and {n} creator options: @a and @b for {concept}, …"), and a fourth
-   option "Ready, don't save" follows. Until frames have been drawn in this run, the same
+   option "Ready, don't save" follows. Until frames have been drawn, or "Keep text storyboards"
+   picked, in this run, the same
    `AskUserQuestion` adds a second question, header "Frames", `{k}` four per concept:
    - **`connections.image` empty:** "Storyboard frames: draw {k} sketch frames, four per concept?
      No credits." Options: "Draw them (Recommended)", "Keep text storyboards".
@@ -105,8 +106,10 @@ Trigger: "run the CAS pitch research for {brand}". The main thread runs these st
      credits and may make a file in your {tool} account)" for each of the first two tools, the second slot reading "Another connected tool
      (name it)" when three or more are connected; "Keep text storyboards".
 
-   Any Frames answer but "Keep text storyboards" runs step 7b, and Review's other answer from that
-   round is not acted on. That answer is the confirmation: it names the source, the frame count
+   Any Frames answer but "Keep text storyboards" runs step 7b. Review's other answer from that
+   round is never dropped: a typed change runs first, as `revise` with its words, so step 7b draws
+   from the changed acts; any other answer is asked again at the next Review, and the one line
+   after the frames says so. The Frames answer is the confirmation: it names the source, the frame count
    and, for a tool, that drawing uses the user's credits on it. The plugin names no tool and sets
    none as a default. A change runs `pass` `revise` with the user's words, then
    asks Review again; a change asking to redraw a concept's frames relaunches step 7b for that

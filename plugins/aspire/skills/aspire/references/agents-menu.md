@@ -6,6 +6,14 @@ names (**Agents menu hand-off** below).
 A bold section name with no file beside it (**Running agents**, **Prompt coach**) is another part of this skill;
 `SKILL.md`'s **Sections** index names its file.
 
+## Contents
+
+| Section | What it holds |
+| ------- | ------------- |
+| [List agents](#list-agents) | The agents and run arguments: the list, then running one |
+| [Agents menu hand-off](#agents-menu-hand-off) | Which flow each agent hands off to |
+| [Older agent names](#older-agent-names) | Old names that still reach the renamed agents |
+
 ## List agents
 
 Report every subagent the plugin ships, then let the user run one. Read the list from disk each
