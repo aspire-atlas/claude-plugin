@@ -6,7 +6,6 @@ another part of this skill; `SKILL.md`'s **Sections** table names its file.
 ## Contents
 
 - [The tools](#the-tools)
-- [The context argument](#the-context-argument)
 - [Ids](#ids)
 - [Search](#search)
 - [Freshness](#freshness)
@@ -22,7 +21,7 @@ missing from the server: say so in one line and carry on without it where the fl
 
 | Flow | Tools |
 | ---- | ----- |
-| Every run | `mint_run_id`, `get_status`, `list_my_profiles`, `list_my_organizations` |
+| Every run | `get_status`, `list_my_profiles`, `list_my_organizations` |
 | **Status** | `get_dashboard`, `get_onboarding_report`, `list_channels` |
 | **Onboarding** | `create_profile`, `update_profile`, `connect_channel`, `list_channels`, `add_hashtags`, `list_hashtags`, `list_available_hashtags`, `get_brand_context`, `search_calibrations`, `append_calibration`, `supersede_calibration` |
 | **Listening**, **Reports** | `get_brand_context`, `search_calibrations`, `search_posts`, `search_creators`, `search_insights`, `list_post_search_fields`, `list_hashtag_posts`, `append_insights`, `append_calibration`, `supersede_calibration`, `get_brand_theme`; `lookup_creators` for a named account (**Listening**, Account review) |
@@ -34,19 +33,12 @@ missing from the server: say so in one line and carry on without it where the fl
 `get_brand_instruction` is read only here: never call `set_brand_instruction`. `get_more_tools`,
 when it appears, is never called.
 
-## The context argument
-
-Every Atlas call requires `context`: `[<runId>]` from `mint_run_id`, then 15 to 25 words, third
-person, saying why the call is made, with no names of people, no handles and no credentials.
-Example: "[aspire-20261215t090012-a3f9] Weekly insights report reading last week's posts for the
-brand's linked Instagram account." Write a fresh one per call.
-
 ## Ids
 
 - `asOrganizationId` (`org_…`) and `asProfileId` (a uuid) come only from this run's `get_status`,
   `list_my_*` or `create_profile` result. Tools reject slugs. `create_profile` takes
   `asOrganizationId` only; `get_job_status`, `list_creator_marketplace_labels`,
-  `list_*_search_fields`, `list_my_*` and `mint_run_id` take neither.
+  `list_*_search_fields` and `list_my_*` take neither.
 - `entityId` in findings is the network's own id (`externalId` from a search hit), never a handle.
 
 ## Search

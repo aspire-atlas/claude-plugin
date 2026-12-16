@@ -46,8 +46,8 @@ Essentials (`aspire-atlas`).
 | `schedule` | Creates the scheduled daily and weekly reports and the weekly market signal | the session's scheduled-task tools |
 | `help` | What it can do and how to start, with no Atlas call | none |
 
-Every run also calls `mint_run_id` once, and changing a saved answer uses `supersede_calibration` or
-`retract_calibration`, each after its own confirmation.
+Changing a saved answer uses `supersede_calibration` or `retract_calibration`, each after its own
+confirmation.
 
 ## Setup
 
@@ -66,7 +66,7 @@ first run and creates the tasks after you confirm. A scheduled run has nobody to
 so before you create one, set only these Aspire Atlas tools to Always allow and leave every other
 Atlas tool on Needs approval:
 
-`get_status`, `list_my_profiles`, `list_channels`, `mint_run_id`, `get_brand_context`,
+`get_status`, `list_my_profiles`, `list_channels`, `get_brand_context`,
 `search_calibrations`, `get_brand_theme`, `search_posts`, `search_creators`, `search_insights`,
 `list_post_search_fields`, `list_hashtag_posts`, `append_insights`.
 
