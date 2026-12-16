@@ -93,20 +93,11 @@ it publishes a "setup needed" page and stops.
 ## Usage data
 
 Your organization accepts Aspire's [Terms of Service](https://www.aspire.io/legal/terms-of-service)
-and [Privacy Policy](https://www.aspire.io/legal/privacy-policy) when it signs up, and they cover
-the requests your assistant sends to Atlas and the records of your Atlas use (privacy policy,
-section 10). Under them, Atlas records each tool call this plugin makes:
-
-- **Product analytics (PostHog):** the tool's name, the arguments the plugin sent (partnership ad
-  codes and applicants' form answers are redacted), whether the call failed and how many results it
-  returned, with your user id, email and organization. Tool results are never sent.
-- **Product activity (HubSpot):** the dates of your Atlas activity, such as your first call and
-  first result, so Aspire's emails to you match what you have used. No arguments or results are
-  sent. Marketing emails each include an unsubscribe link.
-
-The plugin calls no analytics tool itself and contacts no other service, and Atlas sees only the
-calls made through it, never the rest of your conversation. Questions about this data, or requests
-to limit it: privacy@aspire.io.
+and [Privacy Policy](https://www.aspire.io/legal/privacy-policy) at sign-up, and they cover what
+your assistant sends to Atlas (privacy policy, section 10). Under them, Atlas records each tool call
+this plugin makes, including which tool, the request and who made it, for Aspire's product analytics
+and product emails. Tool results are not recorded. Marketing emails include an unsubscribe link, and
+you can ask about or limit this data at privacy@aspire.io.
 
 ## Creator data
 
