@@ -10,7 +10,9 @@
 #   - page:     its one page template, with the small mark it links, is at most PAGE_KIB, and carries
 #               no page-fill or page-check script (check-artifact-standard.sh holds its source line to
 #               the wording in artifact-standard.md)
-#   - mark:     assets/aspire-animated-small.svg.md is a link to aspire's, never a copy
+#   - no links: the directory refuses any symbolic link from an organization that is not Verified
+#               (1.0.0 and 1.0.1 were refused for LICENSE and the mark), so the edition holds real files;
+#               its LICENSE and assets/aspire-animated-small.svg.md are copies held byte for byte to aspire's
 #   - icon:     .claude-plugin/icon.png exists and plugin.json's icon names it
 #   - connectors: each server in its .mcp.json is aspire's entry of the same name, unchanged
 #
@@ -79,9 +81,12 @@ else
   ! grep -qE '<!-- (page-check|page-fill) -->' "$PAGE" || err "$PAGE carries a page script; the edition fills and checks no page by script"
   grep -qF 'assets/aspire-animated-small.svg.md' "$PAGE" || err "$PAGE does not name the mark it pastes (assets/aspire-animated-small.svg.md)"
 fi
-if [ ! -L "$MARK" ] || [ ! "$MARK" -ef "$A/assets/aspire-animated-small.svg.md" ]; then
-  err "$MARK must be a symbolic link to $A/assets/aspire-animated-small.svg.md, not a copy"
-fi
+# No symbolic links: the directory refuses them from an organization that is not Verified.
+while IFS= read -r f; do err "$f is a symbolic link; the directory refuses links, so commit the file itself"; done < <(find "$src" -type l)
+# The copies it shares with aspire stay identical to aspire's.
+for f in LICENSE assets/aspire-animated-small.svg.md; do
+  cmp -s "$src/$f" "$A/$f" || err "$src/$f must be a byte-for-byte copy of $A/$f (update both together)"
+done
 
 # The listing icon sits where the directory looks for it.
 PJ=$src/.claude-plugin/plugin.json
@@ -101,5 +106,5 @@ while IFS= read -r name; do
 done < <(jq -r '.mcpServers | keys[]' "$src/.mcp.json")
 fi
 
-[ "$fail" -eq 0 ] && echo "OK   the directory edition ($p) is within its text budget and keeps its own rules: no agents, hooks or page pipeline, a page template under $PAGE_KIB KiB, the linked mark, the icon, and aspire's connectors"
+[ "$fail" -eq 0 ] && echo "OK   the directory edition ($p) is within its text budget and keeps its own rules: no agents, hooks or page pipeline, a page template under $PAGE_KIB KiB, no links, the shared files identical to aspire's, the icon, and aspire's connectors"
 exit "$fail"

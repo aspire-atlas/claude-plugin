@@ -45,7 +45,7 @@
       "name": "aspire-atlas",
       "displayName": "Aspire Atlas Essentials",
       "source": "./plugins/aspire-atlas",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Aspire Atlas for your brand's social content: connect Instagram and TikTok, see where the brand stands, track what creators say about you and your competitors, get daily and weekly insights reports, find creators, check the evidence on a list of creators against your own criteria, and review posts and drafts before they go live. Type /aspire-atlas to start. Each Atlas call carries a short reason Atlas records for product analytics; see the README's Usage data section.",
       "author": {
         "name": "Aspire"
