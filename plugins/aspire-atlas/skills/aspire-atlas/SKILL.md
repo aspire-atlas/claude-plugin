@@ -61,7 +61,7 @@ they cite a section by its bold name, and this table says where it lives.
 
 | Section | File |
 | ------- | ---- |
-| **Atlas tools** (tools, ids, `context`, search fields, write shapes, Calibration kinds, Destructive tools, **After a widget**, freshness) | `references/atlas.md` |
+| **Atlas tools** (tools, ids, search fields, write shapes, Calibration kinds, Destructive tools, **After a widget**, freshness) | `references/atlas.md` |
 | **Onboarding** (brand profile, accounts, hashtags, brand questions) | `references/onboarding.md` |
 | **Listening** (account review, what creators say about the brand and its competitors) | `references/listening.md` |
 | **Reports** (daily and weekly insights reports, delivery) | `references/reports.md` |
@@ -92,25 +92,22 @@ they cite a section by its bold name, and this table says where it lives.
 
 ## 2. Organization and brand profile
 
-1. Mint a run id: `mint_run_id` with `agent: "aspire"`. Every Atlas call carries `context`: the run
-   id in brackets, then 15 to 25 words, third person, on why the call is made (**Atlas tools**,
-   The `context` argument).
-2. Call `get_status` once. It draws the status card where the host renders widgets (**After a
+1. Call `get_status` once. It draws the status card where the host renders widgets (**After a
    widget**). An unauthorized error means the sign in lapsed: go back to 1, step 3.
-3. **Organization.** With one organization, use it. With several, on a bare run or the `org`
+2. **Organization.** With one organization, use it. With several, on a bare run or the `org`
    argument, ask with `AskUserQuestion` (header "Organization", the selected one first; where the
    host drew the organization picker, say "Pick the organization above, then say continue." and end
    the turn). Any other attended run uses the selected organization and says "say /aspire-atlas org
    to switch" once. After a choice, call `get_status` again with that `asOrganizationId`. A
-   scheduled run skips this step: 4 finds its organization from the brand.
-4. **Profile.** No profile: **Onboarding**. Several: ask which brand. Keep the chosen profile's `id`
+   scheduled run skips this step: 3 finds its organization from the brand.
+3. **Profile.** No profile: **Onboarding**. Several: ask which brand. Keep the chosen profile's `id`
    for `asProfileId` on every later call and its `slug` for naming records only. Take ids only from
    this run's results, never from memory. A scheduled run whose prompt names only the brand, or a
    refused id: call `list_my_profiles` once and match the brand by its exact profile name (ignoring
    case) across `organizations[].profiles[]`, then use that profile's organization. No match or more
    than one: attended, ask which brand; unattended, publish the setup-needed page and stop, never
    asking.
-5. **Accounts.** A profile with no connected account goes to **Onboarding**, 2. A lapsed account is
+4. **Accounts.** A profile with no connected account goes to **Onboarding**, 2. A lapsed account is
    named in one line with an offer to reconnect it. A scheduled run does neither and never asks:
    with no connected account, or a lapsed one, it publishes the setup-needed page saying which and
    stops (**Unattended runs**).
@@ -177,7 +174,7 @@ A scheduled task runs `/aspire-atlas` in a fresh session with nobody there. It:
 - never asks a question, never runs a destructive tool, and never starts discovery work
   (`lookup_creators`, `lookup_posts`, `search_creator_marketplace`, `start_business_discovery`);
 - reads only what Atlas already holds, and writes and delivers only what the saved setup approved;
-- finds the brand its prompt names by exact profile name (**Organization and brand profile**, 4);
+- finds the brand its prompt names by exact profile name (**Organization and brand profile**, 3);
 - with no single matching profile, no connected account, a lapsed account, setup missing or the
   sign in lapsed, publishes a one-card page "{brand}: setup needed"
   (**Page**, the no-data variant), saves nothing, and ends with "Run /aspire-atlas to finish
