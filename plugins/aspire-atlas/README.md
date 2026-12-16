@@ -101,17 +101,25 @@ contacts no other service. See the [Atlas terms](https://www.aspire.io/legal/ter
 
 ## Creator data
 
-- **What Atlas holds about creators:** the public profiles and posts of Instagram and TikTok
-  accounts, the analysis Atlas runs over those posts, and, for some creators, a business contact
-  route.
+Aspire connects brands with the creators who fit them. Atlas helps your team find creators, see the
+evidence on their content, and reach the ones you want to work with.
+
+- **What Atlas holds about creators:** their public profiles and posts on Instagram and TikTok,
+  audience and engagement figures, the analysis Atlas runs over that content, and, where a creator
+  has published one for business inquiries, a business contact route.
 - **Where it comes from:** official platform interfaces (Instagram through Meta, TikTok, YouTube and
-  Pinterest), third-party data providers, and publicly available sources (privacy policy, section
-  10). What a creator shares by connecting an account to Aspire goes only to the brands that creator
-  has authorized.
-- **Who sees it:** only signed-in members of your Atlas organization. The plugin never contacts a
-  creator, sends outreach, or exports contact lists.
-- **Being removed:** a creator can ask Aspire to see, correct or delete their information, or to be
-  left out of Atlas, at https://www.aspire.io/contact.
+  Pinterest), third-party data providers, and publicly available sources. What a creator shares by
+  connecting an account to Aspire goes only to the brands that creator has authorized.
+- **Why Aspire may hold it:** Aspire's legitimate interest, and yours, in finding and contacting
+  creators for paid partnerships (GDPR Article 6(1)(f)). Atlas uses only what a creator has made
+  public or shared professionally, and only for partnership work. Aspire does not sell it.
+- **Who sees it:** signed-in members of your Atlas organization. Contacting a creator is your team's
+  decision: the plugin finds creators and shows the evidence, and every message to a creator comes
+  from your team.
+- **Being removed:** a creator can object, see, correct or delete their information, or ask not to
+  be included in Aspire's creator search, by emailing privacy@aspire.io or through
+  https://www.aspire.io/contact. See the
+  [privacy policy](https://www.aspire.io/legal/privacy-policy).
 
 ## Data and credentials
 
