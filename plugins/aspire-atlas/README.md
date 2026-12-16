@@ -116,8 +116,8 @@ evidence on their content, and reach the ones you want to work with.
 - **What Atlas holds about creators:** their public profiles and posts on Instagram and TikTok,
   audience and engagement figures, the analysis Atlas runs over that content, and, where a creator
   has published one for business inquiries, a business contact route.
-- **Where it comes from:** official platform interfaces (Instagram through Meta, TikTok, YouTube and
-  Pinterest), third-party data providers, and publicly available sources. What a creator shares by
+- **Where it comes from:** official platform interfaces (Instagram through Meta, and TikTok),
+  third-party data providers, and publicly available sources. What a creator shares by
   connecting an account to Aspire goes only to the brands that creator has authorized.
 - **Why Aspire may hold it:** Aspire's legitimate interest, and yours, in finding and contacting
   creators for paid partnerships (GDPR Article 6(1)(f)). Atlas uses only what a creator has made

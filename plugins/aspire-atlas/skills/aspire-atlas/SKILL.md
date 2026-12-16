@@ -174,7 +174,7 @@ A scheduled task runs `/aspire-atlas` in a fresh session with nobody there. It:
 - never asks a question, never runs a destructive tool, and never starts discovery work
   (`lookup_creators`, `lookup_posts`, `search_creator_marketplace`, `start_business_discovery`);
 - reads only what Atlas already holds, and writes and delivers only what the saved setup approved;
-- finds the brand its prompt names by exact profile name (**Organization and brand profile**, 4);
+- finds the brand its prompt names by exact profile name (**Organization and brand profile**, 3);
 - with no single matching profile, no connected account, a lapsed account, setup missing or the
   sign in lapsed, publishes a one-card page "{brand}: setup needed"
   (**Page**, the no-data variant), saves nothing, and ends with "Run /aspire-atlas to finish
