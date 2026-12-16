@@ -161,15 +161,17 @@ the record it read:
   record, on `saveKey`, at the version the response returns.
 - The organization's record is used only when the brand has no record of its own. A brand's own
   record that fails validation gives the Aspire default, never the organization's theme.
-- **Without `get_brand_theme`** (not loaded, or a server without it), work from the calibrations
-  read. When it holds any `theme:brand-` record, themes are per brand: `saveKey` is
-  `theme:brand-{profileId}` for this brand, and `source` is `profile` when the brand's own
-  record is in the read, `organization` when only `theme:brand` is, else `default`.
+- **Load `get_brand_theme` first.** It is a deferred tool: when it is not among the loaded
+  tools, load it with `ToolSearch` (**Atlas tools**) before T0. A tool that is only not loaded
+  is never a reason to save organization-wide.
+- **Without `get_brand_theme`** (`ToolSearch` does not find it), work from the calibrations
+  read. Themes are still per brand: `saveKey` is `theme:brand-{profileId}` for this brand, and
+  `source` is `profile` when the brand's own record is in the read, `organization` when only
+  `theme:brand` is, else `default`. Never save to `theme:brand` on this path.
 - **An older server** keeps one theme for the whole organization. It is the case only when the
-  tool returns `source` `saved` and no `saveKey`, or the tool is absent and the read holds no
-  `theme:brand-` record. Read `saved`, or a `theme:brand` record in the read, as the `profile`
-  row with `theme:brand` in place of `saveKey`, use `decline:theme` for a decline, and say
-  before T5 that the theme will apply to every brand in the organization.
+  tool returns `source` `saved` and no `saveKey`, never when the tool is missing. Read `saved`
+  as the `profile` row with `theme:brand` in place of `saveKey`, use `decline:theme` for a
+  decline, and say before T5 that the theme will apply to every brand in the organization.
 
 ## The interview
 
@@ -177,7 +179,7 @@ Main thread only. Agents never run it, and an unattended session never runs it. 
 goes through `AskUserQuestion`, per the question format rule in SKILL.md Phase 5.
 
 **T0. Read first.** `get_brand_theme` for the brand (its `source` says `profile`,
-`organization` or `default`, and its `saveKey` is where this brand's theme is saved; tool absent:
+`organization` or `default`, and its `saveKey` is where this brand's theme is saved; load it first when it is not loaded; `ToolSearch` does not find it:
 `search_calibrations`, no filter, limit 100 per page, paged to the end,
 `includeSuperseded: true`, and **Whose record**, Without `get_brand_theme`).
 With any `source` but `default`, describe the theme in one line (**Describing a
@@ -481,8 +483,10 @@ brand's own theme, `organization` the organization's, used because the brand has
 `theme:brand-{profileId}` from the calibrations read the flow already made, or, only when the
 brand has no record of its own, the organization's `theme:brand`; never another brand's
 `theme:brand-` record. A brand's own record that does not parse is the Aspire default. If it returns
-`unavailable`, stop rather than assume a default. A missing or retracted record means the flow's own design rules apply unchanged: that is
-the Aspire default, and nothing below applies. Agents never ask about the theme and never
+`unavailable`, stop rather than assume a default. The Aspire default applies only when `get_brand_theme` returns `source` `default`, or, without
+the tool, when neither the brand's own record nor the organization's `theme:brand` is in effect:
+the flow's own design rules then apply unchanged, and nothing below applies. A brand whose own
+record is missing or retracted uses the organization's theme when there is one. Agents never ask about the theme and never
 offer to set one up. Unattended runs apply a saved theme the same way. The theme never touches the
 animated Aspire Atlas mark: it stays at the top right, is never recolored or replaced by the
 theme, and keeps its own dark tile (**Artifact standard**).
