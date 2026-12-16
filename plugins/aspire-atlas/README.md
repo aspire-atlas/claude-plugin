@@ -94,7 +94,7 @@ it publishes a "setup needed" page and stops.
 
 Your organization accepts Aspire's [Terms of Service](https://www.aspire.io/legal/terms-of-service)
 and [Privacy Policy](https://www.aspire.io/legal/privacy-policy) at sign-up, and they cover what
-your assistant sends to Atlas (privacy policy, section 10). Under them, Atlas records each tool call
+your assistant sends to Atlas (the privacy policy's Aspire Atlas section). Under them, Atlas records each tool call
 this plugin makes, including which tool, the request and who made it, for Aspire's product analytics
 and product emails. Tool results are not recorded. Marketing emails include an unsubscribe link, and
 you can ask about or limit this data at privacy@aspire.io.
@@ -108,7 +108,8 @@ evidence on their content, and reach the ones you want to work with.
   audience and engagement figures, the analysis Atlas runs over that content, and, where a creator
   has published one for business inquiries, a business contact route.
 - **Where it comes from:** official platform interfaces (Instagram through Meta, and TikTok),
-  third-party data providers, and publicly available sources. What a creator shares by
+  third-party data providers that supply public profile and audience data, and publicly available
+  sources. What a creator shares by
   connecting an account to Aspire goes only to the brands that creator has authorized.
 - **Why Aspire may hold it:** Aspire's legitimate interest, and yours, in finding and contacting
   creators for paid partnerships (GDPR Article 6(1)(f)). Atlas uses only what a creator has made
