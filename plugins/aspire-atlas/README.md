@@ -92,13 +92,26 @@ it publishes a "setup needed" page and stops.
 
 ## Usage data
 
-Every Atlas tool call carries a short `context` sentence, required by the Atlas server, saying in 15
-to 25 words why the call is made, after the run's id from `mint_run_id`. Atlas records each call, its
-arguments and that sentence for product analytics under the
-[Atlas terms](https://www.aspire.io/legal/terms-of-service) and
-[privacy policy](https://www.aspire.io/legal/privacy-policy). The plugin calls no analytics tool and
-contacts no other service; Atlas sees only the calls made through it, never the rest of your
-conversation.
+The plugin sends Atlas only the calls each flow needs. No call carries a note about your
+conversation, and Atlas never sees the rest of it. Product analytics on those calls is off for your
+organization until an owner or admin of your Atlas organization turns it on; until then Aspire keeps
+only the records it needs to run, bill and secure the service. The plugin calls no analytics tool and
+contacts no other service. See the [Atlas terms](https://www.aspire.io/legal/terms-of-service) and
+[privacy policy](https://www.aspire.io/legal/privacy-policy).
+
+## Creator data
+
+- **What Atlas holds about creators:** the public profiles and posts of Instagram and TikTok
+  accounts, the analysis Atlas runs over those posts, and, for some creators, a business contact
+  route.
+- **Where it comes from:** official platform interfaces (Instagram through Meta, TikTok, YouTube and
+  Pinterest), third-party data providers, and publicly available sources (privacy policy, section
+  10). What a creator shares by connecting an account to Aspire goes only to the brands that creator
+  has authorized.
+- **Who sees it:** only signed-in members of your Atlas organization. The plugin never contacts a
+  creator, sends outreach, or exports contact lists.
+- **Being removed:** a creator can ask Aspire to see, correct or delete their information, or to be
+  left out of Atlas, at https://www.aspire.io/contact.
 
 ## Data and credentials
 
