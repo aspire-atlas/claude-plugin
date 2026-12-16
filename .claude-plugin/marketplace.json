@@ -43,7 +43,7 @@
       "name": "aspire-atlas",
       "displayName": "Aspire Atlas Essentials (beta)",
       "source": "./plugins/aspire-atlas",
-      "description": "Aspire Atlas for your brand's social content: connect Instagram and TikTok, see where the brand stands, track what creators say about you and your competitors, get daily and weekly insights reports, find creators, check the evidence on a list of creators against your own criteria, and review posts and drafts before they go live. Type /aspire-atlas to start. No content or usage data is sent to Aspire until you sign in to Atlas, which requires an Aspire subscription and acceptance of its terms; the README says what is recorded after that, where creator data comes from, and how a creator is removed.",
+      "description": "Aspire Atlas for your brand's social content: connect Instagram and TikTok, see where the brand stands, track what creators say about you and your competitors, get daily and weekly insights reports, find creators, check the evidence on a list of creators against your own criteria, and review posts and drafts before they go live. Type /aspire-atlas to start.",
       "author": {
         "name": "Aspire"
       },
