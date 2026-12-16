@@ -92,16 +92,16 @@ it publishes a "setup needed" page and stops.
 
 ## Usage data
 
-Installing this plugin sends Aspire nothing. The plugin's only connection to Aspire is the Aspire
-Atlas connector, and it sends nothing until you sign in to Atlas. Signing in needs an Aspire
-account, which comes with a subscription and acceptance of Aspire's
-[Terms of Service](https://www.aspire.io/legal/terms-of-service) and
+Installing this plugin sends Aspire no content or usage data. The plugin's only connection to
+Aspire is the Aspire Atlas connector, and it sends no content or usage data until you sign in to
+Atlas. Signing in needs an Aspire account, which comes with a subscription and acceptance of
+Aspire's [Terms of Service](https://www.aspire.io/legal/terms-of-service) and
 [Privacy Policy](https://www.aspire.io/legal/privacy-policy).
 
 Once you sign in, Atlas records each tool call this plugin makes, including which tool, the request
 (with partnership ad codes and applicants' form answers redacted) and who made it, for Aspire's
-product analytics and product emails. The content of tool results is not recorded, and Atlas never
-sees the rest of your conversation.
+product analytics and product emails. The content of tool results is not recorded. Atlas never sees
+the rest of your conversation, only what Claude puts into a tool request.
 
 To stop the send, disconnect Aspire Atlas in Claude's connector settings or uninstall the plugin.
 Marketing emails include an unsubscribe link, and you can ask about or limit this data at
