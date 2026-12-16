@@ -6,6 +6,15 @@ The version lives in exactly one place: this plugin's `version` in `.claude-plug
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-16
+
+Patch release answering the Claude plugin directory's review of 1.0.2.
+
+### Changed
+- The README's Usage data section says what Atlas records for each tool call, for product analytics and product activity, under the terms an organization accepts at sign-up, and where to ask about it.
+- A new Creator data section says what Atlas holds about creators, where it comes from, the legal basis for holding it, who sees it, and how a creator asks to be removed.
+- Atlas calls no longer carry a sentence about the run, and a run no longer asks for a run id.
+
 ## [1.0.2] - 2026-12-16
 
 Patch release so the Claude plugin directory accepts the plugin.
@@ -38,7 +47,8 @@ First release. A compact edition of Aspire Atlas for the Claude plugin directory
 - Creator vetting that shows each of your criteria as met, not met, or no data with its source, lists the posts that hit your red lines, and records the decision you make.
 - Content review of a post or draft against its brief, your guidelines, and brand safety before it goes live.
 
-[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.2...HEAD
+[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.3...HEAD
+[1.0.3]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.2...aspire-atlas--v1.0.3
 [1.0.2]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.1...aspire-atlas--v1.0.2
 [1.0.1]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.0...aspire-atlas--v1.0.1
 [1.0.0]: https://github.com/aspire-atlas/claude-plugin/releases/tag/aspire-atlas--v1.0.0

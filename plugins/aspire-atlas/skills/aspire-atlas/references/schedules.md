@@ -56,7 +56,7 @@ allowing ahead; approve each prompt as it comes.
 
 | Group | Tools |
 | ----- | ----- |
-| Find the brand | `get_status`, `list_my_profiles`, `list_channels`, `mint_run_id` |
+| Find the brand | `get_status`, `list_my_profiles`, `list_channels` |
 | Read brand memory | `get_brand_context`, `search_calibrations`, `get_brand_theme` |
 | Read posts, accounts and findings | `search_posts`, `search_creators`, `search_insights`, `list_post_search_fields`, `list_hashtag_posts` |
 | Save the run's findings | `append_insights` |
@@ -68,7 +68,7 @@ Scheduled reports need a few Aspire Atlas tools allowed ahead of time, because n
 approve them. Only these, nothing else:
 
 1. Open Settings, then Connectors, then Aspire Atlas, then tool permissions.
-2. Set these to Always allow: get_status, list_my_profiles, list_channels, mint_run_id,
+2. Set these to Always allow: get_status, list_my_profiles, list_channels,
    get_brand_context, search_calibrations, get_brand_theme, search_posts, search_creators,
    search_insights, list_post_search_fields, list_hashtag_posts, append_insights.
 3. Leave every other Atlas tool on Needs approval.
