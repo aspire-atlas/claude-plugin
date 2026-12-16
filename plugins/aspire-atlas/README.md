@@ -101,7 +101,7 @@ contacts no other service. See the [Atlas terms](https://www.aspire.io/legal/ter
 
 ## Creator data
 
-Aspire connects brands with the creators who fit them. Atlas helps your team find creators, see the
+Aspire connects brands and creators for paid partnerships. Atlas helps your team find creators, see the
 evidence on their content, and reach the ones you want to work with.
 
 - **What Atlas holds about creators:** their public profiles and posts on Instagram and TikTok,
