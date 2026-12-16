@@ -42,10 +42,13 @@ asking each time." That is the standing approval for scheduled runs to deliver a
 ## 2. The run
 
 Ask once, unless the argument or the scheduled prompt names daily or weekly: "Which insights
-report?" Options: Weekly (last week) / Daily (yesterday) / Both now / Change setup. The run question also asks "Save the findings to {brand}'s Atlas insights?" Save
-(Recommended) / Page only. Never take "today" from the prompt or a session header: the date comes
-from the shell clock, `TZ={R1 timezone} date +%F`. An earlier window the user named explicitly is
-used as given.
+report?" Options: Weekly (last week) / Daily (yesterday) / Both now / Change setup. The run
+question also asks "Save the findings to {brand}'s Atlas insights?" Save (Recommended) (description:
+"Saves the findings and keeps the page's link, so the next report updates the same page.") / Page
+only (description: "Nothing is saved: the next report has no follower count from today to compare
+with, and the page link is kept only if you say so after it publishes."). Never take "today" from
+the prompt or a session header: the date comes from the shell clock, `TZ={R1 timezone} date +%F`.
+An earlier window the user named explicitly is used as given.
 
 ## 3. Data
 
@@ -106,9 +109,10 @@ median. The primary R6 reader shapes the page; each other reader gets two bullet
 ## 6. Findings
 
 When saving was confirmed: `append_insights`, role `account_review`, `schema` the network,
-`entityKind` `account` or `post`. Daily: `runKey` `readout-daily-{profile}-{YYYY-MM-DD}`,
-`went_well` for the post that did best, `needs_improvement` per anomaly, `action_item` only for
-red-line hits and escalations, at most 5. Weekly: `runKey` `readout-weekly-{profile}-{ISO week}`,
+`entityKind` `account` or `post`. The date in a `runKey` is the window's, never the run's. Daily:
+`runKey` `readout-daily-{profile}-{YYYY-MM-DD}`, the day reported, `went_well` for the post that did
+best, `needs_improvement` per anomaly, `action_item` only for red-line hits and escalations, at
+most 5. Weekly: `runKey` `readout-weekly-{profile}-{ISO week}`, the week reported (e.g. `2026-W50`),
 `went_well` per pattern that worked, `needs_improvement` per one that did not, `action_item` with
 `priority` per next step (3 at most). Every run also puts the follower count it read (step 4) on
 one `account` finding per linked handle, as `detail.followers` and `detail.followersAt`: on that

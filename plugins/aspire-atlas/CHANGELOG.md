@@ -6,6 +6,18 @@ The version lives in exactly one place: this plugin's `version` in `.claude-plug
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-15
+
+Patch release with fixes found in review after 1.0.0.
+
+### Fixed
+- The README describes the released plugin: the official install comes first, with the beta channel as the alternative.
+- Each creator handle gets its own brand-memory record, so `@jane.doe` and `@jane_doe` no longer share one, and a record the full Aspire Atlas plugin saved for a different creator is never overwritten.
+- A scheduled run with no connected account, or a lapsed one, publishes a "setup needed" page instead of stopping on a question.
+- Each report keeps its page link, so later runs update the same page, and a weekly run never replaces the daily page.
+- The market signal asks whether to save its findings, and the save questions say what answering No costs.
+- Lookups stop after five reads and say how current the data is, and setup finds the Atlas tools under any server name.
+
 ## [1.0.0] - 2026-12-15
 
 First release. A compact edition of Aspire Atlas for the Claude plugin directory, started with `/aspire-atlas`. It reads and writes the same Atlas brand memory as the full plugin.
@@ -19,5 +31,6 @@ First release. A compact edition of Aspire Atlas for the Claude plugin directory
 - Creator vetting that shows each of your criteria as met, not met, or no data with its source, lists the posts that hit your red lines, and records the decision you make.
 - Content review of a post or draft against its brief, your guidelines, and brand safety before it goes live.
 
-[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.0...HEAD
+[Unreleased]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.1...HEAD
+[1.0.1]: https://github.com/aspire-atlas/claude-plugin/compare/aspire-atlas--v1.0.0...aspire-atlas--v1.0.1
 [1.0.0]: https://github.com/aspire-atlas/claude-plugin/releases/tag/aspire-atlas--v1.0.0

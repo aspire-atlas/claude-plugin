@@ -31,7 +31,8 @@ Otherwise ask: Review our accounts (Recommended) / What creators say about us vs
    Use what Atlas holds (only when it holds the account) / Stop. Only Fetch is the approval: one
    `lookup_creators` call with that item (`forceRefresh: true` when Atlas holds it). Then re-read
    with the same item and `forceRefresh` off (a refresh is never sent twice) while it reads
-   `fetching` or until `lastFetchedAt` moves; after a few reads, go on with what Atlas holds and say how current it is.
+   `fetching` or until `lastFetchedAt` moves, at most 5 reads; then go on with what Atlas holds and
+   say how current it is.
 3. Read: `search_creators` for followers and `freshness`; `search_posts` per handle for the last 30
    days and the 90 days before, `exists mediaKind`, newest first, paged, with the list fields
    (**Atlas tools**, Search) and `instagram.mediaProductType`.
@@ -72,7 +73,12 @@ approval to deliver and save. After the batch, offer once to track the competito
 ## 3. Market signal run
 
 1. **Window.** The last completed Monday to Sunday in M5's timezone, from the shell clock
-   (`TZ={tz} date +%F`), unless the user named another. Baseline: the four weeks before.
+   (`TZ={tz} date +%F`), unless the user named another. Baseline: the four weeks before. An
+   interactive run then asks once, "Save the findings to {brand}'s Atlas insights?" Save
+   (Recommended) (description: "Saves the findings and keeps the page's link, so the next run
+   updates the same page.") / Page only (description: "Nothing is saved: the next run has nothing
+   from this week to compare with, and the page link is kept only if you say so after it
+   publishes."). A scheduled run saves under M4 and never asks.
 2. **Last run.** `search_insights` with `prefix` `market-signal-{profile}-`, newest first. When its
    `detail.window` equals this window, publish with a "Repeat window" line and save nothing.
 3. **Freshness.** `search_creators` on the brand's and each competitor's handles for `freshness`.
@@ -109,9 +115,10 @@ approval to deliver and save. After the batch, offer once to track the competito
    saying about {brand} vs {competitors}?", the share of voice and the benchmark as tables, the
    features compared, friction and framing as sections with quotes and links, the method (window,
    caps, that no post carries a paid label in Atlas) and gaps. The primary M3 reader's section leads.
-10. **Findings**, when saving was confirmed (the run's own "Save the findings to Atlas?" question,
-    or M4 for a scheduled run): `append_insights`, `runKey` `market-signal-{profile}-{ISO week, e.g.
-    2026-W50}`, anchored on the brand's own account, `detail.window` set, at most 10 findings.
+10. **Findings**, when saving was confirmed (the Save answer in step 1, or M4 for a scheduled run;
+    the link is kept as **Page**, Publishing says):
+    `append_insights`, `runKey` `market-signal-{profile}-{ISO week, e.g. 2026-W50}`, anchored on
+    the brand's own account, `detail.window` set, at most 10 findings.
 11. **Delivery** per `marketsignal:routing`, as **Reports**, Delivery.
 
 ## 4. Scheduled market signal

@@ -55,8 +55,8 @@ Several saved campaigns: ask which. Otherwise:
    (`action_item`) candidates hold a slot; every handle ever written for the campaign is never added
    again.
 2. **Never add**: the brand's handles, a saved `competitor`, a handle already decided for this
-   campaign, or a creator whose `creator:{ig|tt}-{handle}` record holds the team's stance `reject`
-   (**Vetting**, Decisions saved; the stance is always `reject`, `hold` or `keep`). A `hold` or
+   campaign, or a creator whose `creator:` record (**Atlas tools**, Creator keys) holds the team's
+   stance `reject` (**Vetting**, Decisions saved; the stance is always `reject`, `hold` or `keep`). A `hold` or
    `keep` stance is shown on the candidate with the team's reason.
 3. **Sources, in order, until the pool is full.** Each candidate carries where it was found, in
    words, never as a number:
