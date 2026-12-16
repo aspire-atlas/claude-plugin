@@ -11,7 +11,7 @@ The version lives in exactly one place: this plugin's `version` in `.claude-plug
 Patch release answering the Claude plugin directory's review of 1.0.3.
 
 ### Changed
-- The README's Usage data section says no content or usage data reaches Aspire until you sign in to Atlas, which needs an Aspire account under its terms, and that disconnecting the connector or uninstalling the plugin stops it. The listing description says the same.
+- The README's Usage data section says no content or usage data reaches Aspire until you sign in to Atlas, which requires an Aspire subscription and acceptance of its terms, and that disconnecting the connector or uninstalling the plugin stops it. The listing description says the same.
 - Usage data says the content of tool results is not recorded, that partnership ad codes and applicants' form answers are redacted, and that Atlas sees only what Claude puts into a tool request.
 
 ## [1.0.3] - 2026-12-16
