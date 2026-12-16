@@ -20,7 +20,7 @@ jobs:
         with:
           fetch-depth: 0   # tags are needed for the version gate
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -277,7 +277,7 @@ jobs:
           # A pull request from a fork gets no secrets. A maintainer reruns it from a branch here.
           echo "::warning::ANTHROPIC_API_KEY, ATLAS_EVAL_TOKEN or EVAL_LOCAL_JSON is not set: the page eval did not run."
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.pick.outputs.codes != '' && env.HAS_SECRETS == 'true'
         with:
           node-version: 22
