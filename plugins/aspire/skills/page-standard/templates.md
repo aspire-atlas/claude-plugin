@@ -296,7 +296,7 @@ after the publish, in one batch, as the flow's reference says.
 | `form` | A form the team fills in: `fields` (`text`, `select` with `options`, or `date`; `private` for a value the printed page must not hold) and one row per item (`id`, `label`, and the `values` it starts with). Each change saves to `{collection}/{row id}` with `updatedBy` and `updatedAt`, one write at a time per row. Who may type is the collection's write level in the declaration: the owner, Editors, or Contributors and up, never `self` | `db` and `user` | After the decisions | The values as labels. Viewers who cannot write keep the labels |
 | `filters` | Filters over the `creators` or `posts` cards (`target`): one select per facet, and a text box when `search` is true. Each card's values are its `tags`. The address hash keeps the filters | Nothing: it runs on the page's own data | Above the cards | Every card shows |
 | `approvals` | Items an Editor decides: Approve, Not now, Do this in a session, or Ask for changes (with the typed changes), with the item's `questions` answered. Each decision saves to `{collection}/{their id}/actions/{item id}` with `verdict`, `fingerprint`, `answers`, `changes` for Ask for changes, and `updatedAt`. A `held` item shows why it needs a session and has no controls | `db` and `user` | After the decisions | The items, their questions and controls switched off |
-| `download` | A button that saves a CSV file built in the browser from rows only Editors read: a `label`, a `filename` ending in `.csv`, the rows (a `collection`, or a `doc` and its `field`, under `team`, with an optional `sort`), and up to 20 `columns`, each a `header` and the `field` it reads. The file is never part of the page. On the Dashboard template only | `db` with the `team` rule, and `"downloads": true` | Under the team part | The button switched off, with a line saying Editors save the file once the page has loaded. Hidden for a viewer who is not an Editor |
+| `download` | A button that saves a CSV file built in the browser from rows only Editors read: a `label`, a `filename` ending in `.csv`, the rows (a `collection`, or a `doc` and its `field`, under `team`, with an optional `sort`), and up to 20 `columns`, each a `header` and the `field` it reads. The file is never part of the page. On the Dashboard template only | `db` with the `team` rule, `user`, and `"downloads": true` | Under the team part | The button switched off, with a line saying Editors save the file once the page has loaded. Hidden for every viewer the page does not know to be an Editor |
 | `done` | A "Done" box on each item of the `lists` it names (`actions`, `decisions`) that carries an `id`. A mark is the viewer's own, saved to `data/users/{their id}/done` as `items.{id}`, and nobody else sees it. On the Dashboard template only | `db` and `user`, with the rule `{"path": "data/users/{self}", "write": "interact"}` | On the items themselves | The lists with no boxes |
 
 - **Amounts stay in page data.** Every viewer sees a team part's words, so a label, comparison or
@@ -325,9 +325,13 @@ after the publish, in one batch, as the flow's reference says.
   label carries no amount, and the runtime asks the viewer before it saves.
 - **Done marks are private and change nothing.** An `id` is a stable name for the thing to do (a
   line id, a creator and a reason), the same on every run for as long as the item stays, so a mark
-  survives a republish. Ids are unique across both lists, and only items in a named list carry one.
+  survives a republish. It has no dot (write a handle's dot as `_`), ids are unique across both
+  lists, and only items in a named list carry one. An item that is on every run, such as "the
+  next update", carries none: its mark would never clear.
   A mark hides nothing and tells no run anything: the item leaves the list when a later run finds
-  it handled. Contributors and Editors can keep marks; a Viewer's box switches off on the first
+  it handled. The viewer's document holds only the marks of items on the page, so a mark is
+  dropped when its viewer opens the page without the item, and an item that comes back later
+  starts unmarked. Contributors and Editors can keep marks; a Viewer's box switches off on the first
   try, with a line that says why. The declaration must not carry a rule at `data` or `data/users`,
   which would open everyone's marks to others.
 - **Paths.** A document path has an even number of segments (`team/spend`) and a collection path

@@ -91,7 +91,7 @@ CUT_ORDER = ("cut to two thumbnails per creator card, then post images past the 
 # What each live part needs declared on publish (templates.md, section 8). Filters run on the
 # data embedded in the page and need none.
 LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals": ("db", "user"),
-              "download": ("db", "downloads"), "done": ("db", "user")}
+              "download": ("db", "user", "downloads"), "done": ("db", "user")}
 # Each viewer's own subtree, where their done marks are kept (db.d.ts, Access rules).
 OWN = "data/users/{self}"
 # The most columns of one team table that take a filter.
@@ -498,6 +498,8 @@ def live_rules(data, tpl):
     ids = []
     for name in ("actions", "decisions"):
         marked = [(i, item["id"]) for i, item in enumerate(data.get(name, [])) if "id" in item]
+        # A mark is kept under the item's id, so the id is one plain key.
+        errs += [("live-done", "%s[%d].id" % (name, i), "has no dot: write a handle's dot as _") for i, x in marked if "." in x]
         if name in lists:
             ids += [x for _, x in marked]
             if not marked:
@@ -1351,7 +1353,7 @@ LIVE_SCRIPT = """
         if (t.rows) {
           // Rows everyone sees: an Editor's read fills the cells kept under each row's id.
           db.collection(t.collection).get().then(function (q) {
-            var byId = {};
+            var byId = Object.create(null);
             q.docs.forEach(function (d) { byId[d.id] = d.data() || {}; });
             all("tr[data-live-row-id]", body).forEach(function (tr) {
               var row = byId[tr.dataset.liveRowId];
@@ -1391,7 +1393,8 @@ LIVE_SCRIPT = """
       var button = dsec.querySelector("[data-live-download]"), dstatus = dsec.querySelector("[data-live-status]");
       Promise.all([use("downloads"), user ? user.canEdit() : null]).then(function (r) {
         var downloads = r[0];
-        if (!downloads || r[1] === false) {
+        // Only a viewer known to be an Editor gets the button: the rows are theirs alone to read.
+        if (!downloads || r[1] !== true) {
           button.hidden = true;
           dstatus.textContent = downloads ? "Only Editors can save this file." : "Files can't be saved from this view.";
           return;
@@ -1431,23 +1434,37 @@ LIVE_SCRIPT = """
         var marked = all("[data-live-done]"), notes = all("[data-live=done]");
         if (!uid || !marked.length) return;
         var ref = db.doc("data/users/" + uid + "/done");
-        var boxes = {}, touched = {}, chain = Promise.resolve();
-        // One write at a time. The first mark creates the document; later ones merge into it.
+        var boxes = {}, touched = {}, state = {}, saved = {}, pending = {};
+        var show = function (el, on) { boxes[el.dataset.liveDone].checked = on; el.classList.toggle("pf-done", on); };
+        var write = function () {
+          var items = {};
+          Object.keys(state).forEach(function (k) { if (state[k]) items[k] = true; });
+          return ref.set({items: items});
+        };
+        // The viewer's marks load first, and every save waits for them. The document holds only
+        // the marks of items on the page: a mark whose item has left is dropped here, so an item
+        // that comes back starts unmarked.
+        var chain = ref.get().then(function (snap) {
+          var items = snap.exists ? (snap.data() || {}).items : null;
+          if (!items || typeof items !== "object") return;
+          marked.forEach(function (el) {
+            var id = el.dataset.liveDone;
+            if (items[id] !== true) return;
+            saved[id] = true;
+            if (!touched[id]) { state[id] = true; show(el, true); }
+          });
+          var stale = Object.keys(items).some(function (k) { return !Object.prototype.hasOwnProperty.call(boxes, k) || items[k] !== true; });
+          if (stale) return write().catch(function () {});
+        }).catch(function () {});
+        // One write at a time, each the whole document.
         var save = function (id, on) {
-          var patch = {items: {}};
-          patch.items[id] = on;
           var run = function () {
-            return ref.update(patch).catch(function (err) {
-              return ref.get().then(function (snap) {
-                if (snap.exists) throw err;
-                return ref.set(patch);
-              });
-            });
+            state[id] = on;
+            return write().then(function () { saved[id] = on; }, function (err) { state[id] = !!saved[id]; throw err; });
           };
           chain = chain.then(run, run);
           return chain;
         };
-        var show = function (el, on) { boxes[el.dataset.liveDone].checked = on; el.classList.toggle("pf-done", on); };
         marked.forEach(function (el) {
           var id = el.dataset.liveDone;
           var label = document.createElement("label"), box = document.createElement("input");
@@ -1460,9 +1477,12 @@ LIVE_SCRIPT = """
           box.addEventListener("change", function () {
             var on = box.checked;
             touched[id] = true;
+            pending[id] = (pending[id] || 0) + 1;
             el.classList.toggle("pf-done", on);
-            save(id, on).catch(function (err) {
-              show(el, !on);
+            // Once the last save for this item settles, the box shows what was saved.
+            var settle = function () { pending[id] -= 1; if (!pending[id]) show(el, !!saved[id]); };
+            save(id, on).then(settle, function (err) {
+              settle();
               // A viewer below Contributor cannot write their own page data.
               var refused = err && (err.code === "invalid_argument" || err.code === "not_granted");
               if (refused) Object.keys(boxes).forEach(function (k) { boxes[k].disabled = true; });
@@ -1471,11 +1491,6 @@ LIVE_SCRIPT = """
           });
         });
         notes.forEach(function (n) { n.hidden = false; });
-        ref.get().then(function (snap) {
-          var items = snap.exists ? (snap.data() || {}).items : null;
-          if (!items || typeof items !== "object") return;
-          marked.forEach(function (el) { if (items[el.dataset.liveDone] === true && !touched[el.dataset.liveDone]) show(el, true); });
-        }).catch(function () {});
       }).catch(function () {});
     }
 

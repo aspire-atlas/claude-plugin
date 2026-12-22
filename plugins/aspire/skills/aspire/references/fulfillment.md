@@ -286,10 +286,11 @@ save. No row, label, or value carries a product value, a fee, terms, or a contac
   `footer.source`: the source line per **Artifact standard**, with the team audience line.
 
 **What the form does not carry.** The form part holds one value per cell and the same options on
-every row, and the page offers no file download and no per-viewer marks (`templates.md`, section
-8). So a creator's own offer shows in `evidence`, not as a picker on their row; rows are ordered
-by status and not grouped under headings; the order sheet is the CSV the `order` mode writes
-(**Ordering**) and the page has no download; and the to-do is the `actions`, with no done marks.
+every row (`templates.md`, section 8). So a creator's own offer shows in `evidence`, not as a
+picker on their row, and rows are ordered by status and not grouped under headings. The page
+uses neither the download nor done marks: the order sheet holds addresses, which stay out of
+`team` documents, so it is the CSV the `order` mode writes (**Ordering**); and the form's own
+Status column says where each row stands.
 
 **First publish.** Say once: "Share this order form with your team as Contributor, so their
 entries save. Only share it inside your team: everyone on it can see every address." Write the

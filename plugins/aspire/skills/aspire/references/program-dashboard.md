@@ -514,10 +514,12 @@ Goals show as a table, not as meters, and that is settled: a team value is store
 the page shows, and the table's Pace and Expected by now columns say what a meter would.
 
 **Done marks.** `live.done` names `actions`, and `decisions` when the page has any. Each action
-carries an `id`: `attention-{n}`, with the item's number in the attention list (h), and
-`next-run` for the next dashboard run. Each decision carries `call-{net}-{handle}`. An item that
-counts the rest carries none. A mark stays with its item while the item is on the list, even
-when the creators it names change, and it is the viewer's own: the dashboard never reads one.
+carries an `id`: `attention-{name}`, with the item's name in lowercase with hyphens, as the
+snapshot's `attention` keys have it, never its number. Each decision carries
+`call-{net}-{handle}`, a dot in the handle written as `_`. The next dashboard run and an item
+that counts the rest carry none. A mark goes when its item leaves the list, so an item that comes
+back starts unmarked; while it stays, the mark stays, and the count in the item's words shows
+what changed. A mark is the viewer's own: the dashboard never reads one.
 
 On first publish say once:
 "Share this dashboard with your team as Editor to see goals and spend. Never share it with

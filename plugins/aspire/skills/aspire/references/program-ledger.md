@@ -571,7 +571,10 @@ overdue invoice without seeing anyone's fee.
 carries `rows`, one per line with the line's id as its `id`, and every column but Amount is
 `shared`: Creator, What, Status, Due and Invoice print for the whole team, and Amount stays "Team
 view" until an Editor's read fills it from the line's document. Creator and Status take
-`filter: true`, so anyone can narrow the table to one creator or to the overdue lines. Kind and
+`filter: true`, so anyone can narrow the table to one creator or to the overdue lines. The
+Status cell holds the line's status as a word (Owed for `accrued`, Invoiced, Approved, Paid,
+Void), or "Overdue" when the line is overdue on the run's date. In `propose`, a proposed line or
+status starts "Proposed:" here too. Kind and
 month are not filters: the breakdown table groups by both. Put the rows in the order that
 matters: overdue first, oldest first; then invoiced and owed by due date, soonest first; then
 paid, newest first; void last. The table holds 200 rows: past that, keep the first 200 in that
@@ -579,7 +582,8 @@ order and count the rest in one `evidence` line that names the download, which h
 line.
 
 **The download.** `live.download` is the finance CSV, saved from the page by an Editor: `label`
-"Download finance CSV", `filename` `{program name, hyphenated}-ledger.csv`, the collection
+"Download finance CSV", `filename` `{program name, hyphenated}-ledger.csv` (letters without
+accents, digits and hyphens only; drop anything else), the collection
 `team/ledger/export`, `sort` by `dueAt`, and the nine columns of **The finance export**, each
 `header` read from the field of the same name. The declaration adds `"downloads": true`. Write
 the export documents only where the CSV file is written: on the `record` pass of `build` and
@@ -589,8 +593,11 @@ collection as it is. The file name carries no date, since the rows are as of the
 run, not the day of the download.
 
 **Done marks.** `live.done` names `actions`. Each action carries an `id`: `overdue-{lineId}` for
-an overdue line, `unmatched` for the unmatched rows, `commission` for commission to settle, and
-`next-update` for the next payments update. The action that counts the rest carries none.
+an overdue line, `unmatched` for the unmatched rows, and `commission-{YYYY-MM}` for commission
+to settle, with the month it is for. A dot in a line id is written as `_`. The next payments
+update and the action that counts the rest carry none; when no action carries an id, leave
+`live.done` out. The `decisions` take no marks, as before the template: a G5 item is answered in
+the session, and a mark beside it could be read as that answer.
 
 Each run sets every line's document again and deletes a document whose line the run does not
 hold, such as a proposed line that was never saved. A void line is still a line: it keeps its
@@ -643,8 +650,8 @@ status only.
   the source line with the team audience line (**Artifact standard**). The source line carries
   no amount.
 
-In `propose`, a new line or a status change starts "Proposed:" in its step and in its `status`
-words in the team documents. In `record`, the approved ones show their new status.
+In `propose`, a new line or a status change starts "Proposed:" in its step, in its Status cell
+in the Lines table, and in its `status` words in the team documents. In `record`, the approved ones show their new status.
 
 ## Sample mode
 

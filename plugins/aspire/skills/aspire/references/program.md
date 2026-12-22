@@ -619,7 +619,8 @@ data. All four follow these rules:
   ```
 
   The last rule and `user` are for done marks (below): a page with no `live.done` leaves both
-  out. The ledger adds `"downloads": true` for its file.
+  out. The ledger adds `"downloads": true` for its file, and always keeps `user`, which the
+  download needs.
 
   Write the `team` documents with `ArtifactData` in one batch right after each publish. Set each
   document whole, so no figure from an earlier run stays. Then list the collection `team` and
@@ -630,9 +631,12 @@ data. All four follow these rules:
 - **Done marks are each viewer's own.** The dashboard, the ledger and the roster page name their
   lists in `live.done`, and every item in a named list carries an `id` the reference gives: a
   stable name for the thing to do, the same on every run while the item stays, so a viewer's mark
-  survives a republish. Marks an earlier page kept come back wherever the ids match. A mark is
+  survives a republish. An id has no dot: write a handle's dot as `_`. An item that is on every
+  run carries no id, and neither does one that counts the rest. A mark is
   private, hides nothing and tells no run anything: an item leaves its list when a later run finds
-  it handled. Never read a mark, and never treat one as an approval.
+  it handled, and the mark goes with it. Never read a mark, and never treat one as an approval.
+  The posts page keeps no done marks, as before the template: its lists are posts with a status
+  each, and the next posting check moves them.
 - **A table everyone sees keeps its amounts for Editors.** Where a row's words are for the whole
   team and one of its cells is an amount, the table carries `rows` with `shared` columns
   (`templates.md`, section 8): the shared cells are page data everyone reads, and the amount sits

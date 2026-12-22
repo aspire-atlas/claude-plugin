@@ -566,9 +566,9 @@ and only Editors see the figures beside each name. Past 200 creators, keep the f
 count the rest in one `evidence` line.
 
 **Done marks.** `live.done` names `decisions` when the page has any, and `actions`. Each decision
-carries the `id` `call-{net}-{handle}`. Each action carries one too: `record` for recording the
-decisions, `renewal-{net}-{handle}` for a renewal due, and `seeds` for the lookalike seeds. An
-item that counts the rest carries none. A mark is the viewer's own note and never an answer:
+carries the `id` `call-{net}-{handle}`, and each renewal action `renewal-{net}-{handle}`, a dot
+in the handle written as `_`. Recording the decisions, the lookalike seeds and an item that
+counts the rest carry none: they are on most runs, so a mark would outlast what it was for. A mark is the viewer's own note and never an answer:
 only a K2 answer in the session decides anything.
 
 Each run sets every reviewed creator's document again and deletes the document of a
