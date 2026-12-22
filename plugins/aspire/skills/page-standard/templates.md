@@ -263,7 +263,7 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
   ends in 12 days). A preset over several values is one more value on the same facet ("Flag or
   block" beside "Flag" and "Block"). The cards print in one order, the one the primary lens most
   needs, and the page offers no other sort. A card shows no tags, so what the reader must see on it
-  (a format, a rights status, an end date) is also in its `why`, `reason`, `stats` or `details`.
+  (a format, a rights status, an end date) is also in its `why`, `summary`, `stats` or `details`.
 - **Amounts only Editors see** (a budget, a goal, a maximum) go in the `team` part (section 8),
   never in a field: a tile for one value, a table for one row per creator. A card everyone sees
   carries none of them.
