@@ -435,7 +435,7 @@
     },
     "liveSort": {
       "type": "object", "additionalProperties": false, "required": ["field"],
-      "description": "The order a collection's documents come in: by one top-level field, which need not be a column. Give every document the field: one without it may be left out.",
+      "description": "The order a collection's documents come in: by one top-level field, which need not be a column. Documents without the field come last.",
       "properties": {"field": {"$ref": "#/$defs/liveKey"}, "dir": {"enum": ["asc", "desc"], "description": "Default: asc."}}
     },
     "liveDownload": {

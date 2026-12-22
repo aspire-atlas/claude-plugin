@@ -96,6 +96,17 @@ LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals
 OWN = "data/users/{self}"
 # The most columns of one team table that take a filter.
 TABLE_FILTERS = 3
+# A shared cell prints for every viewer, so it holds no money: not a column on a money field, and
+# not a value that is only a figure, which AMOUNT (it needs a currency) would let through.
+MONEY_WORDS = frozenset(("amount", "budget", "commission", "committed", "cost", "fee", "fees", "owed", "paid", "payout",
+                         "price", "remaining", "revenue", "roas", "sales", "spend", "spent"))
+BARE_FIGURE = re.compile(r"-?[\d.,\s]*\d[\d.,\s]*")
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+def money_field(field):
+    """True when a field's name says it holds money: amountValue, cost_usd, paid. A date does not: paidAt."""
+    words = [w.lower() for w in re.findall(r"[A-Za-z][a-z]*", field)]
+    return bool(words) and words[-1] not in ("at", "date", "on") and any(w in MONEY_WORDS for w in words)
 # An amount: a currency code or sign before a digit. Team parts show amounts only from page data.
 CURRENCIES = "USD|EUR|GBP|CAD|AUD|NZD|JPY|CHF|CNY|HKD|SGD|INR|MXN|BRL|SEK|NOK|DKK|PLN|ZAR|KRW|AED"
 AMOUNT = re.compile(r"(?i:\b(?:%s)\s?|[$\u20ac\u00a3\u00a5]\s?)\d"
@@ -412,8 +423,10 @@ def live_rules(data, tpl):
     if "download" in live and "downloads" in caps and caps["downloads"] is not True:
         errs.append(("live-capabilities", "live.capabilities.downloads", "is true, the way the download part declares it"))
     if "done" in live and "db" in caps:
-        # Marks are each viewer's own: Contributors and up write their own subtree, and no rule opens
-        # it to anyone else (a rule at data or data/users would).
+        # Marks are each viewer's own. The platform keeps every viewer's subtree under data/users
+        # from everyone else, the owner included, whatever the root rule says (db.d.ts, Access
+        # rules): only a rule at data/users, or at data, opens it, so the fill refuses both.
+        # Contributors and up write their own subtree through the {self} rule.
         if level(db_rules, OWN, "write") != "interact":
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the done part needs a rule at %s that lets Contributors write their own marks" % OWN))
         for r in db_rules:
@@ -470,6 +483,8 @@ def live_rules(data, tpl):
         for field in shared:
             if "." in field:
                 errs.append(("live-team", "%s.columns" % where, "a shared column's field is one name, with no dot: %s" % field))
+            if money_field(field):
+                errs.append(("live-team", "%s.columns" % where, "a shared column prints for every viewer, so it is not a money field: %s" % field))
         ids = [r["id"] for r in t["rows"]]
         if len(set(ids)) != len(ids):
             errs.append(("live-team", "%s.rows" % where, "each row has its own id"))
@@ -477,6 +492,10 @@ def live_rules(data, tpl):
             keys = [v["key"] for v in r.get("values", [])]
             if len(set(keys)) != len(keys):
                 errs.append(("live-team", "%s.rows[%d].values" % (where, j), "gives each shared column once"))
+            for n, v in enumerate(r.get("values", [])):
+                if BARE_FIGURE.fullmatch(v["value"].strip()) and not ISO_DATE.fullmatch(v["value"].strip()):
+                    errs.append(("live-team", "%s.rows[%d].values[%d].value" % (where, j, n),
+                                 "is only a figure, and every viewer sees it: a count says what it counts (\"3 posts\"), and an amount stays in an Editor-only cell"))
             for n, key in enumerate(keys):
                 if key not in shared:
                     errs.append(("live-team", "%s.rows[%d].values[%d].key" % (where, j, n), "is not a shared column of the table"))

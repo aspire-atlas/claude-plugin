@@ -306,12 +306,13 @@ after the publish, in one batch, as the flow's reference says.
   an `id` and the `values` of its shared columns) and mark those columns `shared`. The rows print in
   the page in the order written. The other columns show the fallback until an Editor's read fills
   them from `{collection}/{row id}`, the document with the same id as the row. A table with `rows`
-  needs a `collection`, at least one shared column and one that is not, and a shared column's value
-  follows the amounts rule: it is page text.
+  needs a `collection`, at least one shared column and one that is not. A shared cell is page text
+  every viewer reads, so it holds no money: the fill refuses a shared column on a money field
+  (`amount`, `cost`, `paid` and the like), a shared value with a currency, and a shared value that
+  is only a figure ("1,200"). A count says what it counts ("3 posts"); a date is fine.
 - **Sort and filters on a team table.** `sort` (a `field` and `dir`, `asc` or `desc`) orders a
   collection's documents by one top-level field, so store a sortable copy (an ISO date, a number)
-  beside the words the page shows, and give every document the field: one without it may be left
-  out. A list in a `doc` and a table's own `rows` keep the order they
+  beside the words the page shows. Documents without the field come last. A list in a `doc` and a table's own `rows` keep the order they
   were written in, and the fill refuses a `sort` on them. Up to three columns take `filter: true`:
   each gets a select of the values on the page, shown when the column holds two or more, with a
   count of the rows showing. A filter on a shared column works for every viewer; one on an
@@ -332,8 +333,9 @@ after the publish, in one batch, as the flow's reference says.
   it handled. The viewer's document holds only the marks of items on the page, so a mark is
   dropped when its viewer opens the page without the item, and an item that comes back later
   starts unmarked. Contributors and Editors can keep marks; a Viewer's box switches off on the first
-  try, with a line that says why. The declaration must not carry a rule at `data` or `data/users`,
-  which would open everyone's marks to others.
+  try, with a line that says why. The platform keeps each viewer's `data/users` subtree from everyone else, the owner included,
+  whatever the root rule says; only a rule at `data` or `data/users` would open it, so the fill
+  refuses both.
 - **Paths.** A document path has an even number of segments (`team/spend`) and a collection path
   an odd number (`team/ledger/lines`). Amounts in `team` documents are stored as the words the page
   shows, with their currency ("USD 21,400"); a bare number shows with digit grouping and no unit.
