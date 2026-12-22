@@ -4,7 +4,7 @@
   "order": ["title", "answer", "insights", "actions", "decisions", "evidence", "method", "gaps", "drafts", "footer"],
   "screen": {"width": 1280, "height": 800},
   "slots": {"kpis": "answer", "team": "answer", "approvals": "decisions", "form": "decisions", "filters": "evidence", "verdict": "answer", "steps": "actions", "creators": "evidence", "posts": "evidence",
-            "storyboards": "evidence", "tests": "evidence"},
+            "messages": "evidence", "storyboards": "evidence", "tests": "evidence"},
   "templates": {
     "readout": {
       "name": "Readout",
@@ -48,9 +48,9 @@
       "name": "Plan",
       "for": "Dated steps toward one goal, with who does each.",
       "needs": ["steps"],
-      "allows": ["steps", "creators", "kpis"],
+      "allows": ["steps", "creators", "kpis", "messages"],
       "live": ["team"],
-      "length": {"default": {"screens": null, "growsWith": ["actions", "sections.steps"]}},
+      "length": {"default": {"screens": null, "growsWith": ["actions", "sections.steps", "sections.creators", "sections.messages"]}},
       "agents": ["creator-brief", "shops", "creator-outreach", "creator-negotiation", "cas-creative-review"]
     },
     "dashboard": {
