@@ -457,6 +457,10 @@ def live_rules(data, tpl):
         where = form.get("download", {}).get("where")
         if where and where["key"] not in fields:
             errs.append(("live-form", "live.form.download.where.key", "is not a field of the form"))
+        elif where and fields[where["key"]].get("type") == "select":
+            for j, v in enumerate(where["values"]):
+                if v not in fields[where["key"]].get("options", []):
+                    errs.append(("live-form", "live.form.download.where.values[%d]" % j, "is not one of the field's options, so no row would match it"))
         for i, r in enumerate(form["rows"]):
             # A row's own choices for a select field stand in for the field's.
             picks = {}
@@ -1369,6 +1373,7 @@ LIVE_SCRIPT = """
           });
         }, function () {});
         // The sheet: the rows as the viewer reads them now, built here and saved only when they press the button.
+        // It opens with a byte order mark, so a spreadsheet reads names outside ASCII as typed.
         var sheet = section.querySelector("[data-live-download]");
         if (cfg.form.download && sheet) {
           use("downloads").then(function (downloads) {
@@ -1390,7 +1395,7 @@ LIVE_SCRIPT = """
               });
               if (lines.length < 2) { status.textContent = "No rows for the sheet yet."; return; }
               var csv = lines.map(function (l) { return l.join(","); }).join("\\r\\n") + "\\r\\n";
-              downloads.save({filename: cfg.form.download.filename, data: csv}).then(function () {
+              downloads.save({filename: cfg.form.download.filename, data: "\\uFEFF" + csv}).then(function () {
                 status.textContent = "Sheet saved.";
               }, function (err) {
                 status.textContent = err && err.code === "declined" ? "Sheet not saved." : "The sheet could not be saved here.";
@@ -1410,17 +1415,17 @@ LIVE_SCRIPT = """
         // Who decided: each Editor keeps a short copy of their decisions in {collection}/{their id},
         // which everyone the rules let read the collection sees. Names come from the viewer's own
         // directory each time, never from page data.
-        var decided = {};
+        var decided = {}, loaded = false, mine = {};
         var paint = function () {
           var ids = Object.keys(decided);
           (ids.length ? user.profiles(ids) : Promise.resolve({})).then(function (ps) {
             var said = function (item, own) {
               return ids.filter(function (id) {
-                var a = decided[id][item.id];
+                var a = (decided[id] || {})[item.id];
                 return a && typeof a === "object" && a.fingerprint === item.fingerprint && (own || id !== uid);
               }).map(function (id) {
                 var name = id === uid ? "You" : (ps && ps[id] && ps[id].name) || "An Editor";
-                return name + ": " + (WORDS[decided[id][item.id].verdict] || "an earlier answer");
+                return name + ": " + (WORDS[((decided[id] || {})[item.id] || {}).verdict] || "an earlier answer");
               });
             };
             cfg.approvals.items.forEach(function (item, i) {
@@ -1443,7 +1448,9 @@ LIVE_SCRIPT = """
             var acts = (d.data() || {}).actions;
             if (acts && typeof acts === "object") decided[d.id] = acts;
           });
+          loaded = true;
           paint();
+          heal();
         }, function () {});
         var own = uid ? db.doc(cfg.approvals.collection + "/" + uid) : null, noted = Promise.resolve();
         // The copy holds no answers and no typed changes. A copy that does not save leaves the decision saved.
@@ -1459,6 +1466,16 @@ LIVE_SCRIPT = """
             });
           }).catch(function () {});
         };
+        // A decision whose copy is missing or behind (saved before the copies, or a copy that did
+        // not save) gets its copy written once the viewer's own decisions and the copies are both read.
+        var heal = function () {
+          if (!loaded || !own) return;
+          Object.keys(mine).forEach(function (id) {
+            var had = (decided[uid] || {})[id];
+            if (!had || had.updatedAt !== mine[id].updatedAt) note(id, mine[id]);
+            delete mine[id];
+          });
+        };
         cfg.approvals.items.forEach(function (item, i) {
           var li = document.querySelector("[data-live-item='" + i + "']");
           if (item.held || !li) return;
@@ -1472,6 +1489,8 @@ LIVE_SCRIPT = """
             var d = snap.data() || {};
             if (d.fingerprint !== item.fingerprint) { status.textContent = "Changed since you decided. Decide again."; return; }
             status.textContent = chose(d.verdict);
+            mine[item.id] = {verdict: d.verdict, fingerprint: d.fingerprint, updatedAt: d.updatedAt};
+            heal();
             var answers = d.answers && typeof d.answers === "object" ? d.answers : {};
             all("[data-live-question]", li).forEach(function (fs) {
               var a = answers[fs.dataset.liveQuestion];
@@ -1556,6 +1575,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font-b
 .pf-scroll{overflow-x:auto}
 .pf-form input,.pf-form select{min-width:9ch;max-width:100%;box-sizing:border-box}
 .pf-form .pf-group th{padding-top:14px;color:var(--text)}
+@media (min-width:641px){.pf-form [data-live-row]>td:first-child,.pf-form thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}}
 .pf-settled{margin:0;padding-left:18px;display:grid;gap:6px}
 p.pf-buttons{margin:0}
 @media (max-width:640px){.pf-form .pf-group{border:0;padding:0;margin:8px 0 4px}.pf-form .pf-group th{display:block;border:0;padding:0}}

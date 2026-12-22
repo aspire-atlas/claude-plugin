@@ -344,8 +344,11 @@ field that matches is unchanged. Only a field that differs is read: `shipStreet`
 `shipStreet2` is `line2`, `carrier` and `tracking` are the record's own, and `status` maps back
 to the record's lowercase word.
 
-A row that lacks a field is compared with what the older form held (**Seeding the rows**), and
-a value that differs is read the older way:
+A `shipStreet` or `tracking` that equals what the older form held (both street lines joined
+with a comma, or "{carrier} {tracking}"; **Seeding the rows**) is also unchanged, whichever
+fields the row has: a person may have filled in Carrier on a row whose `tracking` still holds
+both. A row that lacks a field is compared with what the older form held, and a value that
+differs is read the older way:
 
 - `shipStreet` on a row with no `shipStreet2` field: the whole value is `line1`, and `line2` is
   emptied.

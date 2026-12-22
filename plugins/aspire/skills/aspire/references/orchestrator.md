@@ -484,7 +484,9 @@ status and can decide nothing.
 
 Rules:
 
-- The page writes a decision only when the person pressed a button, one write per press.
+- The page writes a decision only when the person pressed a button, one write per press, and
+  then their copy. It writes a copy on its own only when an Editor's own saved decision has
+  none or an older one.
   Controls are switched off for anyone who is not an Editor. An item whose saved decision
   carries another fingerprint reads "Changed since you decided. Decide again."
 - "Ask for changes" sends the action back to the agent with the typed text as the person's
@@ -510,9 +512,11 @@ differences are in **7** and **9**. It runs in the main thread (the **Orchestrat
 2. **Plan.** Launch `atlas-campaign-orchestrator` with `mode: plan`. It returns the ranked
    actions with fingerprints worked out from the records as they are now.
 3. **Read decisions** from the page data's `decisions` collection. The documents directly under
-   `decisions` are each Editor's display copy (**5**, **Page data**): use them only to learn who
-   has decided, and read every decision from `decisions/{userId}/actions/{actionId}`, since a
-   copy can be missing or behind. Skip any decision whose
+   `decisions` are each Editor's display copy (**5**, **Page data**): never read a decision
+   from one, since a copy can be missing or behind. Read every decision from
+   `decisions/{userId}/actions/{actionId}`, for each user id a copy names and each `approvedBy`
+   of an earlier `execution`; the page writes a missing copy the next time its Editor opens it.
+   Skip any decision whose
    newest `execution` (same action id and `updatedAt`) is `running`, `done`, `failed`, or `stale`:
    it was already carried out or passed over, or is being carried out. A `running` one older than 3 hours with no
    outcome after it gets an `execution` finding `failed`, "didn't finish", and is never retried

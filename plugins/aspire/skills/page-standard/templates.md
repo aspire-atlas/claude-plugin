@@ -130,7 +130,7 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `live-parts`: `live` holds at least one part, and only parts the template allows (section 8).
 - `live-capabilities`: `live.capabilities` declares what each part needs. For a `team` part, the `db` rules let only Editors read and write `team`, and no rule under it opens either wider. For an `approvals` part, the `{collection}` rule lets Editors read (`read` at `admin` or below, so each reads their own decision back and the owner reads them all) and only the owner (or nobody, `self`) write, and `{collection}/{self}` lets each Editor (`admin`) write their own. A form with a private field keeps `{collection}` from every viewer: read at `interact` or above. A form with a `download` declares `downloads` as `true`.
 - `live-team`: the team part has a tile or a table. A tile reads a document under `team` (an even number of segments); a table reads a document's list field or a collection under `team` (an odd number). No path has more than 16 segments, and none of its words shows an amount written with a currency.
-- `live-form`: field keys and row ids are unique, no key is `updatedAt` or `updatedBy`, a select field has options and its values are among them, a date is a real day (`YYYY-MM-DD`), and a private field starts with no value. A row's own `options` name a select field once each, and a row's value is among the options that row offers. `groupBy` names a select field that is not private, and a row's own options for it stay within the field's. A download's `where.key` is a field of the form.
+- `live-form`: field keys and row ids are unique, no key is `updatedAt` or `updatedBy`, a select field has options and its values are among them, a date is a real day (`YYYY-MM-DD`), and a private field starts with no value. A row's own `options` name a select field once each, and a row's value is among the options that row offers. `groupBy` names a select field that is not private, and a row's own options for it stay within the field's. A download's `where.key` is a field of the form, and for a select field its `values` are among the options.
 - `live-collection`: the form and approvals each use their own collection, and neither uses `team` or `data`.
 - `live-filters`: only the filtered cards carry `tags`, each on a facet the filters name, no facet is keyed `q`, and the page has those cards.
 - `live-approvals`: item ids are unique, question ids are unique within an item, a held item asks no questions, and `settled` ids are unique.
@@ -315,7 +315,7 @@ after the publish, in one batch, as the flow's reference says.
 - **A downloaded sheet is the viewer's own read.** The CSV holds the item label and every field
   the form has, for the rows the `where` keeps, with the values that viewer can read: a viewer the
   rules keep out of the collection gets no private value, and a page with no `downloads`
-  capability shows no button. It is quoted per RFC 4180, and a typed value that starts with `=`,
+  capability shows no button. It is UTF-8 with a byte order mark, quoted per RFC 4180, and a typed value that starts with `=`,
   `+`, `-` or `@` gets a leading apostrophe so a spreadsheet reads it as text. It holds only the
   form's fields; a figure the form does not hold (a SKU, a price) is not in it.
 - **What the parts carry, and what they leave out.** Carried since the first four parts: a picker
