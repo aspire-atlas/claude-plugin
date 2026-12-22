@@ -7,7 +7,7 @@ owner: 10-tiktok-shop-creator-search
 
 ## What it does
 
-Groups the ranked creators into tiers and suggests a targeted or open invite for each.
+Lists the creators beside the program's saved commission tiers their Shop figures meet, and the targeted or open invite each tier's terms allow; the person picks who to invite.
 
 ## Inputs
 
@@ -16,7 +16,7 @@ Groups the ranked creators into tiers and suggests a targeted or open invite for
 
 ## Output
 
-The Shortlist page's tier table, with each creator's score, fit, and sample rate. It is handed to TikTok Shop Campaigns (21) as the `invite-list` block. It proposes no commission of its own.
+The Shortlist page's tier table, with each creator's Shop figures, the saved thresholds they meet, and sample rate, in the order the person picks. It is handed to TikTok Shop Campaigns (21) as the `invite-list` block. It proposes no commission of its own.
 
 ## Callable
 

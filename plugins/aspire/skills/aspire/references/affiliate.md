@@ -3,7 +3,7 @@
 Used by the `atlas-affiliate-manager` agent and the **Affiliate manager** section of SKILL.md.
 Holds who gets a code, how codes are made and checked, creating them in a store or on a sheet,
 the sales report (store or uploaded export), commission, the post timeline, the commission
-tiers with their invite and hold lists, the recommendations and what each costs, the questions the main thread asks, the records the agent writes, the
+tiers with the creators who meet or near each threshold, the changes offered for your decision and what each costs, the questions the main thread asks, the records the agent writes, the
 commission lines it hands to the ledger, and the affiliate page.
 
 Read **Influencer program** first. Its state model, page vocabulary, **4** (connected tools), **5**
@@ -57,10 +57,10 @@ your-call item) first. Ask them exactly as worded there, at most four per call
 
 ## What the agent does
 
-The job: every affiliate and hybrid creator has one working code, and the team knows who is
-driving sales and what each creator is owed. The agent plans the codes, creates them in a
+The job: every affiliate and hybrid creator has one working code, and the team sees the sales
+and orders on each code and what each creator is owed. The agent plans the codes, creates them in a
 connected store or puts them on a code sheet, reads sales by code for a period, works out
-commission, lines sales up against the creator's posts, and recommends what to change.
+commission, lines sales up against the creator's posts, and proposes changes for the user's call.
 
 Interactive only. No schedule runs it today, and an unattended launch writes nothing,
 publishes nothing, and returns one line saying the affiliate report needs a person.
@@ -70,7 +70,7 @@ publishes nothing, and returns one line saying the affiliate report needs a pers
 | Mode | What it does | Launched from |
 | ---- | ------------ | ------------- |
 | `codes` | Plans one code per creator who needs one, creates the approved ones in the store, writes the rest to a code sheet, and marks sheet codes live when the user says they are in | Program manager ("Set up codes"), or "set up codes for the affiliates" |
-| `report` | Sales, commission, and the post timeline for one period, from the store or an uploaded export, with recommendations and the commission lines for the ledger | Program manager ("Report sales and commission"), or "how are the affiliate codes doing" |
+| `report` | Sales, commission, and the post timeline for one period, from the store or an uploaded export, with proposed changes and the commission lines for the ledger | Program manager ("Report sales and commission"), or "how are the affiliate codes doing" |
 | `sample` | A sample page from invented data | **Sample artifacts** |
 
 `codes` and `report` run in two passes:
@@ -96,7 +96,7 @@ Per creator:
 
 Once per run: `program:{slug}-program` (goals, budget, term, store), `program:{slug}-terms`
 (the `affiliate` block, and `commissionPct` on paid or ambassador terms), `-outreach` (sender,
-voice, channels, mail), `-routing`, `theme:brand`, `brand:summary`, and the `page` finding with
+voice, channels, mail), `-routing`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, `brand:summary`, and the `page` finding with
 key `affiliate`.
 
 ## Who is an affiliate here
@@ -350,93 +350,87 @@ A creator's current tier is the highest tier whose rate is at or under their com
 an affiliate here**). When an export carries its own tier per affiliate, show it beside ours and
 list any that differ under data notes.
 
-**No tiers saved.** When the terms carry no `tiers` at all, propose a ladder from the program's
-own spread, as one your-call item, when 10 or more in-scope creators had orders in the period.
-With fewer, say so in one line, propose none, and use **Without a ladder** below. An empty
-`tiers` list means the user chose to have none: propose nothing unless they ask, and use
-**Without a ladder**.
+**No tiers saved.** When the terms carry no `tiers` at all, the packet asks the user for a ladder
+as one your-call item and works none out itself: no threshold comes from where the program's
+affiliates stand against each other, and no rate from outside the program's terms. An empty
+`tiers` list means the user chose to have none: ask nothing unless they ask, and use **Without a
+ladder**.
 
-1. **Tier 1** is the program's standard `commissionPct`, from any order.
-2. **Tier 2**'s threshold is the period revenue of the creator at the top quarter's edge (the 75th
-   percentile of in-scope creators with orders), rounded down to two leading digits (USD 1,040
-   becomes USD 1,000). **Tier 3**'s is the same at the top tenth's edge. When the two rounded
-   thresholds are equal, propose two tiers only: Tier 2 at that threshold, with the rate step 3
-   gives Tier 3.
-3. **Rates.** Tier 3 is `commissionPctMax` and Tier 2 sits halfway between it and the standard,
-   rounded to a whole point. With no `commissionPctMax` saved, propose the thresholds only and ask
-   for the two rates. Never suggest a rate from outside the program's own terms.
-4. `months` is 2 when the program has two closed months of reports, else 1.
-5. Say how many creators sit in each tier under the proposal, and what moving every creator who
-   qualifies would cost a month.
+The your-call item is worded: "Set a commission ladder for {program}? Tier 1 is the standard 10%
+from any order. Type each tier above it as its rate, the monthly revenue or orders that reach it,
+and how many closed months running, for example 'Tier 2: 12% from USD 1,000 a month'. Rates go up
+to the program's 15% maximum. It is saved with the program's terms." With no `commissionPctMax`
+saved, the maximum sentence reads "Rates go up to the maximum the person who approves deals
+sets." Options: "Type the ladder", "No tiers", "Decide later", none marked Recommended. The agent
+never writes the terms: the main thread asks this item before any other and saves the typed
+ladder, or "No tiers" as an empty list, before the invites are asked (**Main thread steps**,
+Report, step 3). A typed rate above `commissionPctMax` is asked about again, never saved. Until a
+ladder is saved, the page shows no ladder and no Meets list and uses **Without a ladder**; with
+"No tiers", it says tiers are not set.
 
-The your-call item is worded: "Use this commission ladder for {program}? Tier 1: 10% from any
-order. Tier 2: 12% from USD 1,000 a month. Tier 3: 15% from USD 2,500 a month, two months
-running. Moving the 2 who qualify costs about USD 293 a month. It is saved with the program's
-terms." Options: "Use this ladder (Recommended)", "Change it (type it)", "No tiers". The agent
-never writes the terms: the main thread asks this item before any other and saves the answer,
-"No tiers" included, before the invites are asked (**Main thread steps**, Report, step 3). Until
-it is saved the page shows the ladder and its lists marked "Proposed", and never calls a tier's
-rate the maximum. With "No tiers", the page shows no ladder and no invite list, and says tiers
-are not set.
+**Without a ladder** (no ladder saved yet, or the user chose none), the page lists
+every in-scope creator's revenue and orders this period and last, beside the program's saved
+terms (the standard rate and `commissionPctMax`), as facts in the order the user picks (handle by
+default). It names no one as having earned a raise and marks no one. The your-call item asks
+"Raise any creator in {program} to {commissionPctMax}%? Type the handles." Options: "Type the
+handles", "No raise", neither marked Recommended. For each handle the user types, the page shows
+the monthly cost of the new rate, worked the same way as an invite's. With no `commissionPctMax`
+saved it reads "Cannot be priced: the new rate is not set, and the person who approves the deal
+has it". Never a flat number of points.
 
-**Without a ladder** (too few creators to propose one, or the user chose none), the page still
-names who has earned a raise: a creator in the top fifth of in-scope creators by revenue with 10
-or more orders this period, and in the top fifth last period too when there was one. The
-recommendation is your call and proposes `commissionPctMax` as the new rate, with its monthly
-cost worked the same way as an invite's. With no `commissionPctMax` saved it names the creator
-and their figures and reads "Cannot be priced: the new rate is not set, and the person who
-approves the deal has it". Never a flat number of points.
-
-### The invite list and the hold list
+### Meets and near a threshold
 
 From the period's figures and the earlier closed months' report findings. A creator's target is
 the highest tier above their own whose threshold they meet in each of the `months` it asks for,
 so a creator may skip a tier:
 
-- **Invite.** Every creator with a target, listed under that tier. Each line gives the figure that qualifies them for every month counted, the move
+The lists are facts against the program's own saved thresholds, never a judgment of a creator;
+which invites go out is the user's decision.
+
+- **Meets the threshold.** Every creator with a target, listed under that tier. Each line gives the figure that qualifies them for every month counted, the move
   ("from 10% to 15%"), and the monthly cost of the higher rate: the difference in points times
   their eligible revenue last period, as an estimate with its basis. "@creator_a: USD 3,240 in
   October and USD 2,870 in September. Moving from 10% to 15% on USD 3,240 a month costs about USD
   162 a month (estimate, from October's revenue)."
-- **Hold.** Every creator who reached three quarters of the threshold of a tier above their
-  target (or above their own tier, with no target) this period without qualifying, listed under
-  the lowest such tier, and every creator above a threshold with a reason to wait: one qualifying month where the
-  tier asks for more, a code under **Check the code**, refunds above a fifth of their revenue, or a
-  partial period. Each line gives their figure, how far short they are or the reason to wait, and
-  what would move them to the invite list. "@creator_c: USD 1,980 in October, USD 520 short of
-  Tier 3, and one strong month only. A second month above USD 2,500 moves them to the invite
-  list."
-- **An empty invite list** names the nearest creator and what they still need: "Nobody meets Tier
-  3 yet. @creator_c is nearest: USD 1,980 in October, USD 520 short." Never "0 qualified" alone.
-- A creator is on one list at most: a creator with a target and no reason to wait is on the
-  invite list only. A creator on neither list is not named.
-- The invite list's total, per currency, is the monthly cost of approving all of it.
+- **Near the threshold.** Every creator who reached three quarters of the threshold of a tier
+  above their target (or above their own tier, with no target) this period without meeting it,
+  listed under the lowest such tier. Each line gives their figure and how far short they are, as
+  facts. "@creator_c: USD 1,980 in October, USD 520 short of Tier 3's USD 2,500, one month of the
+  two the tier asks for."
+- **Facts beside a line**: a code under **Check the code**, refunds above a fifth of the
+  creator's revenue, or a partial period, each stated as a fact on the creator's line, never as a
+  reason the agent chose to hold them.
+- **An empty Meets list** names how far the closest figure is: "Nobody meets Tier 3 yet; the
+  closest figure is USD 1,980 in October, USD 520 short." Never "0 qualified" alone.
+- A creator is on one list at most. A creator on neither list is not named.
+- The Meets list's total, per currency, is the monthly cost of inviting all of it.
 
 ## Recommendations
 
-Each is a line with its evidence and its cost line, and the ones that change a deal are your
-call. The cost line follows `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/recommendations.md`: the
+Each is a line with its evidence and its cost line. The ones about a named creator are changes
+offered for your decision, never the agent's call: they come back as your-call items with no
+answer recommended. The cost line follows `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/recommendations.md`: the
 amount per month with its arithmetic, from the last closed period, labelled an estimate.
 
 | Recommendation | When | Its cost line | Goes to |
 | -------------- | ---- | ------------- | ------- |
-| **Invite to a higher tier** | The creator is on an invite list (**Commission tiers**). Propose that tier's rate, never a flat number of points | The invite line's monthly cost | Your call, then `atlas-creator-negotiation` in `mode: change` |
-| **Hold at this tier** | The creator is on a hold list | "No spend", then what would move them up | A line on the hold list |
-| **Move to hybrid** | One of the top 3 by revenue with 20 or more orders, on an affiliate-only deal | The fee per month, beside the commission they earned last period: "fixed" when the program's saved terms set it, an estimate when it comes from the fee calculator. With no fee on record: "Cannot be priced: the monthly fee is not set, and the person who approves the deal has it" | Your call, then negotiation in `mode: change` (a change of type) |
-| **Promote to paid** | An affiliate-only creator whose posts lined up with orders on 2 or more posts this period, or whose engagement in Atlas is above the roster median | The cost per month the same way: the fee per post times the posts a month the program's paid terms ask for, with that arithmetic on the line. With no post count in the terms: "Cannot be priced: the posts a month are not set, and the person who approves the deal has it" | Your call, then negotiation in `mode: change` (a change of type) |
+| **Invite to a higher tier** | The creator is on a Meets list (**Commission tiers**). Offer that tier's rate, never a flat number of points | The Meets line's monthly cost | Your call, then `atlas-creator-negotiation` in `mode: change` |
+| **Move to hybrid** | An affiliate-only creator who meets the hybrid condition the program's saved terms state (for example an order count), shown as the creator's figure beside that condition. With no condition saved, nothing is proposed for any creator: the orders column is the fact, and the user can type a handle under **Without a ladder** | The fee per month, beside the commission they earned last period: "fixed" when the program's saved terms set it, an estimate when it comes from the fee calculator. With no fee on record: "Cannot be priced: the monthly fee is not set, and the person who approves the deal has it" | Your call, then negotiation in `mode: change` (a change of type) |
+| **Promote to paid** | An affiliate-only creator who meets the paid condition the program's saved terms state, shown as the creator's figure beside that condition. With no condition saved, nothing is proposed for any creator | The cost per month the same way: the fee per post times the posts a month the program's paid terms ask for, with that arithmetic on the line. With no post count in the terms: "Cannot be priced: the posts a month are not set, and the person who approves the deal has it" | Your call, then negotiation in `mode: change` (a change of type) |
 | **Retire the code** | A live code with no orders in the last 2 closed months and live for 60 days or more, or a creator now Declined, Dropped, or past `termEnd` | "No spend" | A9 |
 | **Check the code** | A live code with orders in the store and none in the export, or the reverse | "No spend, time only" | A line under data notes |
 
 A move to a rate above `commissionPctMax`, or with no max saved, is still proposed as your call,
 and says it is above the standard. The max shows only in the page's team data. With no ladder,
-the only raise recommended is the one **Without a ladder** sets. The agent never changes a deal: a your-call
+a raise goes only to a creator the user typed under **Without a ladder**. The agent never changes a deal: a your-call
 answer becomes a hand-off for negotiation, which drafts the creator's note.
 
-Good: "Invite @creator_a to Tier 3: USD 3,240 in October and USD 2,870 in September. Cost: +5
-points on USD 3,240 a month is about USD 162 a month (estimate, from October's revenue)."
+Good: "Invite @creator_a to Tier 3? USD 3,240 in October and USD 2,870 in September, over the USD
+2,500 Tier 3 asks for two months. Cost: +5 points on USD 3,240 a month is about USD 162 a month
+(estimate, from October's revenue)."
 
 Bad: "0 affiliates newly qualified for Tier 3. Raise commission 5 points for top performers." It
-names nobody to move or to hold, and gives no cost.
+names nobody and gives no cost.
 
 ## Retiring codes
 
@@ -460,7 +454,7 @@ worded as below, with the names filled in.
 | A1 | Codes | Save these codes for {program}? (lists each: "@a: SAM20, 20% off; @b: ALEXTT20, 20% off; and {n-2} more") | 1) Save the codes (Recommended); 2) Change something (type it); 3) Page only |
 | A2 | Store | Create codes SAM20, ALEXTT20 and {n-2} more in {store} at {discount} off? (only when the store can create some of them) | 1) Create the codes (Recommended); 2) Not yet, put them on the sheet |
 | A3 | Mailbox | Create {n} drafts in your {mailbox} telling @a, @b and {n-2} more their code is live? Nothing is sent. (only when `outreach.mail` names a live mailbox that can draft, and some codes go live in this run) | 1) Create the drafts (Recommended); 2) I'll copy them myself |
-| Y | Your call | One per item, worded as the agent wrote it | The recommended answer (Recommended), the alternatives, "Decide later" |
+| Y | Your call | One per item, worded as the agent wrote it | The answers in a fixed order, none Recommended for an item about a named creator, then "Decide later" |
 
 **`codes`, when the user says sheet codes are in the store** (or turned off):
 
@@ -482,7 +476,7 @@ worded as below, with the names filled in.
 | A7 | Columns | Read the file this way? (lists each mapping: "Discount code → code; Subtotal → order amount; Refunded amount → refunds"; and the match count) | 1) Use this mapping (Recommended); 2) Change something (type it) |
 | A8 | Save | Save {period} sales for {n} creators to {program} and pass {k} commission lines ({total}) to the ledger? | 1) Save (Recommended); 2) Page only |
 | A9 | Retire | Turn off {codes} in {store}? (with the store) or Put {codes} on the sheet to turn off? (without) | 1) Not yet (Recommended); 2) Turn off these {n} (or Put them on the sheet) |
-| Y | Your call | One per item: a proposed commission ladder (worded as in **Commission tiers**, asked on its own before the rest), tier invites (one item for the list, naming each creator, the move, and the total monthly cost), a raise without a ladder, hybrids, promotions, commission mismatches | The recommended answer (Recommended), the alternatives, "Decide later" |
+| Y | Your call | One per item: the commission ladder to set, when none is saved (worded as in **Commission tiers**, asked on its own before the rest), tier invites (one item for the list, naming each creator, the move, and the total monthly cost), a raise without a ladder, hybrids, promotions, commission mismatches | The ladder: "Type the ladder", "No tiers", "Decide later", none Recommended. An item about a named creator: the answers in a fixed order, none Recommended, then "Decide later" |
 
 More than four questions: ask the your-call items first, then the rest in a second call.
 "Change something" relaunches `propose` with the change. A Y answer that changes a deal is
@@ -525,13 +519,12 @@ store is missing, offer to connect it once and carry on with the sheet or an upl
 2. Launch with `mode: report`, `pass: propose`, A5, and A6 (the file's path for an upload).
 3. Relay the page link, the headline (revenue with its source and currency, orders, commission
    owed), one line per creator, and the timeline's line: "Sales and posts on the same days are a
-   correlation, not proof." **When the packet proposes a ladder, settle it first:** ask that one
-   your-call item alone (with A7 for an export). For "Use this ladder", a changed one, or "No
-   tiers" (an empty `tiers` list), save `tiers` in the affiliate block of `program:{slug}-terms`,
+   correlation, not proof." **When the packet asks for a ladder, settle it first:** ask that one
+   your-call item alone (with A7 for an export). For a typed ladder or "No tiers" (an empty
+   `tiers` list), save `tiers` in the affiliate block of `program:{slug}-terms`,
    the way **Program setup** changes a saved record (the Phase 5 supersede rule, with its own
    confirmation naming the tiers). After any saved answer, relaunch `pass: propose` once, so the
-   page and its lists follow the saved terms and nothing still reads "Proposed", and relay the
-   new page. "Decide later" saves nothing and asks no tier invite this run. Then ask what is
+   page and its lists follow the saved terms, and relay the new page. "Decide later" saves nothing and asks no tier invite this run. Then ask what is
    left, never the ladder or an A7 already answered: A7 (export only), A8, A9 (only when the
    agent recommends retiring codes) and Y (tier invites, a raise without a ladder, hybrid moves, promotions to paid, commission figures that
    differ from the platform's), skipping what has nothing to ask, your-call items first and at
@@ -541,8 +534,8 @@ store is missing, offer to connect it once and carry on with the sheet or an upl
 5. Relay what was written. Pass the `ledger-lines` block to `atlas-program-ledger` as its next
    step; the affiliate manager never writes ledger lines itself.
 6. **Hand-offs.** For each your-call answer that changes a deal (a tier invite, hybrid, or paid),
-   offer once, header "Next": "Take @a's {change} to negotiation?" Options: "Draft it
-   (Recommended)", "Not now". The first launches `atlas-creator-negotiation` in `mode: change`
+   offer once, header "Next": "Take @a's {change} to negotiation?" Options: "Draft it",
+   "Not now". The first launches `atlas-creator-negotiation` in `mode: change`
    with the change.
 
 A1, A4 and A8 confirm Atlas writes; A2 and A9 the store; A3 the mailbox. Sending the
@@ -571,7 +564,7 @@ recomputes.
    "tier": {"current": "Tier 1", "next": "Tier 3", "needs": null},
    "recommendation": {"kind": "invite", "line": "…",
                       "cost": {"kind": "money", "line": "…", "basis": "+5 points on October's eligible revenue of 3240.00 USD"},
-                      "yourCall": {"question": "…", "options": ["…"], "recommended": "…"}},
+                      "yourCall": {"question": "…", "options": ["…"]}},
    "retire": false}
  ],
  "tiers": {"saved": true, "ladder": [{"name": "Tier 1", "commissionPct": 10,
@@ -611,9 +604,10 @@ report" item look for a report finding for the last closed month.
 `codeCreatedAt`, `retiredAt`, `storeRef`, `eligibleRevenue`, `refunds`, `netOfRefunds`,
 `clicks`, `ordersPerClick`, `platformCommission`, `sourceLabel`, `mapping` (field to column),
 `partial`, `posts` (list of `{postUrl, postedAt, program, ordersAfter, typical}`),
-`recommendation` (`{kind, line, cost}`), `tier` (`{current, next, needs}`: the creator's tier, the tier they are
-invited to or held under, and for a hold what would move them up; the list they are on is
-`recommendation.kind`, `invite` or `hold`), and `recipient`.
+`recommendation` (`{kind, line, cost}`), `tier` (`{current, next, needs}`: the commission tier their deal is on, the tier they are
+on a Meets or Near list under, and for Near what the threshold still needs; the list they are on
+is `recommendation.kind`, `invite` for Meets or `hold` for Near, the keys kept so older records
+still read), and `recipient`.
 
 **idempotencyKey**: `aff-{slug}-{net}-{handle}-{period}-{event}`, where event is `planned`,
 `live`, `retired`, or `report-{YYYY-MM-DD}`. `{net}` is `ig` or `tt`.
@@ -665,10 +659,11 @@ One page per program, the affiliate page, republished to the link in the `page` 
 key `affiliate`. Title "{Brand} {Program}: Affiliate". It answers question code I12
 (**Orchestration contract**, **3**).
 
-The page uses the **Dashboard** template. Return its page data and fill it per
-`skills/page-standard/templates.md` (sections 1, 2, 7 and 8); write no HTML. The template sets
-the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved `theme:brand`
-in `theme` per **Theme**, **Applying the theme**; render for `recipient`.
+The page is the Dashboard template, filled from data and rendered with the fill script, per
+**Influencer program**, **7**, **Pages on the Dashboard template**; the agent writes no HTML. The
+template sets the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved
+`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`,
+embed each creator's picture per **Creator card**, **Images**, and render for `recipient`.
 
 **Who sees what.** The page is for the brand's team, never a creator. Revenue, orders and
 commission show on the page. The sales goal, the budget, and the commission and discount
@@ -686,19 +681,20 @@ part. `live.capabilities` is this declaration, and the page is published with it
 | Document | What it holds |
 | -------- | ------------- |
 | `team/goal` | `revenue` (term-to-date code sales), `goal` (the sales goal), `share` (the share reached), `termGone` (how much of the term has passed) |
-| `team/maximums` | `rows`, one per creator: `creator` (the handle), `commission` (the rate now), `commissionMax`, `discountMax`, `room` (the room for a raise) |
+| `team/maximums` | `rows`, one per creator: `creator` (the handle), `commission` (the rate now), `commissionMax`, `discountMax`, `room` (the points between the rate now and the maximum) |
 
 Every amount is stored as the words the page shows, with its currency ("USD 18,300", "12.5%").
-Write both documents right after each publish, in one batch. On first publish say once: "Share
-this page with your team as Editor to see the sales goal and maximums. Never share it with
+Write both documents right after each publish, in one batch, each set whole, and delete any other
+document in `team`, as **Pages on the Dashboard template** says. On first publish say once:
+"Share this page with your team as Editor to see the sales goal and maximums. Never share it with
 creators."
 
 What goes in each field:
 
-- **`title`**: "Which affiliates are driving sales, and what do we owe in commission?".
-  **`answer`**: who made the sales, with the period's revenue and its share, and the commission
-  owed with its due date. **`takeaway`**: the change from last period, or the one creator behind
-  it.
+- **`title`**: "What does each affiliate code sell, and what do we owe in commission?".
+  **`answer`**: the period's code sales and orders against last period, and the commission owed
+  with its due date. **`takeaway`**: how the sales split across the codes, or the change from last
+  period.
 - **`scope`**: `reader` from `recipient`, the program and the period as `range` ("September 2026",
   or "October 1 to 7, so far"), `question` `I12`, the brand's handles and every creator with a
   card or a timeline post in `accounts`, the timeline posts per platform, and the store or
@@ -712,75 +708,89 @@ What goes in each field:
   has clicks, and creators with no sales, each against last period or the roster.
 - **`live.team`**: two tiles, code sales this term against the sales goal (`team/goal`,
   `revenue`, `vsField` `goal`) and the share reached against the term gone (`share`, `vsField`
-  `termGone`); and one table, "Room for a raise", from `team/maximums`, `rows`. No label,
-  comparison or column holds an amount.
-- **`insights`**: who drives the sales, with the chart (code sales by creator, one bar per period,
-  the top creators and "Other" as segments); what **Sales and posts timeline** found, worded as a
-  pattern and never a cause; and the finding behind the strongest recommendation (a tier
-  threshold passed, a code that stopped selling). Where the page says why a creator sold, the
-  explanation's claim and what it searched go in that creator's `details` (**Why a creator
-  sells**).
-- **`decisions`**: the **Your call** items and recommendations that need approval (a raise, a
-  tier invite, a hybrid deal, a promotion to paid, a code to retire), each with its cost line as
-  **Recommendations** words it. Six at most: the six with the most revenue behind them, with the
+  `termGone`); and one table, "Commission and discount maximums", from `team/maximums`, `rows`.
+  No label, comparison or column holds an amount.
+- **`insights`**: up to three, about the program's sales and never about who is better: how the
+  period's sales split across the codes, with the chart (code sales by deal type, one bar per
+  period, segments "Affiliate codes" and "Hybrid codes"); what **Sales and posts timeline**
+  found, worded as a pattern and never a cause; and what the saved thresholds show, as counts
+  (how many creators meet or near one) or as a code that stopped selling. Where the page says
+  why a creator sold, the explanation's claim and what it searched go in that creator's `details`
+  (**Why a creator sells**).
+- **`decisions`**: the **Your call** items (a tier invite, a raise for a creator the user
+  typed, a hybrid deal, a promotion to paid, a commission figure that differs from the
+  platform's) and a code to retire, each as the question with its facts and its cost line as
+  **Recommendations** words it, and none with an answer recommended. A decision that names a
+  creator's @handle names the rate and its threshold in that sentence, never the tier ("Move
+  @creator_a from 10% to 15%? USD 3,240 in October and USD 2,870 in September, over the USD
+  2,500 the rate asks for"). Six at most, the soonest date first, then handle A to Z, with the
   rest counted in one evidence line and listed in the chat summary.
 - **`actions`**: what the team does without a new approval, each dated: put the sheet codes in
   the store, send the closed months' commission lines to the ledger (`job` `program-ledger`),
   and the next report. In `propose` a step that waits on a decision is named in that decision's
   `then`, not here.
-- **`sections.creators`**, the leaderboard: one card per in-scope creator, ranked by revenue.
-  - `verdict` is the call on the creator's code: `yes` keep or grow, `maybe` a your-call item or
-    a code not yet live (its `settle` is the question), `no` retire. `group` is the type and the
-    tier ("Affiliate · Silver", "Hybrid · Proposed Gold"). `reason` is the recommendation with
-    its evidence, or "Hold at {tier}" with the distance to the next threshold.
-  - `stats`: Code, Orders, Revenue, Average order, Commission, orders per click when present, and
-    Last sale. Orders and Revenue carry the change from last period in the value ("USD 4,180
-    (+29%)").
+- **`sections.creators`**, sales by creator: one card per in-scope creator, by handle A to Z
+  unless the user asks for another column's order, which one `method.notes` line names. Never a
+  ranking, and no call on the creator:
+  - `group` is the deal type, "Affiliate" or "Hybrid". `summary` is the code's facts in words:
+    its orders and revenue this period against last, and, where a ladder is saved, the figure
+    beside the threshold it meets or nears ("SAM20 took 41 orders and USD 4,180 in October, up
+    from 32; over the USD 2,500 threshold for the second month").
+  - `stats`: Code, Orders, Revenue, Average order, orders per click when present, and Last sale,
+    each with the store or `You` as its source. Orders and Revenue carry the change from last
+    period in the value ("USD 4,180 (+29%)").
   - `details`: the code's discount, status (Planned, Live, Retired), how it was made (In {store},
-    On the sheet) and its date; the commission basis and the line for the ledger (period, amount,
-    due date, "Proposed" or "Sent to the ledger"); the daily orders in words, in place of the
-    sparkline ("Most on Oct 9 (11 orders)"); and why it sold, when the page says so.
+    On the sheet) and its date; the commission with its basis and the line for the ledger (period,
+    amount, due date, "Sent to the ledger", or starting "Proposed:"); the daily orders in words, in
+    place of the sparkline ("Most on Oct 9 (11 orders)"); a fact from **Meets and near a
+    threshold** (a code to check, refunds above a fifth of revenue, a partial period); and why it
+    sold, when the page says so.
+  - `decision`: the user's recorded your-call answer about this creator, with who and when; none
+    until they answer.
   - `image`: the profile picture per **Creator card**, **Images**, page profile.
-  - Codes not yet live lead inside their verdict. A card carries no maximum, goal or budget.
-- **`sections.posts`**: the timeline's post cards (**Sales and posts timeline**), up to 20, most
-  orders after them first, each with the I12 metrics or the reason one is missing, and `why`
-  giving the orders on the creator's code in the 4 days after against the 4 days before.
+  - A card carries no maximum, goal or budget.
+- **`sections.posts`**: the timeline's post cards (**Sales and posts timeline**), up to 20, newest
+  first, each with the I12 metrics or the reason one is missing, and `why` giving the orders on
+  the creator's code in the 4 days after against the 4 days before.
 - **`sections.steps`**: the dated items, soonest first: decisions due, each period's commission
   due date with the amounts, a sheet code's start date, and the next report.
 - **`evidence`**: the correlation line, word for word ("Sales and posts on the same days are a
-  correlation, not proof."); the commission tiers as saved or proposed, one line (each tier with
-  its rate and threshold); the creators per tier with the invite list and the hold list as
-  **Commission tiers** words them, and the invite list's total a month; with no ladder, one line
+  correlation, not proof."); the commission tiers as saved, one line (each tier with its rate and
+  threshold); how many creators are on each tier's rate, then the Meets and Near lists as
+  **Commission tiers** words them, with the Meets list's total a month; with no ladder, one line
   saying tiers are not set; the code sheet's row count; "Other codes" with its order count; and
   codes to check.
 - **`gaps`**, **`method.notes`**: the three gaps that most change the read (refunds included or
   not, clicks, creators with no sales). The notes hold the source and how it was read, the column
-  mapping for an export, how commission was worked out, and the timeline posts' engagement method
-  as section 8 of the page standard words it.
+  mapping for an export, how commission was worked out, the order the cards are in with "No
+  creator is scored or ranked: each card shows the code's sales beside the program's saved
+  thresholds, and the team decides", and the timeline posts' engagement method as section 8 of
+  the page standard words it.
 - **`footer`**: the first `notes` line is "Revenue is {source}'s figure in {currency}, read
   {timestamp}. Sales and posts on the same days are a correlation, not proof."; `source` is the
   source line with the team audience line (**Artifact standard**), naming the store or affiliate
   platform as the source of the sales figures.
 
-In `propose`, a proposed code's status reads "Proposed", and a proposed figure says so in its
-comparison or its detail line. In `record`, the approved ones show their new status. The page
-never shows a customer's name, email, or address, an order's contents, the budget, a maximum, or
-the sales goal outside the team view.
+In `propose`, a planned code's status reads "Planned", and a line the user has not approved yet
+starts with "Proposed:". In `record`, the approved ones show their new status and each card shows
+the decision the user made. The page never shows a customer's name, email, or address, an order's
+contents, the budget, a maximum, or the sales goal outside the team view.
 
 **What the template does not carry**, so the page leaves it out: per-viewer done marks on the
-recommendations; the code sheet's rows and its download (the file's path is in the chat summary,
+decisions; the code sheet's rows and its download (the file's path is in the chat summary,
 **The code sheet**); the per-creator timelines and sparklines (their findings are in words); the
 tier table (it is evidence lines); and an Editor-only value inside a creator's card (the maximums
 are the team table, one row per creator).
 
 ## Sample mode
 
-The holiday's sample brand per **Sample artifacts** (the agent brief), four creators: a top earner with a
-tier invite as your call, a hybrid with a store-created code who is on the hold list, an affiliate whose fixed-amount code is
-on the sheet, and an inactive code to retire, under a three-tier commission ladder. A month's timeline with three post markers and their three
+The holiday's sample brand per **Sample artifacts** (the agent brief), four creators: one over the Tier 3
+threshold with a tier invite as your call, a hybrid with a store-created code who is near a threshold, an affiliate whose fixed-amount code is
+on the sheet, and an inactive code to retire, under a three-tier commission ladder. A month's timeline in words with its three
 post cards, one of them an image post with its missing metrics noted, three
-commission lines, a code sheet of two rows. Render the goal tile in the page itself, marked
-"team view". Declare no page data capability and seed nothing.
+commission lines, a code sheet of two rows. The page data sets `example: true` and no `live`: the
+sales goal and the maximums are tiles whose labels start "Team view:", as **Pages on the
+Dashboard template**, **Sample mode**, says. Declare no page data capability and seed nothing.
 
 ## What the affiliate manager never does
 
@@ -788,7 +798,7 @@ commission lines, a code sheet of two rows. Render the goal tile in the page its
   run.
 - Change a deal: a commission, a discount, or a type. It recommends; negotiation drafts.
 - Save or change the commission ladder, suggest a rate from outside the program's terms, or
-  recommend a raise with no tier, no named creator, and no monthly cost.
+  propose a raise for a creator the user did not pick, or one with no monthly cost.
 - Write `ledger`, `terms`, `roster`, or a calibration.
 - Claim a post caused sales, or estimate revenue a post drove.
 - Add currencies together, convert one to another, or count another currency toward the goal.

@@ -62,7 +62,7 @@ brand snapshot report where the two overlap: `title`, `answer`, `figures` with a
 | `method` | Optional. The scoring `weights`, adding up to 100, and short `notes` on how it was worked out |
 | `drafts` | Optional. What Atlas can draft next, each with what it `waitsOn` |
 | `sections` | The typed sections a template adds (below) |
-| `groups` | Optional, Shortlist only. Its own names for the yes, maybe, and no groups, shown in the group headings and the tally |
+| `order` | A Shortlist of creators only, and then required. The neutral key its cards are in, as the person chose it: name, follower count, date added, or the order the list came in ("Follower count, high to low"). Never a fit, match, or any computed score |
 | `theme` | Optional. A saved brand theme's token rules (`css`) and its fonts link (`fontsHref`), from `theme.md` |
 | `live` | Optional, Dashboard and Plan only. The page's live parts and the capability declaration they need (section 8) |
 | `footer` | When the numbers were read (`updated`), one `freshness` entry per cited account, any `notes`, and the `source` line word for word as `artifact-standard.md` sets it for this page |
@@ -86,10 +86,12 @@ by its name without the `atlas-` prefix. The page shows it in plain words.
 | Section | What it holds | Block |
 | ------- | ------------- | ----- |
 | `kpis` | Up to twelve more KPI tiles, shape as `figures` | 3.24 |
-| `creators` | Each creator's account, profile link, `verdict` (`yes`, `maybe`, `no`), `reason`, the checks reached, up to twelve `stats`, an optional `group` (shown as a chip on the card), for a Maybe the question that would `settle` it, and its filter values (`tags`, section 8). The creator card's own parts are optional: the profile picture (`image`, embedded per `creator-card.md`, **Images**), the `score` ring (a fit or match score out of 100), up to twelve labelled `details` (brand safety, notes, points per criterion, contact route, fee), and up to three post `thumbs` | 3.7 |
-| `posts` | Each post's link, account, time, `metrics` it shows, `missing` metrics with the reason, its views against the usual, a `why` line, an optional quote, and its filter values (`tags`, section 8) | 3.8 |
+| `creators` | Each creator's account, profile link, a `summary` of what the evidence shows (facts, no call), the brand's saved `criteria` (each a `label` in the brand's words, `status` `met`, `not-met`, or `no-data`, the `value` Atlas holds, and its `source`), the `redLines` its own posts hit (each the red `line`, the post's `href`, and a `note` of what the post shows), up to twelve `stats`, an optional neutral `group` the person chose (shown as a chip), the `decision` a person recorded (`text`, `by`, `at`; never filled by the agent), and its filter values (`tags`, section 8). The creator card's own parts are optional: the profile picture (`image`, embedded per `creator-card.md`, **Images**), up to twelve labelled `details` (notes, contact route, fee), and up to three post `thumbs`. No field scores, ranks, or calls the creator | 3.7 |
+| `posts` | Each post's link, account, time, `metrics` it shows, `missing` metrics with the reason, its views against the usual, a `why` line, an optional quote, and its filter values (`tags`, section 8). A ranked post adds its `badge` (F1), its `score` out of 100, its `group` (shown as a heading over the posts in it), and up to three `checks`, one per insight in their order: `ok` where it meets it, `warn` with the fix where it misses | 3.8 |
 | `verdict` | The `call`, its `status`, the `reason`, and the `checks` behind it | 3.25 |
 | `steps` | Dated plan steps: `when`, `what`, and `who` | 3.17 |
+| `storyboards` | One `cut` per ad: its `title`, the post it is cut from (`account`, `href`, one of `posts`), its `badge`, its `length` in seconds, whether a frame scan confirmed the timecodes (`scanned`), a `meta` line, its `beats` (each a `name`, `time`, `seconds`, one line of `text`, and a real frame `image` with its `alt`, an `insert` naming where the footage comes from, or neither for "No frame at this time"; the last may be the `end` card), and its edit `notes`. Optionally the beat `structure` every cut shares and the `specs` they share, shown once above the cuts | 3.9 |
+| `tests` | The test plan: how long each test `runs`, one row per test (its `name`, the one `variable`, the `cuts` in it, the `measure`, the `hypothesis`, and the `scale`, `fix`, and `stop` rules), and each measure defined once in `measures` | 3.15 |
 
 The repository keeps one complete example data file per template in
 `scripts/fixtures/page-templates/`.
@@ -100,13 +102,19 @@ The fill script checks these after the shape. Each problem it prints names its r
 
 - `template-sections`: the typed sections the template needs are there, and none it does not allow.
 - `length`: a Readout sets `length`; no other template does.
-- `groups`: only a Shortlist names its verdict groups.
+- `order`: a Shortlist of creators states its `order`, and no other page does.
+- `order-neutral`: the order names none of the judged words in `glossary.md`, section 3 (a score, fit, match, rank, rating, grade, tier, a band other than a follower band, alignment, priority, a pick, "best" or "top", "outperforms", "book" first or now, a recommendation, or a call).
+- `person-verdict`: no reader text uses a pattern in `glossary.md`, section 3 (a score, rank, tier, or call on a person), a creator's `group`, `summary`, `tags`, and stat values use none of its judged words, a stat's label none of its stat names (a stat is never named a score, fit, match, rank, rating, tier, alignment, or priority), and a criterion's label, the brand's own saved words, is read by the patterns only, nor does any sentence of the `takeaway`, an insight, or a decision that names a creator's @handle (a handle that owns the content judged, "@a's build video", names the content, not the creator). A creator's `decision` holds only what the person who decided said.
+- `creator-evidence`: every creator on a Shortlist carries its evidence: the brand's `criteria`, or, for a read with no criteria (a camera screen), its measured `stats`.
+- `creator-weights`: a page with creators carries no scoring `weights`.
 - `action-ranks`: ranks are unique and ascending.
-- `source-label`: every source is one of the labels above.
+- `source-label`: every source is one of the labels above, and a creator's `stats` never cite `Our read`: a stat is a figure Atlas, the Web, or a tool measured, and a read of a person is a verdict (a fee estimate goes in `details`).
 - `dates`: every date is a real date, `footer.updated` a real date and time.
-- `maybe-settle`: every Maybe carries its settle question.
 - `post-metrics`: a metric is shown or missing, never both.
 - `post-count`: a page holds up to 20 posts, or up to 100 when its filters run over them (section 8).
+- `storyboard`: a cut's beats add up to its length; the post it is cut from is one of `sections.posts`, whose card shows its metrics, and the cut names that post's account; a beat holds a frame or an insert, never both; a frame has its `alt`; only the last beat is the end card.
+- `post-checks`: a ranked post (one with a `badge` or a `score`) and any post that carries `checks` has one check per insight, in the insights' order.
+- `test-measures`: every test's measure is defined in `sections.tests.measures`.
 - `one-chart`: only the first insight carries a chart.
 - `chart-series`: a chart has at most six segment labels, so each keeps its own color.
 - `method-weights`: the weights add up to 100.
@@ -139,16 +147,24 @@ answer, plan steps follow the actions, and creators and posts are the evidence.
 | Template | For | Needs | Also allows | Live parts |
 | -------- | --- | ----- | ----------- | ---------- |
 | Readout | What happened in a period and what to do about it | Nothing beyond the parts | `kpis`, `posts` | None |
-| Shortlist | Ranked creators or posts, each with a verdict and its reason | `creators` or `posts` | `kpis` | None |
-| Verdict | One piece of work or one post, judged | `verdict` | `posts` | None |
+| Shortlist | Creators, each with the evidence against the brand's saved criteria for a person to decide on; or ranked posts, each with a verdict on the post | `creators` or `posts` | `kpis`, `storyboards`, `tests` | None |
+| Verdict | One piece of work or one post, judged; never a person | `verdict` | `posts` | None |
 | Profile | One creator in full | Exactly one of `creators` | `kpis`, `posts` | None |
 | Plan | Dated steps toward one goal | `steps` | `creators`, `kpis` | `team` |
 | Dashboard | A standing page that tracks a program, its money, or its content | `kpis` | `creators`, `posts`, `steps` | `team`, `form`, `filters`, `approvals` |
 
-A Shortlist groups its creators by verdict and shows the tally under the answer. The tally counts
-the cards on the page; `figures` give any counts that include creators folded into `evidence`. The groups are
-named To contact, Maybes, and Left out; a page whose groups mean something else (a standing pool,
-for example) names them in `groups`.
+A Shortlist of creators shows every creator reviewed as a card, in the `order` the person chose,
+said above the cards. It never scores, ranks, tiers, or calls a creator, flags one, or groups
+them by a call: the plugin directory refuses a page that scores, ranks, or flags a named person
+for a decision about them. Each card shows the evidence instead: each of the brand's saved
+criteria as Met, Not met, or No data, with what Atlas holds and its source; each of the brand's red lines
+one of the creator's own posts hits, with the post; and the decision a person recorded, if any.
+The decision is the person's: the page names it in `decisions`, and the agent never fills a
+creator's `decision`. The same holds for every page about people: applicants, roster members,
+affiliates. Posts are content, so a post may be ranked and judged against its brief, and ranked
+posts show under their own `group` headings, in the order the groups first appear. A Shortlist of posts to run as ads (ad reuse, P1) adds a storyboard
+per recommended ad and the test plan after the posts, so the reader sees the picks, how to cut
+them, and how to test them in that order.
 
 ## 5. Length budgets
 
@@ -182,6 +198,10 @@ Readout's Leadership lens, the competitive brief), still fits its argument on th
 The PPA pitch uses no template: its page is a deck with a fixed set of eleven slides
 (`ppa-pitch.md`). An agent's own reference still wins where it sets a layout the template does not
 cover, as `SKILL.md`, section 1, says.
+
+Product truth uses no template either: it publishes no page, and the CAS pitch shows its result
+on the pitch's claims slide.
+The CAS pitch uses no template either: its plan pass publishes nothing, and its page is a deck.
 
 ## 7. Fitting a flow's page into the data
 
@@ -217,16 +237,22 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
 - **At least one action.** `actions` is never empty. When nothing else is due, the one action is
   the flow's standing next step (the next run, the next review, or publishing the approved work),
   with its owner and date.
-- **Flags and red-line hits** that need someone to act are actions, ranked first. Ones that need
+- **Red-line hits** (a post that hits one of the brand's red lines, named with the post) that need someone to act are actions, ranked first. Ones that need
   approval are decisions. The rest are evidence lines.
 - **Posts and media.** A post the page cites goes in `sections.posts` where the template allows
   it (up to 20, or up to 100 on a Dashboard whose filters run over them), with its metrics, the
   missing ones and their reason, its `usual`, a one-line `why`, and an exact `quote` when the flow
   quotes it. Embed its image with the **Images** snippet
   in `creator-card.md`, page profile, kind `thumb@96x171` (the post card's box), into `image`. A
-  frame still, timeline, or strip a flow used to draw goes; name the timestamps it showed in the
-  post's `why` or an evidence line. On a template that allows no posts, link the post from an
-  evidence line.
+  frame still, timeline, or strip a flow used to draw goes, except a storyboard; name the
+  timestamps it showed in the post's `why` or an evidence line. On a template that allows no
+  posts, link the post from an evidence line.
+- **Storyboards and the test plan.** A cut-down a flow recommends is a `sections.storyboards`
+  cut, with a real frame for every beat (embedded as the post's image is, kind `thumb@132x235`), an
+  insert tile where the post has no footage, and `scanned` false until a 1-second frame scan
+  confirms every timecode. A page that recommends paid spend carries `sections.tests` where the
+  template allows it. A cut list goes in evidence lines, one cut each, and rights in evidence lines,
+  one candidate each with its expiry.
 - **Paid label wording.** Follow `post-kinds.md`. The template has no `data-own` mark, so on a
   page its check reads (O1, O2, O3, I6, or with mention evidence) no field says "organic" or
   "unpaid" of posts beside a handle, the brand's own included: say "{brand}'s own posts", and
@@ -298,8 +324,9 @@ after the publish, in one batch, as the flow's reference says.
   that differs per row), exact-match filters (no sort, ranges, or multi-value presets), no
   Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, no
   required questions (an unanswered question saves empty), and approvals that show the viewer's own
-  decision only. A flow that needs one of these keeps it out of
-  the template until a part carries it, and says so in its reference.
+  decision only. A flow that needs one of these keeps its page
+  out of the template until a part carries it, or does without it and says in its reference
+  what the page does instead.
 - **A page with no runtime still reads.** Opened outside Claude, signed out, or by a viewer the
   rules refuse, the page shows the fallbacks and says how to make changes. Values from page data
   are set as text, never as markup.

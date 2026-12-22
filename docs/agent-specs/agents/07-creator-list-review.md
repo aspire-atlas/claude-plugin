@@ -25,7 +25,7 @@ When I already have a list (an export, a sheet, pasted handles, applicants), I w
 1. List import from CSV, sheet or paste
 2. Enrichment from Atlas
 3. Dedupe against roster and past outreach
-4. Rank and group by criteria
+4. Group by criteria
 5. Applicant triage
 
 ## Universal skills used

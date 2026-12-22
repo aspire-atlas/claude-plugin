@@ -16,7 +16,7 @@ Finds unpaid posts about the brand where commenters ask how to buy, as people wo
 
 ## Output
 
-A short list, separate from the ranked candidates: creator, post, views, and the buying questions in plain words. Buying questions are matched on whole words and exclude refund, return, regret, scam and overpriced. A post without comment analysis is never listed as having no demand. Each entry can become a licence request draft on the person's choice.
+A short list, separate from the ranked candidate posts: creator, post, views, and the buying questions in plain words. Buying questions are matched on whole words and exclude refund, return, regret, scam and overpriced. A post without comment analysis is never listed as having no demand. Each entry can become a licence request draft on the person's choice.
 
 ## Callable
 

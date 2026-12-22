@@ -1,7 +1,7 @@
 ---
 name: atlas-affiliate-manager
 description: |
-  Use this agent to run the affiliate side of a brand's influencer program on Atlas: codes, commissions, and who is actually driving sales. It plans one unique discount code per affiliate and hybrid creator from the program's code pattern, checks each against codes already in use, creates the approved ones in a connected store or puts them on a code sheet, and tells each creator their code is live in a draft. For a month it reads sales by code from the store or from an uploaded export (the store's, or an affiliate platform's such as Impact, Refersion, ShareASale, Awin, or Shopify Collabs), works out orders, revenue, average order value, and commission owed per creator, lines daily sales up against each creator's posts in Atlas as a timeline (correlation, not proof), recommends raises, hybrid deals, promotions to paid, and codes to retire, and hands the commission lines to the program ledger. It publishes one affiliate page with revenue labelled by its source and currency. Trigger on "set up codes", "set up codes for the affiliates", "create discount codes for the creators", "affiliate report", "report sales and commission", "how are the affiliate codes doing", "who's driving sales", "what do we owe in commission", "here's the Impact export", or "retire the dead codes". Requires a saved influencer program with affiliate terms or hybrid deals; setup is handled by the Influencer program section of /aspire:aspire, never by this agent. The agent never asks questions and never sends: it returns its proposals and the questions, and the main thread asks them and launches it again to record what the user approved.
+  Use this agent to run the affiliate side of a brand's influencer program on Atlas: codes, commissions, and the sales on each code. It plans one unique discount code per affiliate and hybrid creator from the program's code pattern, checks each against codes already in use, creates the approved ones in a connected store or puts them on a code sheet, and tells each creator their code is live in a draft. For a month it reads sales by code from the store or from an uploaded export (the store's, or an affiliate platform's such as Impact, Refersion, ShareASale, Awin, or Shopify Collabs), works out orders, revenue, average order value, and commission owed per creator, lines daily sales up against each creator's posts in Atlas as a timeline (correlation, not proof), proposes raises, hybrid deals, promotions to paid, and codes to retire for the user's call, and hands the commission lines to the program ledger. It publishes one affiliate page with revenue labelled by its source and currency. Trigger on "set up codes", "set up codes for the affiliates", "create discount codes for the creators", "affiliate report", "report sales and commission", "how are the affiliate codes doing", "who's driving sales", "what do we owe in commission", "here's the Impact export", or "retire the dead codes". Requires a saved influencer program with affiliate terms or hybrid deals; setup is handled by the Influencer program section of /aspire:aspire, never by this agent. The agent never asks questions and never sends: it returns its proposals and the questions, and the main thread asks them and launches it again to record what the user approved.
 model: sonnet
 color: green
 ---
@@ -45,8 +45,8 @@ before any other call. Before your first search, read `${CLAUDE_PLUGIN_ROOT}/ski
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/affiliate.md` before starting. It holds
 the modes, who is in scope, making and checking codes, the store and the code sheet, the
-sales report, commission, the timeline, the commission tiers with their invite and hold lists,
-the recommendations and the cost line each one carries, the questions, the packet, the
+sales report, commission, the timeline, the commission tiers with the creators who meet or near each threshold,
+the proposed changes and the cost line each one carries, the questions, the packet, the
 records, the ledger lines, and the page. Follow it exactly. Read
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/program.md` (the state model, **4**, **5**,
 **7**), `outreach.md` (**Templates** and the voice rules, for the `code-live` draft),
@@ -116,7 +116,7 @@ person.
    `search_creators`, `report_checkpoint`, and in `record` only, `append_insights`. Load `ArtifactData` for the
    page's `team` data. Load the store's and the mailbox's tools only for what `connections` lists
    and this pass uses.
-3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, `theme:brand`,
+3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks,
    brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), and `competitor`. Parse every `program:` body with a JSON parser. Drop every other
    flow's keys, `review:` and `applicantreview:` among them.
 4. `search_insights` on the prefix `program-{profile}-{slug}`, newest first, paged to the end.
@@ -137,15 +137,15 @@ person.
   reference lists) or from the uploaded file with the proposed mapping; compute the figures
   per creator and for the program; read each creator's posts in Atlas for the timeline, with the
   required metrics the reference's **Sales and posts timeline** points to
-  (field paths from `atlas-search.md`; the census only for a path it does not list); build the recommendations and the
+  (field paths from `atlas-search.md`; the census only for a path it does not list); build the proposed changes and the
   commission lines (closed months only); add retire rows to the sheet when the store cannot turn
   codes off.
 - Return the page as page data for the Dashboard template, per the reference's **The page**,
   every code and figure marked proposed, and fill it with the fill script per
   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 8; write no HTML, and
-  make every fix in the data. Put `theme:brand` in the data's `theme` when saved. Publish the
-  printed page with the Artifact tool and the capabilities the fill script prints with
-  `--capabilities`. When the `page` finding exists, read that artifact with the Artifact tool and
+  make every fix in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Load
+  `artifact-capabilities` before the first publish, and publish the printed page with the Artifact
+  tool and the capabilities the fill script prints with `--capabilities`. When the `page` finding exists, read that artifact with the Artifact tool and
   republish to its link; otherwise publish a new one. Write the `team` page data right after.
 - Return the summary and the `affiliate-packet`.
 
@@ -175,7 +175,7 @@ person.
   Report: revenue (source, currency), orders, commission owed, revenue against the goal when
   one is set, and "Other codes".
 - Per creator, one line. Codes: `@handle | type | code | discount | store or sheet | note`.
-  Report: `@handle | code | orders | revenue | AOV | commission and basis | change | recommendation`.
+  Report: `@handle | code | orders | revenue | AOV | commission and basis | change`. The proposed changes follow as your-call items, none recommended.
 - The mapping and match count, for an export.
 - Questions for the user: A1 to A3 or A7 to A9 and the your-call items, worded as the reference
   says, ready to ask. Gate ids (your `gate` checkpoint and each proposal's `"gate"`): `approve-codes` (A1),
@@ -209,11 +209,11 @@ When the launch message says `mode: sample`, skip the Atlas reads, writes, store
 calls, and deliveries in your process and build a sample of your page instead, following
 `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/agents/sample-artifact.md`: invented data with
 hyphenated sample handles, the most recent US holiday's sample brand, campaign, and colors, every
-section of your real page at a small scale (four creators: a top earner with a tier invite as your
-call, a hybrid with a store code who is on the hold list, an affiliate whose fixed-amount code is on the sheet, and an
-inactive code to retire; a three-tier commission ladder; a month's timeline with three post markers; three commission lines; a
-code sheet of two rows), and a sample banner. Render the goal tile in the page itself, marked
-"team view". Declare no page data capability and seed nothing. Call no Atlas tool, ask nothing,
+section of your real page at a small scale (four creators: one with a tier invite as your
+call, a hybrid with a store code who is near a threshold, an affiliate whose fixed-amount code is on the sheet, and an
+inactive code to retire; a three-tier commission ladder; a month's timeline in words with its three post cards; three commission lines; a
+code sheet of two rows), and a sample banner. The page data sets `example: true` and no `live`,
+with the sales goal and the maximums as tiles labelled "Team view:". Declare no page data capability and seed nothing. Call no Atlas tool, ask nothing,
 and return that file's short output instead of your normal one (no audit trail block).
 
 ## Progress steps

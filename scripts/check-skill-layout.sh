@@ -10,7 +10,8 @@
 #   - contents:    every Markdown file over 100 lines under skills/ has a "## Contents" section
 #                  with at least one link, and each of its links resolves to a heading in the file
 #   - budget:      a word cap on what each run loads before it starts: the files every run that
-#                  launches an agent reads (COMMON, together), each file under references/
+#                  launches an agent reads (COMMON, together; the directory edition's own pair,
+#                  EDITION_COMMON, under EDITION_COMMON_MAX), each file under references/
 #                  (REF_MAX, or its own ceiling in BIG), and the page standard every agent reads
 #                  (PAGE_STD). Words are tokens between ASCII whitespace, counted by words()
 #                  the same on every machine; at about 1.35 tokens a word, COMMON_MAX words is
@@ -39,19 +40,24 @@ TOC_OVER=100
 # PAGE_STD_MAX leaves about 200 words over today's page standard; its 500-line cap binds first.
 COMMON='aspire/SKILL.md aspire/references/orchestration.md aspire/references/running-agents.md'
 COMMON_MAX=14800
+# The directory edition (scripts/plugins.sh) launches no agents: every run loads its SKILL.md and its
+# Atlas tools reference, and that pair has its own, smaller cap. Same rules: move a section out
+# instead of raising it.
+EDITION_COMMON='SKILL.md references/atlas.md'
+EDITION_COMMON_MAX=4000
 REF_MAX=12000
 PAGE_STD=page-standard/SKILL.md
 PAGE_STD_MAX=7300
 # References over REF_MAX, each with its own ceiling. Shrink-only: lower a ceiling when its file
 # shrinks, remove a line once its file is under REF_MAX, and never add one (split the file by
 # section instead). One per line: <file, from the skills/ folder>|<most words>
-BIG='aspire/references/cas-campaign.md|26440
+BIG='aspire/references/cas-campaign.md|26439
 aspire/references/cas-campaign-data.md|19150
 aspire/references/cas-campaign-page.md|21712
 aspire/references/cas-campaign-page-brief.md|25560
 aspire/references/cas-campaign-page-creators.md|24061
 aspire/references/cas-campaign-page-results.md|27356
-aspire/references/creator-vetting.md|14689'
+aspire/references/creator-vetting.md|14291'
 FX=scripts/fixtures/skill-layout
 
 # Reference citations allowed besides SKILL.md and page-standard. Shrink-only: never add a line to
@@ -300,7 +306,8 @@ if [ "$mode" != --fixtures ]; then
     src=$(plugin_src "$p")
     [ -d "$src/skills" ] || continue
     files=$((files + $(find "$src/skills" -name '*.md' -type f | wc -l)))
-    out=$(check_tree "$src/skills") || { err "could not check $src/skills: $out"; continue; }
+    out=$(if plugin_is_edition "$p"; then COMMON=$(printf "$p/%s " $EDITION_COMMON); COMMON_MAX=$EDITION_COMMON_MAX; fi
+      check_tree "$src/skills") || { err "could not check $src/skills: $out"; continue; }
     while IFS='|' read -r rule msg from to; do
       [ -n "$rule" ] || continue
       if [ "$rule" = chain ]; then

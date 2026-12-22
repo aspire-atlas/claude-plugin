@@ -12,7 +12,7 @@ plugin_agents: atlas-content-review
 
 ## Job to be done
 
-When a draft or a live post arrives, I want it checked against the brief, the brand guidelines and brand safety, with a go or no-go and edit notes the creator can act on, so approvals take minutes, not a meeting.
+When a draft or a live post arrives, I want it checked against the brief, the brand guidelines and brand safety, with a go or no-go on the draft and edit notes the creator can act on, so approvals take minutes, not a meeting.
 
 ## Questions answered
 

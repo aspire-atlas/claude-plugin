@@ -133,7 +133,7 @@ Rules:
   and networks, `pass: propose`, W1 and W2, anything the user named (launch date, products,
   markets, fulfillment, owner, commission), `connections`, and `recipient`, ending with the
   decision-audit line. No confirmation is needed: `propose` writes nothing. Then relay the page
-  link, the headline, one readiness line per shop, the first three steps, and the top creators
+  link, the headline, one readiness line per shop, the first three steps, and the creators
   by name, in text (keep the agent's `creator-cards` block; cards only on request, per
   **Creator card**, **Cards in chat**), and ask W3 and W4. After W4, launch
   again with `pass: record`, the `shops-packet`, and the answers, relay what was written, and
@@ -246,7 +246,7 @@ list.
 
 | What | How |
 | ---- | --- |
-| Brand memory | `search_calibrations` (no filter, limit 100 per page, paged to the end, `includeSuperseded: true`). Keep `brand:summary`, `brand:business-context` (website, markets, products), `competitor`, `partner`, brand red lines (**Atlas tools**, Calibration kinds), `theme:brand`, `creator:*` notes, every active `program:{slug}-program`, `-terms` (affiliate commission and disclosure rule) and `-catalog`, and `campaign:*-brief` names. Drop `review:`, `vetting:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `fees:` keys, and a creator ad campaign's `campaign:{slug}-cas`, `-lane-*`, `-terms` and `-decision-defaults`. |
+| Brand memory | `search_calibrations` (no filter, limit 100 per page, paged to the end, `includeSuperseded: true`). Keep `brand:summary`, `brand:business-context` (website, markets, products), `competitor`, `partner`, brand red lines (**Atlas tools**, Calibration kinds), `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, `creator:*` notes, every active `program:{slug}-program`, `-terms` (affiliate commission and disclosure rule) and `-catalog`, and `campaign:*-brief` names. Drop `review:`, `vetting:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `fees:` keys, and a creator ad campaign's `campaign:{slug}-cas`, `-lane-*`, `-terms` and `-decision-defaults`. |
 | The brand's own posts | `search_posts` per linked handle, the last 90 days, projecting `postedAt`, `text`, `url`, the metrics, `mediaKind`, `media` (container), `instagram.mediaProductType`, and when the census lists them `analysis.commercialAnalysis.featuredProducts` and `callToActions`. Engagements are likes plus comments, labelled so. |
 | Creators' posts about the brand | `search_posts` where the mentions field names a brand handle, the last 90 days, excluding the brand's handles and every `competitor`; `list_hashtags`, then `list_hashtag_posts` for tracked hashtags. |
 | Creators | `search_creators` once per candidate for followers, profile picture, and the fields the creator card needs. |
@@ -342,10 +342,10 @@ plan says the platform's review time is not in its control.
 
 Creators come only from what Atlas already holds, in this order:
 
-1. Program creators at Agreed or later, `roster-health` stars and steady creators first, and
-   creators whose affiliate codes already sell.
+1. Program creators at Agreed or later, and creators whose affiliate codes already sell, in the
+   order the user chose (name by default).
 2. Creators who tagged or mentioned the brand, or posted a tracked hashtag, in the last 90 days.
-3. Discovery candidates the team accepted, and vetting Approve calls.
+3. Discovery candidates the team accepted, and creators the team approved in vetting.
 
 Left out: competitors, creators the team rejected in discovery or vetting, creators a `creator:`
 note rules out, and any red-line hit. Up to twelve creators, each with:
@@ -462,7 +462,7 @@ last plan: steps done, steps still open, and new checklist gaps.
 One page per brand, title "{Brand} Shops Plan", republished to the link in the `page` finding
 with key `shops` (read it with the Artifact tool first). Without one, publish a new page and
 republish to the same file path within the session. Load `artifact-design` before building and
-`dataviz` for any chart; apply `theme:brand` per **Theme**, **Applying the theme**; draw creators
+`dataviz` for any chart; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**, **Applying the theme**; draw creators
 with the creator card (**Creator card**, page profile); embed post images per
 **Creator card**, **Images**; render for `recipient`. The page declares no page data
 capability. In `propose`, the page carries a "Draft plan" chip; `record` replaces it with the

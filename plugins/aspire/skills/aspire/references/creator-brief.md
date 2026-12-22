@@ -80,9 +80,9 @@ One self-contained HTML page, published with the Artifact tool. Sections in orde
    (numeric target bold), rights. Optional product slot in amber.
 4. **Guardrails.** Two boxes: required, off limits.
 5. **Creator shortlist.** Intro naming the discovery runs. Horizontal bar chart of followers
-   colored by tier, bar label with Reel interaction rate. Then a creator card per creator
-   (**Creator card**): badges in order fit ("Strong fit" or "Partial fit"), tier, then the
-   card's own; no fit ring, because the rubric has no score. `{DETAILS}` holds angle, role,
+   colored by role, bar label with Reel interaction rate. Then a creator card per creator
+   (**Creator card**): badges in order role, then the card's own; no fit label or score.
+   `{DETAILS}` holds each of the four checks (**Fit rubric**) met or not met with its signal, angle, role,
    why, the recommended engagement cost (range and rationale), past partners in the
    category, contact, and the profile link. Then two boxes: budget scenarios, how the costs
    were set. Footnote naming creators considered but not shortlisted.
@@ -98,7 +98,7 @@ Plex Sans body, IBM Plex Mono data). Bullets use a positioned marker with left p
 never a grid per list item (a grid splits inline bold labels into their own cells).
 Categorical chart palette from the dataviz reference, validated. One axis per chart.
 With a saved brand theme, its tokens, fonts, header, logo, and chart series replace these
-defaults: apply `theme:brand` per **Theme**, **Applying the theme**.
+defaults: apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**, **Applying the theme**.
 
 ## Campaign mode
 
@@ -118,9 +118,11 @@ phases instead of one week of three posts.
   live T, a daily check on how the launch is landing from T to the campaign end, recap T+7 and T+14. When T is closer than 21 days,
   compress the steps before it proportionally and flag the risk on the page; never schedule a
   step in the past.
-- **Creators.** First picks from the campaign's discovery pool (accepted first, then the top
-  undecided by fit score), each carrying its discovery tier and fit ring on the card. Source
-  beyond the pool only when fewer than five fit, and only within the chosen sourcing scope.
+- **Creators.** First picks from the campaign's discovery pool (accepted first, then the first
+  undecided in the pool's own order), each carrying where discovery found it, in words
+  (**Creator discovery**, **Tiers**), and its criteria on the card.
+  Source beyond the pool only when fewer than five meet the deliverables' needs, and only within
+  the chosen sourcing scope.
 - **Measurement.** Two tables: during (the daily launch check: creator posts live, engagement
   against each creator's own median, mentions, sentiment) and after (the campaign goal from
   `campaign:{slug}-brief` against the recap).
@@ -359,9 +361,11 @@ calibrations (never from Aspire's own positioning; this plugin serves any brand)
 State the derived buyer, category, and vocabulary in the brief's "How the shortlist was built"
 box so the team can correct them.
 
-Score each candidate on four checks. Strong = all four. Partial = two or three. Drop below two.
+Check each candidate on four checks, each met or not met with the signal it rests on. Never
+label a creator (no Strong or Partial), add the checks up, or drop anyone for them: the brief
+lists the candidates with their checks, in follower count order, and the team picks.
 
-| Check | Strong signal | Weak signal |
+| Check | Met when | Not met when |
 | ----- | ------------- | ----------- |
 | Audience match | Bio and recent posts speak to the derived **buyer** | Content that matches the off-audience signals, generic UGC portfolio only, quote graphics |
 | Format proof | Recent Reels with views at or above the brand's target, hook rate above 45% | No Reels, image-only feed, interaction rate below 2% |
@@ -371,10 +375,10 @@ Score each candidate on four checks. Strong = all four. Partial = two or three. 
 Exclude any handle recorded as a `competitor` calibration, and any account that is a brand
 rather than a person unless the deliverable calls for a brand collab.
 
-Tiers by role: **Reach** (500K+, one slot at most, fee heavy), **Expert** (100K to
-500K, the voice of the buyer), **Niche voice** (any size, speaks directly to the buyer's
-community), **IRL** (local to an event, lifestyle read). Rename tiers to match the brand's
-vocabulary; the names above are placeholders, not a fixed taxonomy.
+Roles, by fact, never by quality: **Reach** (500K+ followers, one slot at most, fee heavy),
+**Expert** (100K to 500K followers), **Niche voice** (any size, whose bio and posts name the
+buyer's community), **IRL** (local to an event). Rename roles to match the brand's vocabulary; the
+names above are placeholders, not a fixed taxonomy.
 
 ## Pricing method
 

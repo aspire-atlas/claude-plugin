@@ -11,12 +11,12 @@ Scores each new post as a repost: on brand, quality, performance against the med
 
 ## Inputs
 
-- From brand memory: `theme:brand`, `red_line` calibrations, and `brand:summary`.
+- From brand memory: `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, `red_line` calibrations, and `brand:summary`.
 - From the launch message: the new posts.
 
 ## Output
 
-Ranked candidates, each with a score and the reasons behind it.
+Ranked candidate posts, each with a score and the reasons behind it.
 
 ## Callable
 

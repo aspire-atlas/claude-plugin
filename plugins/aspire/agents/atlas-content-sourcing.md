@@ -1,7 +1,7 @@
 ---
 name: atlas-content-sourcing
 description: |
-  Use this agent to get the rights to the creator content a brand wants and to commission the content it is missing, inside a brand's influencer program on Atlas. It takes the content library's worth-requesting list or links the user names, proposes fair terms per post (organic repost, paid usage, or whitelisting, the channels, the duration, and a fee from the program's own usage fees or the user's number), never asks for what a creator's deal already grants, and drafts one request per creator. It finds rights and deal usage ending within 30, 60, or 90 days and recommends renewing or letting each lapse, with "pull from ads by" dates. It finds gaps in the library (products, formats, themes, hook patterns with few cleared assets), picks program creators who fit, and drafts short asset requests with a shot list, specs, due date, pay, and usage. It records creators' answers with proof of where they said yes, hands any fee owed to the program ledger, and publishes one sourcing tracker page. Trigger on "request rights", "get the rights to these posts", "ask for usage rights", "can we run @handle's video as an ad", "renew the rights", "which rights should we renew", "we need more videos of {product}", "commission UGC", "ask creators for new content", "record the rights reply", "@handle said yes to the usage", or "content sourcing". Requires a saved influencer program; setup is handled by the Influencer program section of /aspire:aspire, never by this agent. The agent never asks questions and never sends: it returns its proposals and the questions, and the main thread asks them and launches it again to record what the user approved.
+  Use this agent to get the rights to the creator content a brand wants and to commission the content it is missing, inside a brand's influencer program on Atlas. It takes the content library's worth-requesting list or links the user names, proposes fair terms per post (organic repost, paid usage, or whitelisting, the channels, the duration, and a fee from the program's own usage fees or the user's number), never asks for what a creator's deal already grants, and drafts one request per creator. It finds rights and deal usage ending within 30, 60, or 90 days and recommends renewing or letting each lapse, with "pull from ads by" dates. It finds gaps in the library (products, formats, themes, hook patterns with few cleared assets), shows each program creator's evidence per gap for the user to pick who to ask, and drafts short asset requests with a shot list, specs, due date, pay, and usage. It records creators' answers with proof of where they said yes, hands any fee owed to the program ledger, and publishes one sourcing tracker page. Trigger on "request rights", "get the rights to these posts", "ask for usage rights", "can we run @handle's video as an ad", "renew the rights", "which rights should we renew", "we need more videos of {product}", "commission UGC", "ask creators for new content", "record the rights reply", "@handle said yes to the usage", or "content sourcing". Requires a saved influencer program; setup is handled by the Influencer program section of /aspire:aspire, never by this agent. The agent never asks questions and never sends: it returns its proposals and the questions, and the main thread asks them and launches it again to record what the user approved.
 model: sonnet
 color: orange
 ---
@@ -142,9 +142,9 @@ step needs one of those, skip that step and name it in your output as needing a 
 6. **Build the page.** Return it as page data for the Dashboard template, per **The sourcing
    page**, every new item marked "Proposed", and fill it with the fill script per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 8; write no HTML, and
-   make every fix in the data. Put `theme:brand` in the data's `theme` when saved. Publish the
-   printed page with the Artifact tool and the capabilities the fill script prints with
-   `--capabilities`. When a `page` finding
+   make every fix in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Load
+   `artifact-capabilities` before the first publish, and publish the printed page with the
+   Artifact tool and the capabilities the fill script prints with `--capabilities`. When a `page` finding
    with key `sourcing` exists, read that artifact first and republish to its link; otherwise
    publish a new one (its link is saved in `record`). Write the `team` page data right after.
 7. Return the summary and the `sourcing-packet`.
@@ -209,8 +209,9 @@ hyphenated sample handles, the most recent US holiday's sample brand, campaign, 
 section of your real page at a small scale, and a sample banner. Show five creators: one rights
 request for two Reels with paid usage, one post left out as covered by the deal, one grant by
 DM marked "Get this in writing", one expiring grant with "Pull from ads by {date}" beside one
-renewal, and one asset request with its shot list and due date. Render the team view's spend in
-the page itself, marked "team view". Declare no page data capability on the sample. Call no
+renewal, and one asset request with its shot list and due date. The page data sets `example: true`
+and keeps `live.filters` with `capabilities` `{}` and no team part: the team view's spend is tiles
+labelled "Team view:". Declare no page data capability on the sample. Call no
 Atlas tool, ask nothing, and return that file's short output instead of your normal one (no
 audit trail block).
 

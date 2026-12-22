@@ -154,7 +154,7 @@ Follow **Readouts**, Schedule, for the mechanics, and **Influencer program**, **
 "Atlas program library refresh: {brand} - {program}" (weekly), launching
 `atlas-content-library` with `mode: build`, `run: unattended`. The P9 "Weekly content library
 refresh" answer is the standing approval; it lets scheduled runs save `asset` findings. Show the
-always-allow block in SKILL.md **1.6** with that answer, as 1.6 says.
+scheduled-run tools block in SKILL.md **1.6** with that answer, as 1.6 says.
 Unattended runs never ask, never write rights, and post only to the saved routing. Schedule it
 only after the library has been built once interactively and its `page` finding exists.
 
@@ -353,8 +353,8 @@ write its `page` finding (**Asset findings**).
 The page uses the **Dashboard** template and answers question code P3. Return its page data and
 fill it per `skills/page-standard/templates.md` (sections 1, 2, 7 and 8); write no HTML. The
 template sets the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved
-`theme:brand` in `theme` per **Theme**, **Applying the theme**; render for `recipient` per
-**Recipient lens**. The grid's filters are the template's `filters` part, which runs on the cards
+`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`;
+render for `recipient` per **Recipient lens**. The grid's filters are the template's `filters` part, which runs on the cards
 in the page, so the page is published with no capabilities (`live.capabilities` is `{}`). What
 goes in each field:
 

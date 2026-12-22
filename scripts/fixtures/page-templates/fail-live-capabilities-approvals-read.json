@@ -53,15 +53,15 @@
         "bars": [
           {
             "label": "September",
-            "segments": [{"label": "Top two", "value": 3900}, {"label": "Other six", "value": 1700}]
+            "segments": [{"label": "Two creators", "value": 3900}, {"label": "Other six", "value": 1700}]
           },
           {
             "label": "October",
-            "segments": [{"label": "Top two", "value": 5200}, {"label": "Other six", "value": 2100}]
+            "segments": [{"label": "Two creators", "value": 5200}, {"label": "Other six", "value": 2100}]
           },
           {
             "label": "November",
-            "segments": [{"label": "Top two", "value": 3900}, {"label": "Other six", "value": 1500}]
+            "segments": [{"label": "Two creators", "value": 3900}, {"label": "Other six", "value": 1500}]
           }
         ]
       }
@@ -99,7 +99,7 @@
   ],
   "decisions": [
     {
-      "text": "Raise the top two creators' commission from 10% to 15% for December",
+      "text": "Raise the two creators' commission from 10% to 15% for December",
       "approver": "the influencer program lead",
       "by": "2026-11-28",
       "then": "Atlas drafts the new terms for both.",
@@ -116,7 +116,7 @@
     "Program records and posts Atlas holds, Sep 1 to Nov 22, 2026",
     "Orders by discount code from the connected store"
   ],
-  "drafts": [{"draft": "December terms for the top two creators", "waitsOn": "After you approve the commission"}],
+  "drafts": [{"draft": "December terms for the two creators", "waitsOn": "After you approve the commission"}],
   "sections": {
     "kpis": [
       {

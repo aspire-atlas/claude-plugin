@@ -16,7 +16,7 @@ Shows where competitors put creator money that the brand does not.
 
 ## Output
 
-A grid of competitor against creator tier, network, and content theme, with the count of partners in each cell next to the brand's own count. Each cell where a competitor has three or more partners and the brand has none is called out as a gap, with two example creators from the net-new list. Gaps are described, never priced.
+A grid of competitor against follower size band, network, and content theme, with the count of partners in each cell next to the brand's own count. Each cell where a competitor has three or more partners and the brand has none is called out as a gap, with two example creators from the net-new list. Gaps are described, never priced.
 
 ## Callable
 

@@ -1,0 +1,31 @@
+{
+  "name": "aspire-atlas",
+  "displayName": "Aspire Atlas",
+  "description": "Aspire Atlas for your brand's social content: connect Instagram and TikTok, see where the brand stands, track what creators say about you and your competitors, get daily and weekly insights reports, find creators, check the evidence on a list of creators against your own criteria, and review posts and drafts before they go live. Type /aspire-atlas to start.",
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "Aspire"
+  },
+  "homepage": "https://atlas.aspire.io",
+  "documentationUrl": "https://atlas.aspire.io/docs/",
+  "supportUrl": "https://www.aspire.io/contact",
+  "privacyPolicyUrl": "https://www.aspire.io/legal/privacy-policy",
+  "termsOfServiceUrl": "https://www.aspire.io/legal/terms-of-service",
+  "repository": "https://github.com/aspire-atlas/claude-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aspire",
+    "atlas",
+    "social listening",
+    "social analytics",
+    "competitive benchmarking",
+    "creator discovery",
+    "creator marketing",
+    "content review",
+    "brand safety",
+    "reporting",
+    "instagram",
+    "tiktok"
+  ],
+  "mcpServers": "./.mcp.json"
+}

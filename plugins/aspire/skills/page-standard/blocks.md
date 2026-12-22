@@ -166,8 +166,10 @@ The default tokens name the Atlas fonts. A page that keeps them loads them befor
 .pb-insight dd{margin:0}
 .pb-insight .pb-so{margin:0;padding:8px 12px;border-left:3px solid var(--brand-ink);background:var(--bg);border-radius:0 calc(var(--radius,10px) - 4px) calc(var(--radius,10px) - 4px) 0}
 .pb-insight svg{display:block;width:100%;max-width:440px;height:auto}
-.pb-verdict{display:grid;gap:6px;font-size:.9rem}
-.pb-verdict p{margin:0}
+.pb-evidence{display:grid;gap:6px;font-size:.9rem}
+.pb-evidence p{margin:0}
+.pb-criteria,.pb-redlines{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.86rem}
+.pb-redlines a{color:var(--brand-ink)}
 /* 3.5 decisions */
 .pb-decisions ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .pb-decisions li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start;padding:10px 12px;border:1px solid var(--border);border-radius:calc(var(--radius,10px) - 2px);background:var(--bg)}
@@ -194,9 +196,6 @@ The default tokens name the Atlas fonts. A page that keeps them loads them befor
 .pb-creator-head>p{margin:0;min-width:0;overflow-wrap:anywhere}
 .pb-creator-head>p:first-child{grid-column:1/3}
 .pb-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--bg)}
-.pb-ring{--v:0;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:50%;background:radial-gradient(closest-side,var(--surface) 78%,transparent 80%),conic-gradient(var(--brand-ink) calc(var(--v)*1%),var(--border) 0);line-height:1.05;text-align:center}
-.pb-ring b{font:600 1rem var(--font-mono)}
-.pb-ring span{display:block;font-size:.62rem;line-height:1.1;color:var(--muted)}
 .pb-details{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:0;font-size:.86rem}
 .pb-details dt{color:var(--muted)}
 .pb-details dd{margin:0;overflow-wrap:anywhere}
@@ -235,11 +234,7 @@ The default tokens name the Atlas fonts. A page that keeps them loads them befor
 .pb-split-rule{display:flex;align-items:center;gap:12px;color:var(--muted);font:500 .72rem var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
 .pb-split-rule::before,.pb-split-rule::after{content:"";flex:1;border-top:1px solid var(--border)}
 .pb-split-detail{display:grid;gap:28px}
-/* tallies, groups, structure strips */
-.pb-bar span.pb-ok{background:var(--pb-ok)}.pb-bar span.pb-warn{background:var(--pb-warn)}.pb-bar span.pb-bad{background:var(--pb-bad)}.pb-bar span.pb-flat{background:var(--pb-flat)}
-.pb-tally{display:grid;gap:8px;margin-top:6px}
-.pb-tally ul{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-size:.92rem}
-.pb-tally a{color:var(--text)}
+/* groups, structure strips */
 .pb-stat{display:flex;gap:10px;align-items:baseline;margin:0}
 .pb-stat b{font:700 1.5rem/1 var(--font-display);color:var(--brand-ink)}
 .pb-insight-summary ul{margin:0;padding-left:18px;font-size:.92rem}
@@ -359,19 +354,15 @@ beneath it. Write it last, from the decision the page supports (`SKILL.md`, sect
   bullets (three, or fewer when it has fewer) right after the takeaway, one `<p>` each, each with the posts, accounts, or views
   behind it: "Gift posts beat creators' usual views this fall: 1.27 times, across 78 posts from
   15 accounts."
-- A page that sorts items into verdicts (a slate, a ranked list) may add the tally under the
-  takeaway: a bar with one span per verdict, `flex` set to its count, and one line per verdict
-  that links to its section. Each verdict's color is its status token.
+- A page about people (creators, applicants, members, affiliates) never sorts them into calls or
+  counts them by one: no tally of yes, maybe, and no, and no "to contact" count the agent decided.
+  It may count what was reviewed and what a person already decided.
 
 <!-- block:answer -->
 ```html
 <header class="pb-answer" data-block="answer">
-  <h1>Contact 11 creators this week, before the holiday launch on Nov 18</h1>
-  <p>11 of 49 creators reviewed fit the brief and are safe to work with. Their posts get 2.1 times the brand's usual views.</p>
-  <div class="pb-tally">
-    <div class="pb-bar" role="img" aria-label="11 yes, 6 maybe, 32 no"><span class="pb-ok" style="flex:11"></span><span class="pb-warn" style="flex:6"></span><span class="pb-bad" style="flex:32"></span></div>
-    <ul><li><a href="#yes"><b class="pb-num">11</b> to contact</a></li><li><a href="#maybe"><b class="pb-num">6</b> maybes, each with what would make it a yes</a></li><li><a href="#no"><b class="pb-num">32</b> left out, by reason</a></li></ul>
-  </div>
+  <h1>Gift posts beat creators' usual views this fall, so plan the holiday launch around them</h1>
+  <p>78 gift posts from 15 accounts got 1.27 times their creators' usual views, Aug 1 to Oct 28.</p>
 </header>
 ```
 <!-- /block:answer -->
@@ -423,20 +414,22 @@ around the next steps.
 - One `data-decision` item per decision. `data-by` is the deadline as `YYYY-MM-DD`, and the same
   date shows in the text. Leave `data-by` out when there is no deadline.
 - Each decision says what happens once it is approved, in the `pb-meta` line.
-- Each decision is a recommendation, so it carries `data-recommend`, its `data-cost`, and a cost
-  line (`recommendations.md` in this folder).
+- Each decision is an ask with a cost (`recommendations.md` in this folder calls every ask a
+  recommendation), so it carries `data-recommend`, its `data-cost`, and a cost line. A decision
+  about people names the choice and leaves it to the reader ("Decide which of the 49 creators to
+  contact"), never the page's answer to it ("Approve the 11 creators").
 
 <!-- block:decisions -->
 ```html
 <section class="pb-card pb-decisions" data-page="decisions" data-block="decisions">
   <h2 class="pb-h">Decisions for you</h2>
   <ol>
-    <li data-decision data-by="2026-11-04" data-recommend data-cost="none"><span>Approve the 11 creators for outreach</span><span class="pb-due">by Nov 4</span>
-      <span class="pb-meta">Approves: the VP of marketing. Then Atlas drafts the 11 first messages.</span>
+    <li data-decision data-by="2026-11-04" data-recommend data-cost="none"><span>Decide which of the 49 creators to contact</span><span class="pb-due">by Nov 4</span>
+      <span class="pb-meta">Decides: the influencer manager. Then Atlas drafts first messages to the creators you choose.</span>
       <span class="pb-meta" data-cost-line>Cost: no spend. The fees are the next decision.</span></li>
     <li data-decision data-by="2026-11-06" data-recommend data-cost="money"><span>Approve a USD 18,400 creator budget</span><span class="pb-due">by Nov 6</span>
-      <span class="pb-meta">Approves: the VP of marketing. Fees come from the brand's fee calculator.</span>
-      <span class="pb-meta" data-cost-line>Cost: USD 18,400 once, the 11 fees from the fee calculator added up.</span></li>
+      <span class="pb-meta">Approves: the VP of marketing. It covers the fees, from the brand's fee calculator, of the creators the influencer manager chooses.</span>
+      <span class="pb-meta" data-cost-line>Cost: USD 18,400 once, the most those fees can add up to.</span></li>
   </ol>
 </section>
 <!-- With no decision: <section class="pb-card pb-decisions" data-page="decisions" data-block="decisions"><h2 class="pb-h">Decisions</h2><p>Nothing needs approval.</p></section> -->
@@ -472,38 +465,46 @@ change. Approvals never go here; they go in the decisions block.
 
 ### 3.7 Creator evidence
 
-**Holds:** one creator, with a thumbnail and the verdict. A hand-written page uses the creator
-card from `skills/aspire/references/creator-card.md`, unchanged, with its style block and (with a
-saved theme) the theme override. A page filled from data (`templates.md`) gets the same parts from
-the fill script: the profile picture, the handle and group chip, the score ring, the verdict block
-below, the stats, the labelled details, and up to three post thumbnails. Never draw a second
-creator card.
+**Holds:** one creator and the evidence about them. A hand-written page uses the creator card from
+`skills/aspire/references/creator-card.md`, unchanged, with its style block and (with a saved
+theme) the theme override. A page filled from data (`templates.md`) gets the same parts from the
+fill script: the profile picture, the handle and group chip, the evidence block below, the stats,
+the labelled details, and up to three post thumbnails. Never draw a second creator card.
 
-The verdict, its reason, and the slate fields go in the card's `{DETAILS}` slot with the markup
-below. A creator slate (`SKILL.md`, section 3) fills every field:
+The card never scores, ranks, tiers, or calls the creator, and never flags them: the directory
+refuses a page that does (`templates.md`, section 3). The evidence goes in the card's `{DETAILS}`
+slot with the markup below:
 
-- **Verdict:** Yes, Maybe, or No, as a status chip (`pb-ok`, `pb-warn`, `pb-bad`).
-- **Reason:** one sentence, with the evidence that decided it.
-- **Checks reached:** which checks the creator reached, in the order they ran (fit before safety).
-- **Fee and return:** the fee only when the fee calculator gives one, and the expected return only
-  when the run worked one out, each labelled with its source.
-- **Settle question:** every Maybe carries the one question that would settle it.
-- A page for a client leaves out named rejects (`SKILL.md`, section 2).
-- **Groups.** When the slate is split into groups (audiences, lanes, tiers), each group opens with a
-  `pb-group` heading: its name as a chip, then its count and subtotals (fees at target, views per
-  round) and any open slot ("sixth slot waits on a maybe").
-- The creators left out are score rows (3.16), grouped under one `h3` per reason with its count.
+- **Summary:** one sentence of what the evidence shows, in facts, with no call.
+- **Criteria:** each of the brand's saved criteria in its own words, as Met, Not met, or No data,
+  with what Atlas holds and its source. Never points, weights, a total, or a count of criteria met.
+- **Red lines:** each of the brand's red lines one of the creator's own posts hits, with the post's link, its
+  date, and what it shows. None found is said as what was read ("none in her last 50 posts"),
+  never as "safe".
+- **Fee:** only when the fee calculator gives one, labelled with its source.
+- **Decision:** the decision a person recorded, with who and when, or "none recorded yet". The
+  agent never fills it.
+- **Order.** Cards sit in the order of a neutral key the person chose (name, follower count, date
+  added, the order the list came in), said above them. Never by a computed score.
+- **Groups.** When the person splits the list into groups (concepts, audiences), each group opens
+  with a `pb-group` heading: its name as a chip, then its count and subtotals (fees at target).
 - `data-account` names the creator's account as `{network}:{handle}`, so the page check's R14 looks
   for its freshness line (3.19).
 
 <!-- block:creator -->
 ```html
-<!-- A group heading, once per group: <p class="pb-group"><span class="pb-chip">Parents</span>6 creators, USD 7,200 at target, 210,000 views per round</p> -->
-<div class="pb-verdict" data-block="creator" data-verdict="maybe" data-account="instagram:makerjune">
-  <p><span class="pb-chip pb-warn">Maybe</span> Strong fit and safe, but 2 of her last 30 posts were paid posts for a competitor.</p>
-  <p class="pb-muted">Checks reached: fit, audience, brand safety, competitor deals.</p>
-  <p class="pb-stats"><span>Fee <b>USD 1,200</b> (fee calculator)</span><span>Expected return <b>3.4x</b> (this run)</span></p>
-  <p><b>To settle it:</b> is her competitor deal still active after November?</p>
+<!-- A group heading, once per group: <p class="pb-group"><span class="pb-chip">Parents</span>6 creators, USD 7,200 at target</p> -->
+<div class="pb-evidence" data-block="creator" data-account="instagram:makerjune">
+  <p>Craft and build posts with her daughter; 2 of her last 30 posts are paid posts for a competitor.</p>
+  <ul class="pb-criteria">
+    <li data-criterion="met"><span class="pb-chip">Met</span> <b>Builds with the product's age group on camera</b> <span class="pb-muted">Her daughter builds on camera in 12 of her last 30 posts</span> <span class="pb-chip pb-src" title="Source">Atlas</span></li>
+    <li data-criterion="not-met"><span class="pb-chip">Not met</span> <b>No paid posts for a competitor this year</b> <span class="pb-muted">2 paid partnership posts for a competitor, Oct 3 and Oct 30</span> <span class="pb-chip pb-src" title="Source">Atlas</span></li>
+    <li data-criterion="no-data"><span class="pb-chip">No data</span> <b>Audience mostly in the US</b> <span class="pb-muted">Atlas holds no audience data for her account</span> <span class="pb-chip pb-src" title="Source">Atlas</span></li>
+  </ul>
+  <p class="pb-label">Red lines its posts hit</p>
+  <ul class="pb-redlines"><li><b>No current deals with a competitor</b>: <a href="https://www.instagram.com/p/EXAMPLE4/">the post</a>. Oct 30: a paid partnership post for a competitor's building set.</li></ul>
+  <p class="pb-stats"><span>Fee <b>USD 1,200</b> (fee calculator)</span></p>
+  <p class="pb-muted">Your decision: none recorded yet.</p>
 </div>
 ```
 <!-- /block:creator -->
@@ -550,7 +551,7 @@ one-line description, a duration bar, and the edit notes (`SKILL.md`, section 3,
 cut-downs**).
 
 - Use the flow's own cut length when it sets one (`ad-reuse.md`). Otherwise use the five beats:
-  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +2s.
+  hook 0 to 3s, brand 3 to 6s, build 6 to 9s, reveal 9 to 12s, end card +3s.
 - Every still is a real frame from the post at that timecode. A beat with no frame keeps its slot
   and says "No frame at this time".
 - The duration bar has one span per beat, each `flex` set to the beat's seconds. The end card uses
@@ -567,19 +568,19 @@ cut-downs**).
 <!-- block:storyboard -->
 ```html
 <article class="pb-card pb-board" data-account="instagram:makerjune" data-block="storyboard" data-scanned="yes">
-  <h3 class="pb-h">Cut 1: 14 seconds from @makerjune's unboxing</h3>
+  <h3 class="pb-h">Cut 1: 15 seconds from @makerjune's unboxing</h3>
   <ol class="pb-beats">
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Child gasps as the lid opens" width="132" height="235"><span class="pb-tc">0:00 to 0:03</span><span><b>Hook.</b> The lid opens and the child gasps.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Logo on the box side" width="132" height="235"><span class="pb-tc">0:03 to 0:06</span><span><b>Brand.</b> The logo turns to camera.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Pieces laid out on the floor" width="132" height="235"><span class="pb-tc">0:06 to 0:09</span><span><b>Build.</b> The pieces go together.</span></li>
     <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="Finished playset lit up" width="132" height="235"><span class="pb-tc">0:09 to 0:12</span><span><b>Reveal.</b> The playset lights up.</span></li>
-    <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="End card with the product name" width="132" height="235"><span class="pb-tc">+2s</span><span><b>End card.</b> Product name and offer.</span></li>
+    <li class="pb-frame"><img src="data:image/jpeg;base64,..." alt="End card with the product name" width="132" height="235"><span class="pb-tc">+3s</span><span><b>End card.</b> Product name and offer.</span></li>
   </ol>
-  <div class="pb-bar" role="img" aria-label="Beats: 3, 3, 3, 3 and 2 seconds"><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span class="pb-end" style="flex:2"></span></div>
+  <div class="pb-bar" role="img" aria-label="Beats: 3, 3, 3, 3 and 3 seconds"><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span style="flex:3"></span><span class="pb-end" style="flex:3"></span></div>
   <ul class="pb-notes"><li>Cut the first 1.5 seconds of the original, before the lid moves.</li><li>Add captions; 70% of views play without sound.</li></ul>
 </article>
 <!-- A beat with no footage in the post: <li class="pb-frame"><span class="pb-insert">The brand supplies this shot</span><span class="pb-tc">Insert</span><span><b>Brand.</b> Logo on white.</span></li> -->
-<!-- The structure strip, once above the cuts: <div class="pb-bar pb-bar-tall" role="img" aria-label="Five beats"><span style="flex:3">Hook, 0 to 3s</span><span style="flex:3">Brand, 3 to 6s</span><span style="flex:3">Build, 6 to 9s</span><span style="flex:3">Reveal, 9 to 12s</span><span class="pb-end" style="flex:2">End card, +2s</span></div> -->
+<!-- The structure strip, once above the cuts: <div class="pb-bar pb-bar-tall" role="img" aria-label="Five beats"><span style="flex:3">Hook, 0 to 3s</span><span style="flex:3">Brand, 3 to 6s</span><span style="flex:3">Build, 6 to 9s</span><span style="flex:3">Reveal, 9 to 12s</span><span class="pb-end" style="flex:3">End card, +3s</span></div> -->
 ```
 <!-- /block:storyboard -->
 
@@ -611,6 +612,8 @@ item reached, and the coverage strip again with the same counts. It sits below t
 - List every weight, summing to 100%, each with what it measures. When a score is rated 1 to 5,
   add what 5 and 1 mean for each part, as a `pb-table` under the weights. Score bands ("75 or more:
   test first") go on one line of status chips, with any rule that overrides them.
+- Weights, scores, and bands are for content (posts, drafts, ad cuts), never for people. A page
+  about creators lists the brand's saved criteria and red lines it checked instead, with no weights.
 - Number the sources. A claim elsewhere on the page that rests on one links to it with
   `<sup><a href="#src-2">2</a></sup>`, and the source item carries `id="src-2"`.
 - Full data tables go in their own `details` here, never in the argument above.
@@ -628,14 +631,13 @@ item reached, and the coverage strip again with the same counts. It sits below t
     <li><span class="pb-chip" data-platform="tiktok" data-posts="96">TikTok <b>96</b> posts</span></li>
     <li><span class="pb-chip pb-gap" data-platform="youtube" data-posts="0">YouTube not covered</span></li>
   </ul>
-  <p class="pb-label">Scoring weights</p>
+  <p class="pb-label">Scoring weights for the posts</p>
   <ul class="pb-weights">
-    <li><span>Fit with the brief (topics, tone, audience)<span class="pb-bar"><span style="width:40%"></span></span></span><span class="pb-num">40%</span></li>
+    <li><span>Product in frame in the first 3 seconds<span class="pb-bar"><span style="width:40%"></span></span></span><span class="pb-num">40%</span></li>
     <li><span>Views against the creator's own usual<span class="pb-bar"><span style="width:30%"></span></span></span><span class="pb-num">30%</span></li>
-    <li><span>Brand safety across the 12 categories<span class="pb-bar"><span style="width:30%"></span></span></span><span class="pb-num">30%</span></li>
+    <li><span>Works with the sound off<span class="pb-bar"><span style="width:30%"></span></span></span><span class="pb-num">30%</span></li>
   </ul>
-  <p><span class="pb-chip pb-ok">75 or more: contact</span> <span class="pb-chip pb-warn">60 to 74: maybe</span> <span class="pb-chip pb-bad">Under 60: leave out</span> <span class="pb-muted">Any brand safety fail is a no.</span></p>
-  <details><summary>Why @makerjune is a Maybe</summary><p>Fit 92, views 88, safety 70. Two paid posts for a competitor in her last 30 lowered safety.</p></details>
+  <details><summary>How a post's score was worked out</summary><p>Each post scores on its own content against the brief. The scores rank posts, never the creators who made them.</p></details>
   <p class="pb-label">Sources</p>
   <ol class="pb-sources"><li id="src-1">Posts and creators Atlas holds for Brightside Toys, Aug 1 to Oct 28, 2026</li><li id="src-2">The brand's fee calculator</li></ol>
 </section>
@@ -740,9 +742,9 @@ it.
 
 ### 3.16 Score row
 
-**Holds:** one item in a ranked list: a thumbnail, what it is, a score bar out of 100, a verdict
-chip, and one note. Use it for ranked posts, ranked ad candidates, and the creators a slate left
-out.
+**Holds:** one piece of content in a ranked list: a thumbnail, what it is, a score bar out of 100,
+a verdict chip, and one note. Use it for ranked posts and ranked ad cuts. The score and the
+chip judge the content against its brief, never the creator who made it; never use it for people.
 
 - The score bar's width is the score. The verdict chip uses the status tokens; a verdict that is
   not a status (B-roll, Hook bank) uses `pb-flat`.
@@ -1024,30 +1026,29 @@ which elements stay the flow's own sections (section 6). "Adds" marks what the b
 the example lacked, so the rebuilt page passes a check the example did not.
 
 <!-- examples-map -->
-**I1, which creators to contact for a launch** (shortlist; the influencer manager reads it)
+**I1, what Atlas shows about each creator against a launch's criteria** (shortlist; the influencer manager reads it)
 
 | Example element | Block |
 | --------------- | ----- |
 | Brand, launch, audiences, and goal line; reader, scope, and as-of row | 3.1 |
 | Platform counts (one total in the example) | 3.2, adds the count per platform |
-| "49 creators reviewed. Contact 11 this week." and its takeaway | 3.3 |
-| Verdict tally: the bar, and the yes, maybe, and no columns with counts and reason chips | 3.3, tally |
-| Five actions in order, each with its week, creators, and facts | 3.6; the brand rule question in action 4 moves to 3.5, and the two questions in action 3 go on the Maybe cards they settle (3.7) |
-| Three things that shaped the verdict | 3.4, three cards |
-| The 11 to contact, by audience, with subtotals and the open slot | 3.7 with group headings |
-| Each card: avatar, scores, tags, why, proof, metrics, fee and its source, projection, watch line, three post thumbnails, contact route, score breakdown | 3.7: the creator card holds the creator; the verdict, fee, return, and settle question go in its details slot; the score breakdown goes in 3.11 |
-| Six maybes, each with "Ask first" or "Backup" | 3.7, a Maybe with its settle question |
-| The 32 left out, grouped by reason, with scores and why not | 3.16, one group per reason |
-| Fee against fit scatter, with its table toggle | The flow's own chart (section 6) |
-| What the 11 should return: the sign-ups calculator | The flow's own calculator (section 6); its default result shows in 3.7's expected return |
+| "49 creators reviewed" and its takeaway | 3.3; the page counts what was reviewed, never a "contact 11" the agent decided |
+| The example's yes, maybe, and no tally | Left out: a page never sorts people into calls (3.7) |
+| Five actions in order, each with its week, creators, and facts | 3.6; the brand rule question in action 4 moves to 3.5, and the questions to a creator become actions that ask them |
+| Three things that shaped the example's verdicts | 3.4, three cards about the content and the pool, never about one creator's worth |
+| The creators, by audience, with subtotals | 3.7 with group headings, in the order the person chose |
+| Each card: avatar, tags, proof, metrics, fee and its source, three post thumbnails, contact route | 3.7: the creator card holds the creator; the criteria, red lines, fee, and recorded decision go in its details slot. The example's scores, projection, watch line, and score breakdown are left out |
+| The example's maybes and the 32 left out | Left out: every creator reviewed is a 3.7 card with the same evidence |
+| Fee against fit scatter, with its table toggle | Left out: fit is not a number. A fee table by follower count may stay as the flow's own section (section 6) |
+| What the creators should return: the sign-ups calculator | The flow's own calculator (section 6), for the creators a person chose |
 | From offers to the first read: the launch clock | 3.17 |
 | "You keep" and "Atlas can draft next" | 3.5 and 3.13 |
 | What people are doing well: lift by what the post does, with example posts | 3.4, the headline insight, with its lift chart |
 | Where people get stuck: sentiment counts, numbered challenges, brands named | 3.4 with 3.18 for each quote; the brands-named chart is the flow's own (section 6) |
 | What this means for picking: reach concentration and market supply | 3.4 with a `pb-table` of the top posts |
 | What we look for: each check with its finding tag, the marks, and the bar | The flow's own section (section 6) |
-| Every creator against the checks, with score and call | The flow's own table (section 6), above the 3.7 grids |
-| How the verdict was made: the two scores, verdicts, weights, reach penalty, fees, brand post detection, corrections | 3.11 |
+| Every creator against the criteria: Met, Not met, or No data, with no score or call | The flow's own table (section 6), above the 3.7 grids |
+| How the evidence was gathered: the criteria, red lines, fees, brand post detection, corrections | 3.11, with no weights |
 | What's missing (not in the example) | 3.12, adds |
 | Source line | `artifact-standard.md` |
 
@@ -1121,8 +1122,8 @@ the example lacked, so the rebuilt page passes a check the example did not.
 | Section menu | Page layout |
 | Footer notes and source line | The flow's footer and `artifact-standard.md` |
 
-**P1, which creator posts to run as ads and how to cut them** (plan; paid social and creative read
-it)
+**P1, which creator posts to run as ads and how to cut them** (shortlist; paid social and creative
+read it)
 
 | Example element | Block |
 | --------------- | ----- |
@@ -1131,19 +1132,19 @@ it)
 | Key takeaway and the four recommendations | 3.3 for the answer and takeaway; the four items go in 3.6 |
 | Caveat on organic data and boosted views | 3.12 |
 | Scoring method: six criteria with weights, what 5 and 1 mean, score bands, the override | 3.11 |
-| How the 12 posts scored: thumbnail, handle, source, date, length, score bar, verdict, note | 3.16 |
+| How the 12 posts scored: thumbnail, handle, source, date, length, score bar, verdict, note | One evidence line of counts by verdict and path; the table goes in the chat summary |
 | How Atlas got there: posts considered, about the brand, videos, read frame by frame, scored, recommended | The flow's own strip (section 6) |
-| What Atlas learned: headline stat, claim, paragraph, chart, works and misses frame pair, "So Atlas recommends" | 3.4, a `pb-stat` line and one chart per learning; the frame pair is two `figure`s with a `pb-chip` each |
+| What Atlas learned: headline stat, claim, paragraph, chart, works and misses frame pair, "So Atlas recommends" | 3.4; only the first learning carries a chart, and the frame pair is words in the comparison (handle and timecode for each side) |
 | The posts Atlas recommends, found then briefed, each checked against every learning with a check mark or a "+" fix, and why it was picked; the held back with their scores | 3.8 per post; the checks are the flow's own list (section 6); held back in prose, counts only for a client |
-| Seconds to first product appearance chart | 3.4, the chart of whichever learning it proves |
-| Hook variant bars | The hook pattern table, the flow's own (section 6), in 3.11 |
+| Seconds to first product appearance chart | 3.4, the chart when the first learning is the one it proves; otherwise that learning gives it in words |
+| Hook variant bars | 3.11, one method note per leading pattern with its median score |
 | The five beat structure and the specs every cut shares | 3.9, structure strip and specs grid |
 | Six storyboards: badge, hook, handle, date, pattern, length, tests, stills or insert tiles, timecodes, duration bar, edit notes | 3.9 |
 | Test table: question, ads, judged on, hypothesis; Scale, Fix, and Stop cards; metric definitions | 3.15 |
-| Test weeks | 3.17 |
+| Test weeks | The dates on the next steps (3.6) |
 | Approvals and access needed, with when | 3.5 |
-| Rights for each candidate (prose in the example) | 3.10, adds a row per candidate with expiry |
-| Ratings matrix | 3.11, in `details` |
+| Rights for each candidate (prose in the example) | One evidence line per recommended candidate, with its source and expiry |
+| Ratings matrix | Not on the page: it goes in the chat summary |
 | Brief for the next creator round | 3.13, a draft on offer |
 | Data and scope note | 3.11 |
 | Two brand tabs on one page | One page per brand: the scope header names one brand, and the source line and "Prepared for" chip then match the brand on screen |
@@ -1172,7 +1173,7 @@ component the templates name is one block:
 | KPI tile | 3.24 |
 | Insight block | 3.4, with its chart as a stacked bar |
 | Action list | 3.6, each row with its source chip and the job Atlas can do it with |
-| Creator card | 3.7, the verdict and its reason, under the creator's handle line. A page that needs the full creator card (`creator-card.md`) still draws it as 3.7 says |
+| Creator card | 3.7, the summary, criteria, red lines, and recorded decision, under the creator's handle line. A page that needs the full creator card (`creator-card.md`) still draws it as 3.7 says |
 | Post card | 3.8 |
 | Verdict badge | 3.25 |
 | Gaps block | 3.12, with the confidence line |

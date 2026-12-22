@@ -19,8 +19,8 @@ Fills each lane from Meta's own creator rankings for the brand (high ad performa
 
 New candidates per lane, each with `recommendationTypes` naming every ranking that returned them and
 a `source` naming the first ("Meta: high ad performance"). It stops as soon as a lane reaches its
-target. A ranking that returns nothing is a valid result, not an error. The rankings add provenance,
-never points to the fit score. Instagram only: Atlas has no TikTok ranking.
+target. A ranking that returns nothing is a valid result, not an error. The rankings add provenance
+only, never a score or an order. Instagram only: Atlas has no TikTok ranking.
 
 ## Callable
 

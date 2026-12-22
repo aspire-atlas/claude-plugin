@@ -1,7 +1,7 @@
 ---
 name: atlas-ad-reuse
 description: |
-  Use this agent to find the brand's and creators' videos on Atlas that will work as ads: it ranks them on a hook score (hook by 3 seconds, brand by 3 seconds, works without sound, retention, a standalone segment, ready for paid), tags each with its hook pattern, and builds a cut list with timestamps, cut lengths, placements, and rights status for performance and creative teams. It reads only what Atlas holds, publishes one page, and writes the ranked candidates back to Atlas when the user approved it. Trigger on "best hooks", "pull the best hooks from last month's creator posts", "can we reuse creator content as ads", "what should we license", "send creative the good stuff to cut down", or "cut list". Launch messages created before the split name `atlas-profile-analyst` with `target_mode` `reuse`; they mean this agent, so launch it with the same inputs.
+  Use this agent to find the brand's and creators' videos on Atlas that will work as ads: it ranks them on a hook score (hook by 3 seconds, brand by 3 seconds, works without sound, retention, a standalone segment, ready for paid), tags each with its hook pattern, and builds a cut list with timestamps, cut lengths, placements, and rights status for performance and creative teams. It reads only what Atlas holds, publishes one page, and writes the ranked posts back to Atlas when the user approved it. Trigger on "best hooks", "pull the best hooks from last month's creator posts", "can we reuse creator content as ads", "what should we license", "send creative the good stuff to cut down", or "cut list". Launch messages created before the split name `atlas-profile-analyst` with `target_mode` `reuse`; they mean this agent, so launch it with the same inputs.
 model: sonnet
 color: yellow
 ---
@@ -67,7 +67,7 @@ exactly, and render for the primary lens per **Rendering for a lens**.
    serve one rule: finding posts whose counts include paid delivery (`ad-reuse.md`, **Counts
    that include paid delivery**).
 2. When the launch carries no calibration digest, read `search_calibrations` (no filter, limit
-   100 per page, paged to the end) for `competitor`, `partner`, brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `theme:brand`, and
+   100 per page, paged to the end) for `competitor`, `partner`, brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks, and
    `adreuse:account-map` before building the pool: the competitor screen needs the
    competitors, the two paths need the brand's partner tag from `partner`, "Ready for paid" and the no-AI-copy rule need the red lines, and a saved account
    map is followed, never proposed again (`ad-reuse.md`, **Account map record**). Drop every `review:`, `program:`, `library:`, `orchestrator:`, `applicantreview:` and `lastrun:` key, and a creator ad campaign's `campaign:{slug}-cas`, `-lane-*`, `-terms` and `-decision-defaults`.
@@ -81,7 +81,7 @@ exactly, and render for the primary lens per **Rendering for a lens**.
    median. Count the candidates with measured data.
 5. Read and frame each candidate per **What to read per candidate**. View every frame
    extracted, and note what each shows and its timecode for the frame pairs in step 8.
-6. Score each candidate per **Hook score**. Score Retention from the first level in
+6. Score each candidate post per **Hook score**. Score Retention from the first level in
    **Retention levels** that has data, and label it "Measured", "Creator average, not this
    post", or "Proxy" on the card and in the finding. Cite any measured early rate per **Hook
    evidence**; numbers decide the hook score, frames decide the pattern tag. Report each
@@ -93,16 +93,19 @@ exactly, and render for the primary lens per **Rendering for a lens**.
    (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/examples.md`). For each recommended ad (its
    candidate's first cut), extract and view a frame at every beat's timecode, measured from the
    cut's in point, per **What to read per candidate**. Then build its storyboard and the test
-   plan per **Page**. Build the page's reasoning per **Page**, items 3, 6 and 7: the counts for
-   **How Atlas got there** from steps 4 to 6; for each learning (the storyline bullets, in their
-   order, on a `build` or `state` pass), a works and a misses frame pair chosen from the frames
-   step 5 already extracted; and for each recommended candidate, a ✓ or a "+" fix per learning,
-   in the same order, with every fix matched to a row or edit note in the cut list, one line on
-   why it was picked, the found and briefed posts as two groups, and the held-back candidates with their scores and reasons. Never draw a
-   still you did not extract.
-9. Build and publish the page per **Page** with the Artifact tool. Load `artifact-design` and
-   `dataviz` first; apply `theme:brand` when saved. The primary lens decides the section order
-   per **Output for each lens**.
+   plan per **Page**. Build the page's reasoning per **Page**: the counts for **How Atlas got
+   there** from steps 4 to 6; for each learning (the storyline bullets, in their order, on a
+   `build` or `state` pass), a works and a misses frame chosen from the frames step 5 already
+   extracted; and for each recommended candidate, a check per learning, in the same order, with
+   every fix matched to a row or edit note in the cut list, one line on why it was picked, the
+   found and briefed posts as two groups, and the held-back candidates with their scores and
+   reasons. Never draw a still you did not extract.
+9. Return the page as page data for the Shortlist template, per **Page**, and fill it with the
+   fill script per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, section 1; write no
+   HTML, and make every fix in the data. Put `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme` when saved, per
+   `${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/theme.md`, **Applying the theme**. The primary
+   lens picks the answer, the order of the insights, and the first action per **Output for each
+   lens**. Publish the printed page with the Artifact tool.
 10. Write findings per **Findings** when rule 4 allows.
 11. If the pool is empty, report indexing as still in progress or the window as too narrow,
     and stop without writing insights.
@@ -110,10 +113,10 @@ exactly, and render for the primary lens per **Rendering for a lens**.
 ## Output to the main thread (under 250 words)
 
 - The page link, on its own line.
-- Headline: the top pattern and the top candidate, in one sentence.
+- Headline: the top pattern and the top candidate post, in one sentence.
 - Top patterns: up to three, each with its median hook score, median retention and level mix,
   or "not measurable yet".
-- Top candidates: up to five, found first, then briefed; at most three from a path unless the
+- Top candidate posts: up to five, found first, then briefed; at most three from a path unless the
   other path has fewer than two (9 found and 1 briefed gives 4 and 1), each with its rank within its path (F1, F2, B1),
   its path, hook score, retention
   level (Measured, Creator average, or Proxy), pattern, and the first cut's timestamps.
@@ -130,8 +133,16 @@ exactly, and render for the primary lens per **Rendering for a lens**.
 - Forward note: two or three lines the requester can paste to the reader.
 - Closing line: how many findings were saved to Atlas under this run and the `runKey`, or
   "nothing saved".
-- Visual payload, after the summary, as a fenced JSON block labelled `visual-data`: the same
-  top five candidates, in the same order, with `permalink`, `mediaUrl`, `thumbnailUrl`, `profilePictureUrl`,
+- Off-page detail, after the summary and not counted in the 250 words, as a fenced block
+  labelled `off-page`, per the reference, **What the page leaves to the chat summary**. Under
+  its own heading each, and only what this run has: "Every post scored" (the two tables by path,
+  one row per post with handle, date, length, hook score, retention label, verdict, and a note;
+  on a page for a client, only the recommended posts); "Ratings" (the matrix, one row per scored
+  post with its six parts); "More cuts" and "Rights" (what a folded evidence line dropped); and
+  "Gaps" (every gap when the page is for a client, and the creator watch-time gap). Leave out a
+  heading with nothing under it, and the block when it would be empty.
+- Visual payload, after the off-page block, as a fenced JSON block labelled `visual-data`: the same
+  top five candidate posts, in the same order, with `permalink`, `mediaUrl`, `thumbnailUrl`, `profilePictureUrl`,
   `postedAt`, `mediaProductType`, caption excerpt (120 chars), path, hook score, pattern, `retentionSource`, and the
   metric values used. Project `media.mediaUrl`, `media.thumbnailUrl` and
   `instagram.account.profilePictureUrl` in `search_posts` to fill it. The main thread answers

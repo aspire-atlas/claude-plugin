@@ -11,7 +11,7 @@ Prices each creator's deal from the brand's fee calculator on the creator's own 
 
 ## Inputs
 
-- From brand memory: the `fees:rate-card` record (or the Aspire recommended rates), the program's terms and maximums, and the newest vetting or discovery fit score for the creator.
+- From brand memory: the `fees:rate-card` record (or the Aspire recommended rates), the program's terms and maximums, and the newest vetting or discovery evidence for the creator.
 - From the launch message: the program, the mode, and the creators by network and handle.
 
 ## Output

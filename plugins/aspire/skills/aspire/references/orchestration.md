@@ -116,6 +116,8 @@ taking Save's slot first and then folding Scope into Heard's free text ("Instagr
 messages at most before it builds, after the **Prompt coach** when it runs. Never ask again what
 this reply or the coach settled, never in plain text, and never in an unattended run.
 
+The **CAS pitch**'s confirm round is its setup reply and storyline.
+
 ### Before the questions
 
 Up to five plain lines open the message, before the picker: statements, never questions, with no
@@ -159,7 +161,7 @@ heading, table, bold, or tool, record, or agent name.
 
    With no row: "This run asks you to approve nothing." The line only announces; each approval is
    still asked when due (**7**). The first time in a session, add "Claude itself may also ask to let
-   Atlas's tools run" (SKILL.md, **1.6 Always allow Atlas tools**).
+   Atlas's tools run" (SKILL.md, **1.6 Tools a scheduled run needs**).
 
 A proposal the line did not name gets one line before its question ("One more approval than I
 listed: …") and an Adjustments row (**9**). A second setup call for the same request, and a
@@ -260,14 +262,14 @@ code.
 
 | Code | Question | Default reader | Agent | Status |
 | ---- | -------- | -------------- | ----- | ------ |
-| I1 | Which creators should we contact for this launch, and why? | `team` | `atlas-creator-discovery`, then `atlas-creator-vetting` | Ready |
+| I1 | What does Atlas show about each creator against the launch criteria? | `team` | `atlas-creator-discovery`, then `atlas-creator-vetting` | Ready |
 | I2 | Should we work with @handle, and what would it cost? | `team` | `atlas-creator-profile` | Ready |
 | I3 | A senior leader wants this creator. I need a point of view on why not. | `leadership` (the leader who asked) | `atlas-creator-profile`, then `atlas-creator-vetting` | Ready |
-| I4 | Send the holiday brief to our top 20 creators. | `campaign` (the creators read the messages) | `atlas-creator-brief`, then `atlas-creator-outreach` | Ready |
+| I4 | Send the holiday brief to the 20 creators on our holiday list. | `campaign` (the creators read the messages) | `atlas-creator-brief`, then `atlas-creator-outreach` | Ready |
 | I5 | Which of the creators we seeded actually posted? | `team` | `atlas-deliverable-tracker` | Ready |
 | I6 | How did the program do this quarter? Keep, grow, or cut? | `leadership` | `atlas-quarterly-signal` | Ready |
 | I11 | How is the program doing this month, and what should I change? | `team` | `atlas-program-dashboard` | Ready |
-| I12 | Which affiliates are driving sales, and what do we owe in commission? | `team` | `atlas-affiliate-manager` | Ready |
+| I12 | What does each affiliate code sell, and what do we owe in commission? | `team` | `atlas-affiliate-manager` | Ready |
 | I13 | Which creators on this slate talk to camera? | `team` | `atlas-camera-screen` | Ready |
 | P1 | Which creator posts should we run as ads, and how do we cut them? | `performance`, then `creative` | `atlas-ad-reuse` | Ready |
 | P2 | There's profanity in this video. Can it run on paid? | `performance` | `atlas-post-analysis` | Ready |
@@ -275,7 +277,7 @@ code.
 | P4 | Cast creators into a partnership ads plan. | `leadership` (the budget owner) | `atlas-ppa-pitch` | Ready |
 | P5 | What would 50K, 100K or 200K buy on YouTube? | `leadership` | None | Waiting on a connected Meta ad account |
 | P6 | The campaign softened. Is it the creative or the setup? | `growth` | None | Waiting on a connected Meta ad account |
-| P7 | Pitch a creator ad campaign for {brand} from one prompt. | `leadership` (the client's budget owner) | None | Waiting on the creator ad pitch deck |
+| P7 | Pitch a creator ad campaign for {brand} from one prompt. | `leadership` (the client's budget owner) | `atlas-cas-pitch` | Ready |
 | P8 | Build the creative packet for {brand}'s campaign. | `campaign` | None | Waiting on the creative packet |
 | P9 | Start a creator ad campaign for {brand}. | `team` | None | Waiting on the campaign intake and kickoff |
 | P10 | What does each cut test, and what needs fixing before spend? | `team` | `atlas-cas-creative-review` | Ready |
@@ -364,7 +366,7 @@ thread acts on.
 ```result-packet
 {"runId": "{from the launch block, or the one Atlas returned}", "agent": "{agent name}",
  "question": "{code, or null}", "reader": "{primary lens}",
- "page": "{link, the file's path, or null}",
+ "page": "{link, the file's path, or null}", "file": null,
  "findings": [{"text": "{one line}", "evidence": "{post link, figure, or record key}",
                "kind": "observation", "confidence": "high"}],
  "proposals": [{"id": "p1", "what": "{one line}", "level": "write",
@@ -416,11 +418,12 @@ below, never from what an agent's prompt says it may do.
 
 | Agent | Level | What reaches it |
 | ----- | ----- | --------------- |
-| `atlas-ad-reuse` | write | Saves the ranked candidates |
+| `atlas-ad-reuse` | write | Saves the ranked posts |
 | `atlas-affiliate-manager` | send | Creates discount codes in a connected store |
 | `atlas-camera-screen` | write | Saves each read on the creator's discovery finding |
 | `atlas-campaign-orchestrator` | read | Ranks next actions; writes nothing |
 | `atlas-cas-creative-review` | write | Saves the baseline; comments on cuts |
+| `atlas-cas-pitch` | write | Saves the pitch |
 | `atlas-content-library` | write | Saves the library's records |
 | `atlas-content-review` | write | Saves findings and review lessons |
 | `atlas-content-sourcing` | write | Saves rights requests and asset requests as drafts |
@@ -436,6 +439,7 @@ below, never from what an agent's prompt says it may do.
 | `atlas-post-analysis` | spend | Refetches the post |
 | `atlas-ppa-pitch` | write | Saves the pitch |
 | `atlas-product-fulfillment` | send | Places orders in a connected store |
+| `atlas-product-truth` | read | Reads the brand's product pages; saves nothing |
 | `atlas-profile-analyst` | spend | Refreshes a public handle the person named |
 | `atlas-program-dashboard` | write | Saves the weekly snapshot |
 | `atlas-program-ledger` | write | Records invoices and payments; never pays |
@@ -477,11 +481,7 @@ approvals. Unattended runs confirm nothing; the rest waits for an interactive se
 
 ## 8. Several questions at once
 
-Several questions in one message: map each to a code and run up to three agents in parallel, a
-fourth waiting for one to return. One setup reply covers all (Heard states each on its own line);
-each launches with its own block. Where a line would say "this question", name it in a few words
-("as you prefer for the ads question"). Codes that share an agent or depend on each other (**3**)
-run in turn, and two runs never write the same record (**Running agents**, step 5).
+When one message holds several questions, read **Several questions at once**.
 
 ## 9. The run log
 

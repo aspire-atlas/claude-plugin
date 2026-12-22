@@ -109,7 +109,7 @@ passes.
 2. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`,
    `brand:business-context`, the `voice_and_content_ops` brand fact, `guideline:voice`,
    brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `competitor`, `partner`, every `creator:*` record,
-   `fees:rate-card`, and `theme:brand`. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `campaign:` keys.
+   `fees:rate-card`, and `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `campaign:` keys.
    Parse every JSON body with a JSON parser. Resolve today as the shell date in the cadence
    timezone (`TZ=<tz> date +%F`), or the user's when there is no cadence.
 3. Take field paths from `atlas-search.md`; call a `list_*_search_fields` census only for a path it does
@@ -145,7 +145,7 @@ passes.
    one, and the No reply `roster` moves O1 named, one `append_insights` call per batch of 25.
    "Show them here only": write nothing and say so.
 9. **Build the page** per **The page** (load `artifact-design`, and `dataviz` for the charts;
-   apply `theme:brand` per `theme.md`, **Applying the theme**; draw creators per
+   apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per `theme.md`, **Applying the theme**; draw creators per
    `creator-card.md`, page profile) and publish it with the Artifact tool, to the link in the
    newest `page` finding with key `outreach` when one exists. On a first publish, write the
    `page` finding per **State written to Atlas**, in the same call as the run's approved writes

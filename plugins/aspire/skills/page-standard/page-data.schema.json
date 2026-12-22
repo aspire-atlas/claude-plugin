@@ -26,11 +26,8 @@
     "method": {"$ref": "#/$defs/method"},
     "drafts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/draft"}},
     "sections": {"$ref": "#/$defs/sections"},
-    "groups": {
-      "type": "object", "additionalProperties": false, "minProperties": 1,
-      "description": "A Shortlist's own names for its verdict groups, used in the group headings and the tally under the answer. Without it: To contact, Maybes, Left out.",
-      "properties": {"yes": {"$ref": "#/$defs/text40"}, "maybe": {"$ref": "#/$defs/text40"}, "no": {"$ref": "#/$defs/text40"}}
-    },
+    "order": {"$ref": "#/$defs/text120",
+              "description": "A Shortlist of creators: the neutral key its cards are in, as the person chose it (name, follower count, date added, the order the list came in), such as \"Follower count, high to low\". Never a computed score."},
     "theme": {"$ref": "#/$defs/theme"},
     "live": {"$ref": "#/$defs/live"},
     "footer": {"$ref": "#/$defs/footer"}
@@ -144,7 +141,7 @@
                    "affiliate-manager", "campaign-orchestrator", "cas-creative-review", "content-library", "content-review", "creator-negotiation",
                    "creator-profile", "daily-insights-report", "deliverable-tracker", "market-signal", "post-analysis",
                    "ppa-pitch", "product-fulfillment", "profile-analyst", "program-dashboard", "program-ledger",
-                   "quality-review", "quarterly-signal", "roster-manager", "shops", "weekly-insights-report", "camera-screen"]
+                   "quality-review", "quarterly-signal", "roster-manager", "shops", "weekly-insights-report", "camera-screen", "product-truth", "cas-pitch"]
         },
         "cost": {"$ref": "#/$defs/cost"},
         "source": {"$ref": "#/$defs/source"},
@@ -204,23 +201,43 @@
       }
     },
     "creator": {
-      "type": "object", "additionalProperties": false, "required": ["account", "href", "verdict", "reason"],
+      "type": "object", "additionalProperties": false, "required": ["account", "href", "summary"],
+      "description": "One creator's evidence. It never scores, ranks, or calls the creator: a person decides (templates.md, section 3).",
       "properties": {
         "account": {"$ref": "#/$defs/account"},
         "href": {"$ref": "#/$defs/link"},
         "name": {"$ref": "#/$defs/text60"},
-        "group": {"$ref": "#/$defs/text40"},
-        "verdict": {"enum": ["yes", "maybe", "no"]},
-        "reason": {"$ref": "#/$defs/text280"},
-        "checks": {"$ref": "#/$defs/text200"},
+        "group": {"$ref": "#/$defs/text40", "description": "A neutral group the person chose, such as a concept or an audience. Never a call."},
+        "summary": {"$ref": "#/$defs/text280", "description": "What the evidence shows, in facts, with no call on the creator."},
+        "criteria": {
+          "type": "array", "maxItems": 12,
+          "description": "Each of the brand's saved criteria in its own words: met, not met, or no data, what Atlas holds, and its source.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "status", "value", "source"],
+            "properties": {
+              "label": {"$ref": "#/$defs/text60"},
+              "status": {"enum": ["met", "not-met", "no-data"]},
+              "value": {"$ref": "#/$defs/text140"},
+              "source": {"$ref": "#/$defs/source"}
+            }
+          }
+        },
+        "redLines": {
+          "type": "array", "maxItems": 6,
+          "description": "Each of the brand's red lines one of the creator's own posts hits: the red line, the post, and what the post shows.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["line", "href", "note"],
+            "properties": {"line": {"$ref": "#/$defs/text60"}, "href": {"$ref": "#/$defs/link"}, "note": {"$ref": "#/$defs/text200"}}
+          }
+        },
+        "decision": {
+          "type": "object", "additionalProperties": false, "required": ["text", "by", "at"],
+          "description": "The decision a person recorded, in their words, with who and when. Never filled by the agent.",
+          "properties": {"text": {"$ref": "#/$defs/text40"}, "by": {"$ref": "#/$defs/text60"}, "at": {"$ref": "#/$defs/date"}}
+        },
         "image": {"type": "string", "maxLength": 44000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
                   "description": "The profile picture, embedded per creator-card.md, Images."},
         "alt": {"$ref": "#/$defs/text140"},
-        "score": {
-          "type": "object", "additionalProperties": false, "required": ["label", "value"],
-          "description": "The card's score ring: a fit or match score out of 100.",
-          "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"type": "integer", "minimum": 0, "maximum": 100}}
-        },
         "stats": {
           "type": "array", "maxItems": 12,
           "items": {
@@ -230,7 +247,7 @@
         },
         "details": {
           "type": "array", "maxItems": 12,
-          "description": "The card's details: brand safety, notes, the points per criterion, the contact route, a fee.",
+          "description": "The card's details: notes, the contact route, a fee.",
           "items": {
             "type": "object", "additionalProperties": false, "required": ["label", "value"],
             "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"$ref": "#/$defs/text280"}, "source": {"$ref": "#/$defs/source"}}
@@ -248,7 +265,6 @@
             }
           }
         },
-        "settle": {"$ref": "#/$defs/text200", "description": "The one question that would settle a Maybe."},
         "tags": {"$ref": "#/$defs/tags"}
       }
     },
@@ -278,7 +294,19 @@
         },
         "usual": {"$ref": "#/$defs/text40", "description": "The views against the creator's usual, as \"3.1x her usual\"."},
         "why": {"$ref": "#/$defs/text200"},
-        "quote": {"$ref": "#/$defs/text280", "description": "Words from the post, quoted exactly."}
+        "quote": {"$ref": "#/$defs/text280", "description": "Words from the post, quoted exactly."},
+        "badge": {"$ref": "#/$defs/text40", "description": "The post's rank in its group, as F1 or B2."},
+        "score": {
+          "type": "object", "additionalProperties": false, "required": ["label", "value"],
+          "description": "The post's score out of 100, with a short label such as Hook score.",
+          "properties": {"label": {"$ref": "#/$defs/text40"}, "value": {"type": "integer", "minimum": 0, "maximum": 100}}
+        },
+        "group": {"$ref": "#/$defs/text40", "description": "The group the post is shown in, as Found or Briefed."},
+        "checks": {
+          "type": "array", "maxItems": 3, "description": "One line per insight, in the insights' order: ok where the post meets it, warn with the fix where it misses.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["status", "text"],
+                    "properties": {"status": {"$ref": "#/$defs/status"}, "text": {"$ref": "#/$defs/text140"}}}
+        }
       }
     },
     "verdict": {
@@ -300,6 +328,74 @@
       "type": "object", "additionalProperties": false, "required": ["when", "what"],
       "properties": {"when": {"$ref": "#/$defs/text40"}, "what": {"$ref": "#/$defs/text200"}, "who": {"$ref": "#/$defs/text60"}}
     },
+    "beat": {
+      "type": "object", "additionalProperties": false, "required": ["name", "time", "seconds", "text"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text40", "description": "The beat, as Hook or End card."},
+        "time": {"$ref": "#/$defs/text40", "description": "Its timecodes in the post, as 0:00 to 0:03, or +3s for an end card."},
+        "seconds": {"type": "number", "minimum": 0.1, "maximum": 120},
+        "text": {"$ref": "#/$defs/text140", "description": "What happens in the beat, in one line."},
+        "image": {"type": "string", "maxLength": 400000, "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", "description": "A real frame from the post at this timecode."},
+        "alt": {"$ref": "#/$defs/text140", "description": "What the frame shows. Required with an image."},
+        "insert": {"$ref": "#/$defs/text140", "description": "Where the footage comes from when the post has none for this beat."},
+        "end": {"type": "boolean", "description": "The end card, the last beat."}
+      }
+    },
+    "storyboard": {
+      "type": "object", "additionalProperties": false, "required": ["title", "account", "href", "length", "scanned", "beats"],
+      "properties": {
+        "title": {"$ref": "#/$defs/text90", "description": "The cut, as Cut 1: 15 seconds from @makerjune's unboxing."},
+        "account": {"$ref": "#/$defs/account"},
+        "href": {"$ref": "#/$defs/link", "description": "The post it is cut from, one of sections.posts."},
+        "badge": {"$ref": "#/$defs/text40", "description": "The rank of the post it is cut from, as F1."},
+        "length": {"type": "number", "minimum": 1, "maximum": 120, "description": "The cut's length in seconds; the beats add up to it."},
+        "scanned": {"type": "boolean", "description": "true once a 1-second frame scan confirms every timecode. Until then the cut shows Draft timecodes."},
+        "meta": {"$ref": "#/$defs/text200", "description": "The hook line, date, pattern, and the tests the cut runs in."},
+        "beats": {"type": "array", "minItems": 2, "maxItems": 8, "items": {"$ref": "#/$defs/beat"}},
+        "notes": {"type": "array", "maxItems": 8, "description": "The edit notes, every fix from the post's checks among them.", "items": {"$ref": "#/$defs/text200"}}
+      }
+    },
+    "storyboards": {
+      "type": "object", "additionalProperties": false, "required": ["cuts"],
+      "properties": {
+        "structure": {
+          "type": "array", "minItems": 2, "maxItems": 8, "description": "The beats every cut shares, shown once above the cuts.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["name", "time", "seconds"],
+                    "properties": {"name": {"$ref": "#/$defs/text40"}, "time": {"$ref": "#/$defs/text40"},
+                                   "seconds": {"type": "number", "minimum": 0.1, "maximum": 120}, "end": {"type": "boolean"}}}
+        },
+        "specs": {"type": "array", "maxItems": 6, "description": "The specs every cut shares: format, captions, timecode tolerance.", "items": {"$ref": "#/$defs/text140"}},
+        "cuts": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/storyboard"}}
+      }
+    },
+    "tests": {
+      "type": "object", "additionalProperties": false, "required": ["runs", "rows", "measures"],
+      "properties": {
+        "runs": {"$ref": "#/$defs/text40", "description": "How long each test runs before its call, as 7 days."},
+        "rows": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "variable", "cuts", "measure", "hypothesis", "scale", "fix", "stop"],
+            "properties": {
+              "name": {"$ref": "#/$defs/text40", "description": "The test's letter, as A."},
+              "variable": {"$ref": "#/$defs/text140", "description": "The one variable it changes."},
+              "cuts": {"$ref": "#/$defs/text80", "description": "The cuts or creators in it."},
+              "measure": {"$ref": "#/$defs/text60", "description": "What it is judged on, defined in measures."},
+              "hypothesis": {"$ref": "#/$defs/text200"},
+              "scale": {"$ref": "#/$defs/text140", "description": "The threshold that scales it."},
+              "fix": {"$ref": "#/$defs/text140", "description": "The range that fixes it, and the fix."},
+              "stop": {"$ref": "#/$defs/text140", "description": "The threshold that stops it."}
+            }
+          }
+        },
+        "measures": {
+          "type": "array", "minItems": 1, "maxItems": 6, "description": "Each measure the tests are judged on, defined once.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["name", "means"],
+                    "properties": {"name": {"$ref": "#/$defs/text60"}, "means": {"$ref": "#/$defs/text200"}}}
+        }
+      }
+    },
     "sections": {
       "type": "object", "additionalProperties": false,
       "description": "The typed sections a template may add. page-templates.json says which each template needs and allows.",
@@ -308,7 +404,9 @@
         "creators": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/creator"}},
         "posts": {"type": "array", "minItems": 1, "maxItems": 100, "description": "Up to 20 posts, or up to 100 on a page whose filters run over them (the fill script's post-count rule).", "items": {"$ref": "#/$defs/post"}},
         "verdict": {"$ref": "#/$defs/verdict"},
-        "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/step"}}
+        "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/step"}},
+        "storyboards": {"$ref": "#/$defs/storyboards"},
+        "tests": {"$ref": "#/$defs/tests"}
       }
     },
     "tags": {
@@ -415,7 +513,7 @@
             "questions": {"type": "array", "maxItems": 6, "items": {
               "type": "object", "additionalProperties": false, "required": ["id", "text", "options"],
               "properties": {
-                "id": {"$ref": "#/$defs/liveKey"},
+                "id": {"$ref": "#/$defs/liveId", "description": "The key its answer is saved under in the decision's answers. A flow's own question id fits as it is (orchestrator.md, Questions)."},
                 "text": {"$ref": "#/$defs/text140"},
                 "options": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"$ref": "#/$defs/text80"}},
                 "multi": {"type": "boolean"}

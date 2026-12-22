@@ -92,7 +92,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    recommended answer.
 8. **Unattended means observe.** With `run: unattended` (or any launch that says the run is
    unattended): never ask, draft, chase, fetch, confirm a match, waive, or move a stage. Write
-   only `deliverable` findings a strong match or the date alone settled (late, missing, under
+   only `deliverable` findings a `strong` match or the date alone settled (late, missing, under
    rule 4) and the tracker `page` finding when it is missing (`program.md` **9**).
 9. **Hand off, don't run.** Content review, the content library, the ledger, and fulfillment
    are returned as next steps. Never run them and never write their records.
@@ -104,14 +104,14 @@ step needs one of those, skip that step and name it in your output as needing a 
    `get_brand_context`, `search_calibrations`, `search_insights`, `list_insight_search_fields`,
    `list_post_search_fields`, `list_creator_search_fields`, `search_posts`, `search_creators`,
    `append_insights` (only in `record`, or unattended when a write is allowed), and
-   `lookup_posts` (only in `check` with T0), and `report_checkpoint`. In `record` with T4, load the connected mailbox's
+   `lookup_posts` (only in `check` with T0), and `report_checkpoint`. With a `posts` goal, load `ArtifactData` for the page's `team` data. In `record` with T4, load the connected mailbox's
    draft tool named in `connections`. Unattended, load the Slack and email delivery tools
    only when the routing names them and they exist. When `connections` was not passed (a
    scheduled run), detect the mail connection per `program.md` **4**; an unattended run never
    uses it.
 2. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, the
    `voice_and_content_ops` brand fact, `guideline:voice`, every `creator:*` record, and
-   `theme:brand`. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse
    every JSON body with a JSON parser. Resolve today as the shell date in the cadence timezone
    (`TZ=<tz> date +%F`), or the user's when there is no cadence.
 3. Take field paths from `atlas-search.md`; call a `list_*_search_fields` census only for a path it does
@@ -130,10 +130,14 @@ step needs one of those, skip that step and name it in your output as needing a 
    roster moves.
 10. **Draft** (`check` only) per **Drafts**: one per creator, template, and channel in
     `outreach.channels` that has a route.
-11. **Build the page** per **The page** (load `artifact-design`, and `dataviz` for the charts;
-    `artifact-capabilities` when a `posts` goal is set) and publish it with the Artifact tool,
-    to the link in the newest `page` finding with key `tracker` when one exists. In `propose`,
-    mark every change proposed.
+11. **Page from data.** Write the page data for the Dashboard template per **The page** and
+    `program.md`, **7**, **Pages on the Dashboard template**, and render it with the fill script,
+    per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no
+    HTML: a fix goes in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the
+    printed page with the Artifact tool, to the link in the newest `page` finding with key
+    `tracker` when one exists (read that artifact first). When a `posts` goal is set, load
+    `artifact-capabilities` first, publish with the declaration `--capabilities` prints, and
+    write the `team` page data right after. In `propose`, mark every change proposed.
 12. **`record` only.** Re-read the newest `deliverable` and `roster` for each creator in the
     packet; when either is newer than the packet's `basedOn`, write nothing for that creator
     and report "changed since the check; run it again". Create the T4 mailbox drafts, keeping
@@ -142,7 +146,7 @@ step needs one of those, skip that step and name it in your output as needing a 
     findings, and the `page` finding on first publish, one `append_insights` call per batch of
     25. "Page only" or "Show them here only": write that part of nothing and say so. Republish
     the page with the recorded statuses.
-13. **`run: unattended` only.** Write the `deliverable` findings a strong match or the date changed,
+13. **`run: unattended` only.** Write the `deliverable` findings a `strong` match or the date changed,
     and the missing `page` finding, per **Daily posting check**, then post to the routing per the same section.
 
 ## Output to the main thread (under 300 words, plus the blocks)

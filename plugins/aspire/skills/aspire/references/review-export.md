@@ -52,8 +52,8 @@ review's applicants**, step 4 lists (`email`, `First Name`, `Last Name`, `Instag
 column with nothing in it may be left out. Every value is text. `Tags`, `Groups`, and `Projects`
 may be a list instead, or text with its items split by `|`: either way the snippet removes any `|`
 or `,` from each item and joins them with `|`.
-`Decision` is `Approve`, `Maybe`, `Reject`, or empty; its key in the rows is always `Decision`,
-whatever `vetting-column.txt` names the column.
+`Decision` is the team's own decision, `Approve`, `Maybe`, `Reject`, or empty, never anything Atlas
+worked out; its key in the rows is always `Decision`, whatever `vetting-column.txt` names the column.
 
 The snippet never trusts a value to be safe: it turns line breaks into spaces, trims each cell, and
 puts a `'` in front of a cell that starts with `=`, `+`, `-`, `@`, or a tab, so no spreadsheet runs

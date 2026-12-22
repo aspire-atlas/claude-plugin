@@ -50,7 +50,7 @@
   "insights": [
     {
       "text": "The one counter is for the two strongest videos without ad rights.",
-      "evidence": "@weekendbuilds' Reels score 84 and 79 for ad readiness; she asked USD 450 for both.",
+      "evidence": "The Oct 11 and Oct 19 Reels score 84 and 79 for ad readiness; the counter asks USD 450 for both.",
       "comparison": "USD 300 was offered, and the library's median ad readiness is 68",
       "so": "Decide the counter this week; both videos could run in December.",
       "source": "Atlas",
@@ -180,7 +180,8 @@
     "notes": [
       "Fees come from your usage fees, or from the number you gave. A fee shown as offered or agreed is on the request itself.",
       "A post the creator's deal already covers is never requested. It is named on the creator's card as left out.",
-      "Rights shown are what your records say. The signed agreement decides paid use."
+      "Rights shown are what your records say. The signed agreement decides paid use.",
+      "Cards are in the order of what each request waits on (countered, requested, wanted, asset requests, granted, declined), then handle A to Z. No creator is scored or ranked."
     ]
   },
   "drafts": [
@@ -225,8 +226,7 @@
         "href": "https://www.instagram.com/weekendbuilds/",
         "name": "Dana Cole",
         "group": "Countered",
-        "verdict": "maybe",
-        "reason": "Your call: she countered the paid usage request for 2 Reels with USD 450, above the USD 300 offered.",
+        "summary": "She countered the paid usage request for 2 Reels with USD 450, above the USD 300 offered; the answer is yours, under Decisions.",
         "details": [
           {
             "label": "Request",
@@ -247,16 +247,14 @@
         "tags": [
           {"facet": "status", "value": "Countered"},
           {"facet": "status", "value": "Needs your call"}
-        ],
-        "settle": "Accept USD 450, counter at USD 375, or let it go? Your usage fees allow up to the saved maximum."
+        ]
       },
       {
         "account": "instagram:littleengineers",
         "href": "https://www.instagram.com/littleengineers/",
         "name": "Ana Ruiz",
         "group": "Requested",
-        "verdict": "maybe",
-        "reason": "Waiting 19 days for an answer on paid usage for 1 Reel; one follow-up has gone.",
+        "summary": "Waiting 19 days for an answer on paid usage for 1 Reel; one follow-up has gone.",
         "details": [
           {
             "label": "Request",
@@ -279,63 +277,6 @@
           {"facet": "ends", "value": "Within 30 days"},
           {"facet": "ends", "value": "Within 60 days"},
           {"facet": "ends", "value": "Within 90 days"}
-        ],
-        "settle": "Follow up once more on Nov 25, or close the request?"
-      },
-      {
-        "account": "tiktok:marblemom",
-        "href": "https://www.tiktok.com/@marblemom",
-        "name": "Jo Reyes",
-        "group": "Granted",
-        "verdict": "yes",
-        "reason": "Granted by DM on Nov 18: organic repost of 1 video, on Instagram and TikTok, with no end date.",
-        "details": [
-          {
-            "label": "Grant",
-            "value": "Organic repost, Instagram and TikTok, no end date, no fee. Proof: TikTok DM, Nov 18",
-            "source": "Atlas"
-          },
-          {
-            "label": "In writing",
-            "value": "Get this in writing: a DM is on record, an email is not",
-            "source": "Our read"
-          }
-        ],
-        "tags": [
-          {"facet": "status", "value": "Granted"},
-          {"facet": "status", "value": "Get this in writing"}
-        ]
-      },
-      {
-        "account": "instagram:buildwithmaya",
-        "href": "https://www.instagram.com/buildwithmaya/",
-        "name": "Maya Ortiz",
-        "group": "Granted",
-        "verdict": "yes",
-        "reason": "Paid usage for 1 Reel ends Dec 5. Renew: it is the highest-scoring video in the library.",
-        "details": [
-          {
-            "label": "Grant",
-            "value": "Paid usage on Meta ads, 90 days, until Dec 5, 2026. Proof: email reply, Sep 6",
-            "source": "Atlas"
-          },
-          {
-            "label": "Renewal",
-            "value": "Renew for 90 days at USD 300, the fee she agreed in September. Proposed",
-            "source": "Brand memory"
-          },
-          {
-            "label": "Post",
-            "value": "Reel of Oct 8, ad readiness 86",
-            "source": "Atlas"
-          }
-        ],
-        "tags": [
-          {"facet": "status", "value": "Granted"},
-          {"facet": "status", "value": "Renewal proposed"},
-          {"facet": "ends", "value": "Within 30 days"},
-          {"facet": "ends", "value": "Within 60 days"},
-          {"facet": "ends", "value": "Within 90 days"}
         ]
       },
       {
@@ -343,8 +284,7 @@
         "href": "https://www.tiktok.com/@playroomnotes",
         "name": "Lee Park",
         "group": "Asset request",
-        "verdict": "maybe",
-        "reason": "Asked for 2 new Gear garden videos, due Dec 9; she has agreed and the product has shipped.",
+        "summary": "Asked for 2 new Gear garden videos, due Dec 9; she has agreed and the product has shipped.",
         "details": [
           {
             "label": "Asked for",
@@ -362,8 +302,57 @@
             "source": "Brand memory"
           }
         ],
-        "tags": [{"facet": "status", "value": "Asset request"}],
-        "settle": "Nothing to settle until Dec 9; the videos are checked when they arrive."
+        "tags": [{"facet": "status", "value": "Asset request"}]
+      },
+      {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "name": "Maya Ortiz",
+        "group": "Granted",
+        "summary": "Paid usage for 1 Reel ends Dec 5; a 90-day renewal at the fee she agreed in September is proposed, for your decision.",
+        "details": [
+          {
+            "label": "Grant",
+            "value": "Paid usage on Meta ads, 90 days, until Dec 5, 2026. Proof: email reply, Sep 6",
+            "source": "Atlas"
+          },
+          {
+            "label": "Renewal",
+            "value": "Proposed: renew for 90 days at USD 300, the fee she agreed in September",
+            "source": "Brand memory"
+          },
+          {"label": "Post", "value": "Reel of Oct 8, ad readiness 86", "source": "Atlas"}
+        ],
+        "tags": [
+          {"facet": "status", "value": "Granted"},
+          {"facet": "status", "value": "Renewal proposed"},
+          {"facet": "ends", "value": "Within 30 days"},
+          {"facet": "ends", "value": "Within 60 days"},
+          {"facet": "ends", "value": "Within 90 days"}
+        ]
+      },
+      {
+        "account": "tiktok:marblemom",
+        "href": "https://www.tiktok.com/@marblemom",
+        "name": "Jo Reyes",
+        "group": "Granted",
+        "summary": "Granted by DM on Nov 18: organic repost of 1 video, on Instagram and TikTok, with no end date.",
+        "details": [
+          {
+            "label": "Grant",
+            "value": "Organic repost, Instagram and TikTok, no end date, no fee. Proof: TikTok DM, Nov 18",
+            "source": "Atlas"
+          },
+          {
+            "label": "In writing",
+            "value": "Get this in writing: a DM is on record, an email is not",
+            "source": "Our read"
+          }
+        ],
+        "tags": [
+          {"facet": "status", "value": "Granted"},
+          {"facet": "status", "value": "Get this in writing"}
+        ]
       }
     ],
     "steps": [
