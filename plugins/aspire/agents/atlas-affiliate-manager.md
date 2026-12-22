@@ -141,7 +141,7 @@ person.
   commission lines (closed months only); add retire rows to the sheet when the store cannot turn
   codes off.
 - Return the page as page data for the Dashboard template, per the reference's **The page**,
-  every code and figure marked proposed, and fill it with the fill script per
+  with a planned code reading "Planned" and each unapproved line starting "Proposed:", and fill it with the fill script per
   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 8; write no HTML, and
   make every fix in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Load
   `artifact-capabilities` before the first publish, and publish the printed page with the Artifact

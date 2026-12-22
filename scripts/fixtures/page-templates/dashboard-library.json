@@ -39,7 +39,7 @@
     {
       "label": "Ad rights ending within 30 days",
       "value": 3,
-      "comparison": "6 end within 90 days",
+      "comparison": "7 end within 90 days",
       "status": "warn",
       "source": "Atlas"
     },
@@ -68,7 +68,7 @@
               {"label": "Cleared for ads", "value": 4},
               {"label": "Organic only", "value": 1},
               {"label": "In progress", "value": 1},
-              {"label": "No rights", "value": 3}
+              {"label": "No rights", "value": 2}
             ]
           },
           {
@@ -77,7 +77,7 @@
               {"label": "Cleared for ads", "value": 3},
               {"label": "Organic only", "value": 0},
               {"label": "In progress", "value": 0},
-              {"label": "No rights", "value": 4}
+              {"label": "No rights", "value": 5}
             ]
           },
           {
@@ -197,12 +197,6 @@
       "The cards are in order of rights first, then ad readiness. Filter them by product, format, theme, rights, end date, next move, ad readiness and safety, or search a handle."
     ]
   },
-  "drafts": [
-    {
-      "draft": "Renewal requests to @buildwithmaya and @tinytinkerers",
-      "waitsOn": "After you start content sourcing"
-    }
-  ],
   "sections": {
     "kpis": [
       {
@@ -395,6 +389,28 @@
         ]
       },
       {
+        "href": "https://www.instagram.com/reel/EXLIB24/",
+        "account": "instagram:littleengineers",
+        "postedAt": "Sep 27, 2026, 6:34 PM ET",
+        "metrics": {"views": 24700, "likes": 1110, "comments": 29},
+        "usual": "0.9x their usual",
+        "why": "Reel. Paid usage on Meta ads, from the deal, until Dec 12, 2026. Ad readiness 41, from transcript and fields. Records disagree: a request for it was declined.",
+        "tags": [
+          {"facet": "product", "value": "Castle builder set"},
+          {"facet": "format", "value": "Reel"},
+          {"facet": "theme", "value": "Unboxing"},
+          {"facet": "rights", "value": "Cleared for ads"},
+          {"facet": "rights", "value": "Paid usage"},
+          {"facet": "rights", "value": "From the deal"},
+          {"facet": "expires", "value": "Within 30 days"},
+          {"facet": "expires", "value": "Within 60 days"},
+          {"facet": "expires", "value": "Within 90 days"},
+          {"facet": "next", "value": "Records disagree"},
+          {"facet": "readiness", "value": "Under 60"},
+          {"facet": "safety", "value": "Clear"}
+        ]
+      },
+      {
         "href": "https://www.instagram.com/reel/EXLIB09/",
         "account": "instagram:weekendbuilds",
         "postedAt": "Oct 12, 2026, 6:19 PM ET",
@@ -564,38 +580,6 @@
         ]
       },
       {
-        "href": "https://www.instagram.com/reel/EXLIB19/",
-        "account": "instagram:tinytinkerers",
-        "postedAt": "Oct 22, 2026, 6:29 PM ET",
-        "metrics": {"likes": 2160, "comments": 74},
-        "why": "Carousel. Organic repost on Instagram, no end date. Not scored: no hook timing.",
-        "tags": [
-          {"facet": "product", "value": "Marble run kit"},
-          {"facet": "format", "value": "Carousel"},
-          {"facet": "theme", "value": "Review"},
-          {"facet": "rights", "value": "Cleared for organic"},
-          {"facet": "readiness", "value": "Not scored"},
-          {"facet": "safety", "value": "Clear"}
-        ],
-        "missing": {"views": "Instagram gives no view count for an image post"}
-      },
-      {
-        "href": "https://www.tiktok.com/@playroomnotes/video/EXLIB20",
-        "account": "tiktok:playroomnotes",
-        "postedAt": "Sep 23, 2026, 6:30 PM ET",
-        "metrics": {"likes": 1950, "comments": 65},
-        "why": "Image. No rights. Not scored: no hook timing.",
-        "tags": [
-          {"facet": "product", "value": "Castle builder set"},
-          {"facet": "format", "value": "Image"},
-          {"facet": "theme", "value": "In use"},
-          {"facet": "rights", "value": "No rights"},
-          {"facet": "readiness", "value": "Not scored"},
-          {"facet": "safety", "value": "Clear"}
-        ],
-        "missing": {"views": "Instagram gives no view count for an image post"}
-      },
-      {
         "href": "https://www.instagram.com/reel/EXLIB21/",
         "account": "instagram:blockparty.kids",
         "postedAt": "Oct 24, 2026, 6:31 PM ET",
@@ -645,26 +629,36 @@
         "missing": {"views": "Instagram gives no view count for an image post"}
       },
       {
-        "href": "https://www.instagram.com/reel/EXLIB24/",
-        "account": "instagram:littleengineers",
-        "postedAt": "Sep 27, 2026, 6:34 PM ET",
-        "metrics": {"views": 24700, "likes": 1110, "comments": 29},
-        "usual": "0.9x their usual",
-        "why": "Reel. Records disagree: the deal covers it until Dec 12, 2026, a request was declined. Ad readiness 41, from transcript and fields.",
+        "href": "https://www.instagram.com/reel/EXLIB19/",
+        "account": "instagram:tinytinkerers",
+        "postedAt": "Oct 22, 2026, 6:29 PM ET",
+        "metrics": {"likes": 2160, "comments": 74},
+        "why": "Carousel. Organic repost on Instagram, no end date. Not scored: no hook timing.",
+        "tags": [
+          {"facet": "product", "value": "Marble run kit"},
+          {"facet": "format", "value": "Carousel"},
+          {"facet": "theme", "value": "Review"},
+          {"facet": "rights", "value": "Cleared for organic"},
+          {"facet": "readiness", "value": "Not scored"},
+          {"facet": "safety", "value": "Clear"}
+        ],
+        "missing": {"views": "Instagram gives no view count for an image post"}
+      },
+      {
+        "href": "https://www.tiktok.com/@playroomnotes/video/EXLIB20",
+        "account": "tiktok:playroomnotes",
+        "postedAt": "Sep 23, 2026, 6:30 PM ET",
+        "metrics": {"likes": 1950, "comments": 65},
+        "why": "Image. No rights. Not scored: no hook timing.",
         "tags": [
           {"facet": "product", "value": "Castle builder set"},
-          {"facet": "format", "value": "Reel"},
-          {"facet": "theme", "value": "Unboxing"},
-          {"facet": "rights", "value": "Cleared for ads"},
-          {"facet": "rights", "value": "Paid usage"},
-          {"facet": "rights", "value": "From the deal"},
-          {"facet": "expires", "value": "Within 30 days"},
-          {"facet": "expires", "value": "Within 60 days"},
-          {"facet": "expires", "value": "Within 90 days"},
-          {"facet": "next", "value": "Records disagree"},
-          {"facet": "readiness", "value": "Under 60"},
+          {"facet": "format", "value": "Image"},
+          {"facet": "theme", "value": "In use"},
+          {"facet": "rights", "value": "No rights"},
+          {"facet": "readiness", "value": "Not scored"},
           {"facet": "safety", "value": "Clear"}
-        ]
+        ],
+        "missing": {"views": "Atlas holds no view count for this photo post"}
       }
     ]
   },

@@ -716,8 +716,9 @@ What goes in each field:
   video, a grant not in writing, a gap the open requests do or do not fill). The first carries the
   chart: rights items by status, one bar per month, or open asset requests by due week.
 - **`decisions`**: each **Your call** item with its cost line, and each proposed renewal, as the
-  question with its facts. Who to ask for a gap lists the creators by handle A to Z with none
-  recommended, and a sentence that names a creator's @handle states what the records show and
+  question with its facts. Who to ask for a gap is one item per gap that says how many creators
+  are listed and points to their cards ("Who should we ask for a Marble run unboxing video? 9
+  creators are listed under Creators, filter Listed for a gap"), with none recommended, and a sentence that names a creator's @handle states what the records show and
   makes no call on the creator. Six at most, the soonest date first, with the rest counted in one
   evidence line and listed in the chat summary.
 - **`actions`**: what the team does without a new approval, each dated: get a grant in writing,
@@ -728,25 +729,37 @@ What goes in each field:
   handle A to Z; one `method.notes` line says so. A card shows where the creator's requests stand
   and makes no call on the creator:
   - `group` is the request's status word (Countered, Requested, Wanted, Asset request, Granted,
-    Declined). `summary` says where the creator's items stand, in one or two facts ("Waiting 19
+    Declined); a creator whose items have different statuses takes the one that comes first in
+    that order. `summary` says where the creator's items stand, in one or two facts ("Waiting 19
     days for an answer on paid usage for 1 Reel; one follow-up has gone"). An open question about
     the item is a `decisions` item, never a line on the card.
-  - `details`, one line per item: the request (usage, channels, duration, requested date, days
-    waiting); the fee offered or agreed with where it came from; the proof line for a grant
+  - `details`, one line per item, 12 at most, the items that wait on someone first and the rest
+    counted in the last line: the request (usage, channels, duration, requested date, days
+    waiting) with the fee offered or agreed, and never where the fee came from; the proof line for a grant
     ("email reply Oct 7") and "Get this in writing" when `inWriting` is false; the end date with
     the next step ("Renew requested", "Proposed: renew", "Pull from ads by {date}"); a post left
     out as covered by the deal; and for an asset request, what was asked for, the gap it fills,
     the due date with days left or "overdue", comp, usage, status, and delivered files. In
     `propose`, a new item's line starts "Proposed:".
+  - **In `ugc`, before the user answers S2**, every creator listed for a gap has a card too, after
+    the cards above, by handle A to Z, so the user sees all of them and not only the picker's
+    first four. `group` is "Listed for a gap", `summary` names the gap or gaps the creator is listed
+    for, and `details` holds the three evidence lines of **Show the creators for each gap** (the
+    post in the gap with its link, or that there is none; the delivery counts; the assets in the
+    library with their usage). The card's `status` tag is "Listed for a gap". After S2, only the
+    creators the user chose keep a card, as an asset request.
   - `decision`: the user's recorded S2 answer about this creator's item, with who and when; none
     until they answer.
   - `thumbs`: up to three of the posts in the request, linked, per **Creator card**, **Images**
     (`thumb@80x80`). `image`: the profile picture.
   - `tags`, for the filters below.
-- **`live.filters`**: `target` `creators`, with two facets in place of the page's tabs. `status`
+- **`live.filters`**: `target` `creators`, with two facets in place of the page's tabs. With no
+  creator card on the page (a renewal run with nothing ending, say), leave `live.filters` and
+  every `tags` out and keep `live.team`: the fill script refuses filters with nothing to filter.
+  `status`
   (label "Status") holds each status the creator's items have (Wanted, Requested, Countered,
-  Granted, Declined, Asset request) and the flags "Needs your call", "Get this in writing" and
-  "Renewal proposed". `ends` (label "Rights end") holds "Within 30 days", "Within 60 days" and
+  Granted, Declined, Asset request) and the flags "Needs your call", "Get this in writing",
+  "Renewal proposed" and "Listed for a gap". `ends` (label "Rights end") holds "Within 30 days", "Within 60 days" and
   "Within 90 days", each one a right's end date falls in.
 - **`sections.steps`**: the dates ahead, soonest first: each right ending within 90 days with its
   call, and each asset request's due date.
@@ -756,8 +769,8 @@ What goes in each field:
 - **`evidence`**: one line per grant this month (creator, posts, usage, channels, until, proof);
   a link to the content library page; and anything counted past a list's limit.
 - **`gaps`**, **`method.notes`**: gaps hold what the records cannot show (signed agreements,
-  replies not handed over). The notes say where fees came from ("your usage fees" or "your
-  number"), that a post the deal covers is never requested, and the order the cards are in with
+  replies not handed over). The notes say that fees come from the program's usage fees or the
+  user's number, without saying which for any one request (that is the team table), that a post the deal covers is never requested, and the order the cards are in with
   "No creator is scored or ranked".
 - **`footer`**: `notes` holds "Rights shown are what your records say. The signed agreement
   decides paid use."; `source` is the source line with the team audience line (**Artifact

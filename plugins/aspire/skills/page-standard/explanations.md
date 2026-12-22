@@ -86,7 +86,9 @@ is read, never later in the run.
    there as `saved`, one entry per capture, `{"url", "capturedAt", "quote", "screenshot":
    true|false, "page"}`, where `page` is this run's page link. Today only the affiliate report does
    (its A8 report finding). An Atlas finding holds text, not images; the screenshot lives on the
-   published page, which keeps it. Write it with the flow's other findings, under the same
+   published page, which keeps it. A page filled from a template has no saved-evidence block, so
+   it holds no screenshot: the finding keeps the link, the time and the quoted words with
+   `screenshot` false, and the page links the evidence in words, as the affiliate page does. Write it with the flow's other findings, under the same
    confirmation. Every other flow keeps the capture on its page only, and says so in the method.
 
 ## 4. The next run

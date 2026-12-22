@@ -341,7 +341,11 @@ Rank: every filter matched first, then ad readiness, then newest. Return at most
 date, link). Zero results: say which filter emptied the list and the nearest match without it.
 When the library page exists, add its link with the filters in the address, built from the
 facets in **The library page** (`#product=…&rights=Cleared%20for%20ads`), so the page opens
-filtered. A filter the page has no facet for stays out of the address.
+filtered. A filter the page has no facet for stays out of the address. So does a value its facet
+does not hold, unless a wider value holds every result: "within 45 days" becomes `Within 60
+days`, a minimum score of 70 becomes `60 and up`, and "video" stays out. A creator filter goes in
+the search box's key (`#q=handle`). The summary names each filter the link widens or leaves out,
+so the reader knows the page shows more than the answer.
 
 ## The library page
 
@@ -355,8 +359,16 @@ fill it per `skills/page-standard/templates.md` (sections 1, 2, 7 and 8); write 
 template sets the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved
 `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`;
 render for `recipient` per **Recipient lens**. The grid's filters are the template's `filters` part, which runs on the cards
-in the page, so the page is published with no capabilities (`live.capabilities` is `{}`). What
-goes in each field:
+in the page, so the page is published with no capabilities (`live.capabilities` is `{}`). The
+shared rules are **Influencer program**, **7**, **Pages on the Dashboard template**, which this
+page follows without a team part.
+
+**An empty library.** With no asset to show, leave `live` and `sections.posts` out altogether:
+the fill script refuses filters with nothing to filter, and a `live` with no part. The `answer`
+says no creator content was found, the first gap names the sources searched and that indexing
+may still be running or the window is too narrow, and the one action is the next refresh.
+
+What goes in each field:
 
 - **`title`**: "Which posts do we still have rights to, and when do they expire?", or the
   user's own question in `build` when they asked one. **`answer`**: how many posts are cleared
@@ -376,7 +388,8 @@ goes in each field:
   by rights status are given in words or as tiles.
 - **`actions`**, soonest end date first: one per expiring right from **Expiring rights**, "Renew"
   with @{handle} or "Pull" @{handle}'s post from ads by {date}, with `job` `content-sourcing` for
-  a renewal; then "Request" rights to the worth-requesting videos as one action (`job`
+  a renewal and `content-library` for a pull (the team takes the ad down, and the next refresh
+  shows the right as ended); then "Request" rights to the worth-requesting videos as one action (`job`
   `content-sourcing`); then the next refresh. Past twelve, the twelfth counts the rest.
 - **`decisions`**: each "Records disagree" asset, for the team to settle, and nothing else. The
   library decides no rights.
@@ -392,7 +405,9 @@ goes in each field:
     **Rights**, with its channels and end date; the ad readiness score with its basis ("from
     frames" or "from transcript and fields"), or "Not scored: no hook timing"; then "Worth
     requesting", a safety flag by name, "Get this in writing", or "Records disagree" when one
-    applies. For the `brand` lens, people on screen and reuse needs come before the score.
+    applies. For the `brand` lens, people on screen and reuse needs come before the score. Past
+    200 characters, cut from the end of that order and keep the format, the rights badge and its
+    end date: the card's tags still carry what was cut.
   - `tags`, the card's filter values (below).
 - **`live.filters`**: `target` `posts`, `search` true (the box searches each card's handle, date
   and `why`), and these facets. A card carries every value that is true of it:
