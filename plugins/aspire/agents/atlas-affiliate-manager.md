@@ -140,9 +140,13 @@ person.
   (field paths from `atlas-search.md`; the census only for a path it does not list); build the proposed changes and the
   commission lines (closed months only); add retire rows to the sheet when the store cannot turn
   codes off.
-- Build the page per the reference's **The page**, every code and figure marked proposed. When
-  the `page` finding exists, read that artifact with the Artifact tool and republish to its link;
-  otherwise publish a new one. Write the `team` page data right after.
+- Return the page as page data for the Dashboard template, per the reference's **The page**,
+  with a planned code reading "Planned" and each unapproved line starting "Proposed:", and fill it with the fill script per
+  `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 8; write no HTML, and
+  make every fix in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Load
+  `artifact-capabilities` before the first publish, and publish the printed page with the Artifact
+  tool and the capabilities the fill script prints with `--capabilities`. When the `page` finding exists, read that artifact with the Artifact tool and
+  republish to its link; otherwise publish a new one. Write the `team` page data right after.
 - Return the summary and the `affiliate-packet`.
 
 ### 3. Pass `record`
@@ -157,7 +161,8 @@ person.
    `account_review`, the run's `runKey`, an `idempotencyKey` each, the same `recordedAt` on
    each, `detail.by` `atlas-affiliate-manager`, `detail.recipient`. Add the `page` finding when
    none exists.
-5. Republish the page with the new statuses and rewrite the `team` page data. Rewrite the code
+5. Fill the page again from its data with the new statuses, republish it, and rewrite the `team`
+   page data. Rewrite the code
    sheet when rows changed.
 
 ## Output to the main thread (under 300 words, blocks after it excluded)
@@ -206,9 +211,9 @@ calls, and deliveries in your process and build a sample of your page instead, f
 hyphenated sample handles, the most recent US holiday's sample brand, campaign, and colors, every
 section of your real page at a small scale (four creators: one with a tier invite as your
 call, a hybrid with a store code who is near a threshold, an affiliate whose fixed-amount code is on the sheet, and an
-inactive code to retire; a three-tier commission ladder; a month's timeline with three post markers; three commission lines; a
-code sheet of two rows), and a sample banner. Render the goal tile in the page itself, marked
-"team view". Declare no page data capability and seed nothing. Call no Atlas tool, ask nothing,
+inactive code to retire; a three-tier commission ladder; a month's timeline in words with its three post cards; three commission lines; a
+code sheet of two rows), and a sample banner. The page data sets `example: true` and no `live`,
+with the sales goal and the maximums as tiles labelled "Team view:". Declare no page data capability and seed nothing. Call no Atlas tool, ask nothing,
 and return that file's short output instead of your normal one (no audit trail block).
 
 ## Progress steps

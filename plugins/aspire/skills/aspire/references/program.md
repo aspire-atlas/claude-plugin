@@ -578,7 +578,7 @@ Every publish carries the whole object: restating capabilities replaces the set.
 ## 7. Pages
 
 Each program agent publishes one page, republished to the same link (its `page` finding). Except
-for the four pages under **Pages on the Dashboard template** below, load
+for the pages under **Pages on the Dashboard template** below, load
 `artifact-design` before building and `dataviz` for any chart; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per
 **Theme**; draw creators with the creator card (**Creator card**); render for `recipient`
 (**Recipient lens**). Program pages are for the brand's team, never for creators. Budget,
@@ -596,13 +596,26 @@ have no footnote.
 
 ### Pages on the Dashboard template
 
-The dashboard, the ledger, the roster health page and the posts page are filled from data. The
+The dashboard, the ledger, the roster health page, the posts page, the affiliate page, the
+sourcing tracker and the content library are filled from data. The
 agent writes the page data for the Dashboard template and the fill script prints the page
 (`skills/page-standard/templates.md`, sections 1, 2, 7 and 8). The agent writes no HTML, and the
 template sets the layout, the blocks, the mark and the source line, so the loading and drawing
-rules above do not apply to these four pages, and `ArtifactData` is loaded with the run's other
+rules above do not apply to these pages, and `ArtifactData` is loaded with the run's other
 tools whenever the page has a team part. Each reference's **The page** maps its page onto the
-data. All four follow these rules:
+data. All of them follow these rules, with three exceptions the references set:
+
+- **The affiliate page and the sourcing tracker show some amounts to everyone the page is shared
+  with**: code sales, orders and commission on the affiliate page, and fees offered and agreed on
+  the sourcing tracker, as each reference's **Who sees what** lists. Only the goal, the budget,
+  the maximums and the calculator references go in `team`, so **No amount anywhere else** and
+  **Sales are an amount** below do not bind those two pages.
+- **The content library has no team part.** Its one live part is the filters over its post cards,
+  which need no capability, so it declares nothing and writes no page data.
+- **A sample keeps a filters part.** The sourcing tracker's and the library's samples keep
+  `live.filters` with `capabilities` `{}`, and no team part.
+
+The rules:
 
 - **Team values are a live part.** The budget, targets, pace against a target and every amount go
   in page data under `team` and show through `live.team`: tiles and tables only Editors read.

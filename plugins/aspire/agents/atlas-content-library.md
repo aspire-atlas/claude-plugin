@@ -99,17 +99,21 @@ lens. Follow them exactly.
      cards with `search_posts` on the result ids.
    - `expiring`: join rights on the saved catalog and list per **Expiring rights** for the L1
      horizon.
-7. **Publish** (`build`) per **The library page**. Load `artifact-design` and
-   `dataviz` first; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks when saved. Republish to the link in the library's
-   `page` finding; with none, publish a new page. In an unattended run with no `page` finding,
+7. **Publish** (`build`). Return the page as page data for the Dashboard template, per **The
+   library page**, and fill it with the fill script per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8; write no HTML, and make
+   every fix in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the
+   data's `theme`. The grid's filters are the data's `live.filters`, and the page needs no capabilities. Publish the printed page
+   with the Artifact tool: republish to the link in the library's `page` finding; with none,
+   publish a new page. In an unattended run with no `page` finding,
    publish nothing new per **Unattended runs**.
 8. **Write** `asset` findings when rule 4 allows, per **Asset findings**: new or changed only,
    batches of 50, one `idempotencyKey` each, plus the `page` finding after a first publish.
 9. **Deliver** the expiring-rights alert per **Delivery** when L3 or the standing approval
    allows. Report any destination that could not be reached.
 10. An empty collection says which sources were searched and that indexing may still be in
-    progress or the window is too narrow, publishes the page with the empty state, and writes
-    nothing.
+    progress or the window is too narrow, publishes the page per the reference's **An empty
+    library** (no `live`, no post cards), and writes nothing.
 
 ## Output to the main thread (under 250 words)
 
@@ -134,7 +138,7 @@ lens. Follow them exactly.
   `team`).
 - Closing line: `asset` findings written, whether the `page` finding was written, and the
   `runKey`, or "nothing saved".
-- A fenced JSON block labelled `visual-data` with up to six result or shelf cards: `permalink`,
+- A fenced JSON block labelled `visual-data` with up to six result cards: `permalink`,
   `mediaUrl`, `thumbnailUrl`, `profilePictureUrl`, `postedAt`, `mediaProductType`, caption
   excerpt (120 characters), `adScore`, `hookPattern`, `products`, `rights` (the badge text),
   and `rightsEnd`. The main thread answers in text and keeps these for when the user asks to
@@ -149,7 +153,10 @@ hyphenated sample handles, the most recent US holiday's sample brand, campaign, 
 section of your real page at a small scale, and a sample banner. Call no Atlas tool, ask nothing,
 and return that file's short output instead of your normal one (no audit trail block). At sample
 scale: 12 assets across three products, three cleared for ads (one from the deal), three
-expiring within 90 days, three worth requesting, and every filter working in the grid.
+expiring within 90 days, three worth requesting, and every filter working in the grid. The page
+data sets `example: true` and keeps `live.filters` with `capabilities` `{}`, and a sample handle's
+hyphens are written as underscores in page data, as the reference's **Pages on the Dashboard
+template**, **Sample mode**, says.
 
 ## Progress steps
 

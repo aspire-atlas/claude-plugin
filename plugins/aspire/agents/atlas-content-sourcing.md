@@ -139,8 +139,12 @@ step needs one of those, skip that step and name it in your output as needing a 
 5. **Draft** per **Drafts**: one draft per creator, template, and channel; several posts in one
    draft. For `replies`, the `rights-counter` (on the recommended S2 answer), `rights-in-writing`
    for grants not in writing, and none for a plain grant or decline.
-6. **Build the page** per **The sourcing page**, every new item marked "Proposed", and publish
-   it with the Artifact tool and the capabilities the reference declares. When a `page` finding
+6. **Build the page.** Return it as page data for the Dashboard template, per **The sourcing
+   page**, every new item marked "Proposed", and fill it with the fill script per
+   `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 8; write no HTML, and
+   make every fix in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Load
+   `artifact-capabilities` before the first publish, and publish the printed page with the
+   Artifact tool and the capabilities the fill script prints with `--capabilities`. When a `page` finding
    with key `sourcing` exists, read that artifact first and republish to its link; otherwise
    publish a new one (its link is saved in `record`). Write the `team` page data right after.
 7. Return the summary and the `sourcing-packet`.
@@ -158,7 +162,8 @@ step needs one of those, skip that step and name it in your output as needing a 
    the `page` finding when none exists yet.
 5. Build the `ledger-lines` block for every grant or agreed asset request with a fee or product,
    per **Fees owed**, in exactly the shape `program.md`, **Ledger lines hand-off**, lists.
-6. Republish the sourcing page with the new statuses, and rewrite the `team` page data.
+6. Fill the sourcing page again from its data with the new statuses, republish it, and rewrite
+   the `team` page data.
 
 ## Output to the main thread (under 300 words, plus the blocks)
 
@@ -204,8 +209,9 @@ hyphenated sample handles, the most recent US holiday's sample brand, campaign, 
 section of your real page at a small scale, and a sample banner. Show five creators: one rights
 request for two Reels with paid usage, one post left out as covered by the deal, one grant by
 DM marked "Get this in writing", one expiring grant with "Pull from ads by {date}" beside one
-renewal, and one asset request with its shot list and due date. Render the team view's spend in
-the page itself, marked "team view". Declare no page data capability on the sample. Call no
+renewal, and one asset request with its shot list and due date. The page data sets `example: true`
+and keeps `live.filters` with `capabilities` `{}` and no team part: the team view's spend is tiles
+labelled "Team view:". Declare no page data capability on the sample. Call no
 Atlas tool, ask nothing, and return that file's short output instead of your normal one (no
 audit trail block).
 

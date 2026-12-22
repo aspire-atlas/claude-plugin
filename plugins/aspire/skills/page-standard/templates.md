@@ -111,6 +111,7 @@ The fill script checks these after the shape. Each problem it prints names its r
 - `source-label`: every source is one of the labels above, and a creator's `stats` never cite `Our read`: a stat is a figure Atlas, the Web, or a tool measured, and a read of a person is a verdict (a fee estimate goes in `details`).
 - `dates`: every date is a real date, `footer.updated` a real date and time.
 - `post-metrics`: a metric is shown or missing, never both.
+- `post-count`: a page holds up to 20 posts, or up to 100 when its filters run over them (section 8).
 - `storyboard`: a cut's beats add up to its length; the post it is cut from is one of `sections.posts`, whose card shows its metrics, and the cut names that post's account; a beat holds a frame or an insert, never both; a frame has its `alt`; only the last beat is the end card.
 - `post-checks`: a ranked post (one with a `badge` or a `score`) and any post that carries `checks` has one check per insight, in the insights' order.
 - `test-measures`: every test's measure is defined in `sections.tests.measures`.
@@ -239,8 +240,9 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
 - **Red-line hits** (a post that hits one of the brand's red lines, named with the post) that need someone to act are actions, ranked first. Ones that need
   approval are decisions. The rest are evidence lines.
 - **Posts and media.** A post the page cites goes in `sections.posts` where the template allows
-  it (up to 20), with its metrics, the missing ones and their reason, its `usual`, a one-line
-  `why`, and an exact `quote` when the flow quotes it. Embed its image with the **Images** snippet
+  it (up to 20, or up to 100 on a Dashboard whose filters run over them), with its metrics, the
+  missing ones and their reason, its `usual`, a one-line `why`, and an exact `quote` when the flow
+  quotes it. Embed its image with the **Images** snippet
   in `creator-card.md`, page profile, kind `thumb@96x171` (the post card's box), into `image`. A
   frame still, timeline, or strip a flow used to draw goes, except a storyboard; name the
   timestamps it showed in the post's `why` or an evidence line. On a template that allows no
@@ -255,6 +257,16 @@ fields hold, it fits the content in this way and never adds HTML to the printed 
   page its check reads (O1, O2, O3, I6, or with mention evidence) no field says "organic" or
   "unpaid" of posts beside a handle, the brand's own included: say "{brand}'s own posts", and
   "paid label" or "no paid label" for anyone else's.
+- **Tabs, sorts, ranges and presets.** On a Dashboard with filters (section 8), a set of tabs
+  becomes one facet with a value per tab. A range becomes a facet of buckets, and a card carries
+  every bucket it falls in ("Within 30 days", "Within 60 days" and "Within 90 days" on a right that
+  ends in 12 days). A preset over several values is one more value on the same facet ("Flag or
+  block" beside "Flag" and "Block"). The cards print in one order, the one the primary lens most
+  needs, and the page offers no other sort. A card shows no tags, so what the reader must see on it
+  (a format, a rights status, an end date) is also in its `why`, `summary`, `stats` or `details`.
+- **Amounts only Editors see** (a budget, a goal, a maximum) go in the `team` part (section 8),
+  never in a field: a tile for one value, a table for one row per creator. A card everyone sees
+  carries none of them.
 - **Gaps.** The three that most change what the reader can conclude go in `gaps`, each "{gap}:
   {what connecting it would add}". The rest go in the chat summary.
 - **Lists past their limit.** The fill refuses a list over its cap, so a flow never relies on
@@ -293,7 +305,7 @@ after the publish, in one batch, as the flow's reference says.
 | ---- | ------------ | ----- | ------ | -------- |
 | `team` | Values only Editors read: `tiles` (a `label`, the `doc` under `team` and the `field` in it, a `comparison` in words, optionally a `vsField` shown after it, and a `source`) and `tables` (a `title`; the `doc` and the `field` holding a list of rows, or a `collection` with one row per document; and up to six `columns`, each a `label` and a `field`) | `db`, with a rule that lets only Editors (`admin` or `owner`) read and write `team` | Under the answer | "Team view", or `team.fallback`, in place of each value |
 | `form` | A form the team fills in: `fields` (`text`, `select` with `options`, or `date`; `private` for a value the printed page must not hold) and one row per item (`id`, `label`, and the `values` it starts with). Each change saves to `{collection}/{row id}` with `updatedBy` and `updatedAt`, one write at a time per row. Who may type is the collection's write level in the declaration: the owner, Editors, or Contributors and up, never `self` | `db` and `user` | After the decisions | The values as labels. Viewers who cannot write keep the labels |
-| `filters` | Filters over the `creators` or `posts` cards (`target`): one select per facet, and a text box when `search` is true. Each card's values are its `tags`. The address hash keeps the filters | Nothing: it runs on the page's own data | Above the cards | Every card shows |
+| `filters` | Filters over the `creators` or `posts` cards (`target`): one select per facet, and a text box when `search` is true. Each card's values are its `tags`. The address hash keeps the filters. Filtered posts may number up to 100 | Nothing: it runs on the page's own data | Above the cards | Every card shows |
 | `approvals` | Items an Editor decides: Approve, Not now, Do this in a session, or Ask for changes (with the typed changes), with the item's `questions` answered. Each decision saves to `{collection}/{their id}/actions/{item id}` with `verdict`, `fingerprint`, `answers`, `changes` for Ask for changes, and `updatedAt`. A `held` item shows why it needs a session and has no controls | `db` and `user` | After the decisions | The items, their questions and controls switched off |
 
 - **Amounts stay in page data.** Every viewer sees a team part's words, so a label, comparison or

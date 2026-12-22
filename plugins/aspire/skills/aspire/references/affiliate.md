@@ -75,8 +75,8 @@ publishes nothing, and returns one line saying the affiliate report needs a pers
 
 `codes` and `report` run in two passes:
 
-- **`propose`** (the default): read, plan or compute, draft, publish the page with every code
-  and every number marked proposed, and return the `affiliate-packet`. Writes nothing to Atlas,
+- **`propose`** (the default): read, plan or compute, draft, publish the page with every planned
+  code and every unapproved line marked as **The page** says, and return the `affiliate-packet`. Writes nothing to Atlas,
   creates nothing in the store, creates no mailbox draft.
 - **`record`**: the main thread passes the packet back with the user's answers (A1 to A9).
   Check nothing moved, create the approved codes in the store, write the approved findings,
@@ -191,7 +191,7 @@ CSV in the session's scratchpad folder (the working directory when there is none
 
 `action` is `create` or `turn off`. `currency` is filled for `fixed` only. The CSV carries no
 footnote (its columns are an import format): provenance goes in the file name and the hand-off
-message. The same rows are on the page with a download. Codes on the sheet stay `planned` (written with A1). When the user says
+message. The page gives the sheet's row count, and the file's path goes in the chat summary. Codes on the sheet stay `planned` (written with A1). When the user says
 they are in the store, A4 names them and the date, and `record` writes each `live` with
 `codeMethod` `sheet`. A `turn off` row becomes `retired` the same way.
 
@@ -312,27 +312,28 @@ For each creator with 3 or more orders in the period, and for the program total:
    median daily orders on days with no post in the 3 days before. Shown as "{n} orders in the 4
    days after the post, against {m} on a typical 4 days".
 
-Draw it as a timeline: daily bars, post markers on their dates, the 4-day windows shaded. A
-marker is labelled with two of its post's figures, views and engagement per 1,000 views, taken
-from the post's card, so a reader can see whether the post reached anyone before reading the
-orders beside it. On a chart where the labels would overlap, markers carry the date only and
-the cards carry the figures. The
-words under it are always: "Sales and posts on the same days are a correlation, not proof that
-the post drove them." Fewer than 3 orders in the period, or no posts in Atlas, says so in place
-of the chart. Never claim a post caused a sale, and never estimate revenue a post "drove".
+The page carries the timeline as words and post cards, never as a drawn chart (**The page**).
+One insight says what the days show for the program ("Orders peaked on Oct 9, the day after two
+posts"), and each creator's card gives their busiest days in `details`. The words with it are
+always: "Sales and posts on the same days are a correlation, not proof." Fewer than 3 orders in
+the period, or no posts in Atlas, says so in place of that insight. Never claim a post caused a
+sale, and never estimate revenue a post "drove".
 
-Under the program total timeline, show one post evidence card
-(`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/blocks.md`, 3.8) for every post dated in the
-period, grouped by creator, oldest first. Each card carries the row's required metrics, "program
-post" where it is one, and the orders line from step 3 as its comparison. A creator's own chart
-marks that creator's posts and points to these cards, so every marker's post has exactly one
-card, whatever the creator's orders. Engagement, its method line, and missing metrics follow
-the page standard, section 8 (**A missing metric is never 0**).
+The post cards are the posts dated in the period, newest first, 20 at most. With more than 20,
+keep the newest 20 and count the rest in one evidence line ("15 more posts in the period are not
+shown"). Each card carries the row's required metrics, "program post" where it is one, and the
+orders line from step 3 in its `why`. Views and engagement sit on the card, so a reader can see
+whether the post reached anyone before reading the orders beside it. Engagement, its method
+line, and missing metrics follow the page standard, section 8 (**A missing metric is never 0**).
 
 **Why a creator sells.** Before the page says why a creator's code sold (or stopped selling),
 follow `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/explanations.md` for that creator, using
-`queryText` on their code and the brand's name. Its captures go in the creator's A8 report finding
-as `saved` (**Records written**).
+`queryText` on their code and the brand's name. The template has no explanation or saved-evidence
+block, so the creator's `details` carries it as one row, "Why it sold": the claim, then the link
+to the post or page it rests on, then what was searched. With no linked evidence the row reads
+"Not explained yet", then what was searched; the page never states a cause without a link. A
+capture's link, time and quoted words go in the creator's A8 report finding as `saved` with
+`screenshot` false (**Records written**): the page holds no screenshot.
 
 ## Commission tiers
 
@@ -348,7 +349,7 @@ Tiers run lowest first, and the lowest has a threshold of any order.
 
 A creator's current tier is the highest tier whose rate is at or under their commission (**Who is
 an affiliate here**). When an export carries its own tier per affiliate, show it beside ours and
-list any that differ under data notes.
+list any that differ in `method.notes`.
 
 **No tiers saved.** When the terms carry no `tiers` at all, the packet asks the user for a ladder
 as one your-call item and works none out itself: no threshold comes from where the program's
@@ -418,16 +419,17 @@ amount per month with its arithmetic, from the last closed period, labelled an e
 | **Move to hybrid** | An affiliate-only creator who meets the hybrid condition the program's saved terms state (for example an order count), shown as the creator's figure beside that condition. With no condition saved, nothing is proposed for any creator: the orders column is the fact, and the user can type a handle under **Without a ladder** | The fee per month, beside the commission they earned last period: "fixed" when the program's saved terms set it, an estimate when it comes from the fee calculator. With no fee on record: "Cannot be priced: the monthly fee is not set, and the person who approves the deal has it" | Your call, then negotiation in `mode: change` (a change of type) |
 | **Promote to paid** | An affiliate-only creator who meets the paid condition the program's saved terms state, shown as the creator's figure beside that condition. With no condition saved, nothing is proposed for any creator | The cost per month the same way: the fee per post times the posts a month the program's paid terms ask for, with that arithmetic on the line. With no post count in the terms: "Cannot be priced: the posts a month are not set, and the person who approves the deal has it" | Your call, then negotiation in `mode: change` (a change of type) |
 | **Retire the code** | A live code with no orders in the last 2 closed months and live for 60 days or more, or a creator now Declined, Dropped, or past `termEnd` | "No spend" | A9 |
-| **Check the code** | A live code with orders in the store and none in the export, or the reverse | "No spend, time only" | A line under data notes |
+| **Check the code** | A live code with orders in the store and none in the export, or the reverse | "No spend, time only" | A line in the page's `evidence` |
 
 A move to a rate above `commissionPctMax`, or with no max saved, is still proposed as your call,
 and says it is above the standard. The max shows only in the page's team data. With no ladder,
 a raise goes only to a creator the user typed under **Without a ladder**. The agent never changes a deal: a your-call
 answer becomes a hand-off for negotiation, which drafts the creator's note.
 
-Good: "Invite @creator_a to Tier 3? USD 3,240 in October and USD 2,870 in September, over the USD
-2,500 Tier 3 asks for two months. Cost: +5 points on USD 3,240 a month is about USD 162 a month
-(estimate, from October's revenue)."
+Good: "Move @creator_a from 10% to 15%? USD 3,240 in October and USD 2,870 in September, over the
+USD 2,500 the 15% rate asks for two months. Cost: +5 points on USD 3,240 a month is about USD 162
+a month (estimate, from October's revenue)." A sentence that names a creator gives the rate and
+its threshold, never the tier's name: the fill script refuses a tier beside a handle.
 
 Bad: "0 affiliates newly qualified for Tier 3. Raise commission 5 points for top performers." It
 names nobody and gives no cost.
@@ -657,91 +659,154 @@ one line each in the shape **Influencer program** sets (**Ledger lines hand-off*
 
 One page per program, the affiliate page, republished to the link in the `page` finding with
 key `affiliate`. Title "{Brand} {Program}: Affiliate". It answers question code I12
-(**Orchestration contract**, **3**), so its scope carries `data-question="I12"` and every
-timeline post carries that code's required metrics, or a note saying why one is missing. Load `artifact-design` and
-`artifact-capabilities` before building and `dataviz` for the charts; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per
-**Theme**, **Applying the theme**; draw creators with the creator card (**Creator card**, page
-profile); render for `recipient`.
+(**Orchestration contract**, **3**).
 
-**Who sees what.** The page is for the brand's team, never a creator. The sales goal, the
-budget, and the commission and discount maximums live only in page data under `team`,
-readable by Editors, the way the negotiation page keeps them. Declare on every publish (the
-whole object; restating replaces the set):
+The page is the Dashboard template, filled from data and rendered with the fill script, per
+**Influencer program**, **7**, **Pages on the Dashboard template**; the agent writes no HTML. The
+template sets the order, the blocks, the mark and the footer (**Artifact standard**). Put a saved
+`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`,
+embed each creator's picture per **Creator card**, **Images**, and render for `recipient`.
+
+**Who sees what.** The page is for the brand's team, never a creator. Revenue, orders and
+commission show on the page. The sales goal and the commission and discount maximums live only
+in page data under `team`, readable by Editors, through the template's `team`
+part. `live.capabilities` is this declaration, and the page is published with it on every publish
+(the whole object; restating replaces the set):
 
 ```json
 {"db": {"rules": [
   {"path": "", "read": "interact", "write": "admin"},
-  {"path": "team", "read": "admin", "write": "admin"},
-  {"path": "data/users/{self}", "write": "interact"}
- ]},
- "user": {}, "downloads": true}
+  {"path": "team", "read": "admin", "write": "admin"}
+ ]}}
 ```
 
-| Path | What it holds |
-| ---- | ------------- |
-| `team/goal` | The sales goal, term-to-date revenue, the share reached, the currency |
-| `team/creator-{net}-{handle}` | `commissionPctMax`, `codeDiscountPctMax`, the room for a raise |
-| `data/users/{id}/done` | Each person's done marks on the recommendations |
+| Document | What it holds |
+| -------- | ------------- |
+| `team/goal` | `revenue` (term-to-date code sales), `goal` (the sales goal), `share` (the share reached), `termGone` (how much of the term has passed) |
+| `team/maximums` | `rows`, one per creator: `creator` (the handle), `commission` (the rate now), `commissionMax`, `discountMax`, `room` (the points between the rate now and the maximum) |
 
-Write `team` right after each publish, one batch. On first publish say once: "Share this page
-with your team as Editor to see the sales goal and maximums. Never share it with creators."
+Every amount is stored as the words the page shows, with its currency ("USD 18,300", "12.5%").
+Write both documents right after each publish, in one batch, each set whole, and delete any other
+document in `team`, as **Pages on the Dashboard template** says. On first publish say once:
+"Share this page with your team as Editor to see the sales goal and maximums. Never share it with
+creators."
 
-Sections, in order:
+What goes in each field:
 
-1. **Header**: the program, the period ("September 2026" or "October 1 to 7, so far"), the
-   "Prepared for" chip, and a source chip: "Sales from {source label}, {currency}". The animated
-   Aspire Atlas mark sits at the top right (**Artifact standard**).
-2. **KPI row**: Revenue, Orders, Commission owed, and Revenue against the sales goal. The goal
-   tile renders only for Editors when `team/goal` reads back; others see "Sales goal: team
-   view". Each tile carries its source and currency, and the change from last month.
-3. **Your call and recommendations**: one card per item: the creator, the recommendation, the
-   evidence, its cost line, the answers with the recommended one first. Done marks per viewer.
-   Each card is a recommendation in the page standard's markup (`data-recommend`, `data-cost`,
-   `data-cost-line`).
-3b. **Commission tiers**: a table of each tier with its rate, its threshold, and how many
-   creators are in it (only once the ladder is saved), then "Meets {tier}" and "Near
-   {tier}" for each tier above the lowest, one line per creator as **Commission tiers** words them,
-   and the Meets list's total a month. With no ladder, one line saying tiers are not set.
-4. **Sales by creator**: one row per creator, in handle order unless the user asks for another
-   column's order, which the table names; never a ranking. Each row: the creator (avatar, handle, name,
-   type chip Affiliate or Hybrid), code, orders, revenue, AOV, commission and its basis, orders
-   per click when present, change from last month, and a small sparkline of daily orders.
-5. **Sales and posts**: the program total timeline with post markers and the shaded 4-day
-   windows, the post cards under it, then one small timeline per creator with 3 or more orders
-   (**Sales and posts timeline**). Each creator with a post card is a subject account: the
-   scope's `data-accounts` names them, and each gets its freshness entry
-   (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/SKILL.md`, section 9). The correlation line
-   under it, word for word.
-   Where the page says why a creator sold, the explanation block and any saved evidence
-   (`${CLAUDE_PLUGIN_ROOT}/skills/page-standard/blocks.md`, 3.21 and 3.22) sit under that
-   creator's timeline (**Why a creator sells**).
-6. **Codes**: every in-scope creator's code: code, discount, status (Planned, Live, Retired),
-   how it was made (In {store}, On the sheet), the date, and the last sale date. Codes not yet
-   live lead.
-7. **Code sheet**: shown when any sheet row exists: the rows and "Download code sheet".
-8. **Commission for the ledger**: one line per creator: period, amount, basis, due date, and
-   "Proposed" or "Sent to the ledger".
-9. **Data notes**: the source and how it was read, the column mapping for an export, refunds
-   included or not, "Other codes" with its order count, codes to check, creators with no
-   sales, what each explanation searched, and the timeline posts' engagement method and missing metrics, as section 8 of the
-   page standard words them.
-10. **Footer**: "Revenue is {source}'s figure in {currency}, read {timestamp}. Atlas data as of
-    {timestamp}. Sales and posts on the same days are a correlation, not proof." Then the footnote
-    with the team audience line (**Artifact standard**); its source line
-    names the store or affiliate platform as the source of the sales figures.
+- **`title`**: "What does each affiliate code sell, and what do we owe in commission?".
+  **`answer`**: the period's code sales and orders against last period, and the commission owed
+  with its due date. **`takeaway`**: how the sales split across the codes, or the change from last
+  period.
+- **Before the first report** (`codes` with no report finding): the same title; `answer` says how
+  many codes are planned, live and on the sheet, and that no sales are read yet; `figures` are
+  Codes live, Codes planned and Creators without a code; the cards carry the code's rows only,
+  with `summary` "{CODE} is planned for {date}" or "{CODE} went live on {date}; no sales read
+  yet"; and there are no `sections.posts`, no chart and no ladder lines. The `team/goal` tile
+  shows the goal with `revenue` "No sales read yet".
+- **`scope`**: `reader` from `recipient`, the program and the period as `range` ("September 2026",
+  or "October 1 to 7, so far"), `question` `I12`, the brand's handles and every creator with a
+  card or a timeline post in `accounts`, the timeline posts per platform, and the store or
+  affiliate platform in `tools` by the name the reader knows.
+- **Source labels.** A sales figure from a connected store carries the store's name. One from an
+  uploaded export carries `You`, and `sources` names the export and the platform it came from.
+  Commission worked out from the saved rates is `Our read`.
+- **`figures`**: Revenue, Orders, and Commission owed, each with its currency in the label or the
+  value and the change from last period as its comparison. **`sections.kpis`**: average order
+  value, codes that sold out of codes live, codes not yet live, orders per click when the source
+  has clicks, and creators with no sales, each against last period or the roster.
+- **`live.team`**: two tiles, code sales this term against the sales goal (`team/goal`,
+  `revenue`, `vsField` `goal`) and the share reached against the term gone (`share`, `vsField`
+  `termGone`); and one table, "Commission and discount maximums", from `team/maximums`, `rows`.
+  No label, comparison or column holds an amount. With no `sales` goal saved, leave both tiles
+  out, write `team/goal` with `revenue` only, and add the gap "No sales goal is saved, so sales
+  are shown without a target".
+- **`insights`**: up to three, about the program's sales and never about who is better: how the
+  period's sales split across the codes, with the chart (code sales by deal type, one bar per
+  period, segments "Affiliate codes" and "Hybrid codes"); what **Sales and posts timeline**
+  found, worded as a pattern and never a cause; and what the saved thresholds show, as counts
+  (how many creators meet or near one) or as a code that stopped selling. Where the page says
+  why a creator sold, it is the "Why it sold" row in that creator's `details` (**Why a creator
+  sells**).
+- **`decisions`**: the **Your call** items (a tier invite, a raise for a creator the user
+  typed, a hybrid deal, a promotion to paid, a commission figure that differs from the
+  platform's) and a code to retire, each as the question with its facts and its cost line as
+  **Recommendations** words it, and none with an answer recommended. A decision that names a
+  creator's @handle names the rate and its threshold in that sentence, never the tier ("Move
+  @creator_a from 10% to 15%? USD 3,240 in October and USD 2,870 in September, over the USD
+  2,500 the rate asks for"). Six at most, the soonest date first, then handle A to Z, with the
+  rest counted in one evidence line and listed in the chat summary.
+- **`actions`**: what the team does without a new approval, each dated: put the sheet codes in
+  the store, send the closed months' commission lines to the ledger (`job` `program-ledger`),
+  and the next report. In `propose` a step that waits on a decision is named in that decision's
+  `then`, not here.
+- **`sections.creators`**, sales by creator: one card per in-scope creator, by handle A to Z
+  unless the user asks for another column's order, which one `method.notes` line names. Never a
+  ranking, and no call on the creator. Past 100 creators, keep the first 100 and count the rest
+  as **Pages on the Dashboard template** says; one evidence line then gives the commission owed
+  to the creators not shown, per currency, so the cards and that line add up to the figure.
+  `scope.accounts` holds 120 at most: the brand's handles first, then the creators with a card,
+  then the other creators with a timeline post, and the rest are counted in `method.notes`:
+  - `group` is the deal type, "Affiliate" or "Hybrid". `summary` is the code's facts in words:
+    its orders and revenue this period against last, and, where a ladder is saved, the figure
+    beside the threshold it meets or nears ("SAM20 took 41 orders and USD 4,180 in October, up
+    from 32; over the USD 2,500 threshold for the second month").
+  - `stats`: Code, Orders, Revenue, Average order, orders per click when present, and Last sale,
+    each with the store or `You` as its source. Orders and Revenue carry the change from last
+    period in the value ("USD 4,180 (+29%)").
+  - `details`: the code's discount, status (Planned, Live, Retired), how it was made (In {store},
+    On the sheet) and its date; the commission with its basis and the line for the ledger (period,
+    amount, due date, "Sent to the ledger", or starting "Proposed:"); the daily orders in words, in
+    place of the sparkline ("Most on Oct 9 (11 orders)"); a fact from **Meets and near a
+    threshold** (a code to check, refunds above a fifth of revenue, a partial period); and why it
+    sold, as its "Why it sold" row.
+  - `decision`: the user's recorded your-call answer about this creator, with who and when; none
+    until they answer.
+  - `image`: the profile picture per **Creator card**, **Images**, page profile.
+  - A card carries no maximum, goal or budget.
+- **`sections.posts`**: the timeline's post cards (**Sales and posts timeline**), up to 20, newest
+  first, each with the I12 metrics or the reason one is missing, and `why` giving the orders
+  line from that section's step 3.
+- **`sections.steps`**: the dated items, soonest first: decisions due, each period's commission
+  due date with the amounts, a sheet code's start date, and the next report.
+- **`evidence`**: the correlation line, word for word ("Sales and posts on the same days are a
+  correlation, not proof."); the commission tiers as saved, one line (each tier with its rate and
+  threshold); how many creators are on each tier's rate, then the Meets and Near lists as
+  **Commission tiers** words them, with the Meets list's total a month, each line naming the
+  rate and its threshold and never the tier's name beside a handle; with no ladder, one line
+  saying tiers are not set; the code sheet's row count; "Other codes" with its order count; and
+  codes to check.
+- **`gaps`**, **`method.notes`**: the three gaps that most change the read (refunds included or
+  not, clicks, creators with no sales). The notes hold the source and how it was read, the column
+  mapping for an export, how commission was worked out, the order the cards are in with "No
+  creator is scored or ranked: each card shows the code's sales beside the program's saved
+  thresholds, and the team decides", and the timeline posts' engagement method as section 8 of
+  the page standard words it.
+- **`footer`**: the first `notes` line is "Revenue is {source}'s figure in {currency}, read
+  {timestamp}. Sales and posts on the same days are a correlation, not proof."; `source` is the
+  source line with the team audience line (**Artifact standard**), naming the store or affiliate
+  platform as the source of the sales figures.
 
-In `propose`, codes and figures show "Proposed". In `record`, the approved ones show their new
-status. The page never shows a customer's name, email, or address, an order's contents, the
-budget, a maximum, or the sales goal outside the team view.
+In `propose`, a planned code's status reads "Planned", and a line the user has not approved yet
+starts with "Proposed:". In `record`, the approved ones show their new status and each card shows
+the decision the user made. The page never shows a customer's name, email, or address, an order's
+contents, the budget, a maximum, or the sales goal outside the team view.
+
+**What the template does not carry**, so the page leaves it out: per-viewer done marks on the
+decisions; the code sheet's rows and its download (the file's path is in the chat summary,
+**The code sheet**); the per-creator timelines and sparklines (their findings are in words); the
+tier table (it is evidence lines); the explanation and saved-evidence blocks and a capture's
+screenshot (the "Why it sold" row carries the claim, its link and what was searched); and an
+Editor-only value inside a creator's card (the maximums are the team table, one row per creator).
 
 ## Sample mode
 
 The holiday's sample brand per **Sample artifacts** (the agent brief), four creators: one over the Tier 3
 threshold with a tier invite as your call, a hybrid with a store-created code who is near a threshold, an affiliate whose fixed-amount code is
-on the sheet, and an inactive code to retire, under a three-tier commission ladder. A month's timeline with three post markers and their three
+on the sheet, and an inactive code to retire, under a three-tier commission ladder. A month's timeline in words with its three
 post cards, one of them an image post with its missing metrics noted, three
-commission lines, a code sheet of two rows. Render the goal tile in the page itself, marked
-"team view". Declare no page data capability and seed nothing.
+commission lines, a code sheet of two rows. The page data sets `example: true` and no `live`: the
+sales goal and the maximums are tiles whose labels start "Team view:", as **Pages on the
+Dashboard template**, **Sample mode**, says. Declare no page data capability and seed nothing.
 
 ## What the affiliate manager never does
 
