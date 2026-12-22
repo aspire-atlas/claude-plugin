@@ -146,13 +146,13 @@ step needs one of those, skip that step and name it in your output as needing a 
    none exists.
 3. Write the finance CSV per **The finance export** from the lines as now recorded.
 4. Fill and republish the page from the data with the new statuses, and rewrite the `team` page
-   data.
+   data, the export documents the page's download reads included (reference **The page**).
 
 ### 4. Mode `export`
 
 Steps 1.1 to 1.5, then write the finance CSV from the
-lines as recorded (never proposed ones), republish the page, and rewrite `team`. Write nothing
-to Atlas.
+lines as recorded (never proposed ones), republish the page, and rewrite `team`, the export
+documents included. Write nothing to Atlas.
 
 ## Output to the main thread (under 300 words, blocks after it excluded)
 

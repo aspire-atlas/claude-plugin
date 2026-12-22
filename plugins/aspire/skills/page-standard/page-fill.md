@@ -73,7 +73,9 @@ NOT_READER = frozenset(("version", "template", "length", "account", "accounts", 
                         "kind", "period", "network", "question", "tools", "theme",
                         # The live parts' page data paths, ids, keys and capability declaration.
                         "capabilities", "doc", "field", "vsField", "id", "key", "type", "fingerprint", "target",
-                        "facet", "collection"))
+                        "facet", "collection",
+                        # A download's file name and column headers are an import format, never page text.
+                        "filename", "header", "dir", "lists"))
 # A creator's recorded decision date is a date, not words; an "at" anywhere else is read.
 NOT_READER_PATHS = re.compile(r"^sections\.creators\[\d+\]\.decision\.at$")
 CHART_SERIES = 6
@@ -88,7 +90,23 @@ CUT_ORDER = ("cut to two thumbnails per creator card, then post images past the 
              "then no thumbnails past card 60 (on a lanes page, past the first 60% of each lane's cards)")
 # What each live part needs declared on publish (templates.md, section 8). Filters run on the
 # data embedded in the page and need none.
-LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals": ("db", "user")}
+LIVE_NEEDS = {"team": ("db",), "form": ("db", "user"), "filters": (), "approvals": ("db", "user"),
+              "download": ("db", "user", "downloads"), "done": ("db", "user")}
+# Each viewer's own subtree, where their done marks are kept (db.d.ts, Access rules).
+OWN = "data/users/{self}"
+# The most columns of one team table that take a filter.
+TABLE_FILTERS = 3
+# A shared cell prints for every viewer, so it holds no money: not a column on a money field, and
+# not a value that is only a figure, which AMOUNT (it needs a currency) would let through.
+MONEY_WORDS = frozenset(("amount", "budget", "commission", "committed", "cost", "fee", "fees", "owed", "paid", "payout",
+                         "price", "remaining", "revenue", "roas", "sales", "spend", "spent"))
+BARE_FIGURE = re.compile(r"-?[\d.,\s]*\d[\d.,\s]*")
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+def money_field(field):
+    """True when a field's name says it holds money: amountValue, cost_usd, paid. A date does not: paidAt."""
+    words = [w.lower() for w in re.findall(r"[A-Za-z][a-z]*", field)]
+    return bool(words) and words[-1] not in ("at", "date", "on") and any(w in MONEY_WORDS for w in words)
 # An amount: a currency code or sign before a digit. Team parts show amounts only from page data.
 CURRENCIES = "USD|EUR|GBP|CAD|AUD|NZD|JPY|CHF|CNY|HKD|SGD|INR|MXN|BRL|SEK|NOK|DKK|PLN|ZAR|KRW|AED"
 AMOUNT = re.compile(r"(?i:\b(?:%s)\s?|[$\u20ac\u00a3\u00a5]\s?)\d"
@@ -363,10 +381,12 @@ def live_rules(data, tpl):
               for i, item in enumerate(sec.get(k, [])) if "tags" in item]
     if live is None:
         errs += [("live-filters", path, "a card carries tags only on a page with filters") for path, _ in tagged]
+        errs += [("live-done", "%s[%d].id" % (name, i), "an item carries an id only on a page with done marks")
+                 for name in ("actions", "decisions") for i, item in enumerate(data.get(name, [])) if "id" in item]
         return errs
     parts = [k for k in LIVE_NEEDS if k in live]
     if not parts:
-        errs.append(("live-parts", "live", "holds at least one part: team, form, filters, or approvals"))
+        errs.append(("live-parts", "live", "holds at least one part: team, form, filters, approvals, download, or done"))
     for k in parts:
         if k not in tpl.get("live", []):
             errs.append(("live-parts", "live.%s" % k, "a %s page has no %s part" % (tpl["name"], k)))
@@ -380,10 +400,12 @@ def live_rules(data, tpl):
         errs.append(("live-capabilities", "live.capabilities.db.rules", "is a list of rules"))
         db_rules = []
     db_rules = [r for r in db_rules if isinstance(r, dict) and isinstance(r.get("path"), str)]
-    if "team" in live and "db" in caps:
+    # A download reads its rows from team, so it needs the same rule the team part does.
+    if ("team" in live or "download" in live) and "db" in caps:
         if not any(r["path"] == "team" and r.get("read") in ("admin", "owner") and r.get("write") in ("admin", "owner")
                    for r in db_rules):
-            errs.append(("live-capabilities", "live.capabilities.db.rules", "the team part needs a rule that lets only Editors read and write team"))
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the %s part needs a rule that lets only Editors read and write team"
+                         % ("team" if "team" in live else "download")))
         for r in db_rules:
             # Writing implies reading, so a rule under team opens it if either level falls below Editors.
             if r["path"].startswith("team/") and any(r.get(k) in ("view", "interact") for k in ("read", "write")):
@@ -398,6 +420,18 @@ def live_rules(data, tpl):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that Editors read and only the owner writes" % coll))
         if not any(r["path"] == coll + "/{self}" and r.get("write") == "admin" for r in db_rules):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s/{self} that lets each Editor write their own" % coll))
+    if "download" in live and "downloads" in caps and caps["downloads"] is not True:
+        errs.append(("live-capabilities", "live.capabilities.downloads", "is true, the way the download part declares it"))
+    if "done" in live and "db" in caps:
+        # Marks are each viewer's own. The platform keeps every viewer's subtree under data/users
+        # from everyone else, the owner included, whatever the root rule says (db.d.ts, Access
+        # rules): only a rule at data/users, or at data, opens it, so the fill refuses both.
+        # Contributors and up write their own subtree through the {self} rule.
+        if level(db_rules, OWN, "write") != "interact":
+            errs.append(("live-capabilities", "live.capabilities.db.rules", "the done part needs a rule at %s that lets Contributors write their own marks" % OWN))
+        for r in db_rules:
+            if r["path"] in ("data", "data/users"):
+                errs.append(("live-capabilities", "live.capabilities.db.rules", "a rule at %s opens every viewer's done marks to others" % r["path"]))
     if "form" in live and "db" in caps:
         coll = live["form"]["collection"]
         if level(db_rules, coll, "write") == "self":
@@ -407,28 +441,92 @@ def live_rules(data, tpl):
     team = live.get("team", {})
     if "team" in live and not (team.get("tiles") or team.get("tables")):
         errs.append(("live-team", "live.team", "holds at least one tile or table"))
-    for kind in ("tiles", "tables"):
-        for i, item in enumerate(team.get(kind, [])):
-            for key in ("doc", "collection"):
-                if key in item and item[key].count("/") >= PATH_SEGMENTS:
-                    errs.append(("live-team", "live.team.%s[%d].%s" % (kind, i, key), "has at most %d segments" % PATH_SEGMENTS))
-            if kind == "tables":
-                if ("collection" in item) == ("doc" in item):
-                    errs.append(("live-team", "live.team.tables[%d]" % i, "reads a doc and its field, or a collection, one of the two"))
-                    continue
-                if ("doc" in item) != ("field" in item):
-                    errs.append(("live-team", "live.team.tables[%d].field" % i, "names the field that holds the rows with a doc, and only then"))
-                    continue
-            key = "collection" if "collection" in item else "doc"
-            segments = item[key].split("/")
-            # A document path has an even number of segments, a collection path an odd number.
-            if segments[0] != "team" or len(segments) % 2 != (key == "collection"):
-                errs.append(("live-team", "live.team.%s[%d].%s" % (kind, i, key), "is a %s under team: an %s number of segments"
-                             % ("collection" if key == "collection" else "document", "odd" if key == "collection" else "even")))
+    # What reads page data under team: each tile, each table, and the download's rows.
+    reads = [("live-team", "live.team.%s[%d]" % (kind, i), kind == "tables", item)
+             for kind in ("tiles", "tables") for i, item in enumerate(team.get(kind, []))]
+    if "download" in live:
+        reads.append(("live-download", "live.download", True, live["download"]))
+    for rule, where, rows, item in reads:
+        for key in ("doc", "collection"):
+            if key in item and item[key].count("/") >= PATH_SEGMENTS:
+                errs.append((rule, "%s.%s" % (where, key), "has at most %d segments" % PATH_SEGMENTS))
+        if rows:
+            if ("collection" in item) == ("doc" in item):
+                errs.append((rule, where, "reads a doc and its field, or a collection, one of the two"))
+                continue
+            if ("doc" in item) != ("field" in item):
+                errs.append((rule, "%s.field" % where, "names the field that holds the rows with a doc, and only then"))
+                continue
+            # A list in a document keeps the order it was written in; only a collection is sorted.
+            if "sort" in item and ("doc" in item or "rows" in item):
+                errs.append((rule, "%s.sort" % where, "sorts a collection's documents; a list in a doc and a table's own rows keep the order they were written in"))
+        key = "collection" if "collection" in item else "doc"
+        segments = item[key].split("/")
+        # A document path has an even number of segments, a collection path an odd number.
+        if segments[0] != "team" or len(segments) % 2 != (key == "collection"):
+            errs.append((rule, "%s.%s" % (where, key), "is a %s under team: an %s number of segments"
+                         % ("collection" if key == "collection" else "document", "odd" if key == "collection" else "even")))
+    for i, t in enumerate(team.get("tables", [])):
+        where, columns = "live.team.tables[%d]" % i, t["columns"]
+        shared = [c["field"] for c in columns if c.get("shared")]
+        if sum(1 for c in columns if c.get("filter")) > TABLE_FILTERS:
+            errs.append(("live-team", "%s.columns" % where, "at most %d columns take a filter" % TABLE_FILTERS))
+        if "rows" not in t:
+            if shared:
+                errs.append(("live-team", "%s.columns" % where, "a shared column needs the table's rows, which everyone sees"))
+            continue
+        # Rows everyone sees, with the Editor-only cells read from {collection}/{row id}.
+        if "collection" not in t:
+            errs.append(("live-team", "%s.rows" % where, "go with a collection, which holds each row's Editor-only values under the row's id"))
+        if not shared or len(shared) == len(columns):
+            errs.append(("live-team", "%s.columns" % where, "a table with rows has at least one shared column and one only Editors read"))
+        for field in shared:
+            if "." in field:
+                errs.append(("live-team", "%s.columns" % where, "a shared column's field is one name, with no dot: %s" % field))
+            if money_field(field):
+                errs.append(("live-team", "%s.columns" % where, "a shared column prints for every viewer, so it is not a money field: %s" % field))
+        ids = [r["id"] for r in t["rows"]]
+        if len(set(ids)) != len(ids):
+            errs.append(("live-team", "%s.rows" % where, "each row has its own id"))
+        for j, r in enumerate(t["rows"]):
+            keys = [v["key"] for v in r.get("values", [])]
+            if len(set(keys)) != len(keys):
+                errs.append(("live-team", "%s.rows[%d].values" % (where, j), "gives each shared column once"))
+            for n, v in enumerate(r.get("values", [])):
+                if BARE_FIGURE.fullmatch(v["value"].strip()) and not ISO_DATE.fullmatch(v["value"].strip()):
+                    errs.append(("live-team", "%s.rows[%d].values[%d].value" % (where, j, n),
+                                 "is only a figure, and every viewer sees it: a count says what it counts (\"3 posts\"), and an amount stays in an Editor-only cell"))
+            for n, key in enumerate(keys):
+                if key not in shared:
+                    errs.append(("live-team", "%s.rows[%d].values[%d].key" % (where, j, n), "is not a shared column of the table"))
     # Everyone sees the team part's words, so they carry no amount; amounts come only from page data.
     for path, value in reader_text(team, "live.team"):
         if AMOUNT.search(value):
             errs.append(("live-team", path, "shows an amount every viewer sees; put it in page data under team"))
+    download = live.get("download")
+    if download:
+        headers = [c["header"] for c in download["columns"]]
+        if len(set(headers)) != len(headers):
+            errs.append(("live-download", "live.download.columns", "each column has its own header"))
+        if AMOUNT.search(download["label"]):
+            errs.append(("live-download", "live.download.label", "shows an amount every viewer sees"))
+    # Done marks: an id on each item a viewer can mark, kept in that viewer's own page data.
+    lists = live.get("done", {}).get("lists", [])
+    if len(set(lists)) != len(lists):
+        errs.append(("live-done", "live.done.lists", "names each list once"))
+    ids = []
+    for name in ("actions", "decisions"):
+        marked = [(i, item["id"]) for i, item in enumerate(data.get(name, [])) if "id" in item]
+        # A mark is kept under the item's id, so the id is one plain key.
+        errs += [("live-done", "%s[%d].id" % (name, i), "has no dot: write a handle's dot as _") for i, x in marked if "." in x]
+        if name in lists:
+            ids += [x for _, x in marked]
+            if not marked:
+                errs.append(("live-done", "live.done.lists", "no item in %s carries an id, so none can be marked done" % name))
+        else:
+            errs += [("live-done", "%s[%d].id" % (name, i), "an item carries an id only in a list the done part names") for i, _ in marked]
+    if len(set(ids)) != len(ids):
+        errs.append(("live-done", "live.done.lists", "each item that can be marked done has its own id, across both lists"))
     for k in ("form", "approvals"):
         if k in live and live[k]["collection"] in RESERVED:
             errs.append(("live-collection", "live.%s.collection" % k, "is not team or data, which hold other records"))
@@ -768,7 +866,7 @@ def job_words(job):
 def actions(data, year):
     rows = []
     for a in data["actions"]:
-        first = " data-first-task" if a.get("first") else ""
+        first = (" data-first-task" if a.get("first") else "") + done_attr(a)
         rows.append('<tr data-recommend%s%s data-owner="%s" data-source="%s"><td data-label="Rank" class="pb-rank">%d</td>'
                     '<td data-label="What">%s %s %s</td><td data-label="Who">%s</td><td data-label="By when">%s</td>'
                     '<td data-label="What it should change">%s</td><td data-label="Atlas can do it">%s</td>'
@@ -777,7 +875,8 @@ def actions(data, year):
                        e(a["owner"]), day(a["due"], year), e(a["effect"]), e(job_words(a["job"])), e(a["cost"]["line"])))
     table = ('<table class="pb-table"><thead><tr><th>#</th><th>What</th><th>Who</th><th>By when</th>'
              '<th>What it should change</th><th>Atlas can do it</th><th>Cost</th></tr></thead><tbody>%s</tbody></table>' % "".join(rows))
-    out = '<section class="pb-card" data-page="next-steps" data-block="next-steps"><h2 class="pb-h">Next steps</h2>%s</section>' % table
+    out = ('<section class="pb-card" data-page="next-steps" data-block="next-steps"><h2 class="pb-h">Next steps</h2>%s%s</section>'
+           % (table, done_note(data, "actions")))
     steps = data.get("sections", {}).get("steps")
     if steps:
         items = "".join('<li><span class="pb-tc">%s</span><span>%s%s</span></li>'
@@ -793,11 +892,12 @@ def decisions(data, year):
     for d in data["decisions"]:
         by = ' data-by="%s"' % d["by"] if "by" in d else ""
         due = '<span class="pb-due">by %s</span>' % day(d["by"], year) if "by" in d else "<span></span>"
+        by += done_attr(d)
         items.append('<li data-decision%s data-recommend%s><span>%s</span>%s'
                      '<span class="pb-meta">Approves: %s. Once approved: %s</span><span class="pb-meta" data-cost-line>%s</span></li>'
                      % (by, cost_attrs(d["cost"]), e(d["text"]), due, e(d["approver"]), e(d["then"]), e(d["cost"]["line"])))
     return ('<section class="pb-card pb-decisions" data-page="decisions" data-block="decisions">'
-            '<h2 class="pb-h">Decisions for you</h2><ol>%s</ol></section>' % "".join(items))
+            '<h2 class="pb-h">Decisions for you</h2><ol>%s</ol>%s</section>' % ("".join(items), done_note(data, "decisions")))
 
 def creator(c, year):
     name, network = handle(c["account"])
@@ -1025,9 +1125,39 @@ def team_part(data):
         out.append('<div class="pb-grid pb-kpis">%s</div>' % "".join(tiles))
     for i, t in enumerate(team.get("tables", [])):
         head = "".join("<th>%s</th>" % e(c["label"]) for c in t["columns"])
-        out.append('<h3 class="pb-h">%s</h3><table class="pb-table" data-live-table="%d"><thead><tr>%s</tr></thead>'
-                   '<tbody><tr><td colspan="%d">%s</td></tr></tbody></table>' % (e(t["title"]), i, head, len(t["columns"]), fallback))
+        if t.get("rows"):
+            # Rows everyone sees: the shared cells are printed, and the rest wait for an Editor's read.
+            body = []
+            for r in t["rows"]:
+                values = {v["key"]: v["value"] for v in r.get("values", [])}
+                cells = "".join('<td data-label="%s">%s</td>' % (e(c["label"]), e(values.get(c["field"], ""))) if c.get("shared")
+                                else '<td data-label="%s" data-live-cell="%s">%s</td>' % (e(c["label"]), e(c["field"]), fallback)
+                                for c in t["columns"])
+                body.append('<tr data-live-data data-live-row-id="%s">%s</tr>' % (e(r["id"]), cells))
+            body = "".join(body)
+        else:
+            body = '<tr><td colspan="%d">%s</td></tr>' % (len(t["columns"]), e(t.get("empty", "Nothing here.")) if "rows" in t else fallback)
+        bar = '<div class="pf-filters" data-live-table-filters="%d" hidden></div>' % i if any(c.get("filter") for c in t["columns"]) else ""
+        out.append('<h3 class="pb-h">%s</h3>%s<table class="pb-table" data-live-table="%d"><thead><tr>%s</tr></thead>'
+                   '<tbody>%s</tbody></table>' % (e(t["title"]), bar, i, head, body))
     return '<section class="pb-card pf-live" data-block="team" data-live="team">%s</section>' % "".join(out)
+
+def download_part(data):
+    d = data.get("live", {}).get("download")
+    if not d:
+        return ""
+    return ('<section class="pb-card pf-live" data-block="download" data-live="download"><div class="pf-buttons">'
+            '<button type="button" data-live-download disabled>%s</button></div>'
+            '<p class="pb-muted" data-live-status>Editors save this file here once the page has loaded.</p></section>' % e(d["label"]))
+
+def done_attr(item):
+    return ' data-live-done="%s"' % e(item["id"]) if "id" in item else ""
+
+def done_note(data, name):
+    if name not in data.get("live", {}).get("done", {}).get("lists", []):
+        return ""
+    return ('<p class="pb-muted" data-live="done" hidden>Done marks are yours alone: nobody else sees them. '
+            'An item leaves this list when a later run finds it handled.</p>')
 
 def approvals_part(data):
     a = data.get("live", {}).get("approvals")
@@ -1078,6 +1208,9 @@ def live_script(data):
     if not live:
         return ""
     config = {k: v for k, v in live.items() if k != "capabilities"}
+    if live.get("team", {}).get("tables"):
+        # A table's rows are printed in the page; the script needs to know only that it has them.
+        config["team"] = dict(live["team"], tables=[dict(t, rows=True) if "rows" in t else t for t in live["team"]["tables"]])
     if "form" in live:
         caps = live["capabilities"].get("db", {})
         rules = caps.get("rules", []) if isinstance(caps, dict) else []
@@ -1105,6 +1238,58 @@ LIVE_SCRIPT = """
   function use(name) {
     return window.claude && window.claude.use ? window.claude.use(name).catch(function () { return null; }) : Promise.resolve(null);
   }
+  // A CSV cell (RFC 4180). Text a spreadsheet could run as a formula gets a leading '; a number,
+  // and a plain @handle, are left as they are.
+  function cell(v) {
+    var s = typeof v === "number" ? (isFinite(v) ? String(v) : "") : (typeof v === "string" || typeof v === "boolean") ? String(v) : "";
+    if (typeof v === "string" && (/^[=+\\-\\t\\r]/.test(s) || (s.charAt(0) === "@" && !/^@[A-Za-z0-9._]+$/.test(s)))) s = "'" + s;
+    return /[",\\r\\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  // A team table's filters: one select per filter column that holds two or more values, built from
+  // the cells on the page, so they run for whoever can see those cells.
+  function tableFilters(t, i) {
+    var bar = document.querySelector("[data-live-table-filters='" + i + "']");
+    var table = document.querySelector("[data-live-table='" + i + "']");
+    if (!bar || !table) return;
+    var rows = all("tr[data-live-data]", table), keep = {};
+    all("select", bar).forEach(function (s) { keep[s.dataset.col] = s.value; });
+    bar.textContent = "";
+    var count = document.createElement("span");
+    count.className = "pb-muted";
+    var apply = function () {
+      var n = 0;
+      rows.forEach(function (tr) {
+        var ok = all("select", bar).every(function (s) { return !s.value || tr.cells[Number(s.dataset.col)].textContent === s.value; });
+        tr.hidden = !ok;
+        if (ok) n += 1;
+      });
+      count.textContent = "Showing " + n + " of " + rows.length;
+    };
+    t.columns.forEach(function (c, n) {
+      if (!c.filter) return;
+      var values = [];
+      rows.forEach(function (tr) { var v = tr.cells[n].textContent; if (v && values.indexOf(v) < 0) values.push(v); });
+      if (values.length < 2) return;
+      values.sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0; });
+      var label = document.createElement("label"), select = document.createElement("select");
+      select.dataset.col = String(n);
+      [""].concat(values).forEach(function (v) {
+        var opt = document.createElement("option");
+        opt.value = v; opt.textContent = v || "All";
+        select.appendChild(opt);
+      });
+      if (values.indexOf(keep[n]) >= 0) select.value = keep[n];
+      select.addEventListener("change", apply);
+      label.appendChild(document.createTextNode(c.label + " "));
+      label.appendChild(select);
+      bar.appendChild(label);
+    });
+    rows.forEach(function (tr) { tr.hidden = false; });
+    bar.hidden = !bar.firstChild;
+    if (bar.firstChild) { bar.appendChild(count); apply(); }
+  }
+  // Rows printed in the page filter with no capability, on the columns everyone sees.
+  ((cfg.team && cfg.team.tables) || []).forEach(function (t, i) { if (t.rows) tableFilters(t, i); });
 
   // Filters: run on the cards in the page; no capability.
   if (cfg.filters) {
@@ -1147,7 +1332,7 @@ LIVE_SCRIPT = """
     }
   }
 
-  if (!cfg.team && !cfg.form && !cfg.approvals) return;
+  if (!cfg.team && !cfg.form && !cfg.approvals && !cfg.download && !cfg.done) return;
   Promise.all([use("db"), use("user")]).then(function (got) {
     var db = got[0], user = got[1];
     if (!db || !user) {
@@ -1155,7 +1340,17 @@ LIVE_SCRIPT = """
         s.textContent = "Sign in to make changes here.";
       });
     }
-    if (!db) return;
+    if (!db) {
+      all("[data-live=download] [data-live-status]").forEach(function (s) { s.textContent = "Sign in as an Editor to save this file."; });
+      return;
+    }
+    // Rows under team: a collection's documents, sorted when the part says so, or a list in a doc.
+    var teamRows = function (t) {
+      if (!t.collection) return db.doc(t.doc).get().then(function (snap) { return snap.exists ? pick(snap.data(), t.field) : undefined; });
+      var ref = db.collection(t.collection);
+      if (t.sort) ref = ref.orderBy(t.sort.field, t.sort.dir || "asc");
+      return ref.get().then(function (q) { return q.docs.map(function (d) { return d.data() || {}; }); });
+    };
 
     // Team view: Editors' reads return; everyone else keeps the fallback.
     if (cfg.team) {
@@ -1174,10 +1369,21 @@ LIVE_SCRIPT = """
       });
       (cfg.team.tables || []).forEach(function (t, i) {
         var body = document.querySelector("[data-live-table='" + i + "'] tbody");
-        var read = t.collection
-          ? db.collection(t.collection).get().then(function (q) { return q.docs.map(function (d) { return d.data() || {}; }); })
-          : db.doc(t.doc).get().then(function (snap) { return snap.exists ? pick(snap.data(), t.field) : undefined; });
-        read.then(function (rows) {
+        if (t.rows) {
+          // Rows everyone sees: an Editor's read fills the cells kept under each row's id.
+          db.collection(t.collection).get().then(function (q) {
+            var byId = Object.create(null);
+            q.docs.forEach(function (d) { byId[d.id] = d.data() || {}; });
+            all("tr[data-live-row-id]", body).forEach(function (tr) {
+              var row = byId[tr.dataset.liveRowId];
+              if (!row) return;
+              all("[data-live-cell]", tr).forEach(function (td) { td.textContent = shown(pick(row, td.dataset.liveCell)); });
+            });
+            tableFilters(t, i);
+          }).catch(function () {});
+          return;
+        }
+        teamRows(t).then(function (rows) {
           if (!Array.isArray(rows)) return;
           body.textContent = "";
           if (!rows.length) {
@@ -1188,18 +1394,136 @@ LIVE_SCRIPT = """
           }
           rows.forEach(function (row) {
             var tr = body.insertRow();
+            tr.setAttribute("data-live-data", "");
             t.columns.forEach(function (c) {
               var td = tr.insertCell();
               td.dataset.label = c.label;
               td.textContent = shown(pick(row, c.field));
             });
           });
+          tableFilters(t, i);
         }).catch(function () {});
       });
     }
 
+    // The download: a CSV built here from rows only Editors can read, saved on the viewer's click.
+    if (cfg.download) {
+      var dl = cfg.download, dsec = document.querySelector("[data-live=download]");
+      var button = dsec.querySelector("[data-live-download]"), dstatus = dsec.querySelector("[data-live-status]");
+      Promise.all([use("downloads"), user ? user.canEdit() : null]).then(function (r) {
+        var downloads = r[0];
+        // Only a viewer known to be an Editor gets the button: the rows are theirs alone to read.
+        if (!downloads || r[1] !== true) {
+          button.hidden = true;
+          dstatus.textContent = downloads ? "Only Editors can save this file." : "Files can't be saved from this view.";
+          return;
+        }
+        var REFUSED = {"declined": "", "rate_limited": "Another download is waiting. Try again in a moment.",
+                       "too_large": "This file is too big to save here."};
+        button.disabled = false;
+        dstatus.textContent = "";
+        button.addEventListener("click", function () {
+          button.disabled = true;
+          dstatus.textContent = "Building the file...";
+          teamRows(dl).then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) {
+              dstatus.textContent = "Nothing to save: only Editors can read these rows, or there are none yet.";
+              return;
+            }
+            var lines = [dl.columns.map(function (c) { return cell(c.header); })];
+            rows.forEach(function (row) {
+              lines.push(dl.columns.map(function (c) { return cell(row && typeof row === "object" ? pick(row, c.field) : undefined); }));
+            });
+            var text = lines.map(function (l) { return l.join(","); }).join("\\r\\n") + "\\r\\n";
+            return downloads.save({filename: dl.filename, data: text}).then(function () { dstatus.textContent = "Saved."; });
+          }).catch(function (err) {
+            var code = err && err.code;
+            dstatus.textContent = code in REFUSED ? REFUSED[code] : "The file could not be saved here.";
+          }).then(function () { button.disabled = false; });
+        });
+      }).catch(function () { dstatus.textContent = "Files can't be saved from this view."; });
+    }
+
     if (!user) return;
     var stamp = function () { return new Date().toISOString(); };
+
+    // Done marks: each viewer's own, in data/users/{their id}/done. The list itself never changes here.
+    if (cfg.done) {
+      user.id().then(function (uid) {
+        var marked = all("[data-live-done]"), notes = all("[data-live=done]");
+        if (!uid || !marked.length) return;
+        var ref = db.doc("data/users/" + uid + "/done");
+        var boxes = {}, touched = {}, want = {}, saved = {}, pending = {};
+        var noteText = notes.length ? notes[0].textContent : "";
+        var show = function (el, on) { boxes[el.dataset.liveDone].checked = on; el.classList.toggle("pf-done", on); };
+        var stored = function (snap) {
+          var items = snap.exists ? (snap.data() || {}).items : null;
+          return items && typeof items === "object" ? items : {};
+        };
+        // Every write reads the document first, so a mark made in another tab is kept and a failed
+        // read writes nothing. The document holds only the marks of items on this page: a mark
+        // whose item has left is dropped, so an item that comes back starts unmarked.
+        var write = function () {
+          return ref.get().then(function (snap) {
+            var items = stored(snap), next = {};
+            Object.keys(boxes).forEach(function (k) {
+              if (Object.prototype.hasOwnProperty.call(want, k) ? want[k] : items[k] === true) next[k] = true;
+            });
+            return ref.set({items: next}).then(function () {
+              Object.keys(boxes).forEach(function (k) { saved[k] = next[k] === true; });
+            });
+          });
+        };
+        var chain = ref.get().then(function (snap) {
+          var items = stored(snap);
+          marked.forEach(function (el) {
+            var id = el.dataset.liveDone;
+            saved[id] = items[id] === true;
+            if (saved[id] && !touched[id]) show(el, true);
+          });
+          var stale = Object.keys(items).some(function (k) { return !Object.prototype.hasOwnProperty.call(boxes, k) || items[k] !== true; });
+          if (stale) return write().catch(function () {});
+        }).catch(function () {});
+        // One write at a time.
+        var save = function (id, on) {
+          var run = function () {
+            want[id] = on;
+            return write().catch(function (err) { delete want[id]; throw err; });
+          };
+          chain = chain.then(run, run);
+          return chain;
+        };
+        marked.forEach(function (el) {
+          var id = el.dataset.liveDone;
+          var label = document.createElement("label"), box = document.createElement("input");
+          label.className = "pf-done-box";
+          box.type = "checkbox";
+          label.appendChild(box);
+          label.appendChild(document.createTextNode(" Done"));
+          (el.tagName === "TR" ? el.cells[1] : el).appendChild(label);
+          boxes[id] = box;
+          box.addEventListener("change", function () {
+            var on = box.checked;
+            touched[id] = true;
+            pending[id] = (pending[id] || 0) + 1;
+            el.classList.toggle("pf-done", on);
+            // Once the last save for this item settles, the box shows what was saved.
+            var settle = function () { pending[id] -= 1; if (!pending[id]) show(el, !!saved[id]); };
+            save(id, on).then(function () {
+              settle();
+              notes.forEach(function (n) { n.textContent = noteText; });
+            }, function (err) {
+              settle();
+              // A viewer below Contributor cannot write their own page data.
+              var refused = err && (err.code === "invalid_argument" || err.code === "not_granted");
+              if (refused) Object.keys(boxes).forEach(function (k) { boxes[k].disabled = true; });
+              notes.forEach(function (n) { n.textContent = refused ? "Only Contributors and Editors can keep done marks here." : "That mark was not saved. Try again."; });
+            });
+          });
+        });
+        notes.forEach(function (n) { n.hidden = false; });
+      }).catch(function () {});
+    }
 
     // The form: one write per change, only for viewers who may write.
     if (cfg.form) {
@@ -1393,6 +1717,9 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font-b
 .pf-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .pf-buttons button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer}
 .pf-buttons button:disabled{cursor:default;opacity:.6}
+.pf-done-box{display:block;margin-top:4px;font-size:.86rem;color:var(--muted)}
+.pb-decisions .pf-done-box{grid-column:1/-1;margin:0}
+.pf-done>td:not(:first-child),li.pf-done>span{opacity:.55}
 </style>"""
 
 def fenced(text, start, end):
@@ -1423,7 +1750,7 @@ def page(data, d):
     body = ['</head><body><main class="pf-page" data-template="%s"%s>' % (data["template"], (' data-length="%s"' % data["length"]) if "length" in data else ""),
             '<div class="pf-head"><div><p class="pb-label">%s</p><div class="pf-chips">%s</div></div><span class="pf-mark">%s</span></div>'
             % (e(data["title"]), "".join(chips), mark),
-            scope(data), answer(data), team_part(data), insights(data), actions(data, year), decisions(data, year),
+            scope(data), answer(data), team_part(data), download_part(data), insights(data), actions(data, year), decisions(data, year),
             approvals_part(data), form_part(data), evidence(data, year), method(data), gaps(data), drafts(data), footer(data, year),
             "</main>", live_script(data), "</body></html>"]
     return "\n".join(head + body).encode("ascii", "xmlcharrefreplace").decode("ascii")

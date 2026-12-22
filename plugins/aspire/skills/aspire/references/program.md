@@ -613,16 +613,36 @@ data. All four follow these rules:
   ```json
   {"db": {"rules": [
     {"path": "", "read": "interact", "write": "admin"},
-    {"path": "team", "read": "admin", "write": "admin"}
-  ]}}
+    {"path": "team", "read": "admin", "write": "admin"},
+    {"path": "data/users/{self}", "write": "interact"}
+  ]}, "user": {}}
   ```
+
+  The last rule and `user` are for done marks (below): a page with no `live.done` leaves both
+  out. The ledger adds `"downloads": true` for its file, and always keeps `user`, which the
+  download needs.
 
   Write the `team` documents with `ArtifactData` in one batch right after each publish. Set each
   document whole, so no figure from an earlier run stays. Then list the collection `team` and
   delete every document in it that the reference's table does not name: a page first published
   before it used the template can hold documents nothing reads now. `ArtifactData` lists one
-  collection at a time, so a reference that needs another collection swept names it. Done marks
-  an earlier page kept under `data/users` cannot be listed; they hold no amount and stay.
+  collection at a time, so a reference that needs another collection swept names it. Never write
+  or delete under `data/users`: the marks there are each viewer's own.
+- **Done marks are each viewer's own.** The dashboard, the ledger and the roster page name their
+  lists in `live.done`, and every item in a named list carries an `id` the reference gives: a
+  stable name for the thing to do, the same on every run while the item stays, so a viewer's mark
+  survives a republish. An id has no dot: write a handle's dot as `_`, and if two ids on the
+  page would then be the same, end the second with `-2`. An item that is on every
+  run carries no id, and neither does one that counts the rest. `live.done` names a list only
+  when one of its items carries an id; when neither list has one, leave `live.done` out. A mark is
+  private, hides nothing and tells no run anything: an item leaves its list when a later run finds
+  it handled, and the mark goes with it. Never read a mark, and never treat one as an approval.
+  The posts page keeps no done marks, as before the template: its lists are posts with a status
+  each, and the next posting check moves them.
+- **A table everyone sees keeps its amounts for Editors.** Where a row's words are for the whole
+  team and one of its cells is an amount, the table carries `rows` with `shared` columns
+  (`templates.md`, section 8): the shared cells are page data everyone reads, and the amount sits
+  in the `team` document with the row's id. A shared cell follows the amounts rule below.
 - **Paths.** A document that a tile or a table's list reads has two segments (`team/spend`). Rows
   kept as one document each sit in a collection of three (`team/ledger/lines`, with one document
   per row under it). Use no other depth.
@@ -643,11 +663,11 @@ data. All four follow these rules:
   stated order and count the rest in one evidence line. A chart's bar label holds 16 characters: a longer handle
   is cut to 15 and "…". `title` holds 90 characters: cut a long program name at a word.
 - **What the template does not carry.** These pages leave out:
-  - per-viewer done marks: an item leaves its list when a later run finds it handled;
-  - an Editor-only value inside a row everyone sees: that row holds no amount, and the amount
-    sits in a team table's row;
+  - meters and charts drawn from team values. Closed, not waiting on a part: a team value is
+    stored as the words the page shows, so a drawing would need a second, numeric copy of every
+    amount, and the Goals table and the forecast table already say the pace in words, with the
+    numbers beside it;
   - a counts fallback in place of a team value: the counts are ordinary tiles everyone sees;
-  - a file download from the page;
   - the text of a draft: `drafts` names each one and what it waits on, and the text is in the
     chat summary, the `draft` finding, and the mailbox draft when one was made.
 - **Creator cards** (`sections.creators`) hold the evidence and no call on the creator: a

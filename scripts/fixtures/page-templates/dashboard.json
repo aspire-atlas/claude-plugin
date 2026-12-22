@@ -41,11 +41,11 @@
     }
   ],
   "actions": [
-    {"rank": 1, "verb": "Chase", "object": "the 2 late posts from @tinytinkerers", "owner": "Influencer program lead", "due": "2026-11-25", "effect": "24 of 24 posts live by Nov 30", "job": "deliverable-tracker", "cost": {"kind": "none", "line": "No spend, time only"}, "source": "Atlas", "first": true},
-    {"rank": 2, "verb": "Refresh", "object": "the discount codes with a December offer", "owner": "Influencer program lead", "due": "2026-12-01", "effect": "Code sales back to USD 6,000 a month", "job": "affiliate-manager", "cost": {"kind": "unpriced", "line": "Cannot be priced: the December discount is not set yet; the program lead has it", "missing": "the December discount", "holder": "the program lead"}, "source": "Shopify"}
+    {"rank": 1, "verb": "Chase", "object": "the 2 late posts from @tinytinkerers", "owner": "Influencer program lead", "due": "2026-11-25", "effect": "24 of 24 posts live by Nov 30", "job": "deliverable-tracker", "cost": {"kind": "none", "line": "No spend, time only"}, "source": "Atlas", "first": true, "id": "posts-late-tinytinkerers"},
+    {"rank": 2, "verb": "Refresh", "object": "the discount codes with a December offer", "owner": "Influencer program lead", "due": "2026-12-01", "effect": "Code sales back to USD 6,000 a month", "job": "affiliate-manager", "cost": {"kind": "unpriced", "line": "Cannot be priced: the December discount is not set yet; the program lead has it", "missing": "the December discount", "holder": "the program lead"}, "source": "Shopify", "id": "codes-december"}
   ],
   "decisions": [
-    {"text": "Raise the two creators' commission from 10% to 15% for December", "approver": "the influencer program lead", "by": "2026-11-28", "then": "Atlas drafts the new terms for both.", "cost": {"kind": "money", "line": "Cost: about USD 600 more, 5% on the USD 12,000 the two sold in the last 2 months (estimate)."}}
+    {"text": "Raise the two creators' commission from 10% to 15% for December", "approver": "the influencer program lead", "by": "2026-11-28", "then": "Atlas drafts the new terms for both.", "cost": {"kind": "money", "line": "Cost: about USD 600 more, 5% on the USD 12,000 the two sold in the last 2 months (estimate)."}, "id": "commission-december"}
   ],
   "evidence": [],
   "gaps": ["Returns: the store shows orders but not returns, so sales are before returns."],
@@ -91,9 +91,11 @@
         {"path": "team", "read": "admin", "write": "owner"},
         {"path": "rows", "read": "interact", "write": "interact"},
         {"path": "decisions", "read": "interact", "write": "owner"},
-        {"path": "decisions/{self}", "write": "admin"}
+        {"path": "decisions/{self}", "write": "admin"},
+        {"path": "data/users/{self}", "write": "interact"}
       ]},
-      "user": {}
+      "user": {},
+      "downloads": true
     },
     "team": {
       "tiles": [
@@ -105,10 +107,25 @@
           {"label": "Creator", "field": "creator"}, {"label": "Amount", "field": "amount"}, {"label": "Due", "field": "due"}
         ], "empty": "Nothing is overdue."},
         {"title": "Ledger lines", "collection": "team/ledger/lines", "columns": [
-          {"label": "Creator", "field": "creator"}, {"label": "Kind", "field": "kind"}, {"label": "Amount", "field": "amount"}
-        ]}
+          {"label": "Creator", "field": "creator", "shared": true, "filter": true}, {"label": "What", "field": "what", "shared": true}, {"label": "Status", "field": "status", "shared": true, "filter": true}, {"label": "Amount", "field": "amount"}
+        ], "rows": [
+          {"id": "fee-ig-buildwithmaya-d1", "values": [{"key": "creator", "value": "@buildwithmaya"}, {"key": "what", "value": "November fee"}, {"key": "status", "value": "Invoiced"}]},
+          {"id": "com-tt-dadbuildsit-2026-10", "values": [{"key": "creator", "value": "@dadbuildsit"}, {"key": "what", "value": "October commission"}, {"key": "status", "value": "Owed"}]}
+        ], "empty": "No lines yet."},
+        {"title": "Spend by month", "collection": "team/ledger/months", "sort": {"field": "month", "dir": "desc"}, "columns": [
+          {"label": "Month", "field": "label", "filter": true}, {"label": "Paid", "field": "paid"}, {"label": "Owed", "field": "owed"}
+        ], "empty": "No spend yet."}
       ]
     },
+    "download": {
+      "label": "Download finance CSV", "filename": "fall-ambassador-program-ledger.csv", "collection": "team/ledger/export", "sort": {"field": "dueAt"},
+      "columns": [
+        {"header": "lineId", "field": "lineId"}, {"header": "creator", "field": "creator"}, {"header": "kind", "field": "kind"},
+        {"header": "amount", "field": "amount"}, {"header": "currency", "field": "currency"}, {"header": "status", "field": "status"},
+        {"header": "dueAt", "field": "dueAt"}, {"header": "invoiceRef", "field": "invoiceRef"}, {"header": "paidAt", "field": "paidAt"}
+      ]
+    },
+    "done": {"lists": ["actions", "decisions"]},
     "approvals": {
       "collection": "decisions",
       "items": [
