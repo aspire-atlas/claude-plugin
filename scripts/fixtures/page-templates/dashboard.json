@@ -93,7 +93,8 @@
         {"path": "decisions", "read": "interact", "write": "owner"},
         {"path": "decisions/{self}", "write": "admin"}
       ]},
-      "user": {}
+      "user": {"scopes": ["profile"]},
+      "downloads": true
     },
     "team": {
       "tiles": [
@@ -116,12 +117,17 @@
          "questions": [{"id": "N4-ig-buildwithmaya", "text": "How should the offer go out?", "options": ["Email draft", "Instagram message draft"]}]},
         {"id": "codes-december", "text": "Create the December discount codes in the store", "fingerprint": "f-1a09",
          "held": "Placing store changes needs a session, so you can confirm each code."}
+      ],
+      "settled": [
+        {"id": "outreach-november", "text": "First messages to 4 approved creators: done, 4 drafts written.", "fingerprint": "f-3d11"}
       ]
     },
     "form": {
       "title": "Product orders",
       "note": "For your team only. Contributors and Editors on this page see what is entered here.",
       "collection": "rows",
+      "groupBy": "status",
+      "download": {"label": "Download order sheet", "filename": "product-orders.csv", "where": {"key": "status", "values": ["To request", "Requested"]}},
       "fields": [
         {"key": "product", "label": "Product", "type": "select", "options": ["Marble run kit", "Castle builder set"]},
         {"key": "status", "label": "Status", "type": "select", "options": ["To request", "Requested", "Ordered", "Shipped", "Delivered"]},
@@ -130,7 +136,8 @@
       ],
       "rows": [
         {"id": "creator-instagram-buildwithmaya", "label": "@buildwithmaya on Instagram", "values": [{"key": "product", "value": "Marble run kit"}, {"key": "status", "value": "Shipped"}]},
-        {"id": "creator-tiktok-dadbuildsit", "label": "@dadbuildsit on TikTok", "values": [{"key": "status", "value": "To request"}, {"key": "shipBy", "value": "2026-12-04"}]}
+        {"id": "creator-tiktok-dadbuildsit", "label": "@dadbuildsit on TikTok", "values": [{"key": "status", "value": "To request"}, {"key": "shipBy", "value": "2026-12-04"}],
+         "options": [{"key": "product", "options": ["Castle builder set"]}]}
       ]
     },
     "filters": {"target": "posts", "facets": [{"key": "format", "label": "Format"}, {"key": "network", "label": "Network"}], "search": true}

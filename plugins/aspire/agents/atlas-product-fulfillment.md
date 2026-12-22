@@ -163,7 +163,8 @@ addresses) and never write its `page` finding; name "Publish the order form" as 
 8. **Page from data.** Write the order form's page data for the Dashboard template per the
    reference's **The order form page**, and fill it per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
-   and no script: the form is the data's `live.form`, and a fix goes in the data. Put a saved
+   and no script: the form is the data's `live.form`, with its status grouping, each creator's
+   own product options, and the order sheet download, and a fix goes in the data. Put a saved
    `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the printed page with the Artifact tool and the
    declaration the fill script prints with `--capabilities`, to the `orderForm` page finding's
    link when it exists (read it first with the Artifact tool's read action) or to a new path.

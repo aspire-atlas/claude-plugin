@@ -73,7 +73,7 @@ NOT_READER = frozenset(("version", "template", "length", "account", "accounts", 
                         "kind", "period", "network", "question", "tools", "theme",
                         # The live parts' page data paths, ids, keys and capability declaration.
                         "capabilities", "doc", "field", "vsField", "id", "key", "type", "fingerprint", "target",
-                        "facet", "collection"))
+                        "facet", "collection", "groupBy", "filename"))
 # A creator's recorded decision date is a date, not words; an "at" anywhere else is read.
 NOT_READER_PATHS = re.compile(r"^sections\.creators\[\d+\]\.decision\.at$")
 CHART_SERIES = 6
@@ -398,6 +398,8 @@ def live_rules(data, tpl):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s that Editors read and only the owner writes" % coll))
         if not any(r["path"] == coll + "/{self}" and r.get("write") == "admin" for r in db_rules):
             errs.append(("live-capabilities", "live.capabilities.db.rules", "the approvals part needs a rule at %s/{self} that lets each Editor write their own" % coll))
+    if "form" in live and "download" in live["form"] and caps.get("downloads") is not True:
+        errs.append(("live-capabilities", "live.capabilities.downloads", "the form's download needs it declared as true"))
     if "form" in live and "db" in caps:
         coll = live["form"]["collection"]
         if level(db_rules, coll, "write") == "self":
@@ -447,15 +449,38 @@ def live_rules(data, tpl):
         ids = [r["id"] for r in form["rows"]]
         if len(set(ids)) != len(ids):
             errs.append(("live-form", "live.form.rows", "each row has its own id"))
+        group = form.get("groupBy")
+        # The headings print into the page, so the field they come from is one every viewer may read.
+        if group is not None and (fields.get(group, {}).get("type") != "select" or fields[group].get("private")):
+            errs.append(("live-form", "live.form.groupBy", "names a select field that is not private: its options are the headings"))
+            group = None
+        where = form.get("download", {}).get("where")
+        if where and where["key"] not in fields:
+            errs.append(("live-form", "live.form.download.where.key", "is not a field of the form"))
+        elif where and fields[where["key"]].get("type") == "select":
+            for j, v in enumerate(where["values"]):
+                if v not in fields[where["key"]].get("options", []):
+                    errs.append(("live-form", "live.form.download.where.values[%d]" % j, "is not one of the field's options, so no row would match it"))
         for i, r in enumerate(form["rows"]):
+            # A row's own choices for a select field stand in for the field's.
+            picks = {}
+            for j, o in enumerate(r.get("options", [])):
+                f = fields.get(o["key"])
+                if f is None or f["type"] != "select":
+                    errs.append(("live-form", "live.form.rows[%d].options[%d].key" % (i, j), "is not a select field of the form"))
+                elif o["key"] in picks:
+                    errs.append(("live-form", "live.form.rows[%d].options" % i, "gives each field once"))
+                elif o["key"] == group and any(x not in f.get("options", []) for x in o["options"]):
+                    errs.append(("live-form", "live.form.rows[%d].options[%d].options" % (i, j), "holds only the field's own options: they are the form's headings"))
+                picks.setdefault(o["key"], o["options"])
             for j, v in enumerate(r.get("values", [])):
                 f = fields.get(v["key"])
                 if f is None:
                     errs.append(("live-form", "live.form.rows[%d].values[%d].key" % (i, j), "is not a field of the form"))
                 elif f.get("private"):
                     errs.append(("live-form", "live.form.rows[%d].values[%d]" % (i, j), "is a private field: its value comes only from page data"))
-                elif f["type"] == "select" and v["value"] not in f.get("options", []):
-                    errs.append(("live-form", "live.form.rows[%d].values[%d].value" % (i, j), "is not one of the field's options"))
+                elif f["type"] == "select" and v["value"] not in picks.get(v["key"], f.get("options", [])):
+                    errs.append(("live-form", "live.form.rows[%d].values[%d].value" % (i, j), "is not one of the options the row offers for the field"))
                 elif f["type"] == "date" and ("T" in v["value"] or not real_date(v["value"])):
                     errs.append(("live-form", "live.form.rows[%d].values[%d].value" % (i, j), "is not a day in YYYY-MM-DD form"))
             keys = [v["key"] for v in r.get("values", [])]
@@ -489,6 +514,9 @@ def live_rules(data, tpl):
                 errs.append(("live-approvals", "live.approvals.items[%d].questions" % i, "each question has its own id"))
             if "held" in a and a.get("questions"):
                 errs.append(("live-approvals", "live.approvals.items[%d]" % i, "a held item asks no questions on the page"))
+        sids = [s["id"] for s in approvals.get("settled", [])]
+        if len(set(sids)) != len(sids):
+            errs.append(("live-approvals", "live.approvals.settled", "each settled item has its own id"))
     return errs
 
 QUOTED = re.compile(r"(?:\.quote|^sections\.creators\[\d+\]\.name)$")
@@ -1049,29 +1077,46 @@ def approvals_part(data):
         parts.append('<label class="pf-changes">Changes to ask for <textarea data-live-changes maxlength="600" rows="2" disabled></textarea></label>')
         buttons = "".join('<button type="button" data-verdict="%s" disabled>%s</button>' % (v, w) for v, w in
                           (("approve", "Approve"), ("not-now", "Not now"), ("session", "Do this in a session"), ("revise", "Ask for changes")))
-        parts.append('<div class="pf-buttons">%s</div><p class="pb-muted" data-live-status>Editors decide here once the page has loaded.</p>' % buttons)
+        parts.append('<div class="pf-buttons">%s</div><p class="pb-muted" data-live-status>Editors decide here once the page has loaded.</p>'
+                     '<p class="pb-muted" data-live-others hidden></p>' % buttons)
         items.append('<li data-live-item="%d">%s</li>' % (i, "".join(parts)))
+    settled = "".join('<li data-live-settled="%d">%s <span class="pb-muted" data-live-who>Decided by an Editor.</span></li>' % (i, e(s["text"]))
+                      for i, s in enumerate(a.get("settled", [])))
+    if settled:
+        settled = '<h3 class="pb-h">Running and done</h3><ul class="pf-settled">%s</ul>' % settled
     return ('<section class="pb-card pf-live" data-block="approvals" data-live="approvals"><h2 class="pb-h">Approve on this page</h2>'
-            '<ol class="pf-approvals">%s</ol></section>' % "".join(items))
+            '<ol class="pf-approvals">%s</ol>%s</section>' % ("".join(items), settled))
 
 def form_part(data):
     f = data.get("live", {}).get("form")
     if not f:
         return ""
     head = "<th>Item</th>" + "".join("<th>%s</th>" % e(x["label"]) for x in f["fields"])
+    span, group = len(f["fields"]) + 1, f.get("groupBy")
     rows = []
     for r in f["rows"]:
         values = {v["key"]: v["value"] for v in r.get("values", [])}
         cells = "".join('<td data-label="%s" data-live-key="%s"><span data-live-text>%s</span></td>'
                         % (e(x["label"]), e(x["key"]), e(values.get(x["key"], ""))) for x in f["fields"])
-        rows.append('<tr data-live-row="%s"><td data-label="Item">%s</td>%s</tr>' % (e(r["id"]), e(r["label"]), cells))
+        rows.append((values.get(group, ""), '<tr data-live-row="%s"><td data-label="Item">%s</td>%s</tr>' % (e(r["id"]), e(r["label"]), cells)))
     if not rows:
-        rows.append('<tr><td colspan="%d">%s</td></tr>' % (len(f["fields"]) + 1, e(f.get("empty", "Nothing to fill in yet."))))
+        bodies = '<tbody><tr><td colspan="%d">%s</td></tr></tbody>' % (span, e(f.get("empty", "Nothing to fill in yet.")))
+    elif group:
+        # One body per option, in the options' order, then the rows with no value yet. An empty one
+        # stays in the page, hidden, so a row has somewhere to move when its value changes.
+        options = next(x["options"] for x in f["fields"] if x["key"] == group)
+        bodies = "".join('<tbody data-live-group="%s"%s><tr class="pf-group"><th colspan="%d" scope="rowgroup">%s</th></tr>%s</tbody>'
+                         % (e(o), "" if any(v == o for v, _ in rows) else " hidden", span, e(o or "Not set"),
+                            "".join(row for v, row in rows if v == o)) for o in options + [""])
+    else:
+        bodies = "<tbody>%s</tbody>" % "".join(row for _, row in rows)
     note = "<p>%s</p>" % e(f["note"]) if "note" in f else ""
+    save = ('<p class="pf-buttons" data-live-download hidden><button type="button">%s</button></p>' % e(f["download"]["label"])
+            if "download" in f else "")
     return ('<section class="pb-card pf-live" data-block="form" data-live="form"><h2 class="pb-h">%s</h2>%s'
-            '<table class="pb-table pf-form"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
+            '<div class="pf-scroll"><table class="pb-table pf-form"><thead><tr>%s</tr></thead>%s</table></div>%s'
             '<p class="pb-muted" data-live-status>Sign in to fill this in.</p></section>'
-            % (e(f["title"]), note, head, "".join(rows)))
+            % (e(f["title"]), note, head, bodies, save))
 
 def live_script(data):
     live = data.get("live")
@@ -1214,7 +1259,37 @@ LIVE_SCRIPT = """
       Promise.all([gate, user.id()]).then(function (r) {
         var canWrite = r[0], uid = r[1];
         var coll = db.collection(cfg.form.collection);
-        var inputs = {}, queue = {};
+        var inputs = {}, queue = {}, rowOpts = {}, current = {};
+        // What each row holds now, as the viewer sees it, and the choices a row offers in place of a field's.
+        cfg.form.rows.forEach(function (r) {
+          rowOpts[r.id] = {}; current[r.id] = {};
+          (r.options || []).forEach(function (o) { rowOpts[r.id][o.key] = o.options; });
+          (r.values || []).forEach(function (v) { current[r.id][v.key] = v.value; });
+        });
+        // A saved value that is not among a select's choices still shows, as one more choice.
+        var choose = function (input, v) {
+          if (input.tagName === "SELECT" && v && !all("option", input).some(function (o) { return o.value === v; })) {
+            var extra = document.createElement("option");
+            extra.value = v; extra.textContent = v;
+            input.appendChild(extra);
+          }
+          input.value = v;
+        };
+        // A grouped form keeps each row under the heading of its value. A row the viewer is typing in stays put.
+        var groupKey = cfg.form.groupBy;
+        var regroup = function (id) {
+          if (!groupKey || !current[id]) return;
+          var tr = section.querySelector("[data-live-row='" + CSS.escape(id) + "']");
+          if (!tr || tr.contains(document.activeElement)) return;
+          var groups = all("[data-live-group]", section), target = null, rest = null;
+          groups.forEach(function (b) {
+            if (b.dataset.liveGroup === (current[id][groupKey] || "")) target = b;
+            if (b.dataset.liveGroup === "") rest = b;
+          });
+          target = target || rest;
+          if (target && tr.parentNode !== target) target.appendChild(tr);
+          groups.forEach(function (b) { b.hidden = !b.querySelector("[data-live-row]"); });
+        };
         // One write at a time per row. A row that does not exist yet is created; any other failed
         // update reports Not saved rather than replacing the row, which would drop its other fields.
         var save = function (id, patch) {
@@ -1240,7 +1315,7 @@ LIVE_SCRIPT = """
               var input;
               if (f.type === "select") {
                 input = document.createElement("select");
-                [""].concat(f.options).forEach(function (o) {
+                [""].concat(rowOpts[id][f.key] || f.options).forEach(function (o) {
                   var opt = document.createElement("option");
                   opt.value = o; opt.textContent = o || "Choose";
                   input.appendChild(opt);
@@ -1250,12 +1325,14 @@ LIVE_SCRIPT = """
                 input.type = f.type === "date" ? "date" : "text";
                 input.maxLength = 200;
               }
-              input.value = text.textContent;
+              choose(input, text.textContent);
               input.setAttribute("aria-label", f.label);
               input.addEventListener("change", function () {
                 var patch = {updatedAt: stamp()};
                 if (uid) patch.updatedBy = uid;
                 patch[f.key] = input.value;
+                current[id][f.key] = input.value;
+                regroup(id);
                 status.textContent = "Saving...";
                 save(id, patch).then(function () {
                   status.textContent = "Saved.";
@@ -1273,6 +1350,7 @@ LIVE_SCRIPT = """
               cell.replaceChild(input, text);
               inputs[id][f.key] = input;
             });
+            tr.addEventListener("focusout", function (ev) { if (!tr.contains(ev.relatedTarget)) regroup(id); });
           });
           status.textContent = canWrite === null ? "Changes save as you make them if you are " + who + "." : "Changes save as you make them.";
         } else {
@@ -1287,11 +1365,44 @@ LIVE_SCRIPT = """
               if (!(f.key in body)) return;
               var v = shown(body[f.key]);
               var input = inputs[d.id] && inputs[d.id][f.key];
-              if (input) { if (document.activeElement !== input) input.value = v; }
+              if (input) { if (document.activeElement === input) return; choose(input, v); }
               else { var cell = tr.querySelector("[data-live-key='" + f.key + "'] [data-live-text]"); if (cell) cell.textContent = v; }
+              if (current[d.id]) current[d.id][f.key] = v;
             });
+            regroup(d.id);
           });
         }, function () {});
+        // The sheet: the rows as the viewer reads them now, built here and saved only when they press the button.
+        // It opens with a byte order mark, so a spreadsheet reads names outside ASCII as typed.
+        var sheet = section.querySelector("[data-live-download]");
+        if (cfg.form.download && sheet) {
+          use("downloads").then(function (downloads) {
+            if (!downloads) return;
+            var cell = function (v, typed) {
+              v = String(v === undefined || v === null ? "" : v);
+              // A typed value that a spreadsheet would run as a formula is written as text.
+              if (typed && v && "=+-@\\t\\r".indexOf(v.charAt(0)) >= 0) v = "'" + v;
+              return '"' + v.replace(/"/g, '""') + '"';
+            };
+            sheet.hidden = false;
+            sheet.querySelector("button").addEventListener("click", function () {
+              var where = cfg.form.download.where;
+              var lines = [["Item"].concat(cfg.form.fields.map(function (f) { return f.label; })).map(function (v) { return cell(v, false); })];
+              cfg.form.rows.forEach(function (r) {
+                var held = current[r.id];
+                if (where && where.values.indexOf(held[where.key] || "") < 0) return;
+                lines.push([cell(r.label, false)].concat(cfg.form.fields.map(function (f) { return cell(held[f.key], true); })));
+              });
+              if (lines.length < 2) { status.textContent = "No rows for the sheet yet."; return; }
+              var csv = lines.map(function (l) { return l.join(","); }).join("\\r\\n") + "\\r\\n";
+              downloads.save({filename: cfg.form.download.filename, data: "\\uFEFF" + csv}).then(function () {
+                status.textContent = "Sheet saved.";
+              }, function (err) {
+                status.textContent = err && err.code === "declined" ? "Sheet not saved." : "The sheet could not be saved here.";
+              });
+            });
+          });
+        }
       }).catch(function () { status.textContent = "Sign in to fill this in."; });
     }
 
@@ -1301,6 +1412,70 @@ LIVE_SCRIPT = """
     if (cfg.approvals) {
       Promise.all([user.canEdit(), user.id()]).then(function (r) {
         var canEdit = r[0], uid = r[1];
+        // Who decided: each Editor keeps a short copy of their decisions in {collection}/{their id},
+        // which everyone the rules let read the collection sees. Names come from the viewer's own
+        // directory each time, never from page data.
+        var decided = {}, loaded = false, mine = {};
+        var paint = function () {
+          var ids = Object.keys(decided);
+          (ids.length ? user.profiles(ids) : Promise.resolve({})).then(function (ps) {
+            var said = function (item, own) {
+              return ids.filter(function (id) {
+                var a = (decided[id] || {})[item.id];
+                return a && typeof a === "object" && a.fingerprint === item.fingerprint && (own || id !== uid);
+              }).map(function (id) {
+                var name = id === uid ? "You" : (ps && ps[id] && ps[id].name) || "An Editor";
+                return name + ": " + (WORDS[((decided[id] || {})[item.id] || {}).verdict] || "an earlier answer");
+              });
+            };
+            cfg.approvals.items.forEach(function (item, i) {
+              var p = document.querySelector("[data-live-item='" + i + "'] [data-live-others]");
+              if (!p) return;
+              var lines = said(item, false);
+              p.textContent = lines.length ? "Also decided: " + lines.join("; ") + "." : "";
+              p.hidden = !lines.length;
+            });
+            (cfg.approvals.settled || []).forEach(function (item, i) {
+              var who = document.querySelector("[data-live-settled='" + i + "'] [data-live-who]");
+              var lines = said(item, true);
+              if (who) who.textContent = lines.length ? "Decided by " + lines.join("; ") + "." : "Decided by an Editor.";
+            });
+          });
+        };
+        db.collection(cfg.approvals.collection).onSnapshot(function (snap) {
+          decided = {};
+          snap.docs.forEach(function (d) {
+            var acts = (d.data() || {}).actions;
+            if (acts && typeof acts === "object") decided[d.id] = acts;
+          });
+          loaded = true;
+          paint();
+          heal();
+        }, function () {});
+        var own = uid ? db.doc(cfg.approvals.collection + "/" + uid) : null, noted = Promise.resolve();
+        // The copy holds no answers and no typed changes. A copy that does not save leaves the decision saved.
+        var note = function (id, entry) {
+          var patch = {actions: {}};
+          patch.actions[id] = entry;
+          noted = noted.then(function () {
+            return own.update(patch).catch(function (err) {
+              return own.get().then(function (snap) {
+                if (snap.exists) throw err;
+                return own.set(patch);
+              });
+            });
+          }).catch(function () {});
+        };
+        // A decision whose copy is missing or behind (saved before the copies, or a copy that did
+        // not save) gets its copy written once the viewer's own decisions and the copies are both read.
+        var heal = function () {
+          if (!loaded || !own) return;
+          Object.keys(mine).forEach(function (id) {
+            var had = (decided[uid] || {})[id];
+            if (!had || had.updatedAt !== mine[id].updatedAt) note(id, mine[id]);
+            delete mine[id];
+          });
+        };
         cfg.approvals.items.forEach(function (item, i) {
           var li = document.querySelector("[data-live-item='" + i + "']");
           if (item.held || !li) return;
@@ -1314,6 +1489,8 @@ LIVE_SCRIPT = """
             var d = snap.data() || {};
             if (d.fingerprint !== item.fingerprint) { status.textContent = "Changed since you decided. Decide again."; return; }
             status.textContent = chose(d.verdict);
+            mine[item.id] = {verdict: d.verdict, fingerprint: d.fingerprint, updatedAt: d.updatedAt};
+            heal();
             var answers = d.answers && typeof d.answers === "object" ? d.answers : {};
             all("[data-live-question]", li).forEach(function (fs) {
               var a = answers[fs.dataset.liveQuestion];
@@ -1336,8 +1513,10 @@ LIVE_SCRIPT = """
                 decision.changes = text;
               }
               status.textContent = "Saving...";
-              ref.set(decision).then(function () { status.textContent = chose(decision.verdict); },
-                                     function () { status.textContent = "Not saved: only Editors decide on this page."; });
+              ref.set(decision).then(function () {
+                status.textContent = chose(decision.verdict);
+                note(item.id, {verdict: decision.verdict, fingerprint: decision.fingerprint, updatedAt: decision.updatedAt});
+              }, function () { status.textContent = "Not saved: only Editors decide on this page."; });
             });
           });
         });
@@ -1393,6 +1572,13 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font-b
 .pf-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .pf-buttons button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer}
 .pf-buttons button:disabled{cursor:default;opacity:.6}
+.pf-scroll{overflow-x:auto}
+.pf-form input,.pf-form select{min-width:9ch;max-width:100%;box-sizing:border-box}
+.pf-form .pf-group th{padding-top:14px;color:var(--text)}
+@media (min-width:641px){.pf-form [data-live-row]>td:first-child,.pf-form thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}}
+.pf-settled{margin:0;padding-left:18px;display:grid;gap:6px}
+p.pf-buttons{margin:0}
+@media (max-width:640px){.pf-form .pf-group{border:0;padding:0;margin:8px 0 4px}.pf-form .pf-group th{display:block;border:0;padding:0}}
 </style>"""
 
 def fenced(text, start, end):

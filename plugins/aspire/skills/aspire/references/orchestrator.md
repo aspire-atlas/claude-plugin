@@ -374,14 +374,13 @@ given:
   with a current packet and per `observe` action, in rank order. `id` is the action's `id` and
   `fingerprint` the plan's fingerprint for it. `text` is the title and the why, with the handles
   involved and, for an answer the plan chose before the propose pass, "Proposed for {answer}".
-  An action among the open decisions the cycle passed in (**6**, step 6) opens its `text` with
-  "Decided by an Editor.", so another Editor sees it before deciding again. That covers only a
-  decision left waiting after a run, under `suggest` or past `maxPerRun`; two Editors deciding
-  within the same hour are settled by the newest decision (**6**, step 3). `text` holds 200
-  characters: keep "Decided by an Editor.", the title, and "Proposed for {answer}" whole, and
-  cut only the why between them, at a whole handle or word. If the kept parts alone pass 200,
-  "Proposed for {answer}" becomes "Proposed answers are in Proposals in full", then the title
-  is cut at a whole word.
+  The page itself shows under an item who else has decided it, by name ("Also decided: {name}:
+  Approve."), so another Editor sees it before deciding again, and `text` says nothing about
+  who decided. Two Editors deciding within the same hour are settled by the newest decision
+  (**6**, step 3). `text` holds 200 characters: keep the title and "Proposed for {answer}"
+  whole, and cut only the why between them, at a whole handle or word. If the kept parts alone
+  pass 200, "Proposed for {answer}" becomes "Proposed answers are in Proposals in full", then
+  the title is cut at a whole word.
   An `observe` action has no questions. Past 30 items, show the first 30 and count the rest in
   `footer.notes`. A `page` action's `questions` are its packet's `questions`:
   - Each has its `qid` as `id`, exactly the options the packet offered, and `multi`. An answer
@@ -399,6 +398,16 @@ given:
     and names the held approval in an evidence line ("Decide this deal in a session" for a deal
     outside the program's standard terms or maximums). A packet with only held approvals is one
     item with `held` saying why it needs a session.
+- `live.approvals.settled` (**Running and done**): the actions decided in the last 7 days,
+  newest first, one item per action, up to ten. Each comes from the action's newest `execution`,
+  or from the open decisions the cycle passed in (**6**, step 6) when it has none yet. `id` is
+  the action's id. `fingerprint` is the `execution`'s, or the plan's for an open decision, so the
+  page names only the people who decided that version. `text` is the title, a colon, and the
+  status: "approved, waiting for the next run", "done" with `wrote`, "didn't run" with the
+  reason, or "changed since it was decided"; it holds 200 characters, with the title cut at a
+  whole word. The page adds who decided ("Decided by {name}: Approve."), every Editor who did.
+  Leave out the ones evidence group 1 lists or counts. Past ten, `footer.notes` counts the
+  rest by status.
 - `decisions`: one line for the items above ("Approve, change, or put off the 3 proposals
   below"), `approver` "an Editor on this page", `by` the earliest `due` among them, `then` what
   the level does with an approval, and cost `team` when any packet holds an amount, else no
@@ -414,33 +423,35 @@ given:
 - `live.team`: one table, "Proposals in full", `doc` `team/packets`, `field` `rows`, with the
   columns Action (`action`), Proposes (`proposes`), Amounts (`amounts`), and Drafts (`drafts`).
   Leave the part out when no packet is current.
-- `evidence`, ten lines at most, in this order, each kind keeping its place before the next
-  takes what is left:
+- `evidence`, eight lines at most, in this order:
   1. Up to five lines: one per held approval that sits beside a question above, then one per
      approval of the last 7 days that didn't run because a required question had no answer,
      naming the question. Past five, show four and count the rest in the fifth.
   2. **Where everything stands**, up to three lines: one per program and campaign in scope with
      its count per stage (**1**) and the link to that flow's own page from its `page` finding.
      Past three, show two and count the rest in the third.
-  3. **Running and done**, the lines left, which is two or more: the decisions of the last 7
-     days, newest first, each with its status from its `execution` (approved and waiting for
-     the next run, done with `wrote`, didn't run with the reason, changed since you decided).
-     Leave out the ones group 1 lists or counts. Its last line counts the decisions not shown, by
-     status.
 
   A packet's summary is not an evidence line: it is the `proposes` of its `team/packets` row,
   which the Editors who decide can read.
 - `gaps`: each source the run could not read; past three, show two and count the rest in the
   third. `footer.notes`: "Next run {local time}.", then the
-  actions counted but not shown. `footer.source`: the source line per **Artifact standard**.
+  actions and the decided actions counted but not shown. `footer.source`: the source line per **Artifact standard**.
 
 Money: a packet's fees, budgets, and amounts go only in Editor-only page data (`team`), never in
 the page data file, the printed page, or a Slack message, as on the program pages.
 
-**What the page does not carry.** The approvals part shows a viewer their own decision only
-(`templates.md`, section 8), so the page does not name who decided: a line under **Running and
-done** says "an Editor", and the decider's id stays in the `execution` finding. Creators are
-named by handle, not drawn as cards, and the stages are counts in a line, not a strip.
+**What the page carries, and what it does not** (`templates.md`, section 8):
+
+- Carried: every Editor's decision by name, on a waiting item and under **Running and done**.
+  The page reads the names when it draws, from the ids the decisions sit under; the page data
+  and the `execution` finding hold ids only. A viewer the rules keep out of `decisions`, and a
+  page opened with no runtime, reads "Decided by an Editor."
+- Not carried, on purpose: creator cards on an item. An item names its creators by handle, and
+  the flow's own page, linked under **Where everything stands**, holds their cards. Drawing
+  them here would need a creator read per handle on every hourly republish.
+- Not carried, on purpose: a stage strip. The lifecycle has more stages than the template's
+  chart has segments, and a page carries one chart. **Where everything stands** gives each
+  stage's count in a line with the link.
 
 The setup-needed card (**9**) is not this page: it is one card with the mark and the standard's
 "No Atlas data on this page" variant of the footnote.
@@ -456,22 +467,26 @@ The setup-needed card (**9**) is not this page: it is one card with the mark and
   {"path": "decisions", "read": "interact", "write": "owner"},
   {"path": "decisions/{self}", "write": "admin"}
  ]},
- "user": {}}
+ "user": {"scopes": ["profile"]}}
 ```
 
 Only the page's owner (the account that runs the cycle) writes the shared data and `team`. Each
 Editor writes only under `decisions/{their own id}`, so who decided comes from where the decision
-sits, never from a field the page fills in. A Contributor or Viewer sees the actions and their
+sits, never from a field the page fills in. The `profile` scope lets the page show a decider's
+name from their id; no name is stored. A Contributor or Viewer sees the actions and their
 status and can decide nothing.
 
 | Path | Who writes | What it holds |
 | ---- | ---------- | ------------- |
 | `decisions/{userId}/actions/{actionId}` | That Editor | `verdict` (approve, not-now, session, revise), `fingerprint` (copied from the action when the person decided), `answers` (`{qid: option text}`, a list of option texts for `multi`, an empty text for a question left unanswered), `changes` (the text typed into "Ask for changes", for `revise` only), `updatedAt` |
+| `decisions/{userId}` | That Editor (the page, on each decision) | `actions`: `{actionId: {verdict, fingerprint, updatedAt}}`, their newest decision per action. A display copy the page names deciders from. It holds no answers and no typed changes, and the cycle never reads a decision from it |
 | `team/packets` | The owner (the cycle) | `rows`: one entry per current packet with `action` (the title), `proposes` (the packet's summary), `amounts` (its fees and budgets in words with their currency), and `drafts` (who each draft is to and how it opens). A display copy, never read back as a packet |
 
 Rules:
 
-- The page writes a decision only when the person pressed a button, one write per press.
+- The page writes a decision only when the person pressed a button, one write per press, and
+  then their copy. It writes a copy on its own only when an Editor's own saved decision has
+  none or an older one.
   Controls are switched off for anyone who is not an Editor. An item whose saved decision
   carries another fingerprint reads "Changed since you decided. Decide again."
 - "Ask for changes" sends the action back to the agent with the typed text as the person's
@@ -496,7 +511,12 @@ differences are in **7** and **9**. It runs in the main thread (the **Orchestrat
    writing or posting anything. Otherwise write a `run` finding, `running`.
 2. **Plan.** Launch `atlas-campaign-orchestrator` with `mode: plan`. It returns the ranked
    actions with fingerprints worked out from the records as they are now.
-3. **Read decisions** from the page data's `decisions` collection. Skip any decision whose
+3. **Read decisions** from the page data's `decisions` collection. The documents directly under
+   `decisions` are each Editor's display copy (**5**, **Page data**): never read a decision
+   from one, since a copy can be missing or behind. Read every decision from
+   `decisions/{userId}/actions/{actionId}`, for each user id a copy names and each `approvedBy`
+   of an earlier `execution`; the page writes a missing copy the next time its Editor opens it.
+   Skip any decision whose
    newest `execution` (same action id and `updatedAt`) is `running`, `done`, `failed`, or `stale`:
    it was already carried out or passed over, or is being carried out. A `running` one older than 3 hours with no
    outcome after it gets an `execution` finding `failed`, "didn't finish", and is never retried

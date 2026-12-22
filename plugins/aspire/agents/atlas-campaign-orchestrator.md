@@ -106,7 +106,8 @@ dispatch sources it names: `program.md` (**1**, **3**), `program-dashboard.md` (
    from the plan, the packets, the executions, and the open decisions you were given, and fill it per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
    and no script: the approvals are the data's `live.approvals`, each question from a packet's
-   `questions` with its `qid` and exactly its options, and held approvals as held items. A fix
+   `questions` with its `qid` and exactly its options, held approvals as held items, and the
+   decided actions as its `settled` items, which the page names the deciders on. A fix
    goes in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`.
 3. Publish the printed page with the Artifact tool and the declaration the fill script prints
    with `--capabilities`, to the saved link or as a new page when none exists. Write

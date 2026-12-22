@@ -128,12 +128,12 @@ The fill script checks these after the shape. Each problem it prints names its r
   10,000,000, the budgets in `creator-card.md`, **Images**, **Budgets**; the message gives that section's cut order.
 - `theme`: the theme holds token rules only: custom-property declarations in plain or `@media` rules, with no `<`, backslash, `url(` or `image-set(`.
 - `live-parts`: `live` holds at least one part, and only parts the template allows (section 8).
-- `live-capabilities`: `live.capabilities` declares what each part needs. For a `team` part, the `db` rules let only Editors read and write `team`, and no rule under it opens either wider. For an `approvals` part, the `{collection}` rule lets Editors read (`read` at `admin` or below, so each reads their own decision back and the owner reads them all) and only the owner (or nobody, `self`) write, and `{collection}/{self}` lets each Editor (`admin`) write their own. A form with a private field keeps `{collection}` from every viewer: read at `interact` or above.
+- `live-capabilities`: `live.capabilities` declares what each part needs. For a `team` part, the `db` rules let only Editors read and write `team`, and no rule under it opens either wider. For an `approvals` part, the `{collection}` rule lets Editors read (`read` at `admin` or below, so each reads their own decision back and the owner reads them all) and only the owner (or nobody, `self`) write, and `{collection}/{self}` lets each Editor (`admin`) write their own. A form with a private field keeps `{collection}` from every viewer: read at `interact` or above. A form with a `download` declares `downloads` as `true`.
 - `live-team`: the team part has a tile or a table. A tile reads a document under `team` (an even number of segments); a table reads a document's list field or a collection under `team` (an odd number). No path has more than 16 segments, and none of its words shows an amount written with a currency.
-- `live-form`: field keys and row ids are unique, no key is `updatedAt` or `updatedBy`, a select field has options and its values are among them, a date is a real day (`YYYY-MM-DD`), and a private field starts with no value.
+- `live-form`: field keys and row ids are unique, no key is `updatedAt` or `updatedBy`, a select field has options and its values are among them, a date is a real day (`YYYY-MM-DD`), and a private field starts with no value. A row's own `options` name a select field once each, and a row's value is among the options that row offers. `groupBy` names a select field that is not private, and a row's own options for it stay within the field's. A download's `where.key` is a field of the form, and for a select field its `values` are among the options.
 - `live-collection`: the form and approvals each use their own collection, and neither uses `team` or `data`.
 - `live-filters`: only the filtered cards carry `tags`, each on a facet the filters name, no facet is keyed `q`, and the page has those cards.
-- `live-approvals`: item ids are unique, question ids are unique within an item, and a held item asks no questions.
+- `live-approvals`: item ids are unique, question ids are unique within an item, a held item asks no questions, and `settled` ids are unique.
 
 ## 4. The six templates
 
@@ -292,9 +292,9 @@ after the publish, in one batch, as the flow's reference says.
 | Part | What it does | Needs | Placed | Fallback |
 | ---- | ------------ | ----- | ------ | -------- |
 | `team` | Values only Editors read: `tiles` (a `label`, the `doc` under `team` and the `field` in it, a `comparison` in words, optionally a `vsField` shown after it, and a `source`) and `tables` (a `title`; the `doc` and the `field` holding a list of rows, or a `collection` with one row per document; and up to six `columns`, each a `label` and a `field`) | `db`, with a rule that lets only Editors (`admin` or `owner`) read and write `team` | Under the answer | "Team view", or `team.fallback`, in place of each value |
-| `form` | A form the team fills in: `fields` (`text`, `select` with `options`, or `date`; `private` for a value the printed page must not hold) and one row per item (`id`, `label`, and the `values` it starts with). Each change saves to `{collection}/{row id}` with `updatedBy` and `updatedAt`, one write at a time per row. Who may type is the collection's write level in the declaration: the owner, Editors, or Contributors and up, never `self` | `db` and `user` | After the decisions | The values as labels. Viewers who cannot write keep the labels |
+| `form` | A form the team fills in: `fields` (`text`, `select` with `options`, or `date`; `private` for a value the printed page must not hold) and one row per item (`id`, `label`, the `values` it starts with, and optionally its own `options` for a select field, when that row's picker differs). Up to 16 fields. `groupBy` names a select field: the rows sit under one heading per option, a row moves when its value changes, and a row with no value sits under "Not set". `download` (`label`, a `.csv` `filename`, and optionally `where`, a field `key` and the `values` a row must hold) adds a button that saves the rows the viewer can read as a CSV, private fields included, built in the page. Each change saves to `{collection}/{row id}` with `updatedBy` and `updatedAt`, one write at a time per row. Who may type is the collection's write level in the declaration: the owner, Editors, or Contributors and up, never `self` | `db` and `user`; `downloads` for a `download` | After the decisions | The values as labels, grouped the same way, and no download button. Viewers who cannot write keep the labels |
 | `filters` | Filters over the `creators` or `posts` cards (`target`): one select per facet, and a text box when `search` is true. Each card's values are its `tags`. The address hash keeps the filters | Nothing: it runs on the page's own data | Above the cards | Every card shows |
-| `approvals` | Items an Editor decides: Approve, Not now, Do this in a session, or Ask for changes (with the typed changes), with the item's `questions` answered. Each decision saves to `{collection}/{their id}/actions/{item id}` with `verdict`, `fingerprint`, `answers`, `changes` for Ask for changes, and `updatedAt`. A `held` item shows why it needs a session and has no controls | `db` and `user` | After the decisions | The items, their questions and controls switched off |
+| `approvals` | Items an Editor decides: Approve, Not now, Do this in a session, or Ask for changes (with the typed changes), with the item's `questions` answered. Each decision saves to `{collection}/{their id}/actions/{item id}` with `verdict`, `fingerprint`, `answers`, `changes` for Ask for changes, and `updatedAt`. The page also keeps a short copy (`verdict`, `fingerprint`, `updatedAt` per item) in `{collection}/{their id}`, and from those copies shows every viewer who can read the collection who else decided an item, by name. `settled` items (`id`, `text`, `fingerprint`; up to ten) are decided ones the run lists under "Running and done", each with who decided it. A `held` item shows why it needs a session and has no controls | `db` and `user`; `user` with `scopes` `["profile"]` to show names | After the decisions | The items, their questions and controls switched off; a settled item reads "Decided by an Editor." |
 
 - **Amounts stay in page data.** Every viewer sees a team part's words, so a label, comparison or
   column carries no amount; the fill refuses one written with a currency (`live-team`), and a bare figure is the agent's to keep out. The amounts go in the `team`
@@ -307,14 +307,35 @@ after the publish, in one batch, as the flow's reference says.
   and it shows only from the row's document to viewers the rules let read it.
 - **A decision's place says who made it.** Approvals save under the deciding Editor's own id, so
   the declaration gives each Editor write access only to their own `{collection}/{self}` (as
-  `orchestrator.md` does), and a later run reads who decided from the path.
-- **What the parts do not cover.** One value per form cell (no nested address object, no picker
-  that differs per row), exact-match filters (no sort, ranges, or multi-value presets), no
-  Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, no
-  required questions (an unanswered question saves empty), and approvals that show the viewer's own
-  decision only. A flow that needs one of these keeps its page
-  out of the template until a part carries it, or does without it and says in its reference
-  what the page does instead.
+  `orchestrator.md` does), and a later run reads who decided from the path. The copy the page
+  shows names from sits under the same id, so no Editor can write a decision as someone else.
+  The page stores ids only and reads each name when it draws; without the `profile` scope, or for
+  a person whose name does not resolve, it says "An Editor". Only decisions on the item's current
+  `fingerprint` are named.
+- **A downloaded sheet is the viewer's own read.** The CSV holds the item label and every field
+  the form has, for the rows the `where` keeps, with the values that viewer can read: a viewer the
+  rules keep out of the collection gets no private value, and a page with no `downloads`
+  capability shows no button. It is UTF-8 with a byte order mark, quoted per RFC 4180, and a typed value that starts with `=`,
+  `+`, `-` or `@` gets a leading apostrophe so a spreadsheet reads it as text. It holds only the
+  form's fields; a figure the form does not hold (a SKU, a price) is not in it.
+- **What the parts carry, and what they leave out.** Carried since the first four parts: a picker
+  that differs per row (`rows[].options`), rows under status headings (`groupBy`), a file
+  download (`download`), up to 16 form fields, and every Editor's decision by name (`approvals`).
+  Left out, on purpose:
+  - Per-viewer done marks. Grouped rows and settled items already show what is done for the
+    whole team, and a personal tick would hide work from one person while it is still open for
+    everyone else.
+  - Creator cards on an approval item. An item names its creators by handle and the flow's own
+    page holds their cards; drawing them here would need a creator read per handle on every
+    republish.
+  - A stage strip. The chart the template has holds six segments and a page carries one chart,
+    on its first insight; a line of counts with links carries the same numbers.
+  - Still: one value per form cell (no nested address object), exact-match filters (no sort,
+    ranges, or multi-value presets), no Editor-only value inside a row that everyone sees, and no
+    required questions (an unanswered question saves empty).
+
+  A flow that needs one of these does without it and says in its reference what the page does
+  instead.
 - **A page with no runtime still reads.** Opened outside Claude, signed out, or by a viewer the
   rules refuse, the page shows the fallbacks and says how to make changes. Values from page data
   are set as text, never as markup.
