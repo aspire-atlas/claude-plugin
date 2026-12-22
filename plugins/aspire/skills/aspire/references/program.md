@@ -533,7 +533,7 @@ collects the client's shipping edits (**CAS campaign** **1d** and **1e**).
   details by reply; the team records them. The form itself says so at the top.
 - `atlas-product-fulfillment` builds and republishes it through the Dashboard template
   (**Product fulfillment**, **The order form page**). One row per creator owed product: handle,
-  product, options (size, color), ship to (name, street, city, region, postal code, country) or
+  product, options (size, color), ship to (name, two street lines, city, region, postal code, country) or
   a pickup date, delivery notes, status (to request, requested, received, ordered, shipped,
   delivered, issue, returned), and the carrier and tracking number.
 - Publish with the Artifact tool and the page data capabilities below, which the page data
@@ -545,14 +545,15 @@ collects the client's shipping edits (**CAS campaign** **1d** and **1e**).
   {"path": "team", "read": "admin", "write": "admin"},
   {"path": "rows", "read": "interact", "write": "interact"}
  ]},
- "user": {}}
+ "user": {},
+ "downloads": true}
 ```
 
 Every publish carries the whole object: restating capabilities replaces the set.
 
 | Path | Who writes | What it holds |
 | ---- | ---------- | ------------- |
-| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipName`, `shipStreet`, `shipCity`, `shipRegion`, `shipPostalCode`, `shipCountry`, `pickup`, `notes`, `status`, `tracking`, `updatedBy`, `updatedAt` |
+| `rows/creator-{net}-{handle}` | Anyone the page is shared with as Contributor or Editor | `product`, `options`, `shipName`, `shipStreet`, `shipStreet2`, `shipCity`, `shipRegion`, `shipPostalCode`, `shipCountry`, `pickup`, `notes`, `status`, `carrier`, `tracking`, `updatedBy`, `updatedAt` |
 | `team/orders` | The fulfillment agent | `readyValue`: the catalog value of the rows ready to order, for Editors only |
 
 - **Share it.** On first publish, say once: "Share this order form with your team as
@@ -573,7 +574,8 @@ Every publish carries the whole object: restating capabilities replaces the set.
   to anyone but the store or the person shipping.
 - **Ordering.** With a store connection that can create orders, propose one order per row
   marked received, named in one picker. Otherwise produce the order sheet (CSV) and mark rows
-  ordered when the user says they were placed.
+  ordered when the user says they were placed. The form's own "Download order sheet" button
+  saves the rows marked received as the form holds them, for whoever ships.
 
 ## 7. Pages
 

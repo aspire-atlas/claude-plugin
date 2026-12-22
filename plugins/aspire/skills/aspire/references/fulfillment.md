@@ -213,7 +213,8 @@ restates the set replaces it):
   {"path": "team", "read": "admin", "write": "admin"},
   {"path": "rows", "read": "interact", "write": "interact"}
  ]},
- "user": {}}
+ "user": {},
+ "downloads": true}
 ```
 
 This is **Influencer program**, **6**, exactly. In the share menu's words: the team shared as
@@ -225,14 +226,19 @@ status; only Editors read `team`.
 team only. Don't share this form with creators: everyone who can fill it in sees every creator's
 address." One row per creator owed product, in the status order of the tiles below, then by
 handle: `id` `creator-{net}-{handle}` (`{net}` is `ig` or `tt`), `label` "@{handle} on {network}".
-The fields, in this order:
+`groupBy` is `status`, so the rows sit under one heading per status and a row moves when its
+status changes. `download` is `label` "Download order sheet", `filename`
+`{program name, hyphenated}-order-sheet.csv` (letters, digits, hyphens, at most 80 characters),
+and `where` `status` in `["Received"]`: the rows ready to order, as the person pressing it reads
+them. The fields, in this order:
 
 | `key` | Label | Type | Holds |
 | ----- | ----- | ---- | ----- |
 | `product` | Product | `select` over the catalog's names and any other product a row or record already holds, when they fit a select's limits in `page-data.schema.json`; otherwise `text` | The product picked, or empty while the creator chooses |
 | `options` | Options | `text` | Size, color |
 | `shipName` | Ship to: name | `text`, `private` | The recipient |
-| `shipStreet` | Street | `text`, `private` | The street lines on one line |
+| `shipStreet` | Street | `text`, `private` | The first street line |
+| `shipStreet2` | Street line 2 | `text`, `private` | Apartment, suite, unit |
 | `shipCity` | City | `text`, `private` | |
 | `shipRegion` | Region | `text`, `private` | |
 | `shipPostalCode` | Postal code | `text`, `private` | |
@@ -240,11 +246,18 @@ The fields, in this order:
 | `pickup` | Pickup date | `date` | The visit date when the creator collects the product. A row with one needs no address |
 | `notes` | Delivery notes | `text`, `private` | |
 | `status` | Status | `select`: To request, Requested, Received, Ordered, Shipped, Delivered, Issue, Returned | The record's status in the form's words |
-| `tracking` | Carrier and tracking | `text`, `private` | The carrier's name, then the tracking number |
+| `carrier` | Carrier | `text`, `private` | The carrier's name |
+| `tracking` | Tracking number | `text`, `private` | |
 
 A row's `values` are printed into the page, where every viewer reads them, so they hold only
-`product`, `options`, `pickup`, and `status`. The eight `private` fields start with no
-value and come only from the row's document. The form stamps `updatedBy` and `updatedAt` on every
+`product`, `options`, `pickup`, and `status`. The ten `private` fields start with no
+value and come only from the row's document.
+
+**A creator's own offer.** When `product` is a `select` and the program offers a creator fewer
+products than the catalog holds (the creator chooses, or their deal names the products), that
+row carries `options` for `product`: the products offered to them, plus the product the row or
+record already holds. Their picker then shows only those. A row with no `options` offers the
+whole field. When `product` is `text`, the offer goes in `evidence` instead. The form stamps `updatedBy` and `updatedAt` on every
 save. No row, label, or value carries a product value, a fee, terms, or a contact detail.
 
 **The rest of the page data:**
@@ -273,8 +286,8 @@ save. No row, label, or value carries a product value, a fee, terms, or a contac
 - `live.team`: one tile, "Product ready to order", `doc` `team/orders`, `field` `readyValue`,
   `comparison` "catalog value of the rows ready to order", `source` the store by name when it was
   read, else `Brand memory`.
-- `evidence`: for each creator who chooses, the products offered ("@a chooses from: {products}");
-  each row with tracking and no store read ("@a: check the tracking", with the carrier's link);
+- `evidence`: when `product` is `text`, for each creator who chooses, the products offered
+  ("@a chooses from: {products}"); each row with tracking and no store read ("@a: check the tracking", with the carrier's link);
   each creator skipped and why. Past ten lines, show nine and count the rest in the tenth.
 - `gaps`: what the run could not read (the store's orders, a creator with no posts to match).
   Past three, show two and count the rest in the third.
@@ -285,11 +298,17 @@ save. No row, label, or value carries a product value, a fee, terms, or a contac
   inside your team.", then "Product from {store}" when a store was read.
   `footer.source`: the source line per **Artifact standard**, with the team audience line.
 
-**What the form does not carry.** The form part holds one value per cell and the same options on
-every row, and the page offers no file download and no per-viewer marks (`templates.md`, section
-8). So a creator's own offer shows in `evidence`, not as a picker on their row; rows are ordered
-by status and not grouped under headings; the order sheet is the CSV the `order` mode writes
-(**Ordering**) and the page has no download; and the to-do is the `actions`, with no done marks.
+**What the form carries, and what it does not** (`templates.md`, section 8):
+
+- Carried: a creator's own offer as the picker on their row; rows grouped under status headings;
+  an order sheet download; and a field each for the second street line and the carrier (14
+  fields of the 16 a form holds).
+- The downloaded sheet holds the form's own columns for the rows at Received. It has no SKU,
+  quantity, or retail value, since the form holds none (a value is an amount, and amounts stay
+  in `team`). The file for a store import is still the CSV the `order` mode writes (**Ordering**).
+- Not carried, on purpose: per-viewer done marks. The to-do is the `actions`, and the status
+  headings show what is done for the whole team; a personal tick would hide a row from one
+  person while it is still open for everyone else.
 
 **First publish.** Say once: "Share this order form with your team as Contributor, so their
 entries save. Only share it inside your team: everyone on it can see every address." Write the
@@ -300,11 +319,12 @@ writes.
 (`readyValue`: the catalog values of the rows ready to order, added per currency and written as
 words, "USD 480"; "Nothing ready to order" when there are none):
 
-- A creator with no row: create it from the newest `fulfillment`: `product`, `options`, the six
-  `ship` fields from `shipTo` (`shipStreet` is `line1` and `line2` joined with a comma), `pickup`,
-  `notes`, `status` in the form's words, `tracking` as "{carrier} {tracking}", `updatedBy`
-  `atlas-product-fulfillment`, `updatedAt` the record's `recordedAt`.
-- A row older than its record: update only `status`, `tracking`, `product` when F1 set it, and
+- A creator with no row: create it from the newest `fulfillment`: `product`, `options`, the seven
+  `ship` fields from `shipTo` (`shipStreet` is `line1`, `shipStreet2` is `line2`), `pickup`,
+  `notes`, `status` in the form's words, `carrier`, `tracking`, `updatedBy`
+  `atlas-product-fulfillment`, `updatedAt` the record's `recordedAt`. Write every field, an empty
+  one as an empty text, so the row shows which form saved it.
+- A row older than its record: update only `status`, `carrier`, `tracking`, `product` when F1 set it, and
   the `ship` fields when F5 recorded them, pinned to the version read in Process step 5. A pin
   that fails means a person edited it since: leave their edit and list it under "Needs
   confirmation".
@@ -312,18 +332,28 @@ words, "USD 480"; "Nothing ready to order" when there are none):
   form that kept them that way. When seeding, add each flat field the row lacks from them and
   write `status` in the form's words, whatever the row's age. Once a row has a flat field, it
   wins over the old one.
+- A row with no `shipStreet2` field holds both street lines in `shipStreet`, joined with a
+  comma, and a row with no `carrier` field holds "{carrier} {tracking}" in `tracking`: the form
+  kept them that way before it had 14 fields. Once the row's changes are recorded (F5), or
+  when it has none, write `shipStreet` and `shipStreet2`, or `carrier` and `tracking`, from the
+  record, whatever the row's age.
 - Never overwrite a field a person typed with an empty value. Never delete a row.
 
 **Reading a row back.** Compare each field with what seeding would write from the record. A
-field that matches is unchanged, and the record keeps its own `line1` and `line2`, `carrier` and
-`tracking`. Only a field that differs is read:
+field that matches is unchanged. Only a field that differs is read: `shipStreet` is `line1`,
+`shipStreet2` is `line2`, `carrier` and `tracking` are the record's own, and `status` maps back
+to the record's lowercase word.
 
-- `shipStreet`: the whole value is `line1`, and `line2` is emptied.
-- `tracking`: the words before the first word that holds a digit are the `carrier`, and the
-  rest, spaces kept, is the `tracking` ("Royal Mail RM12 345" is Royal Mail and "RM12 345"). A
-  value with no digit is a `carrier` and no `tracking`. A value whose first word holds a digit is the
-  `tracking`: the `carrier` stays as it was, and the F5 line says the carrier was not named.
-- `status` maps back to the record's lowercase word.
+A row that lacks a field is compared with what the older form held (**Seeding the rows**), and
+a value that differs is read the older way:
+
+- `shipStreet` on a row with no `shipStreet2` field: the whole value is `line1`, and `line2` is
+  emptied.
+- `tracking` on a row with no `carrier` field: the words before the first word that holds a
+  digit are the `carrier`, and the rest, spaces kept, is the `tracking` ("Royal Mail RM12 345"
+  is Royal Mail and "RM12 345"). A value with no digit is a `carrier` and no `tracking`. A value
+  whose first word holds a digit is the `tracking`: the `carrier` stays as it was, and the F5
+  line says the carrier was not named.
 
 A row with no field that differs is not a change, whatever its `updatedAt`. Each change still needs its line in F5.
 
