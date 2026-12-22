@@ -559,7 +559,19 @@ never as an amount and never as a call.
 "against your budget", `vsField` `budget`; with no budget, comparison "what the roster cost in
 the review window" and no `vsField`), and two tables: "Cost by type" (`team/spend`, `types`:
 Type, Cost, Creators) and "Cost and revenue by creator" (the collection `team/roster/creators`:
-Creator, Cost, Basis, Commission, Revenue against cost, Cost per engagement). Each run sets every reviewed creator's document again and deletes the document of a
+Creator, Cost, Basis, Commission, Revenue against cost, Cost per engagement). The second table
+carries `rows`, one per reviewed creator in the cards' order with `{net}-{handle}` as its `id`,
+and Creator is its one `shared` column: everyone sees who is on the table in the page's order,
+and only Editors see the figures beside each name. Past 200 creators, keep the first 200 and
+count the rest in one `evidence` line.
+
+**Done marks.** `live.done` names `decisions` when the page has any, and `actions`. Each decision
+carries the `id` `call-{net}-{handle}`. Each action carries one too: `record` for recording the
+decisions, `renewal-{net}-{handle}` for a renewal due, and `seeds` for the lookalike seeds. An
+item that counts the rest carries none. A mark is the viewer's own note and never an answer:
+only a K2 answer in the session decides anything.
+
+Each run sets every reviewed creator's document again and deletes the document of a
 creator no longer reviewed. On first publish say once: "Share this page with your team as Editor
 to see costs. Never share it with creators."
 

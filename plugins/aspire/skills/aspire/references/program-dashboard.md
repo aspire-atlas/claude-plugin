@@ -510,7 +510,16 @@ than the budget's says "not counted toward your budget" in its `committed` words
   engagement, ROAS, Basis), and "Overdue payments" (`team/overdue`, `lines`: Creator, Kind,
   Amount, Due; `empty` "Nothing is overdue.").
 
-Goals show as a table, not as meters: the team part draws no meter. On first publish say once:
+Goals show as a table, not as meters, and that is settled: a team value is stored as the words
+the page shows, and the table's Pace and Expected by now columns say what a meter would.
+
+**Done marks.** `live.done` names `actions`, and `decisions` when the page has any. Each action
+carries an `id`: `attention-{n}`, with the item's number in the attention list (h), and
+`next-run` for the next dashboard run. Each decision carries `call-{net}-{handle}`. An item that
+counts the rest carries none. A mark stays with its item while the item is on the list, even
+when the creators it names change, and it is the viewer's own: the dashboard never reads one.
+
+On first publish say once:
 "Share this dashboard with your team as Editor to see goals and spend. Never share it with
 creators."
 

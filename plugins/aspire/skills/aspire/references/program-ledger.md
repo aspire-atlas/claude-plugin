@@ -361,8 +361,8 @@ row per line, newest status:
 `lineId, creator, kind, amount, currency, status, dueAt, invoiceRef, paidAt`
 
 `creator` is `@handle`. Dates are `YYYY-MM-DD`. Product lines are included with their kind so
-finance can leave them out. Void lines are included. The page has no download: this file is the
-export, and its path goes in the chat summary. `build` and `payments` write it on the record pass; `export` writes it
+finance can leave them out. Void lines are included. Its path goes in the chat summary, and an
+Editor can save the same rows from the page ("Download finance CSV", **The page**). `build` and `payments` write it on the record pass; `export` writes it
 from the lines as recorded, never from proposed ones. The CSV carries no footnote (its columns are
 an import format): the date goes in the file name and the source in the hand-off message.
 
@@ -450,7 +450,8 @@ details; not saved") and never repeat what was removed. Never ask for them.
 5. Relay what was written and the new headline.
 
 **Export.** On "export the ledger" or "send finance the CSV", launch `mode: export`. It writes
-nothing to Atlas. Relay the CSV path and the page link. Sharing the file is the user's step.
+nothing to Atlas. Relay the CSV path and the page link, and say once that an Editor can also
+save the file from the page. Sharing the file is the user's step.
 
 **Who sees the page.** On first publish relay once the line in **The page** ("Share this page
 with your team as Editor to see amounts and the budget; Contributors see statuses only. Never
@@ -544,6 +545,7 @@ overdue invoice without seeing anyone's fee.
 | `team/budget` | One field per currency (`USD`, `EUR`), each holding every figure in **Budget** as words: `budget`, `paid`, `owed`, `committed`, `product`, `spent` (spent and committed), `remaining`, `offers`, `forecast` (to term end), `afterOffers`, and `counts` ("Counts toward your budget" or "Not counted toward your budget"). `summary` on each currency but the budget's: its committed and paid figures in one line |
 | `team/overdue` | `lines`, the overdue lines, oldest first: `creator`, `what`, `amount`, `due`, `days` (days overdue), `invoice` |
 | `team/ledger/lines/{lineId}` | One document per line: `creator`, `what`, `kind`, `status`, `due`, `amount`, `basis`, `invoice`, `paidAt`, `revisedFrom` |
+| `team/ledger/export/{lineId}` | One document per recorded line, the row the download saves: the nine columns of **The finance export** under their own names (`lineId`, `creator`, `kind`, `amount`, `currency`, `status`, `dueAt`, `invoiceRef`, `paidAt`). `amount` is a number, the dates are `YYYY-MM-DD`, and a column with no value is an empty string, never left out |
 | `team/unmatched` | `rows`, the unmatched rows (stripped): `creator` as written, `date`, `reference`, `amount`, `reason`, `candidates`. In `propose`, a proposed match is a row too, its reason starting "Proposed:" |
 | `team/breakdown` | `rows`, each with its `group` (Month, Type or Creator), `name`, `paid`, `owed`, `toCome` (months to come and offers out), `product`. One row per currency where a group holds more than one |
 
@@ -560,20 +562,45 @@ overdue invoice without seeing anyone's fee.
   tiles in all; a currency past the cap still has its rows in the breakdown.
 - `tables`: "Overdue" (`team/overdue`, `lines`: Creator, What, Amount, Due, Days overdue,
   Invoice; `empty` "Nothing is overdue."), "Lines" (the collection `team/ledger/lines`: Creator,
-  What, Status, Due, Amount, Invoice), "Unmatched invoices and payments" (`team/unmatched`,
+  What, Status, Due, Amount, Invoice; see **The Lines table** below), "Unmatched invoices and payments" (`team/unmatched`,
   `rows`: Creator, Date, Reference, Amount, Reason, Candidates; `empty` "Every row matched a
   line."), and "By month, type and creator" (`team/breakdown`, `rows`: Group, Name, Paid, Owed,
   To come, Product).
+
+**The Lines table.** Everyone sees the lines; only Editors see what each one is worth. The table
+carries `rows`, one per line with the line's id as its `id`, and every column but Amount is
+`shared`: Creator, What, Status, Due and Invoice print for the whole team, and Amount stays "Team
+view" until an Editor's read fills it from the line's document. Creator and Status take
+`filter: true`, so anyone can narrow the table to one creator or to the overdue lines. Kind and
+month are not filters: the breakdown table groups by both. Put the rows in the order that
+matters: overdue first, oldest first; then invoiced and owed by due date, soonest first; then
+paid, newest first; void last. The table holds 200 rows: past that, keep the first 200 in that
+order and count the rest in one `evidence` line that names the download, which holds every
+line.
+
+**The download.** `live.download` is the finance CSV, saved from the page by an Editor: `label`
+"Download finance CSV", `filename` `{program name, hyphenated}-ledger.csv`, the collection
+`team/ledger/export`, `sort` by `dueAt`, and the nine columns of **The finance export**, each
+`header` read from the field of the same name. The declaration adds `"downloads": true`. Write
+the export documents only where the CSV file is written: on the `record` pass of `build` and
+`payments`, and in `export`. Set one per recorded line and delete any other in that collection,
+so the download never holds a proposed line or a proposed status. A `propose` pass leaves the
+collection as it is. The file name carries no date, since the rows are as of the last recorded
+run, not the day of the download.
+
+**Done marks.** `live.done` names `actions`. Each action carries an `id`: `overdue-{lineId}` for
+an overdue line, `unmatched` for the unmatched rows, `commission` for commission to settle, and
+`next-update` for the next payments update. The action that counts the rest carries none.
 
 Each run sets every line's document again and deletes a document whose line the run does not
 hold, such as a proposed line that was never saved. A void line is still a line: it keeps its
 document, with the status Void. On first publish say once: "Share this page with your team as Editor to see
 amounts and the budget; Contributors see statuses only. Never share it with creators."
 
-**What the template does not carry on this page.** The Lines table has no filters and comes in
-the store's order, so the Overdue table and the steps below give the order that matters. The
-figures by month are rows: the team part draws no chart. The page has no finance CSV download:
-the file is the one each run writes (**The finance export**), and its path is in the chat summary.
+**What the template does not carry on this page.** The figures by month are rows: the team part
+draws no burn chart, since a team value is stored as its words, and the breakdown and the
+"Forecast to term end" tile say the same in figures. The Lines table filters on creator and
+status only.
 
 ### The page data
 
