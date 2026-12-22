@@ -631,8 +631,10 @@ data. All four follow these rules:
 - **Done marks are each viewer's own.** The dashboard, the ledger and the roster page name their
   lists in `live.done`, and every item in a named list carries an `id` the reference gives: a
   stable name for the thing to do, the same on every run while the item stays, so a viewer's mark
-  survives a republish. An id has no dot: write a handle's dot as `_`. An item that is on every
-  run carries no id, and neither does one that counts the rest. A mark is
+  survives a republish. An id has no dot: write a handle's dot as `_`, and if two ids on the
+  page would then be the same, end the second with `-2`. An item that is on every
+  run carries no id, and neither does one that counts the rest. `live.done` names a list only
+  when one of its items carries an id; when neither list has one, leave `live.done` out. A mark is
   private, hides nothing and tells no run anything: an item leaves its list when a later run finds
   it handled, and the mark goes with it. Never read a mark, and never treat one as an approval.
   The posts page keeps no done marks, as before the template: its lists are posts with a status

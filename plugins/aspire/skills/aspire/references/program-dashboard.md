@@ -513,7 +513,8 @@ than the budget's says "not counted toward your budget" in its `committed` words
 Goals show as a table, not as meters, and that is settled: a team value is stored as the words
 the page shows, and the table's Pace and Expected by now columns say what a meter would.
 
-**Done marks.** `live.done` names `actions`, and `decisions` when the page has any. Each action
+**Done marks.** `live.done` names `actions` and `decisions`, each only when one of its items
+carries an id (**Influencer program**, **7**). Each action
 carries an `id`: `attention-{name}`, with the item's name in lowercase with hyphens, as the
 snapshot's `attention` keys have it, never its number. Each decision carries
 `call-{net}-{handle}`, a dot in the handle written as `_`. The next dashboard run and an item

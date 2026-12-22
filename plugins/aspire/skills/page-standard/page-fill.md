@@ -1434,33 +1434,42 @@ LIVE_SCRIPT = """
         var marked = all("[data-live-done]"), notes = all("[data-live=done]");
         if (!uid || !marked.length) return;
         var ref = db.doc("data/users/" + uid + "/done");
-        var boxes = {}, touched = {}, state = {}, saved = {}, pending = {};
+        var boxes = {}, touched = {}, want = {}, saved = {}, pending = {};
+        var noteText = notes.length ? notes[0].textContent : "";
         var show = function (el, on) { boxes[el.dataset.liveDone].checked = on; el.classList.toggle("pf-done", on); };
-        var write = function () {
-          var items = {};
-          Object.keys(state).forEach(function (k) { if (state[k]) items[k] = true; });
-          return ref.set({items: items});
-        };
-        // The viewer's marks load first, and every save waits for them. The document holds only
-        // the marks of items on the page: a mark whose item has left is dropped here, so an item
-        // that comes back starts unmarked.
-        var chain = ref.get().then(function (snap) {
+        var stored = function (snap) {
           var items = snap.exists ? (snap.data() || {}).items : null;
-          if (!items || typeof items !== "object") return;
+          return items && typeof items === "object" ? items : {};
+        };
+        // Every write reads the document first, so a mark made in another tab is kept and a failed
+        // read writes nothing. The document holds only the marks of items on this page: a mark
+        // whose item has left is dropped, so an item that comes back starts unmarked.
+        var write = function () {
+          return ref.get().then(function (snap) {
+            var items = stored(snap), next = {};
+            Object.keys(boxes).forEach(function (k) {
+              if (Object.prototype.hasOwnProperty.call(want, k) ? want[k] : items[k] === true) next[k] = true;
+            });
+            return ref.set({items: next}).then(function () {
+              Object.keys(boxes).forEach(function (k) { saved[k] = next[k] === true; });
+            });
+          });
+        };
+        var chain = ref.get().then(function (snap) {
+          var items = stored(snap);
           marked.forEach(function (el) {
             var id = el.dataset.liveDone;
-            if (items[id] !== true) return;
-            saved[id] = true;
-            if (!touched[id]) { state[id] = true; show(el, true); }
+            saved[id] = items[id] === true;
+            if (saved[id] && !touched[id]) show(el, true);
           });
           var stale = Object.keys(items).some(function (k) { return !Object.prototype.hasOwnProperty.call(boxes, k) || items[k] !== true; });
           if (stale) return write().catch(function () {});
         }).catch(function () {});
-        // One write at a time, each the whole document.
+        // One write at a time.
         var save = function (id, on) {
           var run = function () {
-            state[id] = on;
-            return write().then(function () { saved[id] = on; }, function (err) { state[id] = !!saved[id]; throw err; });
+            want[id] = on;
+            return write().catch(function (err) { delete want[id]; throw err; });
           };
           chain = chain.then(run, run);
           return chain;
@@ -1481,7 +1490,10 @@ LIVE_SCRIPT = """
             el.classList.toggle("pf-done", on);
             // Once the last save for this item settles, the box shows what was saved.
             var settle = function () { pending[id] -= 1; if (!pending[id]) show(el, !!saved[id]); };
-            save(id, on).then(settle, function (err) {
+            save(id, on).then(function () {
+              settle();
+              notes.forEach(function (n) { n.textContent = noteText; });
+            }, function (err) {
               settle();
               // A viewer below Contributor cannot write their own page data.
               var refused = err && (err.code === "invalid_argument" || err.code === "not_granted");

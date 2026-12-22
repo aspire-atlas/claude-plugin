@@ -565,8 +565,9 @@ and Creator is its one `shared` column: everyone sees who is on the table in the
 and only Editors see the figures beside each name. Past 200 creators, keep the first 200 and
 count the rest in one `evidence` line.
 
-**Done marks.** `live.done` names `decisions` when the page has any, and `actions`. Each decision
-carries the `id` `call-{net}-{handle}`, and each renewal action `renewal-{net}-{handle}`, a dot
+**Done marks.** `live.done` names `decisions` and `actions`, each only when one of its items
+carries an id (**Influencer program**, **7**). Each decision
+carries the `id` `call-{net}-{handle}`, or `renew-{net}-{handle}` for a renewal question, and each renewal action `renewal-{net}-{handle}`, a dot
 in the handle written as `_`. Recording the decisions, the lookalike seeds and an item that
 counts the rest carry none: they are on most runs, so a mark would outlast what it was for. A mark is the viewer's own note and never an answer:
 only a K2 answer in the session decides anything.

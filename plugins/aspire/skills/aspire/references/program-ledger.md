@@ -576,14 +576,14 @@ Status cell holds the line's status as a word (Owed for `accrued`, Invoiced, App
 Void), or "Overdue" when the line is overdue on the run's date. In `propose`, a proposed line or
 status starts "Proposed:" here too. Kind and
 month are not filters: the breakdown table groups by both. Put the rows in the order that
-matters: overdue first, oldest first; then invoiced and owed by due date, soonest first; then
+matters: overdue first, oldest first; then owed, invoiced and approved by due date, soonest first; then
 paid, newest first; void last. The table holds 200 rows: past that, keep the first 200 in that
 order and count the rest in one `evidence` line that names the download, which holds every
 line.
 
 **The download.** `live.download` is the finance CSV, saved from the page by an Editor: `label`
 "Download finance CSV", `filename` `{program name, hyphenated}-ledger.csv` (letters without
-accents, digits and hyphens only; drop anything else), the collection
+accents, digits and hyphens only; drop anything else, and use `ledger.csv` when nothing is left), the collection
 `team/ledger/export`, `sort` by `dueAt`, and the nine columns of **The finance export**, each
 `header` read from the field of the same name. The declaration adds `"downloads": true`. Write
 the export documents only where the CSV file is written: on the `record` pass of `build` and
@@ -594,7 +594,7 @@ run, not the day of the download.
 
 **Done marks.** `live.done` names `actions`. Each action carries an `id`: `overdue-{lineId}` for
 an overdue line, `unmatched` for the unmatched rows, and `commission-{YYYY-MM}` for commission
-to settle, with the month it is for. A dot in a line id is written as `_`. The next payments
+to settle, with the newest month the action covers. A dot in a line id is written as `_`. The next payments
 update and the action that counts the rest carry none; when no action carries an id, leave
 `live.done` out. The `decisions` take no marks, as before the template: a G5 item is answered in
 the session, and a mark beside it could be read as that answer.
