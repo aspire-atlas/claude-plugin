@@ -73,15 +73,15 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
   cases under **The takeaway** applies. `scope.reader` comes from
   `recipient` (**Recipient lens**), `scope.range` is the lookback, and `scope.question` is the
   launch block's `question`, or `I4` when it gives none.
-- **`figures`**: the posts planned against the brand's usual cadence, the creators to ask first
-  out of those who passed the fit check, and the fees at target against the sum of the opening
+- **`figures`**: the posts planned against the brand's usual cadence, the creators listed
+  against how many were considered, and the fees at target against the sum of the opening
   offers and of the maximums.
 - **`insights`**: what the data says to do, three at most, each with its number: the theme or
   format that leads, what the saved findings add (market signal, weekly report, ad reuse, each
   named with its run date in `evidence`), and who the content is for (the engaged audience's age
   band, top country share, and gender split from `instagram.account.audienceDemographics`,
   against the buyer in the brand summary). The first insight's chart is the median engagements
-  per theme, or with more than 12 creators the followers by tier. An insight with no data
+  per theme, or with more than 12 creators the followers by role. An insight with no data
   behind it (no saved finding, no audience read) gives its place to the next strongest finding
   from the posts, and what was missing is a `gaps` line.
 - **`actions`**: sending the first messages (`job` `creator-outreach`), shipping product
@@ -92,7 +92,7 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
   line that makes the brief strategy only is the first `footer.notes` line (**The takeaway**).
 - **`sections.steps`**, in two groups:
   - "What gets made": one step per deliverable. `when` is the day and date, `what` the format
-    and length, the title, and a one-sentence lede, `who` the creator asked first. Its `details`
+    and length, the title, and a one-sentence lede, `who` the creator it is mapped to. Its `details`
     hold Angle, Must include, Avoid, Success (the numeric target against the brand's own
     median), Rights, and Product when a product slot is set.
   - "Timeline": working back from the first post: outreach, confirmations, brief calls, drafts,
@@ -100,18 +100,21 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
 - **`sections.kpis`**: the measurement plan, one tile per deliverable: its primary metric's
   target as the value, and the benchmark from the brand's own medians as the comparison. A
   secondary metric goes in the deliverable's Success detail.
-- **`sections.creators`**, one card per shortlisted creator (**Creator card**, **Data: what
-  fills each section**, for what each part holds):
-  - `verdict` is `yes` for a creator to ask first, `maybe` for a backup (its `settle` is what
-    would move them up), and never `no`: creators considered and left off are one `evidence`
-    line with the count and the reason.
-  - `group` is the fit ("Strong fit" or "Partial fit"). `reason` is why in one sentence. No
-    `score`, because the rubric has no score; campaign mode carries the discovery fit score.
-  - `stats` holds followers, median views, and the Reel interaction rate.
-  - `details` holds the role with its tier and the deliverable it maps to, the angle, the
-    recommended fee as "{open} to {max}, target {target}" with what it buys (marked "est. from
-    engagement" when the calculator estimated the views), past partners in the category, and
-    the contact route. Never an email address.
+- **`sections.creators`**, one card per listed creator, ten at most, in follower count order
+  (**Creator card**, **Data: what fills each section**, for what each part holds). The card
+  holds the evidence and no call on the creator: the team picks.
+  - `group` is the role (**Fit rubric**), by fact. `summary` is what the creator's recent posts
+    show for the deliverable they are mapped to, in one sentence of facts. Neither uses a
+    judged word from `skills/page-standard/glossary.md`, section 3 (fit, match, top, pick), or
+    the fill refuses the page.
+  - `stats` holds followers, median views, and the Reel interaction rate, each from Atlas.
+  - `details` holds each of the four checks (**Fit rubric**) as met or not met with its signal,
+    the deliverable the creator is mapped to, the angle, the fee as "{open} to {max}, target
+    {target}" with what it buys (marked "est. from engagement" when the calculator estimated
+    the views), past partners in the category, and the contact route. Never an email address.
+  - `criteria` and `decision` are campaign mode's (**Campaign mode**, **Creators**). Week mode
+    leaves both out.
+  - Creators considered and not listed are one `evidence` line with the count.
   - `image` and `thumbs`: the profile picture and up to three sample posts, embedded per
     **Creator card**, **Images**, page profile, thumbnails as `thumb@80x80`.
 - **`evidence`**: the guardrails as "Required: ..." and "Off limits: ..." lines, one line per
@@ -119,12 +122,13 @@ blocks, the mark and the footer (**Artifact standard**). Creator-ads mode builds
   up to four; the budget scenarios as one line; and the creators considered and left off, with
   how many were considered.
 - **`method`**: at most six `notes`: the derived targeting (buyer, category, off-audience
-  signals) so the team can correct it, the fit rubric in one line, the discovery runs the
-  shortlist came from, and how the fees were set.
+  signals) so the team can correct it, the four checks in one line, that the cards are in
+  follower count order, the discovery runs the list came from, and how the fees were set. No
+  `weights`: a page with creators carries none.
 - **`drafts`**: the first message to each creator, and a review of each draft against the brief.
 - **`footer`**: `notes` holds the rate label with "costs are estimates from public view counts,
   not quotes", and that images are a snapshot.
-- **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
+- **`theme`**: the saved brand theme (`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks) per **Theme**, **Applying the theme**.
 
 **The takeaway.** The page has one `takeaway`, and the first of these that applies takes it:
 a red line that makes the brief strategy only ("Strategy only: your rules bar AI-written copy,
@@ -135,7 +139,9 @@ the first `footer.notes` line, a compressed timeline that is not the takeaway is
 `gaps` line with the risk it carries, and the number is the first figure.
 
 The page never says "first picks" or "pulse": the page check refuses both as report labels. Say
-"the creators to ask first" and "the daily check on how the launch is landing".
+"the creators mapped to a deliverable" and "the daily check on how the launch is landing". A
+`takeaway`, insight, or decision sentence that names a creator's handle states what Atlas shows
+and uses none of the judged words either.
 
 ## Campaign mode
 
@@ -155,10 +161,14 @@ phases instead of one week of three posts.
   live T, a daily check on how the launch is landing from T to the campaign end, recap T+7 and T+14. When T is closer than 21 days,
   compress the steps before it proportionally and flag the risk on the page; never schedule a
   step in the past.
-- **Creators.** First picks from the campaign's discovery pool (accepted first, then the top
-  undecided by fit score), each carrying its discovery tier in `group` and its fit score as the
-  card's `score`. Source
-  beyond the pool only when fewer than five fit, and only within the chosen sourcing scope.
+- **Creators.** First picks from the campaign's discovery pool (accepted first, then the first
+  undecided in the pool's own order). Each card carries where discovery found it, in words
+  (**Creator discovery**, **Tiers**), as a Found detail; the campaign's saved criteria as its
+  `criteria`, each met, not met, or no data with what Atlas holds and its source; and, for an
+  accepted creator, the team's recorded decision as its `decision` when discovery holds who
+  decided and when. The agent never fills a `decision` itself.
+  Source beyond the pool only when fewer than five meet the deliverables' needs, and only within
+  the chosen sourcing scope.
 - **Measurement.** Two parts: during (the daily launch check: creator posts live, engagement
   against each creator's own median, mentions, sentiment) and after (the campaign goal from
   `campaign:{slug}-brief` against the recap).
@@ -317,7 +327,7 @@ Design: the token palette on `:root` with dark redefinitions under both the medi
 6. Fonts from Google Fonts with fallbacks (Instrument Sans display, IBM Plex Sans body, IBM Plex
 Mono data). Bullets use a positioned marker with left padding, never a grid per list item. With
 a saved brand theme, its tokens, fonts, header, and logo replace these defaults: apply
-`theme:brand` per **Theme**, **Applying the theme**.
+`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**, **Applying the theme**.
 
 **The data block.** The page carries the whole round's brief once more as data, so the campaign
 page loads it with nothing lost (**CAS campaign**, **Master Brief**, **Loading the
@@ -422,9 +432,11 @@ calibrations (never from Aspire's own positioning; this plugin serves any brand)
 State the derived buyer, category, and vocabulary in the brief's "How the shortlist was built"
 box so the team can correct them.
 
-Score each candidate on four checks. Strong = all four. Partial = two or three. Drop below two.
+Check each candidate on four checks, each met or not met with the signal it rests on. Never
+label a creator (no Strong or Partial), add the checks up, or drop anyone for them: the brief
+lists the candidates with their checks, in follower count order, and the team picks.
 
-| Check | Strong signal | Weak signal |
+| Check | Met when | Not met when |
 | ----- | ------------- | ----------- |
 | Audience match | Bio and recent posts speak to the derived **buyer** | Content that matches the off-audience signals, generic UGC portfolio only, quote graphics |
 | Format proof | Recent Reels with views at or above the brand's target, hook rate above 45% | No Reels, image-only feed, interaction rate below 2% |
@@ -434,10 +446,10 @@ Score each candidate on four checks. Strong = all four. Partial = two or three. 
 Exclude any handle recorded as a `competitor` calibration, and any account that is a brand
 rather than a person unless the deliverable calls for a brand collab.
 
-Tiers by role: **Reach** (500K+, one slot at most, fee heavy), **Expert** (100K to
-500K, the voice of the buyer), **Niche voice** (any size, speaks directly to the buyer's
-community), **IRL** (local to an event, lifestyle read). Rename tiers to match the brand's
-vocabulary; the names above are placeholders, not a fixed taxonomy.
+Roles, by fact, never by quality: **Reach** (500K+ followers, one slot at most, fee heavy),
+**Expert** (100K to 500K followers), **Niche voice** (any size, whose bio and posts name the
+buyer's community), **IRL** (local to an event). Rename roles to match the brand's vocabulary; the
+names above are placeholders, not a fixed taxonomy.
 
 ## Pricing method
 

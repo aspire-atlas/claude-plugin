@@ -18,7 +18,7 @@ When I run affiliates, I want each creator enrolled with terms, sales by creator
 
 | Code | Question | Primary reader | Kind of page | Approved example |
 | ---- | -------- | -------------- | ------------ | ---------------- |
-| I12 | Which affiliates are driving sales, and what do we owe in commission? | Self | Dashboard | None yet |
+| I12 | What does each affiliate code sell, and what do we owe in commission? | Self | Dashboard | None yet |
 
 ## Skills carried (6)
 

@@ -78,7 +78,7 @@ Read these before starting:
    campaign page's data, and the session's Google Drive or Docs read tools when a document or cut is
    a Google link.
 2. **Read the brand's calibrations.** `get_brand_context` with `includeSuperseded: true`
-   (`truncated` true: page the rest with `search_calibrations`). Take `theme:brand` for page styling
+   (`truncated` true: page the rest with `search_calibrations`). Take `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks for page styling
    only. Drop every `orchestrator:`, `applicantreview:` and `lastrun:` key. Keep the brand's
    `guideline` records and brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`,
    Calibration kinds) as checks on each cut, and the campaign's own

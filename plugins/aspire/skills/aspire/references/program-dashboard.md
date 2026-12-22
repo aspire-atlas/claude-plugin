@@ -133,7 +133,7 @@ each with only the tools SKILL.md **1.6** lists on Always allow.
 `search_calibrations` (no filter, limit 100 per page, paged to the end,
 `includeSuperseded: true`). Keep `program:{slug}-program`, `-terms`, `-catalog`, `-outreach`,
 `-routing`, `-cadence`, `brand:summary`, `competitor`, brand red lines (**Atlas tools**, Calibration kinds), and
-`theme:brand`. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse every
+`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse every
 `program:` body with a JSON parser. A missing or unparseable `-program` or `-terms` record means
 setup needs fixing (**Run rules** in the agent).
 
@@ -154,7 +154,7 @@ setup needs fixing (**Run rules** in the agent).
 | `rights` | The newest per post and usage | Cleared for ads, expiring |
 | `affiliate` | The newest per creator and period, and the newest report finding (with `source`) per creator and period | Codes, sales, commission, sales to report |
 | `ledger` | Every finding, the newest per `lineId` | Paid, owed, committed, overdue |
-| `roster-health` | The newest per creator | Roster health segments |
+| `roster-health` | The newest per creator | Roster health facts and the user's decisions |
 | `page` | The newest per key | The dashboard link, and links to every other program page |
 | `snapshot` | The newest, and every snapshot in the term | Changes since the last run, the trend |
 
@@ -364,9 +364,9 @@ All of it is team view only (**The page**). The budget is labelled as the user's
 
 ### (g) Roster health
 
-From the newest `roster-health` per creator: counts per segment (Star, Steady, Slipping,
-Dormant, Retire, Not enough data), the date of the review, renewals due inside the notice window,
-and the seed-eligible stars. A review older than 30 days says "last reviewed {date}". Creators at
+From the newest `roster-health` per creator: creators reviewed, deliverables missed, decisions
+still open, the date of the review, renewals due inside the notice window, and the creators the
+user picked as seeds. No count by any label on a creator. A review older than 30 days says "last reviewed {date}". Creators at
 Agreed or later with no `roster-health` finding are counted as "not reviewed yet".
 
 ### (h) The attention list
@@ -441,7 +441,7 @@ day, the newer `recordedAt` wins.
 | `sales` | One entry per currency: `{currency, revenue, orders, periods, partial, sourceLabel, roas}` |
 | `budget` | `{amount, currency, used}`, or null |
 | `goals` | One entry per goal: `{metric, target, currency, actual, expected, pace, projected}` |
-| `rosterHealth` | Counts per segment, `notReviewed`, `reviewedAt` |
+| `rosterHealth` | `reviewed`, `missedDeliverables`, `openDecisions`, `notReviewed`, `reviewedAt` |
 | `attention` | Counts per item in **(h)** that has any, keyed by the item's name in lowercase with hyphens (`posts-late-missing-or-needing-a-fix`), never by its number, so counts compare across versions |
 | `notTracked` | The record types shown as not tracked yet |
 | `pageUrl` | The dashboard link |
@@ -478,7 +478,7 @@ One page per program, title "{Brand} {Program}: Dashboard", republished to the l
 `page` finding with key `dashboard` (read that artifact with the Artifact tool first). Program
 pages are for the brand's team, never for creators. The page is the Dashboard template, filled
 from data and rendered with the fill script, per **Influencer program**, **7**, **Pages on the
-Dashboard template**; the agent writes no HTML. Put a saved `theme:brand` in the data's `theme`,
+Dashboard template**; the agent writes no HTML. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`,
 and embed post images per `templates.md`, section 7.
 
 ### Who sees what
@@ -530,7 +530,7 @@ creators."
   rest of (a) but `sales`; the funnel's weakest conversion step with its median days (b); the on-time rate,
   the disclosure rate and posts due in the next 7 days (c); assets cleared for ads and rights
   expiring in 30 days (d); views, engagement rate and lift against the creators' own posts (e);
-  creators per roster segment and the review date (g). A number with nothing to set it against
+  creators reviewed, open roster decisions, and the review date (g). A number with nothing to set it against
   stays off the page. A section that is not tracked yet has no tile; it is a gap.
 - `insights`: up to three, the strongest findings for the lens, each with its evidence, its
   comparison and what it means for the program. The first may chart posts owed so far by status
@@ -636,7 +636,7 @@ posts, sales, and assets. Eight creators across the funnel: two at Complete, one
 Delivered, one Agreed waiting on product, one Contacted, one Declined after replying, one No
 reply. Six deliverables (four on time, one late, one needing #ad), five assets (two cleared for
 ads, one expiring in 30 days), four top posts, one month of code sales, spend from a ledger in
-one currency, a roster review with one star and one slipping, four attention items, and three
+one currency, a roster review with one renewal due and one missed post, four attention items, and three
 past snapshots for the trend. The page data sets `example: true` and no `live`: the goals and
 spend are `sections.kpis` tiles whose labels start "Team view:" (**Influencer program**, **7**).
 Declare no page data capability and write nothing. Scale: 8 creators, 4 posts.

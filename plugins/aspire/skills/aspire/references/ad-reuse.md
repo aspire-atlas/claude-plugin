@@ -36,7 +36,7 @@ both are passed by default. Detail lives in this file. For one post, use
    the **Reading the ask** confirmation: the window (last 30 days (Recommended), last 90 days,
    or typed), and the sources ("The brand's and creators' posts (Recommended)", "Only our own
    posts", "Only creators' posts about us"). Add the write confirmation as the last question:
-   "Save the ranked candidates to Atlas?" (Save (Recommended) / Page only).
+   "Save the ranked posts to Atlas?" (Save (Recommended) / Page only).
 2. Launch `atlas-ad-reuse` with the tool prefix, `profile_id`, `profile_slug`,
    the linked handles and networks, `reuse_scope`, the window, any placements named,
    `recipient`, a digest of the brand's calibrations (competitors, red lines, partners, and the
@@ -47,7 +47,7 @@ both are passed by default. Detail lives in this file. For one post, use
    `AskUserQuestion` whether to save it (Save the account map (Recommended) / Not now). On yes,
    write it per this file, **Account map record**: `append_calibration` when none
    is saved, or `supersede_calibration` with the saved record's `ifVersion` to add new accounts.
-3. Relay the page link, the top patterns, the top candidates by name in text per **Visual
+3. Relay the page link, the top patterns, the top candidate posts by name in text per **Visual
    output** (the posts are drawn only when the user asks to see them), the rights line, and the
    agent's `off-page` block per **Page**, **What the page leaves to the chat summary**. Say plainly that usage rights for creator posts are not held
    in Atlas unless a brief or record says otherwise. When the user asks to see the ads a
@@ -190,8 +190,8 @@ section 8).
 
 ### Retention levels
 
-Score Retention from the first level that has data for the candidate, in this order. Never
-mix levels inside one candidate's score. Label the level on the card and in the finding.
+Score Retention from the first level that has data for the post, in this order. Never
+mix levels inside one post's score. Label the level on the card and in the finding.
 
 | Level | Source | Label | `retentionSource` |
 | ----- | ------ | ----- | ----------------- |
@@ -372,7 +372,7 @@ publishes two pages. What goes in each field:
   - `so` is "So Atlas recommends": the action, naming the cut, the brief, or the test it changes
     ("Open every cut on the product."). Hedges go here, never in the claim.
 - **`sections.posts`, the posts Atlas recommends**: one card per recommended candidate
-  (recommended candidates follow the agent's top candidates rule: up to five, at most three from
+  (recommended candidates follow the agent's top candidate posts rule: up to five, at most three from
   a path unless the other path has fewer than two). `group` is `Found` or `Briefed`, found first,
   never mixed, and never compare organic traction across them (**Candidate pool**, **Two
   paths**). Each card holds:
@@ -441,7 +441,7 @@ publishes two pages. What goes in each field:
   cost"), boosted views where organic is not held, and candidates
   scored on cover frames only. When `reuse_scope` includes `creators`, a fourth goes in the chat
   summary: creator posts rarely carry measured watch time, because it comes from the account
-  owner's insights, so most creator candidates score retention on the creator average or the
+  owner's insights, so most creator posts score retention on the creator average or the
   proxy.
 - **`drafts`**: the brief for the next creator round, built from the learnings and the patterns
   that led, and the rights requests for candidates without them.
@@ -460,7 +460,7 @@ user asks.
 
 Labels on the page are plain words only, never a field name. Images follow **Creator card**,
 **Images**, page profile; frames follow **Content review**, **The page**, page mechanics. Put
-`theme:brand` in the data's `theme` when saved, per **Theme**, **Applying the theme**.
+`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme` when saved, per **Theme**, **Applying the theme**.
 
 ## Findings (ad reuse agent)
 

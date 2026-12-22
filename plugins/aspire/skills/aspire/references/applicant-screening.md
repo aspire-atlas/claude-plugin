@@ -14,7 +14,7 @@ here**, F1, R2 to R5) is in **Creator vetting**; any other is found through `SKI
 - [Team calls on a review](#team-calls-on-a-review)
 - [Applicant reviews](#applicant-reviews)
 - [Scheduled screening](#scheduled-screening)
-- [Brand-wide brand-safety rejects](#brand-wide-brand-safety-rejects)
+- [Brand-wide brand-safety decisions](#brand-wide-brand-safety-decisions)
 
 ## Reading the review Sheet
 
@@ -55,7 +55,7 @@ stays on one id even after Atlas starts holding the row's other account.
   **Rows to fix**.
 - **Already screened**: an undecided row that is not reopened and not covered by a "Vet them
   again" answer (changed criteria), whose applicant is `screened` in this review, is not vetted again (**Applicant review**, **Applicant status**, Screened once): its
-  Recommendation stands for the team to call in the Sheet. In an interactive run, a reopened row is
+  evidence stands for the team to call in the Sheet. In an interactive run, a reopened row is
   vetted again even when its applicant is screened: clearing the call is the team's ask to look
   again. A scheduled run leaves it to the next interactive run (**Scheduled screening**, step 3).
 - **No applicant id or no handle**: skipped, and listed in **Rows to fix**.
@@ -115,7 +115,7 @@ it even when its applicant is already `screened` in this review (**Already scree
 wait for the next run, and the next run offers them, since nothing was saved for them.
 
 **`sheet_calls`** go to the agent: for each new call offered this run, the handle, network,
-account id, applicant id, Sheet call, Note, and `agentVerdict` (**State written to Atlas**); for
+account id, applicant id, Sheet call, and Note (**State written to Atlas**); for
 each reopened row, the handle, network, account id, and applicant id, marked reopened; and
 **Rows to fix**, for the page's What's missing. A decided row whose call is not new needs no
 entry: Atlas already holds a call for it. Only the first batch of a split list gets the new calls
@@ -143,7 +143,7 @@ packet when the row has a Note.
 
 A creator can fit one campaign and not another, so the team's call on an applicant belongs to its
 review. Every run on a review (F1, the Sheet-only F1, a scheduled run's step 2, and the override
-questions in **Brand-wide brand-safety rejects**) saves and reads the team's calls this way, never
+questions in **Brand-wide brand-safety decisions**) saves and reads the team's calls this way, never
 across the brand profile.
 
 - **The row.** One `feedback` finding per call (**State written to Atlas**: role `account_review`
@@ -154,8 +154,8 @@ across the brand profile.
   for a list entry with none (pasted handles, a list never imported); `{run}` the saving run's id (a scheduled run's own; an interactive run's `vettedAt` in compact
   form, `20261119t190512`). `detail` is a `feedback` finding's, plus `applicantReview` (the slug),
   `aspireApplicantId` when there is one, `sourceRunKey` (the `runKey` of the run that saved it), and, when an
-  override question kept a brand-wide reject for this review, `brandWideKept` (`{key, version}`:
-  the record's key and the `createdAt` of the version kept).
+  older override question kept a brand-wide record to this review, `brandWideKept` (`{key, version}`:
+  the record's key and the `createdAt` of the version kept), read as a note.
 - **Reading them.** `search_insights` with a `term` filter on `detail.account_review.runKey` =
   `applicant-calls-{slug}` (exact, never a prefix: one review's slug can start another's), newest
   first, paged to the end. Group the rows by `{callId}`, the same form the key uses: the row's
@@ -172,12 +172,12 @@ across the brand profile.
   review, list, or campaign is never this review's call: it does not keep an applicant off the list,
   show as its call, or count in **Copy decisions**.
 - **What it decides.** The Team call is the applicant's call in this review, whatever the
-  recommendation, another review, or a brand-wide record says. It reaches no other review and no
-  discovery campaign; the only call that does is a brand-safety reject (**Brand-wide brand-safety
-  rejects**). So in a review run F2 (**The feedback loop**, Creator notes) offers a note only for
+  evidence, another review, or a brand-wide record says. It reaches no other review and no
+  discovery campaign; the only decision that does is one the team saves through B1 (**Brand-wide
+  brand-safety decisions**). So in a review run F2 (**The feedback loop**, Creator notes) offers a note only for
   words the user says reach past this campaign ("never again, they deleted our post"), always with
   stance `note`, never `approve` or `reject`; an overturn or a reason about this campaign is the
-  Team call's words. A brand-safety reject reaches the brand through B1 instead.
+  Team call's words. A brand-wide brand-safety decision reaches the brand through B1 instead.
 - **Reading it back and Copy decisions** (**State written to Atlas**; **The feedback loop**) use
   the review's Team calls in a review run, never the profile-wide read: a review's calls are not
   under the `creator-vetting-{profile}` prefix, and a call from outside the review never stands for
@@ -227,11 +227,11 @@ means the list is not counted as a campaign's applicants.
   (**Applicant review**, **Applicant status**, Screened once).
 - **Add `screened_earlier` to the launch** (step 4), for a review Sheet too: the entries the
   screened check kept off this run's list or part, each with its handle, network, applicant id,
-  recommendation, and `screenedAt`. The agent lists them on the page and never vets them. A list
+  and `screenedAt`. The agent lists them on the page and never vets them. A list
   run in batches passes them to the first batch only, as with the new calls (**Reading the review
   Sheet**), so the section appears once.
 
-How the run changes for a review (criteria, thresholds, hard stops, red lines, language on camera,
+How the run changes for a review (criteria, order, the team's rules, red lines, language on camera,
 form rules, visual checks, the page, and what each finding records) is set out once, in
 **Applicant review**, **How screening applies a review**. Read it for every run whose criteria
 source is `applicantreview:{slug}`.
@@ -248,7 +248,8 @@ reviews**), and records every applicant's status. Nothing in it asks a question,
 publishes a page, delivers anything, or runs a destructive tool.
 
 **Statuses.** Atlas holds each applicant's status in its newest `applicant_screening` record: `new`
-until one is written, then `screened` (with the recommendation), `waiting_on_data`, or `cant_vet`.
+until one is written, then `screened` (with the evidence), `waiting_on_data`, or `not_enough_data`
+(an older record's `cant_vet` status reads as `not_enough_data`).
 Records are only ever added, so a status changes by adding a newer one. A run claims each batch
 before screening it (step 4), so two runs never screen the same applicant, and writes a result only
 for an applicant it finished, so a stopped run leaves the rest `new` for the next run to pick up.
@@ -269,17 +270,17 @@ Each batch's launch gets its own `runId` per **Running agents**.
    /aspire:aspire and ask to set up the {campaign} applicant review." Without `list_applicants` in
    the session, do the same with "Atlas can't list this review's applicants yet".
 
-   Then find the review's **criteria map**, so every run scores on the same one (**How criteria
-   become points**): `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
+   Then find the review's **criteria map**, so every run checks against the same one (**How
+   criteria are checked**): `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
    `creator-vetting-{profile}` (`{profile}` is the brand profile's slug, as in every vetting
    `runKey`) and `term` filters `detail.account_review.kind` `action_item` and
    `detail.account_review.priority` `low`, newest first, paged, for the newest hit whose
    `detailBody` has `findingType` `summary`, `applicantReview` the review's slug, and a
    `criteriaMap`. Those three are stored but not filterable, so check them on each hit. An
-   interactive run on the review counts, so a schedule set up right after one scores as it did.
+   interactive run on the review counts, so a schedule set up right after one checks as it did.
    Reuse that map when its `source` is the review's criteria record, the active record's
    `createdAt` is before that summary's `vettedAt` (a change to the record saves a new version
-   with its own `createdAt`), and each criterion's quoted words, scored and unscored, still appear
+   with its own `createdAt`), and each criterion's quoted words, including those listed apart, still appear
    in the record. Otherwise there is no map to reuse: the first batch builds one, and when an
    earlier map was set aside because the criteria changed, step 9 says so.
 2. **Save the team's new calls from the review Sheet**, when `-sheet` holds a link. Read it per
@@ -290,14 +291,13 @@ Each batch's launch gets its own `runId` per **Running agents**.
    `sheetValue` and the row's Note as its words, `sourceRunKey`
    `creator-vetting-{profile}-{date}-{slug}-sheet`, and no `reviewPage`. The schedule's approval
    stands in for F1. Nothing else from the feedback loop runs: no creator note, no lesson, and no
-   change to a saved record; the one creator calibration a scheduled run writes is a brand-wide
-   brand-safety reject (step 8b). A Team call of Approve or Maybe on a creator with a brand-wide
-   brand-safety reject is saved like any other and wins in this review; the record stays as it is,
-   and step 9 lists the creator (**Brand-wide brand-safety rejects**, Overriding one). When the Claude Docs connector is not in the session or can't open the
+   change to a saved record; a scheduled run writes no creator calibration at all (step 8b). A
+   Team call on a creator with a brand-wide record is saved like any other and wins in this
+   review; the record stays as it is. When the Claude Docs connector is not in the session or can't open the
    Sheet, skip this step and note why for step 9. The Sheet never picks who is screened: an
    applicant the team already called in the Sheet is still screened in its turn, so its status
    moves on, and its finding and the review's records keep the team's call apart from the
-   recommendation.
+   evidence.
 3. **Pick the batch.** Call `list_applicants` with `asProfileId`, `reviewId` = the review's slug,
    `statuses` `["new", "waiting_on_data"]`, `limit` 1000, paged with `cursor` to the end; `total`
    is exact. A **claim** is an `applicant_screening` record whose `screeningSummary` starts
@@ -319,8 +319,8 @@ Each batch's launch gets its own `runId` per **Running agents**.
    status: "new"}`, adding `evidence` with the "Waiting on Atlas since" line when its newest record
    holds one (a `waiting_on_data` result, or a stale claim that carried it), so the 48-hour clock
    (step 6) keeps its first time after a stopped run. An applicant with neither handle is
-   not claimed: its finding is the final one, `status: "cant_vet"`, `summary` "Applicant {name}
-   can't be vetted: no Instagram or TikTok handle", and that reason as its `evidence`. Then read
+   not claimed: its finding is the final one, `status: "not_enough_data"`, `summary` "Applicant {name}:
+   not enough data, no Instagram or TikTok handle", and that reason as its `evidence`. Then read
    every claim on the batch, since `list_applicants` shows only each applicant's newest record:
    `search_insights` with `term` filters `role` `applicant_screening` and
    `detail.applicant_screening.reviewId` the review's slug, a `range` filter `createdAt` from 12
@@ -342,10 +342,10 @@ Each batch's launch gets its own `runId` per **Running agents**.
    - approved fetches: every handle on the list, Instagram and TikTok alike, under the schedule's
      approval (`fetch:` in `-schedule`), with no separate approval for a TikTok lookup. A handle
      Atlas holds with no posts in the read window (**What to read per creator**) counts as missing
-     and is looked up once too, so an empty account is not called can't vet before it is fetched.
+     and is looked up once too, so an empty account is not marked `not_enough_data` before it is fetched.
      `approved.spend.cap` is the number of handles on the list, in `fetches`: the schedule's
      approval stands in for the Credits question;
-   - `schedule_run`: `{run}`, for the keys in step 6 and each recommendation finding's `scheduleRun`
+   - `schedule_run`: `{run}`, for the keys in step 6 and each evidence finding's `scheduleRun`
      (step 8b);
    - `fit_map`: the map step 1 found, for every batch, the first included; with none, the first
      batch builds it and every later batch gets the one it returned;
@@ -362,13 +362,12 @@ Each batch's launch gets its own `runId` per **Running agents**.
    result table), with one rule of its own: an account Atlas is still fetching when the lookup's
    wait ends (**Atlas quirks that apply here**) is `waiting_on_data`, its `evidence` starting
    "Waiting on Atlas since {the first time it waited, as an ISO timestamp}", and a later run
-   screens it again. After 48 hours of waiting it is `cant_vet`: "Atlas could not fetch @handle in
-   48 hours".
+   screens it again. After 48 hours of waiting it is `not_enough_data`: "Atlas could not fetch @handle
+   in 48 hours".
 
-   **Never asks.** Anything an interactive run would put to a person becomes the applicant's Maybe,
-   with the question as its `maybeQuestion`: a brand rule the team must settle before the call
-   holds, an answer too unclear to judge, a `prompt:` rule the run could not apply. A Maybe from the
-   checks keeps its own question. A rule caps an Approve at Maybe this way; it never lifts a call.
+   **Never asks, never decides.** Anything an interactive run would put to a person becomes the
+   applicant's `openQuestion`: a brand rule the team must settle, an answer too unclear to read, a
+   `prompt:` rule the run could not apply. The run makes no call on any applicant.
    What the run would ask about the review itself (each "Needs the main thread" item, each proposed
    change to the criteria) is never applied: it goes in the batch's run summary for the next person
    who runs vetting on the review.
@@ -378,216 +377,113 @@ Each batch's launch gets its own `runId` per **Running agents**.
    step 9's summary. Atlas holds every result either way.
 8. **Next batch.** Repeat steps 3 to 7 until no applicant is due or this run has launched 5
    batches (500 applicants); the next run carries on from there.
-8b. **Save the brand-wide brand-safety rejects**, once, whenever the run ends its batches (step 3
-   finds none due, or step 8's cap). It saves this run's own rejects only, so overlapping runs never
-   save the same one: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
-   `creator-vetting-{profile}-` and a `range` filter on `createdAt` from `{run}`'s time, paged,
-   keeping the `recommendation` findings whose `detailBody` (stored, not filterable, so checked on
-   each hit) has `applicantReview` the review's slug, `scheduleRun` this run's `{run}`, and
-   `brandSafetyReject`. Keep each only while it is the newest `recommendation` for its account
-   (`entityId`) in the review, from the same prefix read with no date range, so a newer re-screen of
-   that account wins but the other network's call never hides it. Team calls are not part of this
-   test: **Saving one** handles them (team approved first, disputed). Save each per **Brand-wide brand-safety rejects**,
-   Saving one, Scheduled, reading **Which key** again right before each `append_calibration`. A run
-   that stops before this step saves none of its rejects; the next interactive run's B1 offers them.
-   Interactive runs' rejects are never read here: they are B1's, and a person may have kept them to
-   the review.
+8b. **No brand-wide record.** A scheduled run saves no brand-wide brand-safety record: only a
+   person does, through B1 in an interactive run. It lists, for `brandSafety.notSaved`, each
+   applicant of this run whose evidence finding has a `brandSafetyReject` post and whose Team call
+   is Reject (**Brand-wide brand-safety decisions**, What can be offered), for the next interactive
+   run's B1.
 9. **Run summary.** One `append_insights` call, `runKey` `creator-vetting-{profile}-{date}-{slug}-schedule`,
    one `summary` finding (`action_item`, `low`), anchored as **State written to Atlas** anchors a run
    summary (the brand's own account, else the account of the first creator on the list Atlas
    holds), `idempotencyKey`
    `vet-{slug}-schedule-{run}-summary`. `detail` carries `findingType: "summary"`, `vettedAt`,
-   `applicantReview`, `run`, the batches and their `runKey`s, the counts per status and
-   recommendation (from a last `list_applicants` read of this run's applicants, never from the
+   `applicantReview`, `run`, the batches and their `runKey`s, the counts per status (from a last
+   `list_applicants` read of this run's applicants, never from the
    agent's packets: a packet that counts differently is named in the summary), the applicants still due (from the last step 3 read), the claims made that were
    not screened (claims this run kept but did not finish), `claimedElsewhere` (each applicant step 4
    dropped because an overlapping run claimed it first, with that run's id), the team calls saved and **Rows to fix** (step 2, or why the Sheet wasn't read),
    the rows the Sheet writes updated (or why none were), `visualChecksNotRun` (the review's
    saved visual checks by name, when it has any), and `criteriaMap` with `mapFrom`: the `run` or `runKey` of the
    summary it was reused from, or `built` with why ("first run on the review", or "criteria changed
-   on {date}; scores before and after are on different maps"), and `brandSafety`
-   (**Brand-wide brand-safety rejects**, What every run's summary lists). With no account to anchor it, the applicant records are the
-   run's record. Then one line, the run's last: "{n} applicants screened for {campaign} ({a}
-   approve, {m} maybe, {r} reject, {c} can't vet, {w} waiting on Atlas); {d} still new.{ Visual
-   checks not run: {names}.}{ Brand-wide: {b} rejected for brand safety across {brand}, not
-   confirmed yet; {o} to confirm in the next interactive run.}" The visual checks sentence is
-   there only when the review has saved checks; the brand-wide one only when `brandSafety` lists
-   any, `{o}` counting its overturned and disputed creators and the not-saved ones B1 will offer
-   (not those the team approved first, kept to this review, or already rejected brand-wide).
+   on {date}; evidence before and after is on different maps"), and `brandSafety`
+   (**Brand-wide brand-safety decisions**, What every run's summary lists). With no account to anchor it, the applicant records are the
+   run's record. Then one line, the run's last: "{n} applicants screened for {campaign} ({c} with
+   too little data, {w} waiting on Atlas); {d} still new. Their evidence is ready for your team's
+   decision.{ Visual checks not run: {names}.}{ Brand-wide: {o} for your team to decide on in the
+   next interactive run.}" The visual checks sentence is there only when the review has saved
+   checks; the brand-wide one only when `brandSafety.notSaved` lists any.
 
-   A run that wrote nothing but claims another run kept (no applicant screened or marked can't vet,
-   no Sheet call saved, no Sheet row written, no brand-wide reject saved) adds no summary: like a quiet review, it ends with
+   A run that wrote nothing but claims another run kept (no applicant screened or marked
+   `not_enough_data`, no Sheet call saved, no Sheet row written) adds no summary: like a quiet review, it ends with
    "{k} {campaign} applicants are being screened by run {other run}; nothing left for this run."
 
 **A run that stops** (the session ends, a call fails twice, the task is paused) leaves every
-applicant it finished `screened`, `cant_vet`, or `waiting_on_data`, and every applicant it claimed
+applicant it finished `screened`, `not_enough_data`, or `waiting_on_data`, and every applicant it claimed
 but did not finish still `new`. The next run screens the unclaimed ones first, and the claimed ones
 once their claim is 12 hours old. Claims keep scheduled runs from screening the same applicant
 twice, and none is skipped. An interactive run writes no claims, so a scheduled run that overlaps
 it can screen an applicant both runs reach; the newer result decides its status.
 
-## Brand-wide brand-safety rejects
+## Brand-wide brand-safety decisions
 
-A creator who is unsafe for a brand is unsafe for every campaign of it, so a brand-safety reject in
-one review also applies across the brand. Every other reject (campaign fit, form answers, a must
-criterion, anything but brand safety) stays in its own review, and no creator calibration is
-written for it.
+When the team rejects an applicant in one review because one of the creator's own posts hits a
+brand red line (**Atlas tools**, Calibration kinds) or a brand-safety rule, the team may want that
+decision to apply across the brand.
+Only a person makes it: screening never rejects anyone, and no scheduled run saves or confirms a
+brand-wide record. Every other decision (campaign fit, form answers) stays in its review.
 
-**What counts.** In an applicant review run, an applicant's recommendation is a **brand-safety
-reject** when it is Reject and **The recommendation**'s rule 2 decided it on a brand safety check
-(**2. Brand safety**): a failing `block` red line, the brand's or the review's (a language-on-camera
-hit on one included), or a failing check the review's `reject:` line lists (`competitor-deals`,
-`disclosure`, `language-on-camera`). A saved competitor's own handle, a form `stop:` rule, an answer
-that fails a must criterion, the fit score, and Can't vet never count, and nor does rule 1 applying
-a record already saved. The agent marks each on its `recommendation` finding as
-`brandSafetyReject: {check, evidence}` (the check by name, and the cited line that failed) and lists
-them in its packet.
+**What can be offered.** In an applicant review run, a creator whose Team call is Reject (**Team
+calls on a review**) and whose evidence finding lists at least one post that hits a brand red line,
+a brand-safety category, or a check the review's `reject:` line lists (`competitor-deals`,
+`disclosure`, `language-on-camera`). The agent marks each such post on the evidence finding as
+`brandSafetyReject: {check, evidence}` (the field keeps its name so older records still read: it
+holds the post and the rule, never a call) and lists it for the main thread.
+
+**B1, asked by the main thread** after the last batch's F1 to F4, for the creators above with no
+record of this brand yet: "Your team rejected these {k} creators in the {campaign} review, and each
+has a post that hits a brand rule. Save that decision for every {brand} campaign?", one line each,
+`@handle (network): {rule}: {post link}`. Options: 1) Save for every campaign; 2) Change some (type
+them); 3) Keep it to this review. No option is marked Recommended. Option 3 writes one
+`brand-wide-kept` marker finding per creator (`runKey` `applicant-brandwide-{slug}`) so B1 does not
+ask again for them. A scheduled run never asks B1; it lists the creators for the next interactive
+run.
 
 **The record.** A creator calibration (**Creator calibrations**) on each network the applicant was
-vetted on, with stance `reject` and reason `brand-safety`:
+vetted on, with stance `reject` and reason `brand-safety`, written only on B1 option 1 or 2:
 
 - key `creator:{ig|tt}-{handle}`, built as **Creator calibrations** builds it;
-- `statement`: "@{handle} ({network}): reject for brand safety across {brand}. {check} (from the
-  {campaign} review)", under 280 characters;
+- `statement`: "@{handle} ({network}): reject for brand safety across {brand}, decided by {name}.
+  {rule} (from the {campaign} review)", under 280 characters;
 - `detail`: `{concern: "requirement", appliesTo: ["creator-vetting", "creator-discovery"], body:
   "stance: reject; reason: brand-safety; handle: @{handle}; network: {network}; profile: <brand
   profile id>; review: <slug>; campaign: <campaign name>; aspire applicant: <the Team call's
-  {callId}>; check: <check>;
-  evidence: <permalink and quoted line>; runKey: <the run's runKey>; found: <the reject finding's
-  createdAt>; saved: <YYYY-MM-DD>; saved by: person | schedule {run}; confirmed: yes | no"}`;
-- `provenance: "interview"` (the person's answer, or the schedule's setup).
+  {callId}>; check: <rule>; evidence: <permalink and quoted line>; runKey: <the run's runKey>;
+  saved: <YYYY-MM-DD>; saved by: person; confirmed: yes"}`;
+- `provenance: "interview"`.
+
+A record an older scheduled run saved (`saved by: schedule {run}`, `confirmed: no`) is not the
+team's decision: every run reads it as a note only, and the next interactive run asks the team
+once per creator, "An earlier scheduled run saved @handle as rejected for brand safety across
+{brand}, which screening no longer does. Keep it as your team's decision?" with 1) Keep it (saved
+as `confirmed: yes`, `saved by: person`); 2) Lift it; 3) Decide later. Both changes are a
+`supersede_calibration` with its own Destructive tools confirmation.
 
 **Which brand.** Calibrations are organization-wide, but this record belongs to the brand profile
-its `profile:` names: only that brand's vetting runs and discovery campaigns apply it, and every
+its `profile:` names: only that brand's vetting runs and discovery campaigns read it, and every
 other brand's flows read it as absent. A creator record with no `profile:` line applies across
-the organization, as before. Readers match a creator's records by the handle and network in their
-body, across the `creator:{ig|tt}-{handle}` key and its `-2` (and on) suffixes.
+the organization. Readers match a creator's records by the handle and network in their body,
+across the `creator:{ig|tt}-{handle}` key and its `-2` (and on) suffixes.
 
-**Which key.** Look at every key for the creator. When one holds this brand's brand-safety record,
-that is the record: one with stance `reject` (active, unconfirmed, or disputed) means nothing is
-written, so a run never overrides a confirmation still waiting or a dispute; a lifted one is
-replaced only by a person (B1's supersede). Only when no record of this brand exists, never replace what the key holds (another
-brand's reject, or an organization-wide note or call): the new record takes the next free suffix,
-`-2` and on, as a different handle would.
+**Which key.** When a key already holds this brand's brand-safety record, nothing new is written.
+Otherwise never replace what the key holds (another brand's record, or an organization-wide note):
+the new record takes the next free suffix, `-2` and on.
 
-**Saving one.**
+**How every run reads one.** In another review, or any other vetting run for the brand, the card
+shows it as the team's own decision with its date and the post behind it ("Your team rejected
+@handle for brand safety across {brand} on {date}, in the {campaign} review: {rule}"), under
+**Creator vetting**, **Evidence, no verdicts**, item 1. It decides nothing in that run: the review's
+own Team call is still the team's to make. Creator discovery does not surface the creator again,
+as the team decided. A lifted record (superseded by stance `note` with a `lifted:` line) shows the
+lift as a note.
 
-- **Interactive (B1).** Asked by the main thread after the last batch's F1 to F4, only
-  when R4 was Save, for this run's brand-safety rejects whose call F1 did not turn into Approve or
-  Maybe, plus the review's scheduled ones no run saved (a run that stopped before step 8b, or
-  `brandSafety.notSaved`): its `recommendation` findings with `listSource` `schedule` and
-  `brandSafetyReject` that are still their account's newest call, read as step 8b reads with no
-  `scheduleRun` or date filter, leaving out a finding older than this brand's lifted record (the
-  lift settled it), and any finding whose account has a **kept-to-review marker**, whatever its age
-  (a person kept that account to the review, and step 8b skips it the same way; `search_insights` with a `term` filter on `detail.account_review.runKey` =
-  `applicant-brandwide-{slug}`, exact, paged to the end, matched to the finding by `entityId`). Each with no record of this brand with stance `reject` (active,
-  unconfirmed, or disputed) and no Team call of Approve or Maybe in the review: "Reject these {k} creators for
-  brand safety in every {brand} campaign, and keep them out of creator discovery? Your answer is saved
-  to Atlas.", listing each as
-  `@handle (network): {check}`. Options: 1) Save for every campaign (Recommended); 2) Change some
-  (type the ones to keep in this review only); 3) Only this review (saved, so this isn't asked
-  again). It is its own write confirmation. Each account kept to the review gets a **kept-to-review
-  marker**: one `account_review` finding (`action_item`, `low`) on its `entityId` under `runKey`
-  `applicant-brandwide-{slug}`, `idempotencyKey` `{slug}:{callId}:kept-{entityId}-{run}`, `detail`
-  `{findingType: "brand-wide-kept", applicantReview, aspireApplicantId when there is one, handle,
-  network}`. It is not a Team call: Team call reads never see its `runKey`, so the applicant's call,
-  the Sheet, and **Copy decisions** are unchanged. Records are saved with `saved by: person` and `confirmed: yes`, at the key
-  **Which key** gives. A creator whose record for this brand was lifted gets a supersede offer
-  instead, with its own Destructive tools confirmation showing both statements. Its gate id is
-  `approve-brand-safety`.
-- **Scheduled (step 8b).** Saved with nobody present when the review's `-schedule` `save:` line names
-  `brand-safety rejects`, under that standing approval, with `saved by: schedule {run}` and
-  `confirmed: no`. When the review's Team call on the applicant is Approve or Maybe and its row is
-  older than the reject finding (`createdAt`), nothing is written: the team approved before the run
-  screened, and a record saved after their call would never count as overturned, so never be
-  offered for a lift. It is listed in `brandSafety.notSaved` as "team approved first". A Team call
-  newer than the finding does not stop the save: the record is saved, and its `found` time makes it
-  read as disputed (in its source review) or overturned. Otherwise
-  it is saved at the key **Which key** gives, except that a record of this brand a person lifted is
-  never replaced unattended: when the reject finding is newer than the lift, that creator is listed
-  in `brandSafety.notSaved` as "lifted earlier"; an older finding was already settled by the lift.
-  A reject whose account has a kept-to-review marker in this review (read as B1 reads it) is not
-  saved either, and is listed as "kept to this review": a person already answered it. Every
-  creator, when `save:` does not name `brand-safety rejects`, is listed there too as "not approved to
-  save", and the next interactive run offers the "lifted earlier" and "not approved to save" ones in
-  B1, never the "kept to this review" ones.
+**Overriding one.** The team lifts a record by saying so in any interactive run ("lift the
+brand-safety reject on @handle"): a `supersede_calibration` with stance `note`, `statement`
+"@{handle} ({network}): note. Brand-safety reject from the {campaign} review lifted by {name} on
+{date}", the body keeping the old lines and adding `lifted: <name> on <date>`, with its own
+Destructive tools confirmation. A Team call of Approve or Maybe in another review never lifts it on
+its own; the run asks once whether to lift it.
 
-**How every run reads one.** From the `creator:*` records the run already reads, keep this brand's
-records with `reason: brand-safety`, and work out each one's state; no run writes a state.
-
-| State | When | Another review, or any other vetting run for the brand | Creator discovery |
-| ----- | ---- | ------------------------------------------------------ | ----------------- |
-| Active | Stance `reject`, and `confirmed: yes`, or `confirmed: no` and not disputed | **Reject** under rule 1, its evidence "Rejected for brand safety across {brand} in the {campaign} review: {check}", adding "Saved by a scheduled run, not confirmed yet." when unconfirmed | Never surfaced |
-| Disputed | Stance `reject`, `confirmed: no`, and the source review's Team call on its `aspire applicant` (**Team calls on a review**) is Approve or Maybe and newer than the record's `found` time (the reject finding's, so a Team call saved before the record but after the reject still counts) | **Maybe** under rule 1, its `maybeQuestion` "Rejected for brand safety in the {campaign} review, but the team approved them there. Confirm or lift?" | Never surfaced |
-| Lifted | Superseded by stance `note` with a `lifted:` line | No effect on the call; its evidence notes the lift | Surfaced as any creator, the lift shown under "Notes" |
-
-Each state is worked as **The recommendation**'s rule 1, naming the check and the source review. In
-its source review (the review its `review:` names) the record is never applied as a saved call:
-that review's Team call decides, and a reopened row is vetted again by the checks. In every review
-the review's own Team call wins over the record (**Team calls on a review**, What it decides).
-
-**Overriding one.**
-
-1. **The team overturns it** by putting Approve or Maybe in any review's Team call column, or by
-   telling an interactive run the reject was wrong (F1). Any run saves that as the review's Team
-   call, so the creator is Approve or Maybe in that review only, at once.
-2. **Elsewhere the record stays** until an interactive run lifts it: other reviews still reject the
-   creator, and discovery still hides them. An overturn in the source review of a record with
-   `confirmed: no` makes it **disputed** (the table above), with nothing written.
-3. **The next interactive run asks.** An interactive vetting run on any of the brand's reviews, after
-   B1, finds this brand's brand-safety records whose active version has stance `reject` and that
-   need a person, reading every review's Team calls
-   on their creators (`search_insights` with a `prefix` filter on `detail.account_review.runKey` =
-   `applicant-calls-`, paged, kept by handle and network): disputed ones; ones the team overturned
-   in a review, where that review's Team call is newer than the record's current version and carries
-   no `brandWideKept` naming that version; and, with no overturn, ones with `confirmed: no`. A record
-   both disputed and overturned in its source review is asked as disputed only. "Newer" compares the
-   Team call row's `createdAt`, never `vettedAt`, with the `found` time for a version still
-   `confirmed: no`, and with the version's own `createdAt` for any other. Each is
-   its own question, at most four per call and eight per run (the rest wait for the next run), and
-   each answer that changes the record is then carried out by the main thread with its own
-   Destructive tools confirmation, showing the current and the new statement:
-   - **Overturned in a review:** "@handle is rejected for brand safety across {brand} (from the
-     {source campaign} review), and the team approved them in the {campaign} review. Lift that for
-     every campaign, or only for this review? Your answer is saved to Atlas." When the overturn is in
-     the source review itself, "and the team approved them there" replaces the review's second
-     naming. Options: 1) Lift it for
-     every campaign; 2) Only for the {campaign} review; 3) Decide later (asked again next run).
-   - **Disputed:** "The team approved @handle in the {campaign} review, where the brand-safety reject
-     came from. Lift it for every campaign? Your answer is saved to Atlas." Options: 1) Lift it for
-     every campaign (Recommended); 2) Keep it for other campaigns; 3) Decide later.
-   - **Unconfirmed, not overturned:** "A scheduled run rejected @handle for brand safety across
-     {brand} (from the {campaign} review): {check}. Confirm it? Your answer is saved to Atlas."
-     Options: 1) Confirm the reject (Recommended); 2) Lift it for every campaign; 3) Decide later.
-4. **What each answer saves.**
-   - **Lift it for every campaign:** `supersede_calibration` with `concern: "preference"`, the
-     `statement` "@{handle} ({network}): note. Brand-safety reject from the {campaign} review lifted
-     for every campaign on {YYYY-MM-DD}: {why}", and the body with stance `note`, the same `reason`,
-     `profile`, `review`, `campaign`, `aspire applicant`, and `check` lines, no `confirmed` line,
-     and the line `lifted: brand-safety reject from the {campaign} review lifted by {name} on
-     {YYYY-MM-DD}: {why}`, `{name}` the person's name as `get_status` gives it, `{why}` the Team
-     call's words or the user's. Other reviews then treat the creator as undecided, and discovery may surface them.
-     Retracting the record outright is a separate ask with its own Destructive tools confirmation.
-   - **Only for the {campaign} review:** the record stays as it is; a Team call row in that review
-     repeating its call with `brandWideKept`, so the run stops asking about it for that review.
-   - **Keep it for other campaigns** and **Confirm the reject:** `supersede_calibration` with
-     `confirmed: yes` and `confirmed by: {name} on {YYYY-MM-DD}`. A source review's Team call stays as
-     it is. A record a person confirmed is never disputed: a later overturn in any review, its
-     source included, is asked as an overturn.
-   - **Decide later**, or the supersede's "Keep current": nothing is saved.
-
-**What every run's summary lists.** The run summary's `detail.brandSafety`: `saved` (each record this
-run saved, with `confirmed`), `notSaved` (each with why), `overturned` (each creator the team approved
-in a review while the record stays, as "Team approved in {review}, rejected for brand safety across
-the brand: confirm in the next interactive run"), `disputed`, and `unconfirmed`. An interactive run's
-summary is written by the agent before B1, so it lists `found` (the run's brand-safety rejects) and
-the states it read; what B1 and the override questions saved is in the records themselves and in
-the chat answer. A scheduled run reads the brand's records
-and every review's Team calls on their creators as item 3 of **Overriding one** does, and lists
-every record of the brand in each state, not only the ones it touched, so the team sees them soon; an
-interactive run's chat answer gives the same lists in a line each. A scheduled run's `notSaved` also lists the
-review's scheduled rejects no run saved, read as B1 reads them but leaving out this run's own
-(`scheduleRun` its `{run}`, already listed by step 8b), so `{o}` counts them. Each gets its reason
-from its state: "not approved to save" when `save:` lacks `brand-safety rejects`, "lifted earlier"
-when this brand has a lifted record, otherwise "not saved by its run" (stopped, or still running).
-`notSaved` lists each creator once: step 8b's reason wins over this read's.
+**What every run's summary lists.** The run summary's `detail.brandSafety`: `offered` (each
+creator B1 offered, with the rule and post), `saved` (each record B1 saved), `kept` (each B1 kept to
+the review), and `notSaved` (each creator a scheduled run found with a red line post and a Team
+call of Reject, left for the next interactive run).

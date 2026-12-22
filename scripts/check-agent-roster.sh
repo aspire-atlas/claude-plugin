@@ -84,6 +84,7 @@ check_plugin() { # plugin name
 checked=0
 for p in $(plugin_names); do
   src=$(plugin_src "$p")
+  edition_handoff "$p" "agents" && continue
   compgen -G "$src/agents/*.md" >/dev/null || continue
   check_plugin "$p"
   checked=$((checked + 1))

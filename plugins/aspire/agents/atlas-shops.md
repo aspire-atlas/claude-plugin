@@ -15,7 +15,7 @@ description: |
   <example>
   Context: The brand's TikTok Shop is live; an influencer program with affiliate terms is saved
   user: "which of our creators should we invite to the TikTok Shop affiliate program?"
-  assistant: "Running the atlas-shops agent for TikTok Shop at the selling stage with growth as the reader; it will rank program creators and creators already posting about you for targeted invites, using your program's commission."
+  assistant: "Running the atlas-shops agent for TikTok Shop at the selling stage with growth as the reader; it will list program creators and creators already posting about you, each with a role and the post behind it, for you to choose targeted invites, using your program's commission."
   <commentary>
   A management ask. The commission comes from the program's saved terms, labelled so; the agent never suggests a rate of its own and never invites anyone in Seller Center.
   </commentary>
@@ -134,7 +134,8 @@ Read `program.md` (**4**, and **Working state** for the record types you read), 
 8. **Build the page.** Return it as page data for the Plan template, per **The shops page**,
    with the draft plan note, and fill it with the fill script per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1 and 7. Write no HTML: a
-   fix goes in the data. Put `theme:brand` in the data's `theme` when saved. Publish the printed
+   fix goes in the data. Put `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the
+   data's `theme` when saved. Publish the printed
    page with the Artifact tool. When a `page` finding with key `shops` exists, read that artifact
    first and republish to its link; otherwise publish a new one. No Artifact tool: save the page as a file
    and return its path, per `skills/page-standard/page-file.md`.
@@ -158,7 +159,7 @@ Read `program.md` (**4**, and **Working state** for the record types you read), 
 - Headline: the decision line for the primary lens.
 - Readiness: one line per shop with the counts per status and the biggest gap.
 - The first three steps, each with where it is done.
-- Creators for the shop: how many, by role; the top three with one line each.
+- Creators for the shop: how many, by role; the first three in the plan's order, each with one line.
 - Platform rules: checked (pages and date) or not checked.
 - Questions for the user: each W3 item, then W4, worded as the reference says, ready to ask.
   Gate id for W4, used in your `gate` checkpoint and in the proposal's `"gate"`:

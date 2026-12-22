@@ -92,7 +92,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    recommended answer.
 8. **Unattended means observe.** With `run: unattended` (or any launch that says the run is
    unattended): never ask, draft, chase, fetch, confirm a match, waive, or move a stage. Write
-   only `deliverable` findings a strong match or the date alone settled (late, missing, under
+   only `deliverable` findings a `strong` match or the date alone settled (late, missing, under
    rule 4) and the tracker `page` finding when it is missing (`program.md` **9**).
 9. **Hand off, don't run.** Content review, the content library, the ledger, and fulfillment
    are returned as next steps. Never run them and never write their records.
@@ -111,7 +111,7 @@ step needs one of those, skip that step and name it in your output as needing a 
    uses it.
 2. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, the
    `voice_and_content_ops` brand fact, `guideline:voice`, every `creator:*` record, and
-   `theme:brand`. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, `campaign:` keys and other programs' keys. Parse
    every JSON body with a JSON parser. Resolve today as the shell date in the cadence timezone
    (`TZ=<tz> date +%F`), or the user's when there is no cadence.
 3. Take field paths from `atlas-search.md`; call a `list_*_search_fields` census only for a path it does
@@ -133,7 +133,7 @@ step needs one of those, skip that step and name it in your output as needing a 
 11. **Page from data.** Write the page data for the Dashboard template per **The page** and
     `program.md`, **7**, **Pages on the Dashboard template**, and render it with the fill script,
     per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no
-    HTML: a fix goes in the data. Put a saved `theme:brand` in the data's `theme`. Publish the
+    HTML: a fix goes in the data. Put a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the
     printed page with the Artifact tool, to the link in the newest `page` finding with key
     `tracker` when one exists (read that artifact first). When a `posts` goal is set, load
     `artifact-capabilities` first, publish with the declaration `--capabilities` prints, and
@@ -146,7 +146,7 @@ step needs one of those, skip that step and name it in your output as needing a 
     findings, and the `page` finding on first publish, one `append_insights` call per batch of
     25. "Page only" or "Show them here only": write that part of nothing and say so. Republish
     the page with the recorded statuses.
-13. **`run: unattended` only.** Write the `deliverable` findings a strong match or the date changed,
+13. **`run: unattended` only.** Write the `deliverable` findings a `strong` match or the date changed,
     and the missing `page` finding, per **Daily posting check**, then post to the routing per the same section.
 
 ## Output to the main thread (under 300 words, plus the blocks)

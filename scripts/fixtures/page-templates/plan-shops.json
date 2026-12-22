@@ -366,10 +366,46 @@
     ],
     "creators": [
       {
+        "account": "instagram:buildwithmaya",
+        "href": "https://www.instagram.com/buildwithmaya/",
+        "summary": "Her build Reel with the Castle playset drew 121,000 views, 2.3 times her usual.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "48,200",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "52,100",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of buildwithmaya",
+        "details": [
+          {
+            "label": "Waiting on",
+            "value": "Her answer on paid use of the Reel.",
+            "source": "Our read"
+          },
+          {
+            "label": "Role",
+            "value": "Instagram product tagging, and a partnership ad candidate.",
+            "source": "Our read"
+          },
+          {
+            "label": "Rights",
+            "value": "Repost for 90 days, from her agreed deal. Paid use is not held.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Instagram product tagging"
+      },
+      {
         "account": "tiktok:dadbuildsit",
         "href": "https://www.tiktok.com/@dadbuildsit",
-        "verdict": "yes",
-        "reason": "His timed build of the 48-piece set drew 96,000 views, 2.5 times his usual.",
+        "summary": "His timed build of the 48-piece set drew 96,000 views, 2.5 times his usual.",
         "stats": [
           {
             "label": "Followers",
@@ -402,40 +438,6 @@
           }
         ],
         "group": "TikTok Shop affiliate"
-      },
-      {
-        "account": "instagram:buildwithmaya",
-        "href": "https://www.instagram.com/buildwithmaya/",
-        "verdict": "maybe",
-        "reason": "Her build Reel with the Castle playset drew 121,000 views, 2.3 times her usual.",
-        "stats": [
-          {
-            "label": "Followers",
-            "value": "48,200",
-            "source": "Atlas"
-          },
-          {
-            "label": "Median views",
-            "value": "52,100",
-            "source": "Atlas"
-          }
-        ],
-        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
-        "alt": "Profile picture of buildwithmaya",
-        "details": [
-          {
-            "label": "Role",
-            "value": "Instagram product tagging, and a partnership ad candidate.",
-            "source": "Our read"
-          },
-          {
-            "label": "Rights",
-            "value": "Repost for 90 days, from her agreed deal. Paid use is not held.",
-            "source": "Atlas"
-          }
-        ],
-        "group": "Instagram product tagging",
-        "settle": "Whether she agrees to paid use of the Reel."
       }
     ]
   },
@@ -469,7 +471,8 @@
   "method": {
     "notes": [
       "Readiness has five states. Ready: Atlas, the store, or your own words show it. Check: Atlas suggests it and the platform decides. Missing: the evidence shows it is not there. You confirm: only you can know or enter it. Unknown: nothing says either way.",
-      "Creators come only from those Atlas already holds: your programs, creators who post about you, and candidates your team accepted."
+      "Creators come only from those Atlas already holds: your programs, creators who post about you, and candidates your team accepted.",
+      "The creator cards are in name order, A to Z."
     ]
   },
   "gaps": [

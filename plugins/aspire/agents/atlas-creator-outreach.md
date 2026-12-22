@@ -109,7 +109,7 @@ passes.
 2. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`,
    `brand:business-context`, the `voice_and_content_ops` brand fact, `guideline:voice`,
    brand red lines (`${CLAUDE_PLUGIN_ROOT}/skills/aspire/references/atlas-tools.md`, Calibration kinds), `competitor`, `partner`, every `creator:*` record,
-   `fees:rate-card`, and `theme:brand`. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `campaign:` keys.
+   `fees:rate-card`, and `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks. Drop `vetting:`, `review:`, `library:`, `orchestrator:`, `adreuse:`, `applicantreview:`, `lastrun:`, and `campaign:` keys.
    Parse every JSON body with a JSON parser. Resolve today as the shell date in the cadence
    timezone (`TZ=<tz> date +%F`), or the user's when there is no cadence.
 3. Take field paths from `atlas-search.md`; call a `list_*_search_fields` census only for a path it does
@@ -146,8 +146,8 @@ passes.
    "Show them here only": write nothing and say so.
 9. **Build the page.** Return it as page data for the Plan template, per **The page**, and
    fill it with the fill script per `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`,
-   sections 1 and 7. Write no HTML: a fix goes in the data. Put `theme:brand` in the data's
-   `theme` when saved, per `theme.md`, **Applying the theme**, and fill each creator card per
+   sections 1 and 7. Write no HTML: a fix goes in the data. Put `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks
+   in the data's `theme` when saved, per `theme.md`, **Applying the theme**, and fill each creator card per
    `creator-card.md`, **Data: what fills each section**. Publish the printed page with the
    Artifact tool, to the link in the
    newest `page` finding with key `outreach` when one exists. On a first publish, write the

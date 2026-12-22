@@ -221,9 +221,9 @@ two reasons (`creator-vetting-{profile}` prefix), their discovery rationale in t
 posts against `brand:summary`. Word it for the creator: who their audience is and why that
 matters to the brand. Never a score, a tier, a ranking, or "we vetted you".
 
-**Team notes shape, never show.** A `creator:*` calibration with stance approve, maybe, or note
+**Team notes shape, never show.** A `creator:*` calibration with the team's stance (approve, note, or maybe)
 can change the ask ("great, but only for Reels" makes the paid ask Reels). It is never quoted or
-paraphrased in a draft. The same holds for vetting flags and maybes.
+paraphrased in a draft. The same holds for vetting evidence and the team's decisions.
 
 When no post qualifies, leave the bracketed blank `[a recent post of theirs]` in the draft, list
 it under `blanks`, and say so in the summary. A draft with a blank is never sent.
@@ -369,7 +369,7 @@ Subject: Re: {first-touch subject}
 Hi {first name},
 
 {a second post line, from a different post}. We're putting the {program} group together
-{timing line}, and you'd be a great fit to {offer short}.
+{timing line}, and we'd love you to {offer short}.
 
 Would a quick call help? Reply with a time that works.
 
@@ -397,7 +397,7 @@ worries at all. The door's open if you'd like to {offer short} later.
   key term} for {program} at {Brand}. Interested? Happy to share details here or by email."
 - Follow-up 1 and 2: "Hi {first name}, bumping this in case it got buried: {offer short}. Any
   questions, just ask."
-- Close-out: "Last note from us on {program}. No worries if it's not a fit, and the offer
+- Close-out: "Last note from us on {program}. No worries if the timing's not right, and the offer
   stands if you change your mind."
 
 ## Follow-up timing
@@ -446,7 +446,7 @@ For each reply:
 
    | Class | What the reply says | Record (roster) | Next move |
    | ----- | ------------------- | --------------- | --------- |
-   | `declined` | No, not now, not a fit | Stage Declined, `waitingOn` none, `nextFollowUpAt` cleared | Nothing |
+   | `declined` | No, not now, not for me | Stage Declined, `waitingOn` none, `nextFollowUpAt` cleared | Nothing |
    | `counter` | Names a fee, asks for more, or wants different terms | Stage Negotiating, `waitingOn` brand | `atlas-creator-negotiation` (`mode: counter`) |
    | `details` | Sends shipping details, sizes, or a product choice | Stage Details received, `waitingOn` brand. The summary never holds the address | `atlas-product-fulfillment`, which records the details from the reply text the main thread passes |
    | `accepted` | A gifting creator says yes to the product (**Influencer program**, **Who owns a deal**) | Stage Agreed, `waitingOn` brand. No `terms` finding: the deal is the program's `terms.gifting` | `atlas-product-fulfillment` (details request) |
@@ -587,18 +587,21 @@ parts. It renders for the primary `recipient` lens (**Recipient lens**). What go
   next run when one is scheduled, else `when` "Next review" with "Run outreach again when new
   creators are approved or a reply arrives."
 - **`sections.creators`**, one card per creator (**Creator card**, **Data: what fills each
-  section**), in stage order:
-  - `verdict` is `yes` for a creator who replied or is in the deal, `maybe` for one approved or
-    contacted and waiting (`settle` is what they wait on), and `no` for Declined or No reply
-    with the date of the last note. `group` is the stage.
-  - `reason` is the newest thing that happened: the reply's date, class, and one-line summary,
+  section**), in stage order and by handle A to Z inside a stage, said in a `method.notes`
+  line. The card holds where outreach stands and no call on the creator.
+  - `group` is the stage, in the roster's words, except that a creator not yet written to is
+    "Not contacted yet": the fill refuses a judged word from
+    `skills/page-standard/glossary.md`, section 3 in `group` and `summary`, and the roster's
+    name for that stage is one.
+  - `summary` is the newest thing that happened: the reply's date, class, and one-line summary,
     or the last note and its date; for a creator in the deal, the stage they are at and since
     when. Never a reply's full text.
-  - `details` hold the type, the stage, the channels, the last contact, the next follow-up, the
+  - `details` hold the type, the stage, what they wait on, the channels, the last contact, the next follow-up, the
     post the first touch cited, the proposed record and next move for a reply from this run's
     pass 1, and "Your call needed" with the question when one is open.
-  - `score` only when a vetting or discovery fit score is on record. `image` and `thumbs` per
-    **Creator card**, **Images**, page profile, thumbnails as `thumb@80x80`.
+  - No score of any kind, and no `criteria`: this page tracks messages, not who to choose.
+    `image` and `thumbs` per **Creator card**, **Images**, page profile, thumbnails as
+    `thumb@80x80`.
   - Past 100 creators, fold the Declined and No reply cards first, then the latest stages, each
     fold one `evidence` line with the count and up to five handles.
 - **`sections.messages`**: the drafts waiting, one per creator and channel: `label` is the
@@ -613,7 +616,7 @@ parts. It renders for the primary `recipient` lens (**Recipient lens**). What go
 - **`gaps`**: what would change the read, such as a mailbox that is not connected.
 - **`footer`**: `notes` holds "This page is for your team, never for creators.", the fee rate
   label when a fee priced from the rate card shows (an agreed fee or a creator's counter needs none), and that images are a snapshot.
-- **`theme`**: the saved brand theme (`theme:brand`) per **Theme**, **Applying the theme**.
+- **`theme`**: the saved brand theme (`theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks) per **Theme**, **Applying the theme**.
 
 The page never shows the budget, the maximum, a product value limit, a team note, an email
 address, a street address, or a reply's full text, in any field.

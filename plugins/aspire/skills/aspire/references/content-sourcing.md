@@ -74,7 +74,7 @@ is missing. People send. Sourcing drafts, records, and proposes.
 | ---- | ------------ | ---------------------- |
 | `rights` | Proposes terms and drafts a request for existing posts: the library's worth-requesting list, or links the user names | `rights` (wanted or requested), `draft`, the `page` finding |
 | `renewal` | Grants and deal usage ending within 30, 60, or 90 days: renew or let lapse, with renewal drafts | `rights` (renewal requested), `draft`, the `page` finding |
-| `ugc` | Finds gaps in the library, picks program creators who fit, and drafts short asset requests | `rights` (`requestKind` `new-ugc`, requested), `draft`, the `page` finding |
+| `ugc` | Finds gaps in the library, shows the evidence for each program creator per gap for the user to pick from, and drafts short asset requests | `rights` (`requestKind` `new-ugc`, requested), `draft`, the `page` finding |
 | `replies` | Records a creator's answer to a rights, renewal, or asset request: granted, declined, or countered | `rights`, `reply` (when pasted straight in), `roster` (only `waitingOn` and `yourCall`), `draft`, the `page` finding |
 | `sample` | The page from invented data (**Sample artifacts**, the agent brief) | Nothing |
 
@@ -96,8 +96,8 @@ the answers in.
 | # | When | Question | Options |
 | - | ---- | -------- | ------- |
 | S0 | Before a `renewal` launch, unless the user named the window | header "Horizon": "Which rights should we look at for {program}?" | "Ending in the next 30 days (Recommended)", "Next 60 days", "Next 90 days" |
-| S1 | After `propose` in `rights`, `renewal`, or `ugc` | header "Requests": "Save these {rights requests, renewals, or asset requests} for {program}? {n} drafts go on the creators' rows." Then one line per creator: "@a: 2 Reels, paid usage on Meta ads for 90 days, $300" or "@b: let lapse, pull from ads by Nov 3" | "Save the requests (Recommended)", "Change something", "Page only" |
-| S2 | One per your-call item | Worded as in **Your call** | The recommended answer (Recommended), the alternatives, "Decide later" |
+| S1 | After `propose` in `rights` or `renewal`; in `ugc`, after the per-gap S2 picks | header "Requests": "Save these {rights requests, renewals, or asset requests} for {program}? {n} drafts go on the creators' rows." Then one line per creator: "@a: 2 Reels, paid usage on Meta ads for 90 days, $300" or "@b: let lapse, pull from ads by Nov 3" | "Save the requests (Recommended)", "Change something", "Page only" |
+| S2 | One per your-call item | Worded as in **Your call** | The recommended answer (Recommended), the alternatives, "Decide later"; who to ask for a gap lists the creators with none marked Recommended |
 | S3 | After `propose` in `replies` | header "Record": "Record these {n} replies for {program}?", adding "and pass {k} fees owed to the ledger" when a grant carries a fee. Then one line per reply: "@a: granted paid usage on Meta ads for 90 days from Oct 7, $250, proof: email reply Oct 7" | "Record them (Recommended)", "Change something" |
 | S4 | When drafts go by email, `connections.mail.canDraft` is true, and `outreach.mail` names that mailbox | header "Mailbox": "Create {n} drafts in your {Gmail or Outlook} for @a, @b and {n-2} more? Nothing is sent." | "Create the drafts (Recommended)", "I'll copy them myself" |
 
@@ -154,7 +154,7 @@ Never share it with creators."
 Read with the agent's own calls, every pass:
 
 - **Setup**: `program:{slug}-program`, `-terms`, `-catalog`, `-outreach`, `-routing`;
-  `brand:summary`, `brand:business-context`, `competitor`, brand red lines (**Atlas tools**, Calibration kinds), `theme:brand`,
+  `brand:summary`, `brand:business-context`, `competitor`, brand red lines (**Atlas tools**, Calibration kinds), `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks,
   `fees:rate-card` (only for a USD reference on the team data), and `creator:*` notes. Drop every other flow's keys.
 - **Working state** on the prefix `program-{profile}-{slug}`, newest per identity: `roster`,
   `terms`, `deliverable`, `asset`, `rights`, `draft`, `reply`, and the `page` findings with keys
@@ -305,18 +305,27 @@ A gap is a product with fewer than two cleared videos, or a product and theme or
 the brand's own best posts use with none cleared. Rank gaps by catalog order, then by how much
 better that pattern does in the library. At most five gaps per run; the user's focus wins.
 
-**2. Pick creators.** Program creators only: roster stage Agreed or later, not Dropped,
-Declined, or Paused, not a `creator:*` reject. Per gap, rank them by:
+**2. Show the creators for each gap.** Program creators only: roster stage Agreed or later, not
+Dropped, Declined, or Paused, not a `creator:*` reject. Per gap, list each of them by handle A to
+Z with the evidence, and no ranking, score, or pick:
 
-1. **Their own content fits**: `search_posts` filtered to the creator, `queryText` the product
-   and theme, last 180 days. A post in the gap's format and theme counts; cite it.
-2. **Delivery**: `deliverable` findings with no late or missing in the last 90 days count for
-   them; any missing counts against.
-3. **Ad readiness**: their library assets' median score.
+1. **A post in the gap**: `search_posts` filtered to the creator, `queryText` the product and
+   theme, last 180 days. A post in the gap's format and theme is cited with its link; with none,
+   say "no post in this format and theme in 180 days".
+2. **Delivery**: from `deliverable` findings in the last 90 days, the counts posted on time,
+   posted late, and missing.
+3. **In the library**: how many of their assets are cleared, and for what usage.
 
-At most two creators per gap, one asset request per creator per run. An ambassador whose
-monthly deliverables could include the asset is flagged "could be part of their monthly posts"
-as an S2 your call: ask inside the deal, or as a paid extra.
+The user picks who gets an asset request: one S2 your-call item per gap, "Who should we ask for
+{gap}?", multiSelect, one option per creator (the first four by handle A to Z; the page lists
+every eligible creator with the evidence, and the user can type any other handle in the free
+text) with the evidence in its description, and no option marked Recommended. The question says
+at most two per gap; when the user picks more, ask once which two, and record nothing for that
+gap until they answer. `propose` drafts a request only for the creators the user picked in S2
+(the per-gap S2 comes before S1 in `ugc`), so S1 lists and saves only those; `record` writes
+them, at most two per gap and one asset request per creator per run. An ambassador whose monthly
+deliverables could include the asset gets the "Ambassador UGC" your call: ask inside the deal,
+or as a paid extra.
 
 **3. Write the asset request.** Per creator, in `assetSpec`:
 
@@ -329,7 +338,7 @@ as an S2 your call: ask inside the deal, or as a paid extra.
 | `comp` | The fee (**Fees**) and, or, the product from the catalog |
 | `usage` | Usage, channels, and duration per **Proposing rights terms**, for the delivered assets |
 | `gap` | The gap it fills |
-| `hookPattern` | The pattern to use, from the library's best performers |
+| `hookPattern` | The pattern to use, from the library's best-performing posts |
 
 Shot lists and hooks draw on the library's best posts in the gap (their hook patterns and
 openings), never on a competitor's post. Never ask for a claim the brand has not made
@@ -552,7 +561,8 @@ by email" when an email route exists.
 
 ## Your call
 
-Sourcing never decides these. Each returns as an S2 question with the recommended answer first:
+Sourcing never decides these. Each returns as an S2 question with the recommended answer first,
+except who to ask for a gap, which has none:
 
 | Item | Question | Recommended |
 | ---- | -------- | ----------- |
@@ -560,6 +570,7 @@ Sourcing never decides these. Each returns as an S2 question with the recommende
 | A fee counter | "@a asked {their fee} for {usage} on {n} posts. We offered {our fee}." Options: "Accept {their fee}", "Hold at {our fee}", "Type a number", "Let it go" | "Hold at {our fee}" when theirs is more than 50% above ours; "Accept" otherwise |
 | A counter on usage, channels, or duration | "@a would grant {what they offered} instead of {what we asked}." Options: "Take what they offered", "Ask again for {ours}", "Let it go" | "Take what they offered" |
 | Possibly covered by the deal | "@a's {format} from {date} falls in their deal's term but isn't matched to a deliverable. Request rights anyway?" Options: "Request rights", "Treat it as a deliverable (ask the tracker)", "Skip" | "Treat it as a deliverable" |
+| Who to ask for a gap (UGC) | "Who should we ask for {gap}?" (multiSelect) Options: one per creator, by handle A to Z, each with its post in the gap, delivery counts, and cleared assets | None: the user picks, and no option is marked Recommended |
 | Ambassador UGC | "@a's monthly posts could include this {what short}. Ask inside the deal, or as a paid extra?" | "Inside the deal" |
 | Records disagree | "The library shows @a's {format} as {grant} and {deal}. Which is right?" Options: the two, "Check the agreement first" | "Check the agreement first" |
 
@@ -592,7 +603,7 @@ needs, so `record` never proposes again:
 
 `reply` is present only for a reply pasted straight in (none recorded yet). A your-call item
 carries `yourCall` `{question, options, recommended}`, and its `rights` and `draft` are those of
-the recommended answer.
+the recommended answer; who to ask for a gap carries `recommended` `null` and one draft per option.
 
 ## Records written
 
@@ -654,7 +665,7 @@ own account on its first linked network, `went_well`.
 One page per program, the sourcing tracker, title "{Brand} {Program}: Content Sourcing",
 republished to the link in the `page` finding with key `sourcing` (read it with the Artifact
 tool first). Load `artifact-design` and `artifact-capabilities` before building and `dataviz`
-for the charts; apply `theme:brand` per **Theme**, **Applying the theme**; draw creators with
+for the charts; apply `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks per **Theme**, **Applying the theme**; draw creators with
 the creator card (**Creator card**, page profile); post images per
 **Creator card**, **Images** (`thumb@120x150`); render for `recipient`. Rights badges keep the
 library's semantic colors.

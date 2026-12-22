@@ -266,10 +266,103 @@
     ],
     "creators": [
       {
+        "account": "instagram:makerjune",
+        "href": "https://www.instagram.com/makerjune/",
+        "summary": "Not contacted yet. Her first message is drafted below.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "35,900",
+            "source": "Atlas"
+          },
+          {
+            "label": "Median views",
+            "value": "19,800",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of makerjune",
+        "details": [
+          {
+            "label": "Waiting on",
+            "value": "The first message going out.",
+            "source": "Our read"
+          },
+          {
+            "label": "Type",
+            "value": "Gifting",
+            "source": "Atlas"
+          },
+          {
+            "label": "Stage",
+            "value": "Approved",
+            "source": "Atlas"
+          },
+          {
+            "label": "Channels",
+            "value": "Email",
+            "source": "Atlas"
+          },
+          {
+            "label": "First touch cites",
+            "value": "Her Nov 10 Reel of a cardboard marble run.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Not contacted yet"
+      },
+      {
+        "account": "instagram:tinytinkerers",
+        "href": "https://www.instagram.com/tinytinkerers/",
+        "summary": "Not contacted yet. Her first message is drafted below.",
+        "stats": [
+          {
+            "label": "Followers",
+            "value": "22,700",
+            "source": "Atlas"
+          },
+          {
+            "label": "Engagement rate",
+            "value": "7.9%",
+            "source": "Atlas"
+          }
+        ],
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
+        "alt": "Profile picture of tinytinkerers",
+        "details": [
+          {
+            "label": "Waiting on",
+            "value": "The first message going out.",
+            "source": "Our read"
+          },
+          {
+            "label": "Type",
+            "value": "Gifting",
+            "source": "Atlas"
+          },
+          {
+            "label": "Stage",
+            "value": "Approved",
+            "source": "Atlas"
+          },
+          {
+            "label": "Channels",
+            "value": "Instagram DM. No email on file.",
+            "source": "Atlas"
+          },
+          {
+            "label": "First touch cites",
+            "value": "Her Nov 14 carousel of 3 rebuilt models.",
+            "source": "Atlas"
+          }
+        ],
+        "group": "Not contacted yet"
+      },
+      {
         "account": "instagram:buildwithmaya",
         "href": "https://www.instagram.com/buildwithmaya/",
-        "verdict": "yes",
-        "reason": "Replied Nov 22: interested, and asks when the product ships.",
+        "summary": "Replied Nov 22: interested, and asks when the product ships.",
         "stats": [
           {
             "label": "Followers",
@@ -311,8 +404,7 @@
       {
         "account": "tiktok:dadbuildsit",
         "href": "https://www.tiktok.com/@dadbuildsit",
-        "verdict": "yes",
-        "reason": "Replied Nov 23: counters the fee and asks about usage.",
+        "summary": "Replied Nov 23: counters the fee and asks about usage.",
         "stats": [
           {
             "label": "Followers",
@@ -355,94 +447,6 @@
           }
         ],
         "group": "Replied"
-      },
-      {
-        "account": "instagram:tinytinkerers",
-        "href": "https://www.instagram.com/tinytinkerers/",
-        "verdict": "maybe",
-        "reason": "Approved Nov 19 and not yet contacted. Her draft is below.",
-        "stats": [
-          {
-            "label": "Followers",
-            "value": "22,700",
-            "source": "Atlas"
-          },
-          {
-            "label": "Engagement rate",
-            "value": "7.9%",
-            "source": "Atlas"
-          }
-        ],
-        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
-        "alt": "Profile picture of tinytinkerers",
-        "details": [
-          {
-            "label": "Type",
-            "value": "Gifting",
-            "source": "Atlas"
-          },
-          {
-            "label": "Stage",
-            "value": "Approved",
-            "source": "Atlas"
-          },
-          {
-            "label": "Channels",
-            "value": "Instagram DM. No email on file.",
-            "source": "Atlas"
-          },
-          {
-            "label": "First touch cites",
-            "value": "Her Nov 14 carousel of 3 rebuilt models.",
-            "source": "Atlas"
-          }
-        ],
-        "group": "Approved",
-        "settle": "Her reply to the first message."
-      },
-      {
-        "account": "instagram:makerjune",
-        "href": "https://www.instagram.com/makerjune/",
-        "verdict": "maybe",
-        "reason": "Approved Nov 19 and not yet contacted. Her draft is below.",
-        "stats": [
-          {
-            "label": "Followers",
-            "value": "35,900",
-            "source": "Atlas"
-          },
-          {
-            "label": "Median views",
-            "value": "19,800",
-            "source": "Atlas"
-          }
-        ],
-        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
-        "alt": "Profile picture of makerjune",
-        "details": [
-          {
-            "label": "Type",
-            "value": "Gifting",
-            "source": "Atlas"
-          },
-          {
-            "label": "Stage",
-            "value": "Approved",
-            "source": "Atlas"
-          },
-          {
-            "label": "Channels",
-            "value": "Email",
-            "source": "Atlas"
-          },
-          {
-            "label": "First touch cites",
-            "value": "Her Nov 10 Reel of a cardboard marble run.",
-            "source": "Atlas"
-          }
-        ],
-        "group": "Approved",
-        "settle": "Her reply to the first message."
       }
     ],
     "messages": [
@@ -494,5 +498,10 @@
       "draft": "The answer to the counter from @dadbuildsit",
       "waitsOn": "When you ask"
     }
-  ]
+  ],
+  "method": {
+    "notes": [
+      "The cards are in stage order, then by handle A to Z."
+    ]
+  }
 }

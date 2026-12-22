@@ -160,7 +160,17 @@
   ],
   "decisions": [
     {
-      "text": "Whether @dadbuildsit may have usage past 90 days. Recommended: keep 90 days",
+      "text": "Approve the 3 moves as proposed",
+      "approver": "the influencer manager",
+      "by": "2026-11-24",
+      "then": "Each draft below is saved. A deal is recorded only when you approve it in chat.",
+      "cost": {
+        "kind": "money",
+        "line": "About USD 2,200 across the 3 creators (estimate, at the proposed numbers)"
+      }
+    },
+    {
+      "text": "@dadbuildsit asked for usage for a year. Keep 90 days, extend to a year, or let the deal go?",
       "approver": "the influencer manager",
       "by": "2026-11-25",
       "then": "His counter goes out with the usage you chose. Longer usage is outside your standard terms.",
@@ -169,16 +179,6 @@
         "line": "Cannot be priced yet: the usage fee for a longer term is missing, and your influencer manager has it",
         "missing": "the usage fee for a longer term",
         "holder": "your influencer manager"
-      }
-    },
-    {
-      "text": "Approve the 3 moves as proposed",
-      "approver": "the influencer manager",
-      "by": "2026-11-24",
-      "then": "Each draft below is saved. A deal is recorded only when you approve it in chat.",
-      "cost": {
-        "kind": "money",
-        "line": "About USD 2,200 across the 3 creators (estimate, at the proposed numbers)"
       }
     }
   ],
@@ -218,8 +218,7 @@
       {
         "account": "instagram:buildwithmaya",
         "href": "https://www.instagram.com/buildwithmaya/",
-        "verdict": "yes",
-        "reason": "Accept her counter of USD 950. It sits inside your rate card for her views.",
+        "summary": "Proposed: accept her counter of USD 950. It sits inside your rate card's range for her median views.",
         "stats": [
           {
             "label": "Followers",
@@ -235,6 +234,11 @@
         "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
         "alt": "Profile picture of buildwithmaya",
         "details": [
+          {
+            "label": "Status",
+            "value": "Your call needed: accepting records the deal.",
+            "source": "Our read"
+          },
           {
             "label": "Type",
             "value": "Paid post",
@@ -262,21 +266,16 @@
           },
           {
             "label": "Performance",
-            "value": "Views 2.8 times creators her size. 2 paid posts in 180 days, both labelled.",
+            "value": "Median views 0.42 times her followers. 2 paid posts in 180 days, both labelled.",
             "source": "Atlas"
           }
         ],
-        "score": {
-          "label": "Fit",
-          "value": 86
-        },
         "group": "Paid post"
       },
       {
         "account": "tiktok:dadbuildsit",
         "href": "https://www.tiktok.com/@dadbuildsit",
-        "verdict": "maybe",
-        "reason": "Counter at USD 850. His ask of USD 1,400 is above your rate card for his views.",
+        "summary": "Proposed: counter at USD 850. His ask of USD 1,400 is above your rate card's range for his median views.",
         "stats": [
           {
             "label": "Followers",
@@ -292,6 +291,11 @@
         "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
         "alt": "Profile picture of dadbuildsit",
         "details": [
+          {
+            "label": "Status",
+            "value": "Your call needed: usage past 90 days.",
+            "source": "Our read"
+          },
           {
             "label": "Type",
             "value": "Paid post",
@@ -323,18 +327,12 @@
             "source": "Our read"
           }
         ],
-        "score": {
-          "label": "Fit",
-          "value": 78
-        },
-        "group": "Paid post",
-        "settle": "Your call on usage past 90 days."
+        "group": "Paid post"
       },
       {
         "account": "instagram:tinytinkerers",
         "href": "https://www.instagram.com/tinytinkerers/",
-        "verdict": "maybe",
-        "reason": "Send the opening offer of USD 400 for one carousel.",
+        "summary": "Proposed: send the opening offer of USD 400 for one carousel.",
         "stats": [
           {
             "label": "Followers",
@@ -350,6 +348,11 @@
         "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM48TgbK2IYWhIAQRSFgTrfLFkAAAAASUVORK5CYII=",
         "alt": "Profile picture of tinytinkerers",
         "details": [
+          {
+            "label": "Status",
+            "value": "Offer to send. Then it waits on her reply.",
+            "source": "Our read"
+          },
           {
             "label": "Type",
             "value": "Paid post",
@@ -371,8 +374,7 @@
             "source": "Our read"
           }
         ],
-        "group": "Paid post",
-        "settle": "Her reply to the opening offer."
+        "group": "Paid post"
       }
     ],
     "messages": [
@@ -407,7 +409,8 @@
   ],
   "method": {
     "notes": [
-      "Each price starts from your saved rate card and the creator's median views over their last 10 posts, then moves for their paid track record and audience fit. A move above your maximum or outside your standard terms is never proposed: it comes back as your call."
+      "Each price starts from your saved rate card and the creator's median views over their last 10 posts. Their views, engagement and paid track record are shown beside the price as facts and move no price. A move above your maximum or outside your standard terms is never proposed: it comes back as your call.",
+      "The cards are in handle order, A to Z."
     ]
   },
   "gaps": [

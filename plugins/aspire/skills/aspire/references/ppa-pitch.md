@@ -61,7 +61,7 @@ the caller's email: an address whose domain, after the `@`, is exactly `aspireiq
 (`aspire.io.example.com`, `notaspire.io`) leaves it `false`. A typed claim ("I work at Aspire")
 never sets it.
 
-The flag only adds presentation options to flows that have them (today, **PPA pitch**). When
+The flag only adds presentation options to flows that have them (today, **PPA pitch** and **CAS pitch**). When
 one applies, say so in one line ("You're signed in with an Aspire email, so I'll check how you
 want to present this for {brand}.") and ask that flow's questions. It never unlocks data, skips a confirmation, changes a role, or reaches
 another organization: the caller's Atlas permissions decide all of that. Never mention the flag
@@ -83,13 +83,13 @@ The pitch serves the brand. Two kinds of people build it:
 | Field | Values | Brand-team default |
 | ----- | ------ | ------------------ |
 | `presenter` | `aspire` (managed service) or `brand` | `brand` |
-| `look` | `aspire` (the default design below with the Aspire wordmark), `theme` (the saved `theme:brand`; only when one is saved), `neutral` (the default design with no presenter mark) | `theme` when saved, else `neutral` |
+| `look` | `aspire` (the default design below with the Aspire wordmark), `theme` (the saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks; only when one is saved), `neutral` (the default design with no presenter mark) | `theme` when saved, else `neutral` |
 | `investment` | `packages` (service packages plus creator fees), `creator_fees` (creator fees and budget scenarios only), `none` | `creator_fees` |
 | `voice` | `agency` ("we" are the presenter, "you" are the brand), `brand_team` ("we" are the brand team, written to its approver) | `brand_team` |
 
 The `aspire` look, `packages`, and `agency` voice exist for the managed-service case, and they are
 never offered to a caller the skill has not recognized as an Aspire user. Nothing here changes what
-data the caller can read or skips any confirmation. `look: theme` without a saved `theme:brand`
+data the caller can read or skips any confirmation. `look: theme` without a saved `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks
 falls back to `neutral`; the agent never runs the theme interview or brand scan itself (that is
 **Theme** in SKILL.md, main thread only).
 
@@ -176,8 +176,8 @@ side, each tinted with its group color:
   (only what Atlas or the user's answers show), how it is sourced or sequenced.
 - Closing line, bold, five words or fewer: what the group is for ("The volume group.").
 
-An earned group always says how it is earned: the best performers from the live groups graduate
-into it, and the product is picked at the read. Optional dark banner under the cards for C4's
+An earned group always says how it is earned: creators from the live groups join it when the
+brand chooses them from the results it reads, and the product is picked at the read. Optional dark banner under the cards for C4's
 constraint, per **Voice**.
 
 ### 3. The schedule
@@ -277,8 +277,8 @@ Left column:
   own size, at 11cqw, with the rationale growing to fill the column.
 - Rationale, two or three sentences, under 320 characters, never mentioning Atlas, data, or tool
   limits (those go only in the italic note): who they are, the evidence from their
-  numbers or posts, and why that fits this lane. Name a weakness when the data has one. Facts
-  only per **Design**, Writing.
+  numbers or posts, and which of the lane's criteria they meet, not meet, or have no data for.
+  Facts only per **Design**, Writing: never a verdict, a strength or a weakness of the creator.
 - `SAMPLE VARIANT SET · ONE SHOOT, {N} ADS` and the variant table (**Variant sets**).
 
 Right column:
@@ -598,7 +598,7 @@ framework, name, shot recipe, length.
   a contact sheet and pick up to four. Embed with the **Images** snippet in **Creator card**, page
   profile, kind `thumb@150`.
 - **Work thumbnails:** `post@128x180` from `media` (mediaUrl first, thumbnailUrl after).
-- **Product images:** from the brand's own website only, including the image host its product
+- **Product images:** from the brand's own website only (**Onboarding**, The brand's website), including the image host its product
   pages load their photos from (for example a commerce image CDN). Take the product page's main image
   (`og:image` or the largest product photo); prefer a cut-out on a plain or transparent ground over
   a packshot with badges. Embed as `detail@420x560`. A user-supplied image wins. None found: say so
@@ -662,7 +662,7 @@ present this for {brand}." Then one call:
 | ID | Header | Question | Options |
 | -- | ------ | -------- | ------- |
 | A1 | Presenter | Who is presenting this pitch? | Aspire, as {brand}'s managed service (Recommended) / {brand}'s own team |
-| A2 | Look | Which look should the deck use? | Aspire design (Recommended for Aspire) / {brand}'s saved theme (only when `theme:brand` exists) / Neutral, no presenter mark |
+| A2 | Look | Which look should the deck use? | Aspire design (Recommended for Aspire) / {brand}'s saved theme (only when `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks exists) / Neutral, no presenter mark |
 | A3 | Investment | What should the investment slide show? | Service packages and creator fees (Recommended for Aspire) / Creator fees only / No investment slide |
 | A4 | Voice | How should the deck speak? | Aspire to {brand}: "we" and "you" (Recommended for Aspire) / As {brand}'s team to its approver |
 
@@ -672,10 +672,10 @@ A1 "{brand}'s own team" sets the brand-team defaults and skips A2 to A4.
 
 | ID | Header | Question | Options | Pre-fill |
 | -- | ------ | -------- | ------- | -------- |
-| B1 | Round | Is this a first pitch or a follow-up? | Round {n+1}, building on {date} (Recommended when a saved pitch exists) / First pitch / Follow-up with nothing saved | Newest `ppa-pitch-{profile}` summary |
+| B1 | Round | Is this a first pitch or a follow-up? | Round {n+1}, building on {date} (Recommended when a saved pitch exists) / First pitch / Follow-up with nothing saved | Newest `ppa-pitch-{profile}` summary that is not a CAS pitch |
 | B2 | For | The **Reading the ask** confirmation: who approves it and when | The guess / one or two others / Just for our team | The ask |
 | B3 | Market | Where should the creators be based? | {country}, nationwide (Recommended) / {region} only / Several markets | `brand:business-context`, the linked channels' audience top country |
-| B4 | Products | Which products is this pitch for? (multiSelect) | Up to four products / "Find them on {brand}'s website" | `brand:summary`, `brand:business-context`, campaign briefs, earlier pitches; web research when none is held |
+| B4 | Products | Which products is this pitch for? (multiSelect) | Up to four products / "Find them on {brand}'s website" | `brand:summary`, `brand:business-context`, campaign briefs, earlier pitches; web research when none is held, on the brand's website per **Onboarding**, The brand's website |
 
 **Follow-up with a saved pitch:** one more question, "Which creators from round {n} actually
 ran?" Options: All of them (Recommended when content reviews or readouts show their posts) / None
@@ -746,7 +746,7 @@ One question per lane, four per call, header = the lane name cut to 12 character
 
 | ID | Question | Options |
 | -- | -------- | ------- |
-| F{n} | Who should carry "{lane}"? | Up to three candidates, best first, "(Recommended)" on the first. Label: name or @handle. Description: followers, hook rate, median views, one-line fit. Preview: the five stats, the creator type, partners, and the evidence post |
+| F{n} | Who should carry "{lane}"? | Up to three candidates, in step 3's sourcing order, none marked Recommended. Label: name or @handle. Description: followers, hook rate, median views, the criteria line. Preview: the five stats, the creator type, partners, and the evidence post |
 
 A typed handle is resolved by the agent (Atlas first; `lookup_creators` only within D4's scope).
 A lane with no candidate that passes the screens is kept with "Creator to be confirmed" and the
@@ -815,7 +815,7 @@ recommended rates, and use the `neutral` look unless the presenter picked `aspir
 | Brand red lines, `guideline` | Claim cautions, off-limits lanes, the strategy-only rule |
 | `competitor` | Never cast; marked among a creator's partners |
 | `partner`, and any creator whose `pastBrandPartnershipPartners` names the brand | Offered first in F, labelled "worked with {brand}" |
-| `creator:*` | `reject` never cast; `approve` ranked first |
+| `creator:*` | `reject` never cast; `approve` (the team's own decision) offered first and labelled "approved by your team" |
 | `campaign:*-brief`, `-criteria` and the discovery pool (`creator-discovery-{profile}-{campaign}`) | Products, windows, D1 to D3, first candidates |
 | `creator-vetting-{profile}` | Approved creators first, rejected never |
 | `ad-reuse-{profile}` | V2 to V5 order, hook patterns |
@@ -823,10 +823,10 @@ recommended rates, and use the `neutral` look unless the presenter picked `aspir
 | `readout-weekly-{profile}` | Formats that work for the brand |
 | `content-review-{profile}`, `review:lesson-*` | Round lessons (G6), claim issues |
 | `creator-brief-{profile}` | Windows and deliverables already planned |
-| `ppa-pitch-{profile}` | The previous round: lanes, cast, groups, screens |
+| `ppa-pitch-{profile}` | The previous round (never a CAS pitch): lanes, cast, groups, screens |
 | `cas-campaign-{profile}` (newest finding per identity, per **CAS campaign**, **Working state**) | Who ran: a `roster` creator with `rate` agreed marks the lane `RAN` (B1's "who ran" question defaults to them); which hooks led: `hook` lines and `hook-review` results (`led` first, `lagged` and `not used` last) order V2 to V5 and shape tension lines |
 | `fees:rate-card` | Creator fees (H1) |
-| `theme:brand` | The `theme` look |
+| `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks | The `theme` look |
 | `decline:*` | Questions not to ask again |
 
 ## The plan pass
@@ -842,18 +842,19 @@ publishes nothing.
    the evidence (a market-signal phrase, a top-performing brand or creator post, a review lesson),
    and whether it needs authority (a credential in the bio). Follow-ups keep `RAN` lanes word for
    word and replace `NEVER CAST` lanes only when saved evidence says so.
-3. **Candidates.** Three per lane at most, ranked, inside D1 to D4: the discovery pool and vetting
-   approvals first, then creators who have worked with the brand, then the Atlas index
+3. **Candidates.** Three per lane at most, inside D1 to D4, in this sourcing order: the discovery
+   pool and the team's vetting approvals first, then creators who have worked with the brand, then the Atlas index
    (`search_creators` with `match` on the bio for the lane's and D3's keywords, the size band, and
    the market; accounts with no `country` are kept when the bio or location names the market, and
    counted separately). When the user already named the cast, compute metrics for the named
    creators only. Compute each candidate's **Creator metrics** with the snippet, add the
-   creator type, the fit line, and the evidence permalink. A creator is cast once across the deck.
+   creator type, the criteria line (each of the lane's criteria as met, not met, or no data), and
+   the evidence permalink. A creator is cast once across the deck.
    Never a competitor, a `reject`, or a brand account. Scan every cast creator's 25 captions for
-   profanity and for paid or reviewed products that compete in the pitch's category. Note any
-   brand-safety flag seen in captions
-   (profanity, paid work for a competing product) in the fit line and under Decisions needed, so
-   the user keeps or drops the creator; a kept creator's flag is named in the rationale.
+   profanity and for paid or reviewed products that compete in the pitch's category. Note each
+   caption that hits a red line (profanity, paid work for a competing product), with its link, in
+   the criteria line and under Decisions needed, so the user keeps or drops the creator; a kept
+   creator's hit is named in the rationale as a fact about that post.
 4. **Pool counts** for the casting slide: accounts after each screen that has an Atlas field, by
    size band, with the no-country accounts counted apart. The bio keyword list is D3's nouns plus
    each lane's keywords, fixed once and recorded in the model with the counts.
@@ -961,9 +962,14 @@ and status (unfilled ones too), G1 to G5, G6's lessons, `pitchPage`, and the Pow
 Slides links when made. Never package prices. `idempotencyKey`:
 `ppa-r{round}-{entityId}-{lane-slug}` and `ppa-r{round}-summary`.
 
+A `summary` or `cast` with `detail.pitchKind` `cas` is a CAS pitch and carries the fields **CAS
+pitch**, **State written to Atlas** adds, its `pricing` packages with their `typedBy` (the one exception
+to "Never package prices"). Its `runKey` has a `cas-` segment before `r{round}`. A PPA round
+never builds on one: B1, **Pre-fill** and the read-back below skip it and take nothing from it.
+
 **Reading it back**: `search_insights` with a `prefix` filter on `detail.account_review.runKey` =
-`ppa-pitch-{profile}`, newest first; the newest `summary` is the previous round, and its `cast`
-findings share its `runKey`.
+`ppa-pitch-{profile}`, newest first, paged until it reaches one; the newest `summary` whose
+`detail.pitchKind` is not `cas` is the previous round, and its `cast` findings share its `runKey`.
 
 ## Atlas quirks that apply here
 

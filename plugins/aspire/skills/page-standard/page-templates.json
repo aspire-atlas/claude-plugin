@@ -17,7 +17,7 @@
     },
     "shortlist": {
       "name": "Shortlist",
-      "for": "Ranked creators or posts, each with a verdict and its reason.",
+      "for": "Creators, each with the evidence against the brand's saved criteria for a person to decide on; or ranked posts, each with a verdict on the post.",
       "needsOne": ["creators", "posts"],
       "needs": [],
       "allows": ["kpis", "creators", "posts", "storyboards", "tests"],
@@ -27,7 +27,7 @@
     },
     "verdict": {
       "name": "Verdict",
-      "for": "One piece of work or one post, judged: a call, its reason, and the checks behind it.",
+      "for": "One piece of work or one post, judged: a call on the work, its reason, and the checks behind it. Never a person.",
       "needs": ["verdict"],
       "allows": ["verdict", "posts"],
       "live": [],
@@ -65,6 +65,8 @@
     }
   },
   "notTemplated": {
-    "ppa-pitch": "Its page is a deck with a fixed set of eleven slides (ppa-pitch.md), not a page."
+    "ppa-pitch": "Its page is a deck with a fixed set of eleven slides (ppa-pitch.md), not a page.",
+    "product-truth": "It publishes no page: it returns a result file that the CAS pitch saves and shows on its claims slide.",
+    "cas-pitch": "Its plan pass publishes nothing; its page is a deck the build pass makes (cas-pitch.md), not a page."
   }
 }

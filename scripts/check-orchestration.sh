@@ -68,6 +68,7 @@ levels=$(section 7 | grep -oE '^\| `atlas-[a-z-]+` \| [a-z]+ \|' | sed -E 's/^\|
 all_agents=""
 for p in $(plugin_names); do
   src=$(plugin_src "$p")
+  edition_handoff "$p" "agents" && continue
   compgen -G "$src/agents/*.md" >/dev/null || continue
   if [ "$src" != "$P" ]; then
     # The block names the contract under the plugin's own root, so another plugin links aspire's.

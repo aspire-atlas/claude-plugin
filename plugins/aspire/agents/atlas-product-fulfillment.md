@@ -132,7 +132,7 @@ addresses) and never write its `page` finding; name "Publish the order form" as 
    `atlas-search.md`; call a `list_*_search_fields` census only for a path it does not list. Load `ArtifactData` for the
    order form's page data. Load the mail and store tools only for what `connections` lists and
    this run uses.
-3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, `theme:brand`,
+3. `get_brand_context` with `includeSuperseded: true` (`truncated` true: page the rest with `search_calibrations`; tool absent: `search_calibrations`, no filter, limit 100 per page, paged to the end, `includeSuperseded: true`): the `program:{slug}-*` records, `brand:summary`, `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks,
    and `user:primary-contact`. Parse every body with a JSON parser. Drop every other flow's
    keys. A missing setup record in an unattended run publishes the "setup needed" card per
    `program.md`, **9**, and stops.
@@ -164,7 +164,7 @@ addresses) and never write its `page` finding; name "Publish the order form" as 
    reference's **The order form page**, and fill it per
    `${CLAUDE_PLUGIN_ROOT}/skills/page-standard/templates.md`, sections 1, 7 and 8. Write no HTML
    and no script: the form is the data's `live.form`, and a fix goes in the data. Put a saved
-   `theme:brand` in the data's `theme`. Publish the printed page with the Artifact tool and the
+   `theme:brand-{profileId}` or `theme:brand` as **Theme** **Reading** picks in the data's `theme`. Publish the printed page with the Artifact tool and the
    declaration the fill script prints with `--capabilities`, to the `orderForm` page finding's
    link when it exists (read it first with the Artifact tool's read action) or to a new path.
    Then, except in `status` mode, seed or update `rows` and `team/orders` with one `ArtifactData`
