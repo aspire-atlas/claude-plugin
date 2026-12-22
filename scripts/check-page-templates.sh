@@ -166,6 +166,12 @@ for t in $(python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.arg
     rendered=$((rendered + 1))
   done
 done
+# The page script is kept in a Python string in the fill script, where one lost backslash breaks
+# it for every page. Where node is installed, check that the printed script still parses.
+if command -v node >/dev/null 2>&1 && [ -f "$tmp/dashboard.html" ]; then
+  python3 -I -c 'import re,sys; print("\n;\n".join(re.findall(r"<script(?![^>]*application/json)[^>]*>(.*?)</script>", open(sys.argv[1]).read(), re.S)))' "$tmp/dashboard.html" > "$tmp/live.js"
+  out=$(node --check "$tmp/live.js" 2>&1) || err "the page script printed for $FX/dashboard.json does not parse: $(head -n 5 <<< "$out")"
+fi
 want=$(python3 -I -c 'import json,sys; print(" ".join(sorted(json.load(open(sys.argv[1]))["templates"]["dashboard"]["live"])))' "$PS/page-templates.json")
 have=$(python3 -I -c 'import json,sys; print(" ".join(sorted(k for k in json.load(open(sys.argv[1])).get("live", {}) if k != "capabilities")))' "$FX/dashboard.json")
 [ "$want" = "$have" ] || err "$FX/dashboard.json names live parts '$have', not every part a Dashboard allows ('$want')"

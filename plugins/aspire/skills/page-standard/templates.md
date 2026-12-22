@@ -279,7 +279,8 @@ labels its page data carries ("Based on: Atlas, Brand memory").
 ## 8. Live parts
 
 A standing page sometimes does more than show: it keeps amounts from everyone but Editors, takes
-the team's entries, filters its cards, or takes an Editor's approval. Those are live parts. The
+the team's entries, filters its cards, takes an Editor's approval, saves a file, or keeps each
+viewer's own done marks. Those are live parts. The
 fill script prints each one with a fallback that reads right with no runtime, plus one script that
 lights the parts up when the page's capabilities answer (`artifact-capabilities`). The agent writes
 no script and no HTML for them.
@@ -291,14 +292,44 @@ after the publish, in one batch, as the flow's reference says.
 
 | Part | What it does | Needs | Placed | Fallback |
 | ---- | ------------ | ----- | ------ | -------- |
-| `team` | Values only Editors read: `tiles` (a `label`, the `doc` under `team` and the `field` in it, a `comparison` in words, optionally a `vsField` shown after it, and a `source`) and `tables` (a `title`; the `doc` and the `field` holding a list of rows, or a `collection` with one row per document; and up to six `columns`, each a `label` and a `field`) | `db`, with a rule that lets only Editors (`admin` or `owner`) read and write `team` | Under the answer | "Team view", or `team.fallback`, in place of each value |
+| `team` | Values only Editors read: `tiles` (a `label`, the `doc` under `team` and the `field` in it, a `comparison` in words, optionally a `vsField` shown after it, and a `source`) and `tables` (a `title`; the `doc` and the `field` holding a list of rows, or a `collection` with one row per document; and up to six `columns`, each a `label` and a `field`). A table can also take a `sort`, `filter` columns, and `rows` everyone sees with `shared` columns: see the notes under this table | `db`, with a rule that lets only Editors (`admin` or `owner`) read and write `team` | Under the answer | "Team view", or `team.fallback`, in place of each value |
 | `form` | A form the team fills in: `fields` (`text`, `select` with `options`, or `date`; `private` for a value the printed page must not hold) and one row per item (`id`, `label`, and the `values` it starts with). Each change saves to `{collection}/{row id}` with `updatedBy` and `updatedAt`, one write at a time per row. Who may type is the collection's write level in the declaration: the owner, Editors, or Contributors and up, never `self` | `db` and `user` | After the decisions | The values as labels. Viewers who cannot write keep the labels |
 | `filters` | Filters over the `creators` or `posts` cards (`target`): one select per facet, and a text box when `search` is true. Each card's values are its `tags`. The address hash keeps the filters | Nothing: it runs on the page's own data | Above the cards | Every card shows |
 | `approvals` | Items an Editor decides: Approve, Not now, Do this in a session, or Ask for changes (with the typed changes), with the item's `questions` answered. Each decision saves to `{collection}/{their id}/actions/{item id}` with `verdict`, `fingerprint`, `answers`, `changes` for Ask for changes, and `updatedAt`. A `held` item shows why it needs a session and has no controls | `db` and `user` | After the decisions | The items, their questions and controls switched off |
+| `download` | A button that saves a CSV file built in the browser from rows only Editors read: a `label`, a `filename` ending in `.csv`, the rows (a `collection`, or a `doc` and its `field`, under `team`, with an optional `sort`), and up to 20 `columns`, each a `header` and the `field` it reads. The file is never part of the page. On the Dashboard template only | `db` with the `team` rule, and `"downloads": true` | Under the team part | The button switched off, with a line saying Editors save the file once the page has loaded. Hidden for a viewer who is not an Editor |
+| `done` | A "Done" box on each item of the `lists` it names (`actions`, `decisions`) that carries an `id`. A mark is the viewer's own, saved to `data/users/{their id}/done` as `items.{id}`, and nobody else sees it. On the Dashboard template only | `db` and `user`, with the rule `{"path": "data/users/{self}", "write": "interact"}` | On the items themselves | The lists with no boxes |
 
 - **Amounts stay in page data.** Every viewer sees a team part's words, so a label, comparison or
   column carries no amount; the fill refuses one written with a currency (`live-team`), and a bare figure is the agent's to keep out. The amounts go in the `team`
   documents.
+- **A table everyone sees, with cells only Editors read.** Give the table `rows` (up to 200, each
+  an `id` and the `values` of its shared columns) and mark those columns `shared`. The rows print in
+  the page in the order written. The other columns show the fallback until an Editor's read fills
+  them from `{collection}/{row id}`, the document with the same id as the row. A table with `rows`
+  needs a `collection`, at least one shared column and one that is not, and a shared column's value
+  follows the amounts rule: it is page text.
+- **Sort and filters on a team table.** `sort` (a `field` and `dir`, `asc` or `desc`) orders a
+  collection's documents by one top-level field, so store a sortable copy (an ISO date, a number)
+  beside the words the page shows, and give every document the field: one without it may be left
+  out. A list in a `doc` and a table's own `rows` keep the order they
+  were written in, and the fill refuses a `sort` on them. Up to three columns take `filter: true`:
+  each gets a select of the values on the page, shown when the column holds two or more, with a
+  count of the rows showing. A filter on a shared column works for every viewer; one on an
+  Editor-only column appears once an Editor's values load.
+- **The download's file.** The file holds exactly the `columns`, in order, with the `header`s as
+  its first line: an import format, so the fill does not check its words as page text. A number is
+  written as stored, so keep the file's rows apart from the words the page shows: a number for the
+  amount (`1200`, with its currency in a column of its own) where the page's document holds
+  "USD 1,200". Text a spreadsheet could run as a formula is written with
+  a leading `'`. The download needs the same Editor-only `team` rule as the team part, the button's
+  label carries no amount, and the runtime asks the viewer before it saves.
+- **Done marks are private and change nothing.** An `id` is a stable name for the thing to do (a
+  line id, a creator and a reason), the same on every run for as long as the item stays, so a mark
+  survives a republish. Ids are unique across both lists, and only items in a named list carry one.
+  A mark hides nothing and tells no run anything: the item leaves the list when a later run finds
+  it handled. Contributors and Editors can keep marks; a Viewer's box switches off on the first
+  try, with a line that says why. The declaration must not carry a rule at `data` or `data/users`,
+  which would open everyone's marks to others.
 - **Paths.** A document path has an even number of segments (`team/spend`) and a collection path
   an odd number (`team/ledger/lines`). Amounts in `team` documents are stored as the words the page
   shows, with their currency ("USD 21,400"); a bare number shows with digit grouping and no unit.
@@ -309,8 +340,10 @@ after the publish, in one batch, as the flow's reference says.
   the declaration gives each Editor write access only to their own `{collection}/{self}` (as
   `orchestrator.md` does), and a later run reads who decided from the path.
 - **What the parts do not cover.** One value per form cell (no nested address object, no picker
-  that differs per row), exact-match filters (no sort, ranges, or multi-value presets), no
-  Editor-only value inside a row that everyone sees, no file download, no per-viewer done marks, no
+  that differs per row), exact-match filters (no ranges, multi-value presets or text search on a
+  table), no chart or meter drawn from team values (they are stored as the words the page shows;
+  say the pace in a table's words instead), one download per page and CSV only, done marks on next
+  steps and decisions only, no
   required questions (an unanswered question saves empty), and approvals that show the viewer's own
   decision only. A flow that needs one of these keeps its page
   out of the template until a part carries it, or does without it and says in its reference
